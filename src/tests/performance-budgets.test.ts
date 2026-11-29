@@ -16,7 +16,7 @@ type Group = {
   pages: string[];
   maxStaticJsGzKb: number;
   maxTotalGzKb?: number;
-  dominantChunk: string;
+  dominantChunk: string | string[];
   overrides?: Record<string, number>;
 };
 const budgets = JSON.parse(readFileSync(resolve(ROOT, 'performance-budgets.json'), 'utf8')) as {
@@ -29,8 +29,9 @@ const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')) as {
 describe('performance-budgets.json', () => {
   it('gives every group a comment that names the chunk dominating it', () => {
     for (const [name, group] of Object.entries(budgets.groups)) {
-      expect(group.dominantChunk, name).toBeTruthy();
-      expect(group['//'], name).toContain(group.dominantChunk);
+      const dominant = [group.dominantChunk].flat();
+      expect(dominant.length, name).toBeGreaterThan(0);
+      for (const chunk of dominant) expect(group['//'], name).toContain(chunk);
       expect(group['//'].length, name).toBeGreaterThan(60);
     }
   });
@@ -72,6 +73,11 @@ describe('performance-budgets.json', () => {
     for (const [route, group] of Object.entries(owner)) {
       expect(groupsFor(route, budgets), route).toEqual([group]);
     }
+  });
+
+  it('names both dominant chunks where charts dominate some pages, so the gate prints no false warning', () => {
+    expect(budgets.groups.gallery.dominantChunk).toEqual(['client', 'use-mounted']);
+    expect(budgets.groups.demos.dominantChunk).toEqual(['client', 'use-mounted']);
   });
 
   it('holds the redirect stubs (meta refresh, no script) to zero JS', () => {

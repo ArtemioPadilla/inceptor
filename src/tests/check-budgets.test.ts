@@ -41,7 +41,7 @@ type Budgets = {
       pages: string[];
       maxStaticJsGzKb: number;
       maxTotalGzKb?: number;
-      dominantChunk: string;
+      dominantChunk: string | string[];
       /** Tighter per-page budgets inside the group: pattern -> kB. First match wins. */
       overrides?: Record<string, number>;
     }
@@ -314,6 +314,20 @@ describe('evaluate', () => {
         /override "\/gone".*matches no built page/i,
       );
     });
+  });
+
+  it('accepts a list of dominant chunks, for a group where pages differ in what dominates', async () => {
+    const { evaluate } = await lib();
+    const either: Budgets = {
+      groups: { app: { pages: ['/'], maxStaticJsGzKb: 100, dominantChunk: ['recharts', 'react'] } },
+    };
+    expect(evaluate([m('/', 5)], either).warnings).toEqual([]);
+    const neither: Budgets = {
+      groups: { app: { pages: ['/'], maxStaticJsGzKb: 100, dominantChunk: ['recharts', 'zod'] } },
+    };
+    expect(evaluate([m('/', 5)], neither).warnings.join('\n')).toMatch(
+      /recharts.*zod|zod.*recharts/,
+    );
   });
 
   it('warns, without failing, when the largest chunk is not the one the budget names', async () => {
