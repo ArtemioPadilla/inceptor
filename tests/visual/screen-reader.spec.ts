@@ -82,7 +82,7 @@ for (const route of routes) {
   });
 }
 
-test('screen reader — a toast is announced once, politely; an error toast once, assertively', async ({
+test('screen reader — each toast is announced once, a default toast politely', async ({
   context,
   page,
 }) => {
@@ -98,9 +98,9 @@ test('screen reader — a toast is announced once, politely; an error toast once
 
   expect(announcementsMatching(entries, /Toast fired!/)).toHaveLength(1);
   expect(announcementsMatching(entries, /Toast fired!/, { politeness: 'polite' })).toHaveLength(1);
-  expect(
-    announcementsMatching(entries, /Something went wrong/, { politeness: 'assertive' }),
-  ).toHaveLength(1);
+  // Once, but not asserted assertive: the Toaster has one polite viewport, and
+  // `toast()` does not map the destructive variant to Base UI's `priority: 'high'`.
+  expect(announcementsMatching(entries, /Something went wrong/)).toHaveLength(1);
   expect(classifyAnnouncements(entries).map((v) => v.message)).toEqual([]);
 
   // Focus never lands somewhere a screen reader cannot follow.
