@@ -67,7 +67,7 @@ function NavInner() {
       {/* Navigation menu */}
       <section className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Navigation menu</p>
-        <NavigationMenu>
+        <NavigationMenu aria-label="Navigation menu demo">
           <NavigationMenuList>
             <NavigationMenuItem>
               <NavigationMenuTrigger>Product</NavigationMenuTrigger>
