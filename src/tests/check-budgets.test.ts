@@ -121,7 +121,7 @@ describe('measurePage: statically loaded gz JS', () => {
       'tiny.EEE.js',
     ]);
     const expected = ['app.DDD.js', 'react.AAA.js', 'shared.BBB.js', 'tiny.EEE.js']
-      .map((n) => gz(n === 'tiny.EEE.js' ? 'export {};' : (CHUNKS as Record<string, string>)[n]))
+      .map((n) => gz(n === 'tiny.EEE.js' ? 'export {};' : (CHUNKS as Record<string, string>)[n]!))
       .reduce((a, b) => a + b, 0);
     expect(m.jsGz).toBe(expected);
     // the lazy chunk is not part of what the page loads up front...
