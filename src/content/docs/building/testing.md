@@ -73,6 +73,56 @@ npx playwright test --update-snapshots      # refresh screenshots (Linux env req
 > Snapshot updates must be run in the same Linux environment as CI to avoid
 > pixel-level OS rendering differences. See `CONTRIBUTING.md — Visual regression`.
 
+## Screen-reader checks
+
+axe (`tests/visual/a11y.spec.ts`) checks attributes element by element. Three
+more layers check what a screen-reader user actually meets:
+
+| Layer | Where | What it catches |
+|---|---|---|
+| 1. Virtual screen reader | `src/tests/screen-reader.ts` (jsdom, `npm run test`) | what a person is **told** when a component renders or gets focus: role + name + state + description |
+| 2. Live announcements | `scripts/lib/live-announcements.mjs` | the same sentence announced twice (or by two regions), an assertive interruption that is not an error, text sent into a region hidden from assistive technology |
+| 3. Accessibility-tree invariants | `scripts/lib/aria-invariants.mjs` | not one `main` or one `h1`, unnamed controls or dialogs, several `navigation` landmarks without distinct labels, focus inside `aria-hidden` / `inert` |
+
+Layers 2 and 3 run in the browser in `tests/visual/screen-reader.spec.ts`, over
+the same routes as the axe gate plus a toast flow. They also have Vitest suites
+of their own (`src/tests/live-announcements.test.ts`,
+`src/tests/aria-invariants.test.ts`).
+
+```bash
+npm run build
+npm run a11y        # axe + screen-reader smoke
+npm run a11y:sr     # screen-reader smoke only
+```
+
+In a component test:
+
+```tsx
+import { readAll, speakFocused, spokenWith, trackAnnouncements } from '@/tests/screen-reader';
+
+const announcements = await trackAnnouncements(); // start BEFORE rendering
+render(<MyForm />);
+await user.click(screen.getByRole('button', { name: 'Save' }));
+const log = await announcements.settled();
+expect(log.filter((e) => /saved/i.test(e.text))).toHaveLength(1);
+expect(announcements.problems()).toEqual([]);
+expect(spokenWith(await readAll(), 'button', 'Save')).toBe(true);
+announcements.stop();
+```
+
+Rules these checks enforce, worth knowing when you write UI:
+
+- Label every `<nav>`: each page already has the header and footer navs.
+- Only errors interrupt: `<Alert variant="destructive">` is `role="alert"`, the
+  other variants are a polite `role="status"`.
+- One `<Toaster />` per page: `toast()` goes through one shared manager, so
+  every mounted Toaster announces every toast.
+- Assert stable meaning (role, name, state), never a whole spoken log.
+
+What they cannot tell you: whether a name is a *good* name, reading order, or
+how NVDA, JAWS, VoiceOver or TalkBack render the tree. They do not replace a
+manual pass with a real screen reader.
+
 ## TDD tier rubric
 
 Not every change needs a full red→green dance. See [TDD with commit trailers](/docs/how-we-work/tdd/)
