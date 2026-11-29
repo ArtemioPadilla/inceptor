@@ -84,6 +84,7 @@
     "@astrojs/sitemap": "^3.7.3",
     "@axe-core/playwright": "^4.14.1",
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@guidepup/virtual-screen-reader": "^0.33.0",
     "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.65.1",
     "@testing-library/jest-dom": "^7.0.1",
