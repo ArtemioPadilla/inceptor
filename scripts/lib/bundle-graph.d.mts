@@ -12,7 +12,8 @@ export interface BudgetGroup {
   pages: string[];
   maxStaticJsGzKb: number;
   maxTotalGzKb?: number;
-  dominantChunk?: string;
+  /** A chunk-name fragment, or a list of them; the gate warns when a page's largest chunk matches none. */
+  dominantChunk?: string | string[];
   overrides?: Record<string, number>;
 }
 export interface Budgets {

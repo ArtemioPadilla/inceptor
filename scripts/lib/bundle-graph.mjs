@@ -193,10 +193,14 @@ export function evaluate(measurements, budgets) {
         `${m.route}: total JS+CSS ${totalKb.toFixed(1)} kB gz is over budget ${group.maxTotalGzKb} kB (group "${groups[0]}")`,
       );
     }
+    // dominantChunk is a name or a list of names (a group whose pages differ in
+    // what dominates, e.g. the chart pages of a gallery).
     const largest = m.chunks[0];
-    if (largest && group.dominantChunk && !largest.name.includes(group.dominantChunk)) {
+    const dominant = [group.dominantChunk ?? []].flat();
+    if (largest && dominant.length > 0 && !dominant.some((d) => largest.name.includes(d))) {
+      const named = dominant.map((d) => `"${d}"`).join(' or ');
       warnings.push(
-        `${m.route}: the largest chunk is ${largest.name}, not "${group.dominantChunk}" as group "${groups[0]}" says — update dominantChunk`,
+        `${m.route}: the largest chunk is ${largest.name}, not ${named} as group "${groups[0]}" says — update dominantChunk`,
       );
     }
   }
