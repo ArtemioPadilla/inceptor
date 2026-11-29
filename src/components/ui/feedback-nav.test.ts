@@ -38,7 +38,8 @@ describe('navigation & feedback primitives', () => {
     expect(breadcrumb).toMatch(/<nav/);
     expect(descriptionList).toMatch(/<dl/);
     expect(kbd).toMatch(/<kbd/);
-    expect(alert).toMatch(/role="alert"/);
+    // Alert is assertive only for the destructive variant (#353).
+    expect(alert).toMatch(/variant === 'destructive' \? 'alert' : 'status'/);
     expect(errorState).toMatch(/role="alert"/);
   });
 });
