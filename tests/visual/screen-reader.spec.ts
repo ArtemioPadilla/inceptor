@@ -89,9 +89,10 @@ test('screen reader — a toast is announced once, politely; an error toast once
   const entries = await watchAnnouncements(context);
   await settle(page, '/gallery/toast/');
 
-  await page.getByRole('button', { name: 'Fire toast', exact: true }).click();
+  // The page renders the demo twice (each island has its own Toaster): drive the first.
+  await page.getByRole('button', { name: 'Fire toast', exact: true }).first().click();
   await expect(page.getByText('Toast fired!')).toBeVisible();
-  await page.getByRole('button', { name: 'Fire error toast', exact: true }).click();
+  await page.getByRole('button', { name: 'Fire error toast', exact: true }).first().click();
   await expect(page.getByText('Something went wrong').first()).toBeVisible();
   await page.waitForTimeout(500);
 
