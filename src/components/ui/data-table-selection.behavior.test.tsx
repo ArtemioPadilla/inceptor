@@ -14,15 +14,18 @@ class MockResizeObserver {
   unobserve = vi.fn();
 }
 
-// TanStack Virtual measures the scroll container via `offsetHeight`; jsdom's
-// layout-free implementation always reports 0, which yields zero virtual
-// items (no rows render) unless we stub a real size — same rationale as
-// splitter.behavior.test.tsx's getBoundingClientRect stub, just a different
+// TanStack Virtual measures the scroll container via `clientHeight` (since
+// virtual-core 3.19.6; `offsetHeight` before, still used for row measurement);
+// jsdom's layout-free implementation always reports 0, which yields zero
+// virtual items (no rows render) unless we stub a real size — same rationale
+// as splitter.behavior.test.tsx's getBoundingClientRect stub, just a different
 // measurement API for this library.
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', MockResizeObserver);
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(500);
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800);
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(500);
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
 });
 
 afterEach(() => {
