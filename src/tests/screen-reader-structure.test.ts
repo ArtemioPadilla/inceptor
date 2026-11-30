@@ -59,3 +59,11 @@ describe('wiring', () => {
     expect(pkg.scripts['a11y:sr']).toBe('playwright test tests/visual/screen-reader.spec.ts');
   });
 });
+
+describe('label in name (#368, WCAG 2.5.3)', () => {
+  it('the docs "Edit this page on GitHub" link has no aria-label replacing its visible text', () => {
+    const link = docsLayout.match(/<a\b[^>]*>\s*Edit this page on GitHub/)?.[0] ?? '';
+    expect(link).not.toBe('');
+    expect(link).not.toMatch(/aria-label=/);
+  });
+});

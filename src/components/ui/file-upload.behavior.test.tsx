@@ -36,8 +36,18 @@ describe('FileUpload', () => {
 
   it('the dropzone is keyboard-focusable with an accessible name', () => {
     render(<FileUpload files={[]} onChange={() => {}} />);
-    const zone = screen.getByRole('button', { name: 'Add files' });
+    const zone = screen.getByRole('button', { name: /drag a file here or browse/i });
     expect(zone).toHaveAttribute('tabindex', '0');
+  });
+
+  // #368: the dropzone was named "Add files" while it showed "Drag … here or
+  // browse" (axe label-content-name-mismatch, WCAG 2.5.3 Label in Name): a
+  // voice-control user saying "click browse" matched nothing. The visible copy
+  // names it now.
+  it('is named by its visible copy, with no aria-label overriding it', () => {
+    render(<FileUpload files={[]} onChange={() => {}} multiple />);
+    const zone = screen.getByRole('button', { name: /^drag files here or browse/i });
+    expect(zone).not.toHaveAttribute('aria-label');
   });
 
   // Regression: the dropzone's visible copy and its rejection message were
@@ -65,6 +75,8 @@ describe('FileUpload', () => {
     render(<FileUpload files={[file('old.txt', 10)]} onChange={onChange} multiple />);
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     await userEvent.upload(input, file('new.txt', 10));
-    expect(onChange).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ name: 'old.txt' })]));
+    expect(onChange).toHaveBeenCalledWith(
+      expect.arrayContaining([expect.objectContaining({ name: 'old.txt' })]),
+    );
   });
 });
