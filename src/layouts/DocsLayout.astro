@@ -91,14 +91,16 @@ const jsonLd = [
             <path d="m21.5 2.5-9.5 9.5"/>
             <path d="M15 2h7v7"/>
           </svg>
+          {/* Named by its visible text, extended (never replaced) for screen
+              readers: an aria-label that differs from what is shown breaks voice
+              control (WCAG 2.5.3, #368). */}
           <a
             href={editUrl}
             target="_blank"
             rel="noopener noreferrer"
             class="hover:text-primary hover:underline transition-colors"
-            aria-label={`Edit "${title}" on GitHub`}
           >
-            Edit this page on GitHub
+            Edit this page on GitHub<span class="sr-only">: {title} (opens in a new tab)</span>
           </a>
         </div>
 
