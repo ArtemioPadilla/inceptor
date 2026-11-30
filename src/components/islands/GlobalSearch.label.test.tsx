@@ -23,16 +23,16 @@ describe('GlobalSearch trigger', () => {
     render(<GlobalSearch />);
     expect(trigger()).not.toHaveAttribute('aria-label');
     expect(screen.getByRole('button', { name: /^search\b/i })).toBe(trigger());
-    const visible = trigger().querySelector('span.sm\\:inline')?.textContent?.trim();
-    expect(visible).toBe('Search');
+    expect(trigger()).toHaveAccessibleName(/^Search\s*⌘K$/);
   });
 
-  it('keeps a name when the visible text is hidden (mobile)', () => {
+  it('keeps a name when the visible text is hidden (mobile): one label, sr-only below sm', () => {
     render(<GlobalSearch />);
-    const srOnly = trigger().querySelector('.sr-only');
-    expect(srOnly).not.toBeNull();
-    expect(srOnly).toHaveClass('sm:hidden');
-    expect(srOnly?.textContent?.trim()).toBe('Search');
+    const labels = [...trigger().querySelectorAll('span')].filter(
+      (el) => el.textContent?.trim() === 'Search',
+    );
+    expect(labels).toHaveLength(1);
+    expect(labels[0]).toHaveClass('sr-only', 'sm:not-sr-only');
   });
 
   it('declares the keyboard shortcut', () => {
