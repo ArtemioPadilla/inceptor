@@ -132,6 +132,11 @@ jobs:
   #   on dispatch and weekly, NOT on every PR, so there is no per-PR a11y gate:
   #   dispatch it before merging UI changes. Wiring a duplicate here would
   #   double the cost.
+  #   The gate's verdict also depends on the axe-core ENGINE: a minor release
+  #   can promote a rule into the WCAG tags we scan (4.11 -> 4.14 did, #370),
+  #   which turns it red with no UI change. `npm run check` (above) pins the
+  #   engine per PR (src/tests/axe-gate-pin.test.ts): a PR that bumps axe-core
+  #   fails until `npm run a11y` passes on it and the pin is updated.
   # ---------------------------------------------------------------------------
   actionlint:
     name: Lint workflows (actionlint)
