@@ -3,8 +3,9 @@
 ## Purpose
 
 This page defines the minimum accessibility requirements that every Inceptor
-component and page **must** meet before shipping. These are enforceable — CI
-runs `src/tests/ux-contrast.test.ts` and Playwright a11y checks on every PR.
+component and page **must** meet before shipping. These are enforceable: CI
+runs `src/tests/ux-contrast.test.ts` on every PR, and the Playwright a11y checks
+in `visual.yml` on dispatch and weekly (dispatch it before merging UI changes).
 
 ## Requirements
 
@@ -135,6 +136,7 @@ Key points:
 | Motion preferences | `src/tests/ux-motion.test.ts` (Vitest) |
 | Keyboard navigation | `tests/visual/keyboard-nav.spec.ts` (Playwright) |
 | a11y audit | `tests/visual/a11y.spec.ts` (Playwright + axe-core) |
+| axe engine pin | `src/tests/axe-gate-pin.test.ts` (Vitest, every PR): fails when axe-core changes the rules the audit runs |
 
 All four must pass before a PR can merge. Run locally:
 

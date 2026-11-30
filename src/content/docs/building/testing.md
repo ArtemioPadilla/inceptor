@@ -95,6 +95,19 @@ npm run a11y        # axe + screen-reader smoke
 npm run a11y:sr     # screen-reader smoke only
 ```
 
+### When axe-core changes
+
+Which rules the axe gate runs depends on the axe-core version as well as the
+WCAG tags: a minor release can promote a rule out of `experimental` into the
+tags we scan. That is how axe-core 4.11 → 4.14 turned the gate red on every
+route without a UI change (#370). Since the browser gate does not run per PR,
+`src/tests/axe-gate-pin.test.ts` does, in `npm run test`: it compares the
+installed engine with `scripts/lib/axe-gate.verified.json` (the version and
+rule ids the gate last ran green against) and, on a bump, names the rules that
+joined or left. To take the bump: `npm run build && npm run a11y`, fix what it
+finds in the components (never by disabling a rule or skipping a route), then
+update the pin.
+
 In a component test:
 
 ```tsx
