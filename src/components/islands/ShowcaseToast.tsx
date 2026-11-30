@@ -5,7 +5,12 @@ import ErrorBoundary from './ErrorBoundary';
 // Wraps Toaster + toast trigger in one island. The Toaster provides the
 // Base UI Toast.Provider, so the imperative `toast()` call must originate
 // from within the same React tree (same Provider instance).
-export default function ShowcaseToast() {
+//
+// Mount ONE Toaster per page: `toast()` goes through a module-level manager,
+// so every mounted Toaster renders, and a screen reader hears, every toast.
+// A second mount of this demo on the same page passes `withToaster={false}`;
+// its buttons still reach the page's one Toaster through that manager (#353).
+export default function ShowcaseToast({ withToaster = true }: { withToaster?: boolean }) {
   function fireDefault() {
     toast({
       title: 'Toast fired!',
@@ -24,7 +29,7 @@ export default function ShowcaseToast() {
   return (
     <ErrorBoundary name="ShowcaseToast">
     <div className="flex flex-wrap gap-2">
-      <Toaster />
+      {withToaster && <Toaster />}
       <Button variant="outline" onClick={fireDefault}>
         Fire toast
       </Button>

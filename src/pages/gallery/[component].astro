@@ -63,7 +63,7 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
 
 <BaseLayout title={`${entry.name} — Gallery`} description={entry.summary}>
   <main id="main-content" class="mx-auto max-w-6xl px-4 py-12">
-    <nav class="mb-6 text-sm">
+    <nav aria-label="Breadcrumb" class="mb-6 text-sm">
       <a href={withBase('/gallery/')} class="text-muted-foreground hover:text-foreground">← Gallery</a>
     </nav>
 
@@ -173,7 +173,8 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
           {entry.island === 'ShowcaseDialog' && <ShowcaseDialog client:visible />}
           {entry.island === 'ShowcaseDropdown' && <ShowcaseDropdown client:visible />}
           {entry.island === 'ShowcaseTabs' && <ShowcaseTabs client:visible />}
-          {entry.island === 'ShowcaseToast' && <ShowcaseToast client:visible />}
+          {/* withToaster={false}: one Toaster per page, or each toast is announced twice (#353). */}
+          {entry.island === 'ShowcaseToast' && <ShowcaseToast withToaster={false} client:visible />}
           {entry.island === 'ShowcaseForm' && <ShowcaseForm client:visible />}
           {entry.island === 'ShowcaseFieldType' && <ShowcaseFieldType client:visible />}
           {entry.island === 'ShowcaseDataTable' && <ShowcaseDataTable client:visible />}

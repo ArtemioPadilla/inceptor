@@ -12,6 +12,9 @@ import LoginForm from '../components/islands/LoginForm';
   <main id="main-content" class="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-4 py-12">
     <div class="w-full space-y-6">
       <header class="text-center">
+        {/* The page's level-1 heading (#353): the form's own heading is an h2, and
+            the visible site name is a link, so without this the page had none. */}
+        <h1 class="sr-only">Sign in to {SITE.name}</h1>
         <a
           href={withBase('/')}
           class="inline-flex items-center gap-2 font-display text-lg font-semibold tracking-tight text-foreground"

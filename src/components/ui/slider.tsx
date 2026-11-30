@@ -7,8 +7,10 @@ import { cn } from '@/lib/utils';
 const Slider = React.forwardRef<
   React.ComponentRef<typeof BaseSlider.Root>,
   React.ComponentPropsWithoutRef<typeof BaseSlider.Root>
->(({ className, ...props }, ref) => (
+>(({ className, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, ...props }, ref) => (
   <BaseSlider.Root
+    aria-label={ariaLabel}
+    aria-labelledby={ariaLabelledby}
     ref={ref}
     className={cn('relative flex w-full touch-none select-none items-center', className)}
     {...props}
@@ -16,7 +18,12 @@ const Slider = React.forwardRef<
     <BaseSlider.Control className="flex w-full items-center py-3">
       <BaseSlider.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-secondary">
         <BaseSlider.Indicator className="absolute h-full rounded-full bg-primary" />
+        {/* The focusable control is the hidden <input> inside Thumb, which reads
+            only its own aria-label / aria-labelledby: forward them, or the
+            slider has no accessible name (#353). */}
         <BaseSlider.Thumb
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledby}
           className={cn(
             'block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors',
             // Base UI's Thumb hosts a hidden native <input> that receives the

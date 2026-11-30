@@ -103,7 +103,7 @@ const jsonLd = [
         </div>
 
         {(prev || next) && (
-          <nav class="mt-12 grid grid-cols-1 gap-4 border-t border-border pt-6 sm:grid-cols-2">
+          <nav aria-label="Previous and next page" class="mt-12 grid grid-cols-1 gap-4 border-t border-border pt-6 sm:grid-cols-2">
             {prev ? (
               <a
                 href={withBase(`/docs/${prev.slug}/`.replace(/\/+$/, '/'))}
