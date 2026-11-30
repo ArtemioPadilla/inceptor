@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { AXE_GATE_TAGS } from '../../scripts/lib/axe-gate.mjs';
 
 /**
  * Accessibility gate (Epic 12, criterion #1 of the 7-item UX quality bar).
@@ -30,8 +31,10 @@ for (const route of routes) {
     });
 
     const results = await new AxeBuilder({ page })
-      // WCAG 2.1 AA is the baseline (PRINCIPLES.md §5)
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      // WCAG 2.1 AA is the baseline (PRINCIPLES.md §5). Which rules those tags
+      // select depends on the axe-core version: src/tests/axe-gate-pin.test.ts
+      // pins it per PR, so an engine bump cannot turn this gate red unseen.
+      .withTags(AXE_GATE_TAGS)
       .analyze();
 
     // Known upstream issues, NOT ours: @base-ui-components/react 1.0.0-rc.0
