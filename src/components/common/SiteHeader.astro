@@ -3,6 +3,13 @@
  * Global navigation header. Rendered by BaseLayout on every page so the
  * wordmark (→ home) and section links are always reachable — previously
  * most pages had no way back to home or across sections.
+ *
+ * Reflow (#373): below `lg` the section links get a full-width row of their
+ * own under the wordmark and the tools, and wrap within it; from `lg` up they
+ * rejoin the single row. Never one row that can't wrap: that row is as wide
+ * as its contents, so every new link (or `sm:` reveal) eventually pushes the
+ * page into a horizontal scroll on phones and tablets. Source order stays
+ * links → tools, so tab and reading order are the same at every width.
  */
 import ThemeToggle from './ThemeToggle.astro';
 import { withBase } from '@/lib/href';
@@ -24,7 +31,7 @@ const isActive = (href: string) => here.includes(href);
 ---
 
 <header class="sticky top-0 z-40 border-b border-border/60 bg-background/75 backdrop-blur-md">
-  <nav aria-label="Main" class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-2.5">
+  <nav aria-label="Main" class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 lg:gap-x-1">
     <a
       href={withBase('/')}
       class="group flex items-center gap-2 font-display text-lg font-semibold tracking-tight text-foreground"
@@ -37,14 +44,14 @@ const isActive = (href: string) => here.includes(href);
       <span class="hidden sm:inline">Inceptor</span>
     </a>
 
-    <div class="ml-auto flex items-center gap-0.5 font-mono text-xs sm:gap-1 sm:text-sm">
+    <div class="order-last -ml-1 flex w-full min-w-0 flex-wrap items-center gap-0.5 font-mono text-xs sm:gap-1 sm:text-sm lg:order-none lg:ml-auto lg:w-auto">
       {
         nav.map((n) => (
           <a
             href={withBase(n.href)}
             aria-current={isActive(n.href) ? 'page' : undefined}
             class:list={[
-              'rounded-md px-1.5 py-1 transition-colors hover:text-primary sm:px-2',
+              'rounded-md px-1 py-1 transition-colors hover:text-primary sm:px-2',
               isActive(n.href) ? 'text-primary underline decoration-2 underline-offset-[0.6em]' : 'text-muted-foreground',
             ]}
           >
@@ -52,6 +59,9 @@ const isActive = (href: string) => here.includes(href);
           </a>
         ))
       }
+    </div>
+
+    <div class="ml-auto flex items-center gap-0.5 font-mono text-xs sm:gap-1 sm:text-sm lg:ml-0">
       <a
         href="https://github.com/ArtemioPadilla/inceptor"
         target="_blank"
