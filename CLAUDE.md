@@ -114,10 +114,10 @@ The table above is generated from `package.json` by
 
 - `src/components/ui/` — shadcn primitives (owned, copy-pasted)
 - `src/components/ui/charts/` — Recharts wrappers themed to shadcn CSS vars
-- `src/components/blocks/` — composed page blocks (`/blocks`)
-- `src/components/gallery/` — gallery chrome and per-entry demos (`/gallery`)
-- `src/components/marketing/` — marketing sections for the landing pages
-- `src/components/docs/` — components used by the docs pages
+- `src/components/blocks/` — Astro page blocks (`CtaBand`, `HeroGraphic`, …) used by `/blocks/marketing` and `/looks`
+- `src/components/gallery/` — gallery chrome (`CodeSnippet`, `BlockPreviewToggle`)
+- `src/components/marketing/` — marketing pieces (`StatusBadgeStrip`, `TimelineStage`)
+- `src/components/docs/` — docs chrome (`DocsSidebar`, `DocsSearch`)
 - `src/components/islands/` — React islands (hydrated via `client:*` directives)
 - `src/components/common/` — Astro components shared across pages (FeedbackFAB lives here)
 - `src/layouts/` — Astro layouts
@@ -128,7 +128,7 @@ The table above is generated from `package.json` by
 - `src/tests/` — Vitest tests for pages, configs, and docs
 - `src/types/` — shared TypeScript types
 - `src/schemas/` — Zod schemas for every cross-boundary type (`z.infer` for the type)
-- `src/content/` — content collections (docs, blog) and `gallery.ts`, the manifest every new component is added to
+- `src/content/` — content collections (docs, blog) plus `gallery.ts`, the manifest every new component is added to
 - `src/i18n/` — EN/ES UI strings
 - `scripts/` — repo tooling (`init.mjs`, generators, CI gates)
 - `server-node/`, `server-flask/` — optional self-hosted backend archetypes (ADR 0006)
