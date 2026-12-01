@@ -8,6 +8,13 @@ an explicit ADR or emerged from a documented trade-off.
 
 ## Installed packages
 
+This table is generated from `package.json` by
+`scripts/sync-stack-versions.mjs` (run `npm run gen:stack`); a test fails if the
+package set drifts. `@zag-js/*` is allowed by
+[ADR 0009](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/decisions/0009-zag-js-for-gap-primitives.md)
+for primitives Base UI does not cover (it is not Radix). `workbox-window` is
+installed transitively by `@vite-pwa/astro`, so it is not listed.
+
 <!-- stack:start -->
 <!-- Generated from package.json by scripts/sync-stack-versions.mjs. Do not edit by hand; run `npm run gen:stack`. -->
 

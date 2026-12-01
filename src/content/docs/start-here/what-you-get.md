@@ -8,11 +8,11 @@ description: Feature inventory shipped with the scaffold.
 | Route | Purpose |
 |---|---|
 | `/` | Hello-World landing — replace with your own |
-| `/showcase` | Component gallery (light + dark, side by side) |
-| `/dashboard` | KPI + charts + table composed demo |
-| `/data` | TanStack Query persistent fetch (GitHub Issues) |
-| `/data/large` | 50,000-row virtualized table demo |
-| `/docs` | These docs (Starlight) |
+| `/gallery` | Component gallery (light + dark, side by side); `/showcase` redirects here |
+| `/demos/dashboard` | KPI + charts + table composed demo |
+| `/demos/data` | TanStack Query persistent fetch (GitHub Issues) |
+| `/demos/data/large` | 50,000-row virtualized table demo |
+| `/docs` | These docs (custom Astro route, see [ADR 0004](/docs/decisions/0004-custom-docs-route/)) |
 
 ## Runtime stack
 
