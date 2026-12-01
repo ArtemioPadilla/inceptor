@@ -14,7 +14,12 @@ const pageCount = Object.keys(pageFiles).length;
 const testFiles = import.meta.glob('../../**/*.test.{ts,tsx,js,jsx}');
 const testFileCount = Object.keys(testFiles).length;
 
-const componentCount = 44;
+// Same derivation as the EN home: every component file under src/components/ui/.
+const componentFiles = import.meta.glob([
+  '../../components/ui/**/*.tsx',
+  '!../../components/ui/**/*.test.tsx',
+]);
+const componentCount = Object.keys(componentFiles).length;
 
 const stats = [
   { value: String(pageCount), label: t('es', 'home.statPages') },
