@@ -1,8 +1,8 @@
 # Documentation index
 
 When you can't remember where something lives, look here first. Each row
-points you at exactly one file. The deployed docs site (when [Epic 15](../ROADMAP.md)
-lands) will use the same structure.
+points you at exactly one file. The deployed docs site at `/docs/` (content in
+[`src/content/docs/`](../src/content/docs/)) uses the same structure.
 
 ## Foundation
 
@@ -28,6 +28,15 @@ Core visual and interaction principles every Inceptor contributor must know.
 | See how we reach Cloudscape-grade robustness (gap roadmap)      | [`docs/CLOUDSCAPE-GAP-ROADMAP.md`](./CLOUDSCAPE-GAP-ROADMAP.md)                                                            |
 | Understand the workflow / methodology                           | [`docs/PRINCIPLES.md`](./PRINCIPLES.md)                                                                                    |
 | Build a surface (listing, create, details, delete, states)      | [`src/content/docs/patterns/`](../src/content/docs/patterns/) — live at `/docs/patterns/`                                  |
+| Know the rules for CI minutes (validate locally, push once, `ci:override`) | [`AGENTS.md`](../AGENTS.md) — CI budget; runbook [`docs/runbooks/ci-cost.md`](./runbooks/ci-cost.md)                    |
+| See every gallery component (generated from `gallery.ts`)       | [`docs/component-catalog.md`](./component-catalog.md) — `npm run gen:catalog`                                              |
+| Read the per-category component guidelines                      | [`docs/component-guidelines/`](./component-guidelines/)                                                                    |
+| Learn from past mistakes                                        | [`docs/lessons.md`](./lessons.md)                                                                                          |
+| Profile or budget page performance                              | [`docs/perf-playbook.md`](./perf-playbook.md); per-page JS budgets in [`src/content/docs/building/performance-budgets.md`](../src/content/docs/building/performance-budgets.md) |
+| Run a design round before building a page                       | [`docs/design/TEMPLATE.md`](./design/TEMPLATE.md) and the `/design` command                                               |
+| Keep two sibling sources in sync (the parity-test pattern)      | [`docs/patterns/parity-tests.md`](./patterns/parity-tests.md)                                                              |
+| Set up branch protection                                        | [`docs/governance/branch-protection.md`](./governance/branch-protection.md)                                                |
+| Find the plans and specs behind opt-in packaging                | [`docs/superpowers/`](./superpowers/)                                                                                      |
 | Look up the ethics checklist                                    | [`docs/ETHICS.md`](./ETHICS.md)                                                                                            |
 | Add a new component                                             | [`docs/COMPONENTS.md`](./COMPONENTS.md)                                                                                    |
 | Check whether a component guideline doc alone builds working code (vibe-test) | [`docs/vibe-test.md`](./vibe-test.md) — `npm run vibe-test`                                                |
@@ -53,8 +62,9 @@ Core visual and interaction principles every Inceptor contributor must know.
 
 ### Forbidden imports
 
-Single source of truth: `docs/PRINCIPLES.md` §7 (will move to a JSON file in
-Epic 15). Never use:
+Single source of truth: [`.claude/checklists/forbidden-imports.json`](../.claude/checklists/forbidden-imports.json)
+(read by `centinela` and by `src/tests/forbidden-imports.test.ts`); rationale in
+`docs/PRINCIPLES.md` §7. Never use:
 
 - `@astrojs/tailwind` (Tailwind v4 uses `@tailwindcss/vite`)
 - `@radix-ui/*` (use `@base-ui-components/react`)
