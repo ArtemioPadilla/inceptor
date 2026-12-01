@@ -21,29 +21,77 @@ the full UI stack now in place.
 
 ## Stack (installed)
 
+<!-- stack:start -->
+<!-- Generated from package.json by scripts/sync-stack-versions.mjs. Do not edit by hand; run `npm run gen:stack`. -->
+
 | Package | Version | Role |
 |---|---|---|
-| `astro` | `^5.18.1` | islands architecture, ship zero JS by default |
-| `@astrojs/react` | `^5.0.5` | React 19 integration |
-| `react` / `react-dom` | `^19.2.6` | only for interactive islands |
-| `tailwindcss` | `^4.3.0` | via `@tailwindcss/vite` (NOT `@astrojs/tailwind`) |
-| `@tailwindcss/vite` | `^4.3.0` | Vite plugin for Tailwind v4 |
+| `@astrojs/mdx` | `^4.3.14` | MDX support for docs and blog content |
+| `@astrojs/react` | `^5.0.7` | React 19 integration for interactive islands |
+| `@base-ui-components/react` | `^1.0.0-rc.0` | Shadcn primitives (NOT Radix) |
+| `@fontsource-variable/fraunces` | `^5.3.0` | Self-hosted display webfont (no request to Google Fonts) |
+| `@fontsource-variable/hanken-grotesk` | `^5.3.0` | Self-hosted body webfont |
+| `@fontsource-variable/jetbrains-mono` | `^5.3.0` | Self-hosted monospace webfont |
+| `@hookform/resolvers` | `^5.4.0` | Zod resolver for `<Form>` |
+| `@nanostores/react` | `^1.1.0` | React bindings for Nano Stores (cross-island state) |
+| `@tailwindcss/vite` | `^4.3.5` | Vite plugin for Tailwind v4 (NOT `@astrojs/tailwind`) |
+| `@tanstack/query-persist-client-core` | `^5.108.4` | Query cache persistence |
+| `@tanstack/react-query` | `^5.108.4` | Per-island Query client |
+| `@tanstack/react-table` | `^8.21.3` | `<DataTable>` engine |
+| `@tanstack/react-virtual` | `^3.14.28` | `<DataTable>` row virtualization |
+| `@zag-js/editable` | `^1.43.0` | Editable primitive, allowed by ADR 0009 (not Radix) |
+| `@zag-js/react` | `^1.43.0` | Zag.js React adapter, allowed by ADR 0009 (not Radix) |
+| `@zag-js/splitter` | `^1.43.0` | Splitter primitive, allowed by ADR 0009 (not Radix) |
+| `astro` | `^5.18.2` | Islands architecture — ships zero JS by default |
+| `class-variance-authority` | `^0.7.1` | Variant API for shadcn |
+| `clsx` | `^2.1.1` | `cn()` helper in `src/lib/utils.ts` |
+| `idb-keyval` | `^6.2.5` | IndexedDB persister backend |
+| `lucide-react` | `^1.82.0` | Icons |
+| `motion` | `^12.40.0` | React animations (LazyMotion + domAnimation); import from `motion/react` |
+| `nanostores` | `^1.4.2` | Cross-island state |
+| `react` | `^19.2.7` | Only for interactive islands |
+| `react-day-picker` | `^10.0.1` | Calendar and date-picker engine |
+| `react-dom` | `^19.2.8` | Only for interactive islands |
+| `react-hook-form` | `^7.85.0` | `<Form>` state |
+| `recharts` | `^3.8.1` | Charts (lazy chunk) |
+| `sucrase` | `^3.35.1` | In-browser TS/JSX transform for the Playground island |
+| `tailwind-merge` | `^3.6.0` | `cn()` helper in `src/lib/utils.ts` |
+| `tailwindcss` | `^4.3.3` | Styling (via `@tailwindcss/vite`) |
 | `tailwindcss-motion` | `^1.1.1` | CSS-only motion utilities (`@plugin` directive) |
-| `@base-ui-components/react` | `^1.0.0-rc.0` | shadcn primitives (NOT Radix) |
-| `class-variance-authority` | `^0.7.1` | variant API for shadcn |
-| `clsx` + `tailwind-merge` | `^2.1.1` / `^3.6.0` | `cn()` helper in `src/lib/utils.ts` |
-| `lucide-react` | `^1.16.0` | icons |
-| `@fontsource-variable/{fraunces,hanken-grotesk,jetbrains-mono}` | `^5.3.0` | self-hosted webfonts (no request to Google Fonts); fallback faces via `scripts/font-fallbacks.mjs` |
-| `react-hook-form` + `zod` + `@hookform/resolvers` | `^7.76.1` / `^3.25.76` / `^5.4.0` | `<Form>` |
-| `@tanstack/react-table` + `@tanstack/react-virtual` | `^8.21.3` / `^3.13.26` | `<DataTable>` |
-| `@tanstack/react-query` + `@tanstack/query-persist-client-core` | `^5.100.14` | per-island Query + persistence |
-| `idb-keyval` | `^6.2.4` | IndexedDB persister backend |
-| `nanostores` + `@nanostores/react` | `^1.3.0` / `^1.1.0` | cross-island state |
-| `recharts` | `^3.8.1` | charts (lazy chunk) |
-| `motion` | `^12.40.0` | React animations (LazyMotion + domAnimation) |
-| `@vite-pwa/astro` (devDep) + `workbox-window` | `^1.2.0` / `^7.4.1` | PWA + SW + offline cache |
-| `vitest` | `^2.0.0` | tests |
-| `typescript` | `^5.6.0` | strict mode |
+| `zod` | `^4.4.3` | Schemas for every cross-boundary type; `z.infer` for the type |
+| `@anthropic-ai/sdk` (dev) | `^0.117.1` | Feedback/triage tooling (dev only) |
+| `@astrojs/check` (dev) | `^0.9.12` | `npm run check:astro` diagnostics |
+| `@astrojs/sitemap` (dev) | `^3.7.6` | Sitemap generation at build |
+| `@axe-core/playwright` (dev) | `^4.14.1` | Axe accessibility passes in the browser specs |
+| `@fontsource-variable/bricolage-grotesque` (dev) | `^5.3.0` | Self-hosted webfont for a look preset |
+| `@guidepup/virtual-screen-reader` (dev) | `^0.33.0` | Screen-reader layer in tests |
+| `@lhci/cli` (dev) | `^0.16.1` | Lighthouse CI |
+| `@playwright/test` (dev) | `^1.65.1` | Visual, a11y and keyboard specs (`tests/visual/`) |
+| `@testing-library/jest-dom` (dev) | `^8.0.0` | DOM matchers for component tests |
+| `@testing-library/react` (dev) | `^16.3.3` | Behavior tests for React islands |
+| `@testing-library/user-event` (dev) | `^14.6.13` | User-interaction simulation in tests |
+| `@types/node` (dev) | `^25.9.2` | Node typings |
+| `@types/react` (dev) | `^19.2.17` | React typings |
+| `@types/react-dom` (dev) | `^19.2.4` | React DOM typings |
+| `@typescript-eslint/eslint-plugin` (dev) | `^8.67.0` | ESLint TypeScript rules |
+| `@typescript-eslint/parser` (dev) | `^8.66.0` | ESLint TypeScript parser |
+| `@vite-pwa/astro` (dev) | `^1.2.0` | PWA + service worker + offline cache |
+| `@vitest/expect` (dev) | `^4.1.8` | Vitest assertion typings |
+| `eslint` (dev) | `^9.39.5` | Lint (`npm run lint`) |
+| `eslint-plugin-jsx-a11y` (dev) | `^6.10.2` | Static accessibility lint for JSX |
+| `eslint-plugin-react-hooks` (dev) | `^7.1.1` | Hooks rules for islands |
+| `jsdom` (dev) | `^29.1.1` | DOM environment for Vitest |
+| `npm-run-all` (dev) | `^4.1.5` | Runs `check` sub-scripts in parallel and in series |
+| `pagefind` (dev) | `^1.5.2` | Static site search index built after `astro build` |
+| `prettier` (dev) | `^3.10.1` | Formatting (`npm run format:check`) |
+| `prettier-plugin-astro` (dev) | `^0.14.1` | Prettier support for `.astro` files |
+| `sharp` (dev) | `^0.34.5` | Image processing at build |
+| `typescript` (dev) | `^6.0.3` | Strict mode |
+| `vitest` (dev) | `^5.1.2` | Tests |
+| `node` (engines) | `>=22` | Runtime |
+
+npm scripts (see `package.json`): `dev`, `server:flask`, `server:node`, `build`, `build:no-search`, `preview`, `check:astro`, `check:pragmas`, `check:budgets`, `check`, `type-check`, `test`, `test:watch`, `tdd`, `test:visual`, `test:visual:update`, `a11y`, `a11y:sr`, `keyboard-nav`, `ux:check`, `format`, `format:check`, `lighthouse`, `perf`, `refresh-baselines`, `monday`, `ship`, `doctor`, `docs`, `new-issue`, `init`, `add-tauri`, `add-tauri-android`, `gen:catalog`, `gen:stack`, `gen:registry`, `vibe-test`, `lint`, `hooks:install`.
+<!-- stack:end -->
 
 > `@radix-ui/*`, `@tremor/react`, `framer-motion`, and `@astrojs/tailwind` are intentionally absent (see warnings below).
 

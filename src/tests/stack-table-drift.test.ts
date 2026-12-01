@@ -31,6 +31,7 @@ const pkg = JSON.parse(read('package.json')) as {
   dependencies: Record<string, string>;
   devDependencies: Record<string, string>;
   scripts: Record<string, string>;
+  engines: { node: string };
 };
 
 const RECOVERY = 'Run:  npm run gen:stack\nThen commit the updated files.';
@@ -72,15 +73,12 @@ describe('stack table drift (issue #377)', () => {
   });
 
   it('treats a bumped major as version drift only', () => {
-    const block = renderStackBlock(pkg);
-    const bumped = renderStackBlock({
-      ...pkg,
-      dependencies: { ...pkg.dependencies, astro: '^99.0.0' },
-    });
-    expect(maskVersions(bumped)).toBe(maskVersions(block));
-    expect(
-      versionDrift({ ...pkg, dependencies: { ...pkg.dependencies, astro: '^99.0.0' } }, block),
-    ).toEqual([expect.stringContaining('astro')]);
+    // Synthetic base so the assertion does not depend on the real astro version.
+    const base = { ...pkg, dependencies: { ...pkg.dependencies, astro: '^1.0.0' } };
+    const bumped = { ...pkg, dependencies: { ...pkg.dependencies, astro: '^99.0.0' } };
+    const block = renderStackBlock(base);
+    expect(maskVersions(renderStackBlock(bumped))).toBe(maskVersions(block));
+    expect(versionDrift(bumped, block)).toEqual([expect.stringContaining('astro')]);
   });
 
   it('a dependency without a role is reported, so a Dependabot add cannot slip through', () => {
