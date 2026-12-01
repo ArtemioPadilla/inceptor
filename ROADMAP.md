@@ -1,11 +1,17 @@
 # Roadmap
 
-## Implementation status (2026-06-01)
+## Implementation status (2026-12-01)
 
 **Inceptor** (renamed from `issue-driven-web-template`, PR #84) is a live,
 deployed Astro 5 + React 19 + Tailwind v4 + Base UI scaffold for issue-driven
 development. `main` is green: `npm run check` → astro check 0 errors,
-**470 tests**, **66 pages** built; deployed to **https://artemiop.com/inceptor/**.
+**1561 tests in 191 test files**, **102 HTML pages** in `dist/` (Astro reports
+98 pages built plus 4 redirect stubs), all within the per-page JS budgets;
+deployed to **https://artemiop.com/inceptor/**. Counts were measured on
+2026-12-01 on `main` at `2d2eba1` plus the #377 documentation-sync branch (which
+adds one test file); they drift with every PR, so re-measure rather than copy
+them. The version table is generated: see `CLAUDE.md` and
+`npm run gen:stack`.
 
 Timeline so far (≈100 merged PRs):
 
@@ -23,7 +29,8 @@ Timeline so far (≈100 merged PRs):
   the design system, editorial redesign, true light+dark gallery previews,
   live-rendered gallery index.
 - **Component library** (#92–#99) — **~44 components across 13 gallery
-  categories**; see Epic 17 + [`docs/component-catalog.md`](./docs/component-catalog.md).
+  categories** at the time (the generated catalog now lists 25 gallery entries
+  across 15 categories); see Epic 17 + [`docs/component-catalog.md`](./docs/component-catalog.md).
 - **10-subagent enhancement pass** (#100) — gallery source snippets, dashboard
   data-viz, `/demos/settings`, privacy toast, keyboard-nav test, RTL behavior
   tests, Spanish landings, ADRs 0003–0005, forbidden-imports single-source,
@@ -37,8 +44,8 @@ Timeline so far (≈100 merged PRs):
 
 - Interactive perf probes (`docs/perf-playbook.md`) — 60 fps scroll, < 50 ms
   filter, zero theme flash (manual Chrome DevTools session)
-- Refresh visual baselines in Linux Docker (`npm run refresh-baselines`), then
-  drop `continue-on-error` from `visual.yml` (needs Docker running)
+- Refresh visual baselines in Linux Docker (`npm run refresh-baselines`), with
+  an image that matches the installed Playwright (see Epic 1; needs Docker running)
 - GitHub API token, `ANTHROPIC_API_KEY`, custom-domain DNS — user secrets
 - Real (non-algorithmic) brand artwork — needs a designer
 - `@base-ui-components/react` stable + Astro 6 — upstream-gated
@@ -57,11 +64,13 @@ contribution guide. Closed items keep their closing PR # inline.
 
 ## Epic 1 — Make the visual gate real
 
-Advisory (`continue-on-error: true`) until baselines match Linux CI.
+`visual.yml` no longer carries `continue-on-error`, so it is a blocking gate
+whenever it runs. Since #334 it runs only on manual dispatch and weekly, not on
+every PR (see Epic 31).
 
 - [x] One-shot Docker refresh wrapper — `scripts/refresh-baselines.sh` + `npm run refresh-baselines` (#68)
-- [ ] Run the refresh in `mcr.microsoft.com/playwright:v1.60.0-noble` (needs Docker)
-- [ ] Remove `continue-on-error: true` from `.github/workflows/visual.yml` once baselines are stable *(DX study B2)*
+- [ ] Run the refresh in a Playwright image that matches the installed `@playwright/test` (needs Docker). `scripts/refresh-baselines.sh` and `CONTRIBUTING.md` still pin `mcr.microsoft.com/playwright:v1.60.0-noble` while `@playwright/test` is 1.65.1 (measured 2026-12-01) — tracked as a follow-up
+- [x] Remove `continue-on-error: true` from `.github/workflows/visual.yml` *(DX study B2; verified absent from every workflow on 2026-12-01)*
 - [ ] *(stretch)* Evaluate Percy / Chromatic if cross-platform drift recurs
 
 ## Epic 2 — Performance verification
@@ -145,7 +154,7 @@ Advisory (`continue-on-error: true`) until baselines match Linux CI.
 - [x] `npm run a11y` (axe), `npm run lighthouse` (budgets), contrast + motion checks, `npm run ux:check` (#63, #64, #68)
 - [x] `npm run keyboard-nav` — Playwright focus-visible tab-walk (#100)
 - [x] Privacy toast on first load — closes the surveillance ethics gap (#100)
-- [x] **CI gate on `ux:check` / `a11y` / `keyboard-nav`** — `ux:check` is gated (its tests run in `npm run test` → `npm run check`). `a11y` + `keyboard-nav` are **blocking** in `visual.yml` (`npx playwright test`, no `continue-on-error`) since 2026-06 — see that workflow's own "Gating since 2026-06" comment. This line previously (and incorrectly) described them as advisory; corrected during the Epic-12 a11y-debt pass below, which re-verified against the actual CI config rather than trusting the stale prose.
+- [x] **CI gate on `ux:check` / `a11y` / `keyboard-nav`** — `ux:check` is gated (its tests run in `npm run test` → `npm run check`). `a11y` + `keyboard-nav` are **blocking** in `visual.yml` (`npx playwright test`, no `continue-on-error`) since 2026-06, run on manual dispatch and weekly since #334 — see that workflow's own "Gating since 2026-06" comment. This line previously (and incorrectly) described them as advisory; corrected during the Epic-12 a11y-debt pass below, which re-verified against the actual CI config rather than trusting the stale prose.
   - [x] `/` (home) `link-in-text-block` fixed — in-text gallery link now underlined; `/` dark is axe-clean (#111)
   - [x] `/` (home) light-mode `color-contrast` on decorative eyebrows + step numbers — **already resolved** prior to the a11y-debt pass (the flagged classes were already migrated off `text-primary/70–80` to full-opacity `text-primary`); a full-impact axe scan (all levels, not just critical/serious) on `/` in both color schemes now returns zero violations. No further shade/size change needed.
   - [x] `/gallery/` — `aria-allowed-attr` / `label` on demo instances are the two documented upstream `@base-ui-components/react` rc-status bugs (see `tests/visual/a11y.spec.ts`'s allowlist comment), already correctly excluded from the gate — not a debt item, an upstream-tracked exception. Everything else in the original list (`button-name`, `aria-meter-name`, `aria-toggle-field-name`, `color-contrast`) was already fixed by the time of this pass (a full-impact, scroll-triggered axe scan across all `client:visible` islands found none). The a11y-debt pass *did* find and fix three real, current issues Lighthouse's fuller a11y audit surfaced that the narrower WCAG-A/AA axe gate doesn't cover by design: (1) `heading-order` — `AlertTitle` hardcoded `<h5>`, now a plain `<div>` matching `CardTitle`'s existing convention; (2) `skip-link` — the sitewide "Skip to content" link's `#main-content` target was missing on most pages' `<main>` (only `/`, `/404`, `/how-it-works`, `/es/`, `/demos/ai-chat` had it) — now present on every page, with a regression test (`src/tests/skip-link-target.test.ts`) pinning it; (3) `FileUpload`'s dropzone copy + oversize-file error were hardcoded Spanish on the English `/gallery/` page (visible text vs. English `aria-label="Add files"` was a real mismatch, not just a rule quirk) — translated to English. Lighthouse `/gallery/` accessibility: 0.92 → 0.94 (remaining gap is entirely the two upstream Base UI items, unfixable from this repo).
@@ -162,7 +171,7 @@ Advisory (`continue-on-error: true`) until baselines match Linux CI.
 ## Epic 14 — Daily DX surface — ✅ mostly closed (#63, #68, #100)
 
 - [x] `monday` / `ship` / `doctor` / `docs` / `new-issue` scripts + slash mirrors (#63, #68)
-- [x] `npm run check` consolidates check:astro + type-check + test + build (#63)
+- [x] `npm run check` consolidates the local gate (#63). It now runs `check:astro`, `type-check`, `test`, `lint` and `check:pragmas` in parallel, then `build` and `check:budgets` in series
 - [x] TDD tiers rubric in PRINCIPLES §2.1 (#63); prometeo `parallel_safe` (#63)
 - [x] Centinela verdict tokens + **ADR 0003** (#63, #100)
 - [ ] `scripts/parallel-worktrees.sh` — parallel-safe forja worktrees
@@ -174,7 +183,7 @@ Advisory (`continue-on-error: true`) until baselines match Linux CI.
 - [x] **ADR 0004** records the Starlight-vs-custom decision (#100)
 - [x] **Single-source forbidden-imports JSON** `.claude/checklists/forbidden-imports.json` + scan test (#100) — closes F5's last drift point
 - [ ] Move `INTEGRATION-PLAN.md` → `docs/history/`, slim README/CONTRIBUTING *(F5 reorg)*
-- [ ] `scripts/sync-stack-versions.mjs` (regenerate from package.json in prebuild)
+- [x] `scripts/sync-stack-versions.mjs` — generates the Stack table in `CLAUDE.md` and `src/content/docs/stack/overview.md` from `package.json` (`npm run gen:stack`) (#377). **Deliberate divergence from "regenerate in prebuild":** it is run on demand, and `src/tests/stack-table-drift.test.ts` fails only when the package set, devDep flags or role coverage drift — a version-only difference is a warning, because Dependabot cannot run `gen:stack` and failing on every bump would cost a human commit and an extra CI run per dependency PR
 - [ ] `npm run docs:check` — broken-link checker + Pagefind dry-run
 - [ ] Flesh out the `docs/building/*` migration-stub pages *(DX study C8)*
 - [ ] *(stretch)* TypeDoc on `src/lib/*`; per-page "Was this helpful?" → FAB
@@ -235,9 +244,9 @@ a human or Dependabot PR bypasses all of it because CI runs only `check` +
 
 ### Close the CI gate
 
-- [ ] **Wire `ux:check` / `a11y` / `keyboard-nav` / `format:check` / `lighthouse` into CI** — all exist, none run in any workflow. *(H/M; = Epic 12 + Epic 7)*
-- [ ] **Promote the visual gate to required** — refresh Linux baselines, drop `continue-on-error`. *(H/S; = Epic 1)*
-- [ ] **Add ESLint** (flat config + typescript-eslint + react-hooks + jsx-a11y + astro) — none exists, yet `forja.md` says "never disable an ESLint rule". *(M/M)*
+- [~] **Wire `ux:check` / `a11y` / `keyboard-nav` / `format:check` / `lighthouse` into CI** — `ux:check`'s tests and ESLint run inside `npm run check`; `a11y` and `keyboard-nav` run in `visual.yml` (dispatch + weekly); `format:check` and `lighthouse` are in no workflow (measured 2026-12-01). *(H/M; = Epic 12 + Epic 7)*
+- [~] **Promote the visual gate to required** — `continue-on-error` is gone; it is still not a per-PR required check (dispatch + weekly by design, #334). *(H/S; = Epic 1)*
+- [x] **Add ESLint** (flat config + typescript-eslint + react-hooks + jsx-a11y) — `eslint.config.mjs`; `npm run lint` is part of `npm run check`. *(Astro-file linting not added.)*
 - [ ] **Align governance required-check names** with the actual single `build` CI job (or split into named jobs). *(M/S; = Epic 11)*
 
 ### Inner loop & environment
@@ -254,7 +263,7 @@ a human or Dependabot PR bypasses all of it because CI runs only `check` +
 - [ ] **Reconcile `SETUP.md`** with `.env.example` (`cp .env.example .env`), `deploy.yml` (not `cd.yml`), and `FeedbackFAB` (`PUBLIC_REPO_SLUG` env, not source edit). *(M/S)*
 - [~] **Pin Node** — `.nvmrc` (22) + `engines.node >=22` added (#110); surfacing `npm run doctor` as Quick-Start step 0 still open
 - [ ] **Document the non-Claude-Code path** — the sub-agent workflow has no fallback in CONTRIBUTING; add a "two ways to ship" + `docs/start-here/first-feature.md`. *(M/M)*
-- [~] CI triggers now match real branch names (`main`, `phase-*/**`, `feat/**`, `fix/**`, `docs/**`, `chore/**`) (#110); README `check` description, `npm run help`, post-deploy smoke-check (curl 200) still open
+- [~] CI triggers: `ci.yml` runs on push to `main` and on pull requests to `main` only (#334, narrowed from the branch list added in #110); the README `check` description is corrected (#377); `npm run help` and a post-deploy smoke-check (curl 200) still open
 
 ### Component documentation depth *(from the 2026-08 ecosystem-comparison study)*
 
@@ -402,8 +411,8 @@ palette under `:root` and `.dark`.
   no build step needed (#241)
 - [x] `defineTheme(accentColor)` — derive a full accessible palette from one
   brand color (`src/lib/define-theme.ts`); ties into the re-brand-on-instantiate
-  workflow `CLAUDE.md` documents for `create-inceptor-app`, not yet wired into
-  a setup script (#241)
+  workflow `CLAUDE.md` documents for `create-inceptor-app`; wired into the
+  setup script by `npm run init -- --accent` (#241, #326)
 
 ## Epic 26 — Agent-consumable component registry — ✅ shipped (#245)
 
@@ -576,6 +585,31 @@ product's design decision, so the first item makes the step mandatory instead.
 - [~] **The site shows it** *(#340, PR #346)* — looks gallery, blocks, the Buró del
   Pueblo case and the live accent picker shipped. Open: rebuild the home with a
   look (needs its own design round) and screenshots for the case post.
+
+## Epic 31 — Hardening and CI cost (Nov 2026)
+
+Fixes and guardrails from the November 2026 hardening pass, mostly driven by
+real instanced projects and by the cost of running CI on every push. Each item
+carries its issue and, where different, its PR.
+
+- [x] **Generated projects pass their own gates** — `create-inceptor-app` output passes `npm run check` with dependency versions taken from the template (#318); generated CI only runs jobs the project has, backend tests are hermetic and never target the template repo (#320); generated `deploy.yml` is valid YAML (#325); `--lang`/`--site`, sitemap, `robots.txt` and stack rules in the generated `CLAUDE.md` (#322)
+- [x] **Hermetic server tests** — `server-node` and `server-flask` tests no longer depend on `GITHUB_TOKEN` (#319)
+- [x] **Feedback redaction** — issue reports redact query strings and fragments from URLs (#321)
+- [x] **Visual smoke tolerates GitHub API rate limits** (#323); **ThemeToggle** keeps a constant localized name and uses `aria-pressed` (#324)
+- [x] **`--accent` re-branding** — `npm run init -- --accent` re-brands the palette, favicon and theme-color (#326, PR #332)
+- [x] **Self-hosted fonts** — no request to Google Fonts, metric-matched fallbacks (#327, PR #333)
+- [x] **Brand recipe and lessons** — brand page template, theme-aware graphics recipe, four lessons (#328, PR #331)
+- [x] **CI cost guardrails** — daily budget breaker, changes gate, opt-in push guard hook, `AGENTS.md` CI budget rules and `docs/runbooks/ci-cost.md`; the heavy visual job moved to dispatch + weekly (#334, PR #335)
+- [x] **Dependency batches** — Dependabot updates batched and verified together (#348, #371)
+- [x] **Per-page static JS budgets** — `npm run check:budgets` gates the gzipped static JS of every built page (#351, PR #352)
+- [x] **Screen-reader layers** — live-region observer, aria-tree invariants, virtual screen reader and a browser smoke (#353, PR #354)
+- [x] **View-transition abort guard** — aborted cross-document transitions no longer surface as console errors (#355, PR #356)
+- [x] **Offline writes kit** — opt-in "writes require a connection" kit and recipe (#357, PR #358)
+- [x] **Label-in-name fixes** — search button, docs edit link and file dropzone (#368, PR #369)
+- [x] **axe engine pin** — `src/tests/axe-gate-pin.test.ts` fails the PR that changes the engine the browser gate was last verified on (#370, PR #372)
+- [x] **Header reflow** — the site header wraps on phones and tablets instead of overflowing (#373, PR #374)
+- [x] **Documentation sync** — `CLAUDE.md`, `README.md`, `ROADMAP.md`, `docs/COMPONENTS.md` and the site copies brought back in line, with the Stack table generated from `package.json` (#377)
+- [ ] Playwright image drift: `scripts/refresh-baselines.sh` and `CONTRIBUTING.md` pin `v1.60.0-noble` against `@playwright/test` 1.65.1 (see Epic 1)
 
 ## Epic 29c — iOS packaging via Tauri — not yet started
 
