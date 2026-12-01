@@ -132,6 +132,11 @@ jobs:
   #   on dispatch and weekly, NOT on every PR, so there is no per-PR a11y gate:
   #   dispatch it before merging UI changes. Wiring a duplicate here would
   #   double the cost.
+  #   The gate's verdict also depends on the axe-core ENGINE: a minor release
+  #   can promote a rule into the WCAG tags we scan (4.11 -> 4.14 did, #370),
+  #   which turns it red with no UI change. `npm run check` (above) pins the
+  #   engine per PR (src/tests/axe-gate-pin.test.ts): a PR that bumps axe-core
+  #   fails until `npm run a11y` passes on it and the pin is updated.
   # ---------------------------------------------------------------------------
   actionlint:
     name: Lint workflows (actionlint)
@@ -261,7 +266,7 @@ jobs:
         run: |
           echo "::error::Draft: full CI has not run; mark the PR ready for review"
           exit 1
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
         with:
           python-version: '3.12'
           cache: pip

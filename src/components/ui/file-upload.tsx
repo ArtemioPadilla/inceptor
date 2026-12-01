@@ -60,7 +60,8 @@ export function FileUpload({
       <div
         role="button"
         tabIndex={0}
-        aria-label="Add files"
+        // Named by its visible copy ("Drag … here or browse"), not an aria-label
+        // that differs from it: voice-control users say what they see (#368).
         onClick={() => inputRef.current?.click()}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {

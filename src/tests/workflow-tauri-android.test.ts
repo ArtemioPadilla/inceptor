@@ -43,7 +43,7 @@ describe('tauri-android.yml — action pinning', () => {
   });
 
   it('uses the GitHub Release action and the artifact download action, both SHA-pinned', () => {
-    expect(wf).toMatch(/uses:\s+softprops\/action-gh-release@[0-9a-f]{40}\s+#\s*v2/);
+    expect(wf).toMatch(/uses:\s+softprops\/action-gh-release@[0-9a-f]{40}\s+#\s*v3/);
     expect(wf).toMatch(/uses:\s+actions\/download-artifact@[0-9a-f]{40}\s+#\s*v\d/);
   });
 });

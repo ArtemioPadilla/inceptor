@@ -790,6 +790,19 @@ Every React island that registers side-effects in `useEffect` must clean them up
 in the cleanup function. Stale listeners are the most common memory leak and are
 especially dangerous if Astro View Transitions are added later.
 
+### Cross-document View Transitions
+
+`global.css` opts every page into cross-document View Transitions
+(`@view-transition { navigation: auto; }`); this is a CSS feature, not Astro's
+`<ClientRouter />`, so every navigation is still a full page load and islands
+unmount normally. When the browser aborts a transition (a second navigation
+before the first settles, a fast back/forward), the transition's promises
+reject. An inline guard in `BaseLayout.astro`'s `<head>` handles them on
+`pageswap` and `pagereveal`, so aborts no longer show up as
+`Uncaught (in promise)` console errors or trip console guards and error
+reporting (#355). Keep it if you replace the layout; it is covered by
+`src/tests/view-transition-guard.test.ts`.
+
 ### createDisposer
 
 Use `createDisposer()` from `src/lib/disposer.ts` to group all teardowns.

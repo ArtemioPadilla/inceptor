@@ -23,7 +23,15 @@ const Alert = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>
 >(({ className, variant, ...props }, ref) => (
-  <div ref={ref} role="alert" className={cn(alertVariants({ variant }), className)} {...props} />
+  // role="alert" is assertive: it interrupts whatever a screen reader is
+  // saying, so only the destructive (error) variant uses it. Informational and
+  // success banners are a polite status (#353). A caller may still pass `role`.
+  <div
+    ref={ref}
+    role={variant === 'destructive' ? 'alert' : 'status'}
+    className={cn(alertVariants({ variant }), className)}
+    {...props}
+  />
 ));
 Alert.displayName = 'Alert';
 
@@ -34,7 +42,11 @@ Alert.displayName = 'Alert';
 // violations on pages whose surrounding structure never reaches an <h4>.
 const AlertTitle = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('mb-1 font-medium leading-none tracking-tight', className)} {...props} />
+    <div
+      ref={ref}
+      className={cn('mb-1 font-medium leading-none tracking-tight', className)}
+      {...props}
+    />
   ),
 );
 AlertTitle.displayName = 'AlertTitle';

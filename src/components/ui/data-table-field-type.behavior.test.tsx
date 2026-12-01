@@ -8,7 +8,7 @@ import { DataTable } from './data-table';
 import type { FieldType } from '@/lib/field-type';
 
 // Same virtualizer-measurement stubs as the other data-table-*.behavior.test.tsx
-// files (jsdom reports 0 offsetHeight/offsetWidth without them).
+// files (jsdom reports 0 for offset* and client* sizes without them).
 class MockResizeObserver {
   observe = vi.fn();
   disconnect = vi.fn();
@@ -19,6 +19,8 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', MockResizeObserver);
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(500);
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800);
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(500);
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
 });
 
 afterEach(() => {

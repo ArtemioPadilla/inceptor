@@ -187,7 +187,10 @@ function GlobalSearchInner() {
       <button
         type="button"
         id="global-search-trigger"
-        aria-label="Open global search (⌘K)"
+        // Named by its visible text ("Search ⌘K"), never an aria-label that
+        // differs from it: voice-control users say what they see (WCAG 2.5.3,
+        // axe label-content-name-mismatch, #368). The shortcut is declared here.
+        aria-keyshortcuts="Meta+K Control+K"
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-primary font-mono"
       >
@@ -206,7 +209,8 @@ function GlobalSearchInner() {
           <circle cx="11" cy="11" r="8" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
-        <span className="hidden sm:inline">Search</span>
+        {/* One label: screen-reader-only below sm (icon-only button), visible from sm up. */}
+        <span className="sr-only sm:not-sr-only">Search</span>
         <kbd className="hidden sm:inline-flex h-4 select-none items-center gap-0.5 rounded border border-border bg-muted px-1 text-[0.6rem] font-mono text-muted-foreground">
           ⌘K
         </kbd>
