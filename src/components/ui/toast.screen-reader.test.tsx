@@ -13,6 +13,7 @@ import { Toaster, toast, toastManager } from './toast';
  * assistive technology, so the error is not heard twice.
  */
 let announcements: Awaited<ReturnType<typeof trackAnnouncements>>;
+const opened: string[] = [];
 
 beforeEach(async () => {
   announcements = await trackAnnouncements();
@@ -23,13 +24,13 @@ beforeEach(async () => {
 afterEach(() => {
   announcements.stop();
   act(() => {
-    toastManager.close();
+    for (const id of opened.splice(0)) toastManager.close(id);
   });
 });
 
 const fire = async (options: Parameters<typeof toast>[0]) => {
   act(() => {
-    toast(options);
+    opened.push(toast(options));
   });
   await screen.findAllByText(String(options.title));
   return announcements.settled();
