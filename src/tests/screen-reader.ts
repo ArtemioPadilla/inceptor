@@ -77,6 +77,8 @@ export interface Announcement {
   regionKey: number;
   text: string;
   inserted: boolean;
+  /** Sent into a region hidden from assistive technology: logged, but nobody heard it. */
+  hidden?: boolean;
 }
 
 interface AnnouncementsModule {

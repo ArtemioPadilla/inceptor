@@ -97,8 +97,16 @@ export function Toaster({ className }: ToasterProps) {
 }
 
 // Convenience function to add a toast imperatively from anywhere in the app.
+//
+// An error must interrupt: a destructive toast gets Base UI's `priority: 'high'`
+// unless the caller chose a priority. Base UI then announces it once through a
+// visually hidden role="alert" and hides the visible copy from assistive
+// technology, so it is heard once, assertively; every other toast stays in the
+// polite viewport (#375).
 export function toast(options: Parameters<typeof toastManager.add>[0]) {
-  return toastManager.add(options);
+  const data = options.data as ToastData | undefined;
+  const priority = options.priority ?? (data?.variant === 'destructive' ? 'high' : undefined);
+  return toastManager.add(priority ? { ...options, priority } : options);
 }
 
 // Named re-exports for shadcn API parity
