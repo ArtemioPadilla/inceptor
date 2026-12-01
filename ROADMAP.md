@@ -5,10 +5,10 @@
 **Inceptor** (renamed from `issue-driven-web-template`, PR #84) is a live,
 deployed Astro 5 + React 19 + Tailwind v4 + Base UI scaffold for issue-driven
 development. `main` is green: `npm run check` → astro check 0 errors,
-**1561 tests in 191 test files**, **102 HTML pages** in `dist/` (Astro reports
+**1574 tests in 192 test files**, **102 HTML pages** in `dist/` (Astro reports
 98 pages built plus 4 redirect stubs), all within the per-page JS budgets;
 deployed to **https://artemiop.com/inceptor/**. Counts were measured on
-2026-12-01 on `main` at `2d2eba1` plus the #377 documentation-sync branch (which
+2026-12-01 on `main` at `76a52c6` plus the #377 documentation-sync branch (which
 adds one test file); they drift with every PR, so re-measure rather than copy
 them. The version table is generated: see `CLAUDE.md` and
 `npm run gen:stack`.

@@ -74,6 +74,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `eslint` (dev) | `^9.39.5` | Lint (`npm run lint`) |
 | `eslint-plugin-jsx-a11y` (dev) | `^6.10.2` | Static accessibility lint for JSX |
 | `eslint-plugin-react-hooks` (dev) | `^7.1.1` | Hooks rules for islands |
+| `fontkit` (dev) | `^3.0.0` | Outlines the wordmark font for the brand kit (`npm run brand:kit`) |
 | `jsdom` (dev) | `^29.1.1` | DOM environment for Vitest |
 | `npm-run-all` (dev) | `^4.1.5` | Runs `check` sub-scripts in parallel and in series |
 | `pagefind` (dev) | `^1.5.2` | Static site search index built after `astro build` |
@@ -84,7 +85,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `vitest` (dev) | `^5.1.2` | Tests |
 | `node` (engines) | `>=22` | Runtime |
 
-npm scripts (see `package.json`): `dev`, `server:flask`, `server:node`, `build`, `build:no-search`, `preview`, `check:astro`, `check:pragmas`, `check:budgets`, `check`, `type-check`, `test`, `test:watch`, `tdd`, `test:visual`, `test:visual:update`, `a11y`, `a11y:sr`, `keyboard-nav`, `ux:check`, `format`, `format:check`, `lighthouse`, `perf`, `refresh-baselines`, `monday`, `ship`, `doctor`, `docs`, `new-issue`, `init`, `add-tauri`, `add-tauri-android`, `gen:catalog`, `gen:stack`, `gen:registry`, `vibe-test`, `lint`, `hooks:install`.
+npm scripts (see `package.json`): `dev`, `server:flask`, `server:node`, `build`, `build:no-search`, `preview`, `check:astro`, `check:pragmas`, `check:budgets`, `check`, `type-check`, `test`, `test:watch`, `tdd`, `test:visual`, `test:visual:update`, `a11y`, `a11y:sr`, `keyboard-nav`, `ux:check`, `format`, `format:check`, `lighthouse`, `perf`, `refresh-baselines`, `monday`, `ship`, `doctor`, `docs`, `new-issue`, `init`, `add-tauri`, `add-tauri-android`, `brand:kit`, `gen:catalog`, `gen:stack`, `gen:registry`, `vibe-test`, `lint`, `hooks:install`.
 <!-- stack:end -->
 
 ## What is intentionally absent

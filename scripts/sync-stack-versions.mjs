@@ -89,6 +89,7 @@ export const ROLES = {
   eslint: 'Lint (`npm run lint`)',
   'eslint-plugin-jsx-a11y': 'Static accessibility lint for JSX',
   'eslint-plugin-react-hooks': 'Hooks rules for islands',
+  fontkit: 'Outlines the wordmark font for the brand kit (`npm run brand:kit`)',
   jsdom: 'DOM environment for Vitest',
   'npm-run-all': 'Runs `check` sub-scripts in parallel and in series',
   pagefind: 'Static site search index built after `astro build`',
