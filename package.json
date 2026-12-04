@@ -43,6 +43,7 @@
     "design:dna": "node scripts/design-dna.mjs",
     "design:review": "node scripts/design-review.mjs",
     "design:slop": "node scripts/design-slop.mjs",
+    "design:matrix": "node scripts/design-matrix.mjs",
     "gen:catalog": "node --experimental-strip-types scripts/gen-component-catalog.ts",
     "gen:registry": "node --experimental-strip-types scripts/gen-registry.ts",
     "vibe-test": "node --experimental-strip-types scripts/vibe-test.ts",

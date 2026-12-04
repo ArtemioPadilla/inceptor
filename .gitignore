@@ -46,3 +46,4 @@ brand-kit/
 # Deep-research working folders: the curated copy lives in docs/design/research/
 research_notes/
 reports/
+/design-matrix/
