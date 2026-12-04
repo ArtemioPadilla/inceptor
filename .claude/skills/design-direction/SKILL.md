@@ -11,7 +11,7 @@ real, accessible options, recorded as data that every later agent applies.
 
 Tools (all local, no network):
 
-- `npm run design:dna -- --list`: the 14 directions and what each suits.
+- `npm run design:dna -- --list`: the 18 directions and what each suits.
 - `docs/design/directions.md`: the catalogue in full (axes, do's, don'ts,
   pairings). Generated; edit `scripts/lib/design-catalog.mjs`, not the page.
 - `npm run design:dna -- --options 3 --directions a,b,c --seed "<name>" --specimen <file>`:

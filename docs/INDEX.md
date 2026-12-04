@@ -29,6 +29,7 @@ How each generated project gets its own look, and the rules and checks that keep
 | Design spec template (design round output) | [`docs/design/TEMPLATE.md`](./design/TEMPLATE.md) |
 | Skills: design-direction, frontend-craft, ux-patterns, design-review | [`.claude/skills/`](../.claude/skills/) |
 | The research behind it (2026-12, Spanish report + notes) | [`docs/design/research/ux-ui-diversity/`](./design/research/ux-ui-diversity/) |
+| Glass, Material/Android, Apple HIG and the major design systems (2026-12) | [`docs/design/research/glass-and-platforms/`](./design/research/glass-and-platforms/) |
 
 ## "Where do I find…?"
 

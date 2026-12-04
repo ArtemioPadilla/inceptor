@@ -576,7 +576,7 @@ product's design decision, so the first item makes the step mandatory instead.
 - [~] **The site shows it** *(#340, PR #346)* — looks gallery, blocks, the Buró del
   Pueblo case and the live accent picker shipped. Open: rebuild the home with a
   look (needs its own design round) and screenshots for the case post.
-- [x] **Design DNA** — `scripts/design-dna.mjs`: 14 directions × 13 OFL type pairings ×
+- [x] **Design DNA** — `scripts/design-dna.mjs`: 18 directions × 13 OFL type pairings ×
   nine axes (pairing, scale, shape, depth, density, motion, neutral, texture, harmony)
   plus hue, seeded per project, contrast-checked for every combination
   (`src/tests/design-dna.test.ts`). `init.mjs --direction/--seed/--set/--avoid/--registry`;
@@ -600,6 +600,17 @@ product's design decision, so the first item makes the step mandatory instead.
 - [ ] **Template debt the scanner found** — ~150 stock-palette classes and a few emoji
   icons remain in showcase and docs pages (`npm run design:slop`): migrate them to tokens
   when those pages get their own design round.
+- [x] **Glass and platforms** — research on Liquid Glass, Material 3 Expressive and Android,
+  Apple HIG, Fluent, Carbon, Polaris, Primer, Atlassian, SLDS 2, Spectrum 2, GOV.UK/USWDS
+  (`docs/design/research/glass-and-platforms/`). Shipped: `depth: glass` with a computed
+  safe opacity and solid fallbacks, `texture: aurora`, `motion: spring` (CSS `linear()`),
+  directions `glass`, `expressive`, `workspace`, `friendly`, clone fingerprints, `soft` off
+  shadcn's radius, `prefers-contrast: more` and safe-area handling, playbook `GLASS-*` and
+  `PLAT-*` rules.
+- [ ] **Platform follow-ups** — Tauri desktop: title bar style and an app menu per OS
+  (`titleBarStyle`, macOS app menu, Windows 32/48 px title bar); Tauri Android: wire
+  predictive back (`onBackButtonPress`) to close sheets before routing back; per-scheme
+  `theme-color`; a "tactile bevel" direction (Polaris idea, original values).
 - [ ] **Directions that need more than tokens** — the research taxonomy has 22 directions;
   8 (kinetic type, 3D/WebGL, CJK-first, collage…) need components or assets, not tokens.
 

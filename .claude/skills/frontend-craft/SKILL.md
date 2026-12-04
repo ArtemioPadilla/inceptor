@@ -54,6 +54,11 @@ and make that the visual idea.
 ## What generated sites share (avoid unless the spec asks for it)
 
 - Purple-to-pink or purple-to-blue gradients; glassmorphism by default.
+  Glass is the `.glass` class on chrome only (header, menus, dialogs), never
+  `bg-white/10 backdrop-blur` on content (`GLASS-*` in the playbook).
+- A copy of a major design system: its font, signature hue and signature
+  shape together (Carbon's Plex with its blue and square corners, Material's
+  Roboto with purple pills). Borrow their rules, not their face.
 - Inter, Roboto, Arial, Poppins, Space Grotesk as the main face.
 - Three identical rounded cards with an icon each, centred under a centred hero.
 - An all-caps tracked label above every heading.

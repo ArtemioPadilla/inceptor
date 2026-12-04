@@ -133,7 +133,7 @@ and dispatches **momo** before the PR.
 ### Design system for every instanced project (Epic 30)
 
 Each generated project gets its own **design DNA** instead of the scaffold's
-look: a direction from `docs/design/directions.md` (14, each with do's and
+look: a direction from `docs/design/directions.md` (18, each with do's and
 don'ts) varied by a seed across nine axes — type pairing (13 self-hosted OFL
 pairings), scale, shape, depth, density, motion, neutrals, texture, colour
 harmony — plus the brand hue. Accessibility is not an axis: every combination
@@ -144,6 +144,14 @@ clears 4.5:1 in both themes (`src/tests/design-dna.test.ts`).
   managed block at the end of `src/styles/global.css`, `design/dna.json`,
   `DESIGN.md`, font imports), avoid earlier projects (`--avoid`, `--registry`).
   `init.mjs --direction <id> [--seed] [--set axis=value]` does it at birth.
+  A seeded hue never lands on a major design system's font + hue + shape
+  fingerprint (clone check); directions borrow those systems' rules, not
+  their faces.
+- `.glass` (in `global.css`) is chrome only — header, menus, dialogs. It is
+  solid unless the DNA's depth is `glass`, where the engine computes an
+  opacity that keeps text at 4.5:1 over any backdrop; it turns solid again
+  under `prefers-reduced-transparency`, `prefers-contrast: more`, forced
+  colours or `<html data-glass="off">`.
 - `DESIGN.md` — the design contract in Google's DESIGN.md format (YAML tokens,
   ten sections). Agents read it before writing UI.
 - `scripts/design-slop.mjs` (`npm run design:slop`) — source scan: colour
@@ -156,7 +164,9 @@ clears 4.5:1 in both themes (`src/tests/design-dna.test.ts`).
 - Skills in `.claude/skills/`: `design-direction`, `frontend-craft`,
   `ux-patterns`, `design-review`. Rules with IDs: `docs/design/ux-ui-playbook.md`;
   inspiration policy: `docs/design/references.md`; research:
-  `docs/design/research/ux-ui-diversity/`.
+  `docs/design/research/ux-ui-diversity/` and
+  `docs/design/research/glass-and-platforms/` (Liquid Glass, Material 3
+  Expressive and Android, Apple HIG, Fluent, Carbon, Spectrum, GOV.UK…).
 
 Repeat until the scope is shipped. A typical kickoff is just a plain request, for
 example: "Land issue #N from INTEGRATION-PLAN.md — PR open against `main`,
