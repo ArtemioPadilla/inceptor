@@ -9,7 +9,7 @@
  *
  *   node scripts/add-tauri-android.mjs
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,6 +40,21 @@ export function patchAndroidConfig(config, minSdkVersion) {
   return { config: next, warning: null };
 }
 
+/** The only runtime dependency of native-back.ts: `onBackButtonPress` exists from 2.9.0. */
+export const BACK_API_VERSION = '^2.9.0';
+
+/** Copies the back-button helpers into the project and adds @tauri-apps/api. */
+export function addBackHandling(cwd, pkg) {
+  for (const file of ['back-stack.ts', 'native-back.ts']) {
+    const dest = join(cwd, 'src/lib', file);
+    mkdirSync(dirname(dest), { recursive: true });
+    copyFileSync(join(ROOT, 'templates/tauri-android/src/lib', file), dest);
+  }
+  pkg.dependencies = pkg.dependencies || {};
+  if (!pkg.dependencies['@tauri-apps/api']) pkg.dependencies['@tauri-apps/api'] = BACK_API_VERSION;
+  return pkg;
+}
+
 export function main(argv = process.argv.slice(2)) {
   const cwd = process.cwd();
 
@@ -61,7 +76,9 @@ export function main(argv = process.argv.slice(2)) {
   // already been patched, leaving the project half-mutated.
   const pkgPath = join(cwd, 'package.json');
   if (!existsSync(pkgPath)) {
-    console.error(`✗ No se encontró ${pkgPath}. Ejecuta este script desde la raíz de un proyecto Node.`);
+    console.error(
+      `✗ No se encontró ${pkgPath}. Ejecuta este script desde la raíz de un proyecto Node.`,
+    );
     process.exit(1);
   }
   let pkg;
@@ -99,6 +116,7 @@ export function main(argv = process.argv.slice(2)) {
       pkg.scripts[key] = value;
     }
   }
+  addBackHandling(cwd, pkg);
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
 
   const runbookSrc = join(ROOT, 'docs/runbooks/tauri-android.md');
@@ -106,7 +124,12 @@ export function main(argv = process.argv.slice(2)) {
   mkdirSync(runbookDestDir, { recursive: true });
   writeFileSync(join(runbookDestDir, 'tauri-android.md'), readFileSync(runbookSrc, 'utf8'));
 
-  console.log('✓ Android support added. Next: npm install, then see docs/runbooks/tauri-android.md.');
+  console.log(
+    '✓ Android support added. Next: npm install, then see docs/runbooks/tauri-android.md.',
+  );
+  console.log(
+    '  Back gesture: call startNativeBack() from src/lib/native-back.ts in your layout, and registerBackCloser() in each sheet or dialog.',
+  );
   console.log(`  App identifier (locked in at first Play Console upload): ${config.identifier}`);
 }
 

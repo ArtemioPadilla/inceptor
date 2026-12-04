@@ -83,6 +83,35 @@ export function mergePackageJson(existing, snippet) {
   return { merged, warnings };
 }
 
+/**
+ * `--chrome overlay`: on macOS the title bar is drawn by the web page (traffic
+ * lights over the content, hidden title) so the header and the window chrome
+ * are one surface. Windows and Linux keep their system title bar (the options
+ * are macOS-only in Tauri). The page must then mark a drag region
+ * (`data-tauri-drag-region`) and leave room for the traffic lights; that needs
+ * the start-dragging permission, which `core:default` does not include.
+ * Option names checked against Tauri's config.schema.json (2.13).
+ */
+export const OVERLAY_PERMISSION = 'core:window:allow-start-dragging';
+
+export function patchWindowChrome(config, chrome) {
+  if (chrome === 'native') return config;
+  const next = JSON.parse(JSON.stringify(config));
+  const win = next.app?.windows?.[0];
+  if (!win) return next;
+  win.titleBarStyle = 'Overlay';
+  win.hiddenTitle = true;
+  win.trafficLightPosition = { x: 16, y: 18 };
+  return next;
+}
+
+export function addCapabilityPermission(capability, permission) {
+  const next = JSON.parse(JSON.stringify(capability));
+  next.permissions = next.permissions || [];
+  if (!next.permissions.includes(permission)) next.permissions.push(permission);
+  return next;
+}
+
 export function appendGitignoreSnippet(existing, snippet) {
   const marker = snippet.split('\n')[0];
   if (existing.includes(marker)) return existing;
@@ -128,15 +157,16 @@ function parseArgs(argv) {
     name: flag('name'),
     identifier: flag('identifier'),
     force: argv.includes('--force'),
+    chrome: flag('chrome', 'native'),
   };
 }
 
 export function main(argv = process.argv.slice(2)) {
-  const { name, identifier, force } = parseArgs(argv);
+  const { name, identifier, force, chrome } = parseArgs(argv);
 
   if (!name || !identifier) {
     console.error(
-      '✗ Uso: node scripts/add-tauri.mjs --name "<Product Name>" --identifier <reverse.dns.id> [--force]',
+      '✗ Uso: node scripts/add-tauri.mjs --name "<Product Name>" --identifier <reverse.dns.id> [--force] [--chrome native|overlay]',
     );
     process.exit(1);
   }
@@ -144,6 +174,10 @@ export function main(argv = process.argv.slice(2)) {
     console.error(
       `✗ --identifier inválido: "${identifier}" (esperado formato reverse-DNS, p. ej. com.example.myapp)`,
     );
+    process.exit(1);
+  }
+  if (!['native', 'overlay'].includes(chrome)) {
+    console.error(`✗ --chrome inválido: "${chrome}" (usa native | overlay)`);
     process.exit(1);
   }
   if (hasUnsafeNameChars(name)) {
@@ -192,6 +226,30 @@ export function main(argv = process.argv.slice(2)) {
 
   console.log(`→ Agregando shell de escritorio Tauri a ${cwd}…`);
   copyTemplateTree(vars);
+
+  if (chrome === 'overlay') {
+    const confPath = join(srcTauriDest, 'tauri.conf.json');
+    writeFileSync(
+      confPath,
+      JSON.stringify(
+        patchWindowChrome(JSON.parse(readFileSync(confPath, 'utf8')), chrome),
+        null,
+        2,
+      ) + '\n',
+    );
+    const capPath = join(srcTauriDest, 'capabilities/default.json');
+    writeFileSync(
+      capPath,
+      JSON.stringify(
+        addCapabilityPermission(JSON.parse(readFileSync(capPath, 'utf8')), OVERLAY_PERMISSION),
+        null,
+        2,
+      ) + '\n',
+    );
+    console.log(
+      '  Title bar: overlay on macOS. Mark your header with data-tauri-drag-region and leave ~80px for the traffic lights (docs/runbooks/tauri-desktop.md).',
+    );
+  }
 
   // package.json merge
   const snippet = JSON.parse(readFileSync(join(TEMPLATE_ROOT, 'package.snippet.json'), 'utf8'));
