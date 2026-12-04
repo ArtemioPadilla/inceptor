@@ -10,14 +10,12 @@ export interface CalloutProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 // variantStyles maps each Callout variant to border + background classes.
-// success/warning use OKLCH arbitrary values (no semantic shadcn var exists for
-// these states). error uses the --destructive var for theme-consistency.
+// Each state uses its semantic token (--success, --warning, --destructive in
+// global.css), so a re-brand or a design DNA never leaves a stray literal.
 const variantStyles: Record<NonNullable<CalloutProps['variant']>, string> = {
   default: 'border-border bg-card',
-  success:
-    'border-[oklch(0.7_0.15_140/0.4)] bg-[oklch(0.7_0.15_140/0.1)]',
-  warning:
-    'border-[oklch(0.75_0.18_70/0.4)] bg-[oklch(0.75_0.18_70/0.1)]',
+  success: 'border-success/40 bg-success/10',
+  warning: 'border-warning/40 bg-warning/10',
   error: 'border-destructive/40 bg-destructive/10',
 };
 

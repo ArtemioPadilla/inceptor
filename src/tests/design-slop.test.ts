@@ -1,0 +1,169 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { formatSlopReport, scanSource, summarize } from '../../scripts/lib/design-slop.mjs';
+import { listFiles, parseArgs, scanPaths } from '../../scripts/design-slop.mjs';
+
+/**
+ * The source-level slop scanner: colours outside the tokens (a design DNA
+ * cannot reach them) and the looks every generated site shares. Each rule is
+ * pinned on a minimal snippet, plus the ignore comments and the guarantee
+ * that what create-inceptor-app copies into a project starts clean.
+ */
+const rules = (file: string, text: string) =>
+  scanSource(file, text).map((f) => `${f.severity}:${f.rule}`);
+
+describe('design-slop rules', () => {
+  it('colour literals in components are errors; tokens are fine', () => {
+    expect(rules('a.tsx', '<div className="bg-[#0d1117] p-4" />')).toEqual(['error:raw-color']);
+    expect(rules('a.tsx', '<div className="text-[oklch(0.7_0.1_20)]" />')).toEqual([
+      'error:raw-color',
+    ]);
+    expect(rules('a.astro', '<p style="color: #333">x</p>')).toEqual(['error:raw-color']);
+    expect(rules('a.tsx', "<p style={{ backgroundColor: 'rgb(0 0 0)' }} />")).toEqual([
+      'error:raw-color',
+    ]);
+    expect(
+      rules('a.tsx', '<div className="bg-primary text-primary-foreground border-border" />'),
+    ).toEqual([]);
+    // A ternary that ends in a hex default is not a style property.
+    expect(rules('a.tsx', "value={ok ? color : '#000000'}")).toEqual([]);
+    // Stylesheets are where tokens live.
+    expect(rules('global.css', '--primary: #10b981;')).toEqual([]);
+  });
+
+  it("Tailwind's stock palette is a warning, with variants and opacity", () => {
+    expect(rules('a.tsx', '<b className="dark:hover:bg-gray-700 text-emerald-600/80" />')).toEqual([
+      'warn:palette-color',
+      'warn:palette-color',
+    ]);
+    expect(rules('a.tsx', '<b className="bg-success/10 text-warning" />')).toEqual([]);
+  });
+
+  it('purple-to-pink gradients are flagged, in classes and in CSS', () => {
+    expect(
+      rules('a.tsx', '<div className="bg-gradient-to-r from-purple-500 to-pink-500" />'),
+    ).toContain('warn:ai-gradient');
+    expect(rules('a.css', 'background: linear-gradient(90deg, #8b5cf6, #ec4899);')).toEqual([
+      'warn:ai-gradient',
+    ]);
+    expect(rules('a.tsx', '<div className="from-primary to-brand-2" />')).toEqual([]);
+  });
+
+  it('a default face as the first family is flagged; as a fallback it is not', () => {
+    expect(rules('a.css', 'body { font-family: Inter, sans-serif; }')).toEqual([
+      'warn:default-font',
+    ]);
+    expect(rules('a.tsx', '<p className="font-[\'Space_Grotesk\']" />')).toEqual([
+      'warn:default-font',
+    ]);
+    expect(rules('Layout.astro', "import '@fontsource-variable/inter';")).toEqual([
+      'warn:default-font',
+    ]);
+    expect(rules('a.css', "font-family: 'Fraunces Variable', Georgia, Arial, serif;")).toEqual([]);
+    expect(rules('a.css', 'font-family: var(--font-sans);')).toEqual([]);
+  });
+
+  it('a Google Fonts request is an error (fonts are self-hosted)', () => {
+    expect(
+      rules(
+        'a.astro',
+        '<link href="https://fonts.googleapis.com/css2?family=Lora" rel="stylesheet">',
+      ),
+    ).toEqual(['error:remote-font']);
+  });
+
+  it('all-caps tracked labels: three per file are fine, the fourth is a tic', () => {
+    const label = '<p class="text-xs uppercase tracking-widest">Label</p>';
+    expect(rules('a.astro', Array(3).fill(label).join('\n'))).toEqual([]);
+    expect(rules('a.astro', Array(4).fill(label).join('\n'))).toEqual(['warn:eyebrow-everywhere']);
+  });
+
+  it('emoji used as icons are flagged outside comments', () => {
+    expect(rules('a.tsx', '<span>🚀 Launch</span>')).toEqual(['warn:emoji-icon']);
+    expect(rules('a.tsx', '// 🚀 a comment')).toEqual([]);
+  });
+
+  it('placeholder copy is an error; launch clichés are warnings, in English and Spanish', () => {
+    expect(rules('a.md', 'Lorem ipsum dolor sit amet')).toEqual(['error:placeholder-copy']);
+    expect(rules('a.astro', '<h1>Unlock the power of your data</h1>')).toEqual(['warn:slop-copy']);
+    expect(rules('a.astro', '<h1>Lleva tu negocio al siguiente nivel</h1>')).toEqual([
+      'warn:slop-copy',
+    ]);
+    expect(rules('a.astro', '<h1>Pay your team in 40 countries, on the same day</h1>')).toEqual([]);
+  });
+
+  it('ignore comments silence one rule on a line, or one rule in a file', () => {
+    expect(
+      rules(
+        'a.astro',
+        '<!-- design-slop-ignore raw-color: matches Shiki -->\n<div class="bg-[#0d1117]"></div>',
+      ),
+    ).toEqual([]);
+    expect(
+      rules(
+        'a.astro',
+        '<!-- design-slop-ignore palette-color: x -->\n<div class="bg-[#0d1117]"></div>',
+      ),
+    ).toEqual(['error:raw-color']);
+    expect(
+      rules(
+        'a.tsx',
+        '/* design-slop-ignore-file palette-color: status chips */\n<b className="bg-red-500" />',
+      ),
+    ).toEqual([]);
+  });
+
+  it('reports group by file and close with the fix of each rule', () => {
+    const findings = scanSource('a.tsx', '<div className="bg-[#fff] text-red-600" />');
+    expect(summarize(findings)).toMatchObject({ errors: 1, warnings: 1 });
+    const report = formatSlopReport(findings);
+    expect(report).toMatch(/^a\.tsx/);
+    expect(report).toContain('1 error(s), 1 warning(s)');
+    expect(report).toMatch(/raw-color: Use a token utility/);
+    expect(formatSlopReport([])).toBe('design-slop: no findings.');
+  });
+});
+
+describe('design-slop CLI', () => {
+  it('defaults to src/ and parses flags', () => {
+    expect(parseArgs([])).toMatchObject({ paths: ['src'], strict: false, json: false });
+    expect(parseArgs(['src/pages', '--strict', '--json'])).toMatchObject({
+      paths: ['src/pages'],
+      strict: true,
+      json: true,
+    });
+    expect(() => parseArgs(['--fix'])).toThrow(/unknown flag/);
+  });
+
+  it('skips tests and declaration files', () => {
+    const files = listFiles(['src/components/ui']);
+    expect(files.length).toBeGreaterThan(10);
+    expect(files.some((f) => /\.test\./.test(f))).toBe(false);
+  });
+
+  it('the template itself has no slop errors', () => {
+    expect(scanPaths(['src']).filter((f) => f.severity === 'error')).toEqual([]);
+  });
+});
+
+describe('what create-inceptor-app copies starts clean', () => {
+  // init.mjs copies these into every generated project, where the design DNA
+  // must reach them: no literals, no stock palette, no slop.
+  const init = readFileSync('scripts/init.mjs', 'utf8');
+  const coreUi = JSON.parse(
+    `[${init
+      .match(/const CORE_UI = \[([\s\S]*?)\];/)![1]!
+      .replace(/'/g, '"')
+      .replace(/,\s*$/, '')}]`,
+  ) as string[];
+  const files = [
+    ...coreUi.map((c) => `src/components/ui/${c}.tsx`),
+    'src/components/common/FeedbackFAB.astro',
+    'src/components/common/ThemeToggle.astro',
+    'src/components/islands/ErrorBoundary.tsx',
+  ];
+
+  it.each(files)('%s', (file) => {
+    expect(scanSource(file, readFileSync(file, 'utf8'))).toEqual([]);
+  });
+});

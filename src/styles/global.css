@@ -76,6 +76,14 @@
     --accent-foreground: light-dark(oklch(0.3 0.06 163), oklch(0.92 0.05 165));
     --destructive: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
     --destructive-foreground: light-dark(oklch(0.985 0 0), oklch(0.145 0.02 25));
+    /* Status colours (success, warning) next to destructive, so components
+       never reach for Tailwind's stock green/amber (npm run design:slop).
+       Semantic, so neither --accent nor the design DNA rotates them. Each
+       works as text on the background and as a fill under its foreground. */
+    --success: light-dark(oklch(0.52 0.13 150), oklch(0.75 0.15 150));
+    --success-foreground: light-dark(oklch(0.985 0 0), oklch(0.2 0.03 150));
+    --warning: light-dark(oklch(0.53 0.14 55), oklch(0.8 0.15 75));
+    --warning-foreground: light-dark(oklch(0.985 0 0), oklch(0.22 0.04 70));
     --border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 12%));
     --input: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
     --ring: light-dark(oklch(0.6 0.13 163), oklch(0.78 0.155 164));
@@ -124,6 +132,10 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
