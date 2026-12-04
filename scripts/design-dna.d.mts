@@ -1,0 +1,84 @@
+/** Type declarations for design-dna.mjs — consumed by tsc and astro check. */
+import type { AxisName, Direction, Pairing } from './lib/design-catalog.mjs';
+
+export type { AxisName, Direction, Pairing };
+export const DIRECTIONS: Record<string, Direction>;
+export const PAIRINGS: Record<string, Pairing>;
+
+export interface AxisValue {
+  summary: string;
+  [key: string]: unknown;
+}
+export const AXES: Record<Exclude<AxisName, 'pairing'>, Record<string, AxisValue>>;
+export const AXIS_NAMES: AxisName[];
+
+export interface Dna {
+  version: 1;
+  direction: string;
+  seed: string | null;
+  /** Brand hue, OKLCH degrees. */
+  hue: number;
+  hueSource: 'accent' | 'direction';
+  look: Direction['look'];
+  axes: Record<AxisName, string>;
+}
+export interface ResolveOptions {
+  direction: string;
+  seed?: string | null;
+  set?: Partial<Record<AxisName, string>>;
+  accentHue?: number | null;
+}
+export function hash(text: string): number;
+export function resolveDna(options: ResolveOptions): Dna;
+export function dnaDistance(a: Dna, b: Dna): number;
+export function dealDna(options: ResolveOptions & { avoid?: Dna[]; candidates?: number }): Dna;
+export function dealOptions(options: {
+  directions: string[];
+  seed?: string;
+  count?: number;
+  avoid?: Dna[];
+  candidates?: number;
+}): Dna[];
+
+export interface ThemedValue {
+  light: string;
+  dark: string;
+}
+export function luminance(value: string): number;
+export function contrast(x: string, y: string): number;
+export function neutralTokens(mode: string, hue: number): Record<string, ThemedValue>;
+export function harmonyTokens(mode: string, hue: number): Record<string, ThemedValue>;
+export function primaryTokens(hue: number): Record<string, ThemedValue>;
+export interface ContrastRow {
+  pair: string;
+  theme: 'light' | 'dark';
+  ratio: number;
+  ok: boolean;
+}
+export function dnaContrastReport(dna: Dna): ContrastRow[];
+
+export const BLOCK_START: string;
+export const BLOCK_END: string;
+export function typeSteps(scale: string): Record<string, string>;
+export function fontStack(font: Pairing['display']): string;
+export function dnaFontPackages(dna: Dna): string[];
+export function dnaBlock(dna: Dna, options?: { faces?: string }): string;
+export function applyDnaBlock(css: string, block: string): string;
+export function pairingFaces(dna: Dna, nodeModules: string): { faces: string; missing: boolean };
+
+export const DESIGN_MD_SECTIONS: string[];
+export function designTokens(dna: Dna): Record<string, unknown>;
+export function designMd(dna: Dna, options: { name: string }): string;
+export function sectionOf(md: string, heading: string): string | null;
+
+export function readDnas(paths: string[]): Dna[];
+export function writeDna(options: { root: string; dna: Dna; name: string; nodeModules?: string }): {
+  fonts: string[];
+  toInstall: string[];
+  missingFaces: boolean;
+};
+export function directionsDoc(): string;
+export function specimenHtml(
+  dnas: Dna[],
+  options?: { title?: string; nodeModules?: string },
+): string;
