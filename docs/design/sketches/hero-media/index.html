@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero media sketches: programmatic imagery</title>
+<style>
+@property --gap{syntax:'<length>';inherits:true;initial-value:18px}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.4 system-ui,sans-serif;background:#e9e9ec;color:#111;padding:20px}
+h1{font-size:20px;margin-bottom:4px}p.note{font-size:13px;color:#444;margin-bottom:16px;max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));gap:18px}
+figure{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:6px;isolation:isolate;color:#fff}
+figcaption.tag{position:absolute;left:10px;top:8px;z-index:9;font:600 11px/1 ui-monospace,monospace;background:#000a;color:#fff;padding:4px 6px;border-radius:3px}
+.copy{position:absolute;z-index:5;left:7%;bottom:9%;max-width:46%}
+.copy h2{font-size:clamp(26px,3.6vw,44px);line-height:1.02;letter-spacing:-.02em;margin-bottom:10px}
+.copy p{font-size:14px;opacity:.85;margin-bottom:14px}
+.btn{display:inline-block;font-weight:600;font-size:13px;padding:9px 16px;border-radius:6px;border:1px solid #fff9;color:inherit;background:#fff2;backdrop-filter:blur(8px)}
+.btn.solid{background:#fff;color:#111;border-color:#fff}
+svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* A exploded view */
+.a{background:radial-gradient(80% 70% at 70% 40%,#1c2a44,#070b14)}
+.scene{position:absolute;right:6%;top:6%;width:52%;height:88%;perspective:1100px;perspective-origin:50% 30%}
+.stack{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(62deg) rotateZ(-38deg) translateY(8%);animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{0%,100%{--gap:14px}50%{--gap:62px}}
+.plate{position:absolute;left:18%;top:18%;width:64%;height:64%;border-radius:10px;border:1px solid #fff4;transform:translateZ(calc(var(--i)*var(--gap)))}
+.p0{--i:0;background:linear-gradient(135deg,#0d1730,#142349);box-shadow:0 30px 60px #000a}
+.p1{--i:1;background:repeating-linear-gradient(0deg,#4da3ff22 0 1px,transparent 1px 14px),repeating-linear-gradient(90deg,#4da3ff22 0 1px,transparent 1px 14px),#0b1530cc}
+.p2{--i:2;background:#2a5cff33;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.p2 i{background:#7fb1ff55;border-radius:5px}
+.p3{--i:3;background:linear-gradient(90deg,transparent 0 8%,#7fe3ff 8% 9%,transparent 9% 30%,#7fe3ff 30% 31%,transparent 31%),#0f1d3dcc}
+.p4{--i:4;background:#ffffff1a;backdrop-filter:blur(3px);box-shadow:inset 0 0 40px #7fb1ff44}
+
+/* B wireframe terrain */
+.b{background:linear-gradient(#000,#12040a 60%,#3a0610)}
+.b .sun{position:absolute;left:50%;top:26%;width:34%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#ff4b4b,#a3081a 60%,transparent 72%);filter:blur(2px);opacity:.9}
+.b .floor{position:absolute;left:-50%;right:-50%;bottom:-2%;height:60%;transform:perspective(380px) rotateX(62deg);transform-origin:50% 100%;
+ background:repeating-linear-gradient(90deg,#ff5a5acc 0 1.5px,transparent 1.5px 56px),repeating-linear-gradient(0deg,#ff5a5acc 0 1.5px,transparent 1.5px 56px);
+ -webkit-mask:linear-gradient(transparent,#000 55%);mask:linear-gradient(transparent,#000 55%);animation:scroll 2.2s linear infinite}
+@keyframes scroll{to{background-position:0 56px,0 56px}}
+.b .copy{left:7%;top:14%;bottom:auto}
+
+/* C orbit */
+.c{background:radial-gradient(60% 60% at 70% 50%,#0f2a1a,#02070a)}
+.c svg .ring{transform-origin:50% 50%;animation:spin 40s linear infinite}
+.c svg .ring.r2{animation-duration:26s;animation-direction:reverse}.c svg .ring.r3{animation-duration:60s}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* D mesh + glass */
+.d{background:#f6efe6;color:#1d1a16}
+.d .blob{position:absolute;border-radius:50%;filter:blur(50px)}
+.d .b1{width:55%;aspect-ratio:1;right:-8%;top:-20%;background:#ff9a6c}
+.d .b2{width:50%;aspect-ratio:1;right:18%;bottom:-30%;background:#3d7fc9}
+.d .b3{width:35%;aspect-ratio:1;left:30%;top:10%;background:#f4c98a}
+.d .glass{position:absolute;right:9%;top:16%;width:40%;padding:16px;border-radius:18px;background:#ffffff66;backdrop-filter:blur(18px) saturate(1.4);border:1px solid #fff9;box-shadow:0 20px 50px #0002;color:#1d1a16}
+.d .glass b{display:block;font-size:12px;margin-bottom:8px}
+.d .bar{height:8px;border-radius:4px;background:#1d1a1626;margin:7px 0}.d .bar i{display:block;height:100%;border-radius:4px;background:#1d1a16}
+
+/* E annotated scene */
+.e{background:#1a1713}
+.e .pin{position:absolute;z-index:4;width:14px;height:14px;border-radius:50%;background:#2f6bff;box-shadow:0 0 0 6px #2f6bff44;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #2f6bff11}}
+.e .card{position:absolute;z-index:4;right:6%;top:12%;display:flex;gap:10px}
+.e .card div{width:92px;height:80px;border:1px solid #fffa;border-radius:10px;background:#0006;backdrop-filter:blur(6px);display:grid;place-items:center;font:11px ui-monospace,monospace}
+.e .card div:last-child{width:150px}
+
+/* F device */
+.f{background:linear-gradient(#f3f3f5,#e4e6ee);color:#111}
+.f .laptop{position:absolute;right:7%;top:15%;width:52%}
+.f .lid{aspect-ratio:16/10;background:#111;border:6px solid #25262b;border-radius:12px 12px 4px 4px;overflow:hidden;background:conic-gradient(from 210deg at 70% 60%,#3b82f6,#a855f7,#f97316,#22c55e,#3b82f6)}
+.f .lid::after{content:'';position:absolute;inset:0;backdrop-filter:blur(30px) saturate(1.6)}
+.f .base{height:10px;background:linear-gradient(#cfd1d8,#9a9ca5);border-radius:0 0 18px 18px;margin:0 -6%}
+.f .chip{position:absolute;z-index:4;padding:8px 12px;border-radius:999px;background:#fffc;box-shadow:0 8px 24px #0002;font-size:12px;font-weight:600;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<h1>Hero media: programmatic imagery</h1>
+<p class="note">Six hero archetypes drawn only with CSS, SVG and a little 3D transform. No photos, no third-party assets, no requests. Each reads from tokens in the real implementation (hue, neutrals, shape). Placeholder copy.</p>
+<div class="grid">
+
+<figure class="a"><figcaption class="tag">A · Exploded view (CSS 3D)</figcaption>
+ <div class="scene"><div class="stack"><div class="plate p0"></div><div class="plate p1"></div><div class="plate p2"><i></i><i></i><i></i><i></i></div><div class="plate p3"></div><div class="plate p4"></div></div></div>
+ <div class="copy"><h2>Every layer, in one view</h2><p>Hover-free, scroll-ready exploded product diagram.</p><a class="btn solid">Book a demo</a></div></figure>
+
+<figure class="b"><figcaption class="tag">B · Wireframe horizon (CSS)</figcaption>
+ <div class="sun"></div><div class="floor"></div>
+ <div class="copy"><h2>Built for what comes next</h2><a class="btn">Learn more</a></div></figure>
+
+<figure class="c"><figcaption class="tag">C · Orbits and data points (SVG)</figcaption>
+ <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+  <defs><radialGradient id="g" cx="50%" cy="50%"><stop offset="0" stop-color="#7bffb0"/><stop offset="1" stop-color="#0a2a18" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="440" cy="200" r="150" fill="url(#g)" opacity=".35"/>
+  <g class="ring"><ellipse cx="440" cy="200" rx="170" ry="60" fill="none" stroke="#7bffb0" stroke-opacity=".55"/><circle cx="610" cy="200" r="5" fill="#7bffb0"/></g>
+  <g class="ring r2"><ellipse cx="440" cy="200" rx="120" ry="150" fill="none" stroke="#7bffb0" stroke-opacity=".4" stroke-dasharray="3 6"/><circle cx="440" cy="50" r="4" fill="#fff"/></g>
+  <g class="ring r3"><circle cx="440" cy="200" r="190" fill="none" stroke="#7bffb0" stroke-opacity=".25"/><circle cx="440" cy="10" r="3" fill="#7bffb0"/></g>
+  <circle cx="440" cy="200" r="26" fill="#7bffb0"/>
+ </svg>
+ <div class="copy"><h2>One platform, every system</h2><a class="btn solid">Get started</a></div></figure>
+
+<figure class="d"><figcaption class="tag">D · Soft mesh + glass card (CSS)</figcaption>
+ <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+ <div class="glass"><b>Research summary</b><div class="bar"><i style="width:82%"></i></div><div class="bar"><i style="width:56%"></i></div><div class="bar"><i style="width:68%"></i></div></div>
+ <div class="copy" style="color:#1d1a16"><h2>Careful models for real work</h2><p>Warm, calm, human.</p><a class="btn solid" style="background:#1d1a16;color:#fff">Try it</a></div></figure>
+
+<figure class="e"><figcaption class="tag">E · Annotated terrain (SVG filter)</figcaption>
+ <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+  <defs><filter id="t" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="5" seed="7" result="n"/>
+   <feDiffuseLighting in="n" lighting-color="#e8c79a" surfaceScale="9" diffuseConstant="1.1"><feDistantLight azimuth="235" elevation="38"/></feDiffuseLighting></filter>
+   <linearGradient id="v" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0000"/><stop offset="1" stop-color="#000c"/></linearGradient></defs>
+  <rect width="640" height="400" filter="url(#t)"/><rect width="640" height="400" fill="url(#v)"/>
+  <g stroke="#fff" stroke-dasharray="4 5" fill="none" opacity=".8"><path d="M210 250 L360 180 L470 215"/><path d="M360 180 L470 120"/></g>
+ </svg>
+ <span class="pin" style="left:32%;top:60%"></span><span class="pin" style="left:56%;top:44%"></span><span class="pin" style="left:72%;top:52%"></span>
+ <div class="card"><div>● sensor 04</div><div>▁▃▇▅▂▆ live</div></div>
+ <div class="copy"><h2>Operational intelligence</h2><a class="btn">Book a demo →</a></div></figure>
+
+<figure class="f"><figcaption class="tag">F · Device + floating chips (CSS)</figcaption>
+ <div class="laptop"><div class="lid"></div><div class="base"></div></div>
+ <span class="chip" style="left:46%;top:14%">+24% this week</span><span class="chip" style="left:60%;top:70%;animation-delay:-2s">Synced</span>
+ <div class="copy" style="color:#111"><h2>Meet the new workspace</h2><p>Product shot drawn in code.</p><a class="btn solid" style="background:#0a66ff;color:#fff;border-color:#0a66ff">Learn more</a></div></figure>
+</div></body></html>
