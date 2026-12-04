@@ -1,0 +1,81 @@
+---
+name: frontend-craft
+description: The craft floor for any UI code written in this project (pages, layouts, components, islands): tokens only, every state designed, one clear hierarchy, and none of the looks that make generated sites interchangeable. Use whenever you write or restyle markup, CSS classes or React components.
+---
+
+# Frontend craft
+
+Before writing UI, read `DESIGN.md` (tokens, the direction's do's and
+don'ts, the voice) and the approved spec for the page in `docs/design/`.
+They are the contract. If the page has no approved spec and you are changing
+what it looks like, stop: that needs a design round first (`/design`).
+
+## Tokens only
+
+The design DNA reaches only what goes through tokens. A literal escapes it,
+and breaks dark mode.
+
+- Colour: `bg-primary`, `text-foreground`, `text-muted-foreground`,
+  `border-border`, `bg-card`, `bg-muted`, `bg-highlight`, `bg-brand-2`,
+  `bg-brand-3`, and the status tokens `success`, `warning`, `destructive`
+  (each with its `-foreground`). Never `bg-[#…]`, `text-[oklch(…)]`, inline
+  `style` colours, or Tailwind's stock palette (`bg-blue-500`, `text-gray-600`).
+- Type: `font-display`, `font-sans`, `font-mono`; sizes from the scale
+  (`text-sm` … `text-7xl`). No `text-[13px]`.
+- Shape and depth: `rounded-*` and `shadow-*` from the theme. No pixel radii.
+- Space: the spacing scale (`p-4`, `gap-6`); it follows `--spacing`.
+- Motion: plain `transition` uses the DNA's duration and easing.
+  `motion-safe:` for anything that moves; `prefers-reduced-motion` always wins.
+
+`npm run design:slop` finds what escaped. Errors are blocking; fix warnings
+in the files you touch.
+
+## Every state, every width, both themes
+
+For each component you build or change, design and check: default, hover,
+`focus-visible`, active, disabled, loading, empty, error, success. At 390 px
+and at 1440 px. In light and in dark. Targets at least 24 px, and 44 px for
+the main controls on a phone.
+
+## Hierarchy
+
+- One primary action per view. Secondary actions look secondary.
+- Text 16 px or more, 45–75 characters per line, steps of the type scale only.
+- Headings in order (one `h1`). Space groups things before borders do.
+
+## Spend boldness in one place
+
+The direction's character lives in a few decisions (the display face at
+size, the one colour, the product's own idea). Everything else stays quiet.
+Ask: **would I have produced this for any similar prompt?** If yes, it is
+generic: find what only this product has (its data, its place, its promise)
+and make that the visual idea.
+
+## What generated sites share (avoid unless the spec asks for it)
+
+- Purple-to-pink or purple-to-blue gradients; glassmorphism by default.
+- Inter, Roboto, Arial, Poppins, Space Grotesk as the main face.
+- Three identical rounded cards with an icon each, centred under a centred hero.
+- An all-caps tracked label above every heading.
+- Emoji as icons (use `lucide-react`, `aria-hidden` when decorative).
+- Invented numbers, testimonials, customer logos; "Unlock the power of…",
+  "seamless", "al siguiente nivel". Say what the product does, for whom.
+- Cream background + serif + terracotta; near-black + acid green. They are
+  the new defaults, not a way out of them.
+
+## Astro islands
+
+Static by default. Interactive parts are islands with `client:visible` or
+`client:idle`; compound components (Dialog, Tabs) live in one island file.
+Clean up listeners with `createDisposer()` (see `CLAUDE.md`).
+
+## Before you hand off
+
+```bash
+npm run design:slop            # 0 errors
+npm run build && npm run preview &
+npm run design:review -- --pages /the-page/   # deterministic lint + screenshots
+```
+
+Look at the screenshots yourself. Then the `design-review` skill (and the
+`momo` critic) for a second pair of eyes.
