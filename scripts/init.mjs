@@ -19,7 +19,7 @@ import { readdirSync } from 'node:fs';
 import { accentHex, parseAccent, rebrandCss } from './accent.mjs';
 import { fallbackFaces } from './font-fallbacks.mjs';
 import { LOOKS, fontPackages, landing, lookCss } from './looks.mjs';
-import { PAIRINGS, dealDna, dnaFontPackages, readDnas, writeDna } from './design-dna.mjs';
+import { PAIRINGS, cloneOf, dealDna, dnaFontPackages, readDnas, writeDna } from './design-dna.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -84,6 +84,8 @@ if (direction !== null) {
     process.exit(1);
   }
   if (accentHue === null) accentHue = dna.hue;
+  const clone = cloneOf(dna);
+  if (clone) console.warn(`⚠ design DNA: --accent + ${dna.axes.pairing} + ${dna.axes.shape} reads as a copy of ${clone}`);
 }
 const brandHex = accentHue === null ? '#10b981' : accentHex(accentHue);
 // Starting landing built from the marketing blocks (scripts/looks.mjs). Without

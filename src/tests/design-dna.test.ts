@@ -12,6 +12,7 @@ import {
   DIRECTIONS,
   PAIRINGS,
   applyDnaBlock,
+  cloneOf,
   dealDna,
   dealOptions,
   designMd,
@@ -238,6 +239,39 @@ describe('design DNA CSS', () => {
     expect(dnaBlock(resolveDna({ direction: 'product', set: { depth: 'soft' } }))).not.toMatch(
       /--shadow-md/,
     );
+  });
+});
+
+describe('clones of major design systems', () => {
+  it('no direction, under any seed, reads as a copy of a design system', () => {
+    const clones = [];
+    for (const direction of Object.keys(DIRECTIONS)) {
+      for (let i = 0; i < 60; i++) {
+        const dna = resolveDna({ direction, seed: `seed-${i}` });
+        if (cloneOf(dna)) clones.push(`${direction}/seed-${i}: ${cloneOf(dna)}`);
+      }
+    }
+    expect(clones).toEqual([]);
+  });
+
+  it("moves a seeded hue off Carbon's fingerprint, but keeps an accent the caller chose", () => {
+    const swiss = resolveDna({ direction: 'swiss', set: { pairing: 'plex' } });
+    expect(swiss.hue).not.toBe(264);
+    expect(cloneOf(swiss)).toBeNull();
+    const forced = resolveDna({ direction: 'swiss', set: { pairing: 'plex' }, accentHue: 262 });
+    expect(forced.hue).toBe(262);
+    expect(cloneOf(forced)).toBe('IBM Carbon');
+  });
+
+  it("the soft shape is not shadcn's 0.625rem default", () => {
+    expect(AXES.shape.soft!.radius).not.toBe(0.625);
+  });
+
+  it('the directions page lists the fingerprints, checked or not', () => {
+    const doc = directionsDoc();
+    expect(doc).toMatch(/## Clone fingerprints/);
+    expect(doc).toMatch(/\| IBM Carbon \| .* \| yes \|/);
+    expect(doc).toMatch(/\| shadcn\/ui \| .* \| no \|/);
   });
 });
 

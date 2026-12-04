@@ -46,3 +46,11 @@ export interface Direction {
 }
 export const PAIRINGS: Record<string, Pairing>;
 export const DIRECTIONS: Record<string, Direction>;
+export const CLONES: {
+  system: string;
+  fingerprint: string;
+  pairing: string[];
+  hue: [number, number];
+  shape: string[];
+}[];
+export const CLONE_NOTES: [system: string, fingerprint: string][];

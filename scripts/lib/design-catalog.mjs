@@ -639,4 +639,117 @@ export const DIRECTIONS = {
       'Bounce or shape morphing on every element: keep it for the one interaction that matters',
     ],
   },
+  workspace: {
+    name: 'Calm layered workspace',
+    research: 'Fluent 2 (Microsoft): principles and geometry, not its font or azure',
+    summary:
+      'Quiet surfaces in layers: two-tier corners, key and ambient shadows, nothing competing with the work.',
+    suits:
+      'productivity and collaboration tools, documents, inboxes, admin areas used all day, desktop apps packaged with Tauri',
+    avoidFor: 'launches, campaigns, entertainment and anything that must shout',
+    look: 'product',
+    hues: [180, 155, 20, 275],
+    axes: {
+      pairing: ['source-superfamily', 'instrument-quiet', 'funnel'],
+      scale: ['tight', 'balanced'],
+      shape: ['crisp', 'soft'],
+      depth: ['layered', 'glass'],
+      density: ['regular'],
+      motion: ['calm'],
+      neutral: ['cool', 'tinted'],
+      texture: ['none'],
+      harmony: ['analogous', 'monochrome'],
+    },
+    do: [
+      'Two radii by role: controls small (`rounded-sm`), overlays and panels larger (`rounded-lg`); none on edges that touch',
+      'Elevation by role: cards low, menus higher, dialogs highest; shadows are a sharp key plus a soft ambient layer',
+      'Frosted `.glass` only on transient surfaces (menus, popovers), if at all',
+      'Decelerate in (150–250 ms), accelerate out; nothing moves while people read',
+    ],
+    dont: [
+      'An azure primary around #0078d4 with a Segoe-like humanist sans: that is Windows, not this product',
+      'Mica-like tinted backdrops on content areas',
+      'More than three elevation levels on one screen',
+    ],
+  },
+  friendly: {
+    name: 'Friendly rounded',
+    research:
+      'Adobe Spectrum 2 and Salesforce SLDS 2 (Cosmos): rounder, warmer UI, not their fonts or blues',
+    summary:
+      'UI-first warmth: generous radii that grow with the control, pill buttons, high-contrast greys, a calm bounce.',
+    suits:
+      'consumer software, education, creative tools, onboarding-heavy products, customer portals',
+    avoidFor: 'dense expert tools, luxury, editorial and anything that must read as austere',
+    look: 'product',
+    hues: [160, 20, 195, 60],
+    axes: {
+      pairing: ['public-atkinson', 'funnel', 'young-rethink'],
+      scale: ['balanced'],
+      shape: ['round'],
+      depth: ['soft'],
+      density: ['regular', 'airy'],
+      motion: ['lively', 'calm'],
+      neutral: ['tinted'],
+      texture: ['none'],
+      harmony: ['analogous', 'complementary'],
+    },
+    do: [
+      'Radius grows with the control: small chips and inputs less, buttons fully round (pills), sheets the most',
+      'Controls about 25% larger on phones; labels in sentence case',
+      'Greys with real contrast: borders and secondary text never fade into the page',
+      'A focus ring of 2 px with a 2 px gap, visible on every surface',
+    ],
+    dont: [
+      'A blue around 225–235° on white pills (Spectrum and Cosmos)',
+      'Illustration doing the work the UI should do (that is the `playful` direction)',
+      'Rounding everything to the same radius: hierarchy comes from the difference',
+    ],
+  },
 };
+
+/**
+ * Looks that read as a copy of a major design system. A product looks like a
+ * clone when it combines a system's font, signature hue and signature shape;
+ * any one alone is fine (design systems research, 2026-12). Only fingerprints
+ * this catalogue could produce are machine-checked; the others are listed for
+ * people and the critic in docs/design/directions.md.
+ */
+export const CLONES = [
+  {
+    system: 'IBM Carbon',
+    fingerprint: 'IBM Plex + Carbon blue #0f62fe (hue ≈ 262°) + square corners',
+    pairing: ['plex'],
+    hue: [252, 272],
+    shape: ['sharp', 'crisp'],
+  },
+];
+
+/** Fingerprints of systems whose fonts the catalogue does not ship: guidance, not checks. */
+export const CLONE_NOTES = [
+  ['Microsoft Fluent 2', 'Segoe UI + azure #0078d4 + 4/8 px radii + Mica/Acrylic backdrops'],
+  [
+    'Google Material 3',
+    'Roboto / Google Sans + baseline purple #6750A4 + pills and tonal containers everywhere',
+  ],
+  [
+    'Apple (iOS/macOS 26)',
+    'SF Pro + Liquid Glass on content + system blue; SF fonts may not be served on the web',
+  ],
+  [
+    'Shopify Polaris',
+    'Inter + #303030 bevelled buttons + #f1f1f1 canvas (its licence requires stand-alone apps to look different)',
+  ],
+  ['Atlassian', 'Atlassian Sans at weight 653 + #1868DB'],
+  ['Salesforce SLDS 2', 'system font at 13 px + #066afe + circular buttons'],
+  ['Adobe Spectrum 2', 'Adobe Clean + pill buttons + #3b63fb'],
+  [
+    'GOV.UK',
+    'GDS Transport + #ffdd00 focus + black/blue header + 19 px body (the font is only for service.gov.uk)',
+  ],
+  ['Ant Design', '#1677ff (fails 4.5:1 on white) + 6 px radius + 14 px system font'],
+  [
+    'shadcn/ui',
+    '0.625rem radius + zinc/neutral greys + Inter or Geist + Lucide: the default look of generated apps',
+  ],
+];

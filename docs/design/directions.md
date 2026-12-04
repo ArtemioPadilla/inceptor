@@ -14,7 +14,7 @@ design round (`.claude/skills/design-direction/`).
 | ---- | ------ |
 | pairing | `fraunces-hanken`, `bricolage-hanken`, `newsreader-instrument`, `source-superfamily`, `plex`, `bodoni-albert`, `archivo-grid`, `instrument-quiet`, `public-atkinson`, `funnel`, `terminal`, `fredoka-nunito`, `young-rethink` |
 | scale | `tight` (headings close to the text: dashboards, tools, dense product UI); `balanced` (the default hierarchy: most product and marketing pages); `editorial` (large headings over a calm text column: reading, stories); `poster` (display type as the main graphic: launches, portfolios, events) |
-| shape | `sharp` (square corners: print, Swiss, brutalist, civic); `crisp` (barely rounded: precise, technical, editorial); `soft` (the familiar product radius); `round` (generous curves: friendly, consumer, playful) |
+| shape | `sharp` (square corners: print, Swiss, brutalist, civic); `crisp` (barely rounded: precise, technical, editorial); `soft` (the familiar product radius (8 px), off the 10 px every shadcn app ships); `round` (generous curves: friendly, consumer, playful) |
 | depth | `flat` (no shadows: surfaces separate by borders, fills and space); `soft` (neutral diffuse shadows (Tailwind defaults)); `layered` (stacked shadows tinted with the brand hue: depth without grey smudges); `hard` (solid offset shadows in the ink colour: graphic, neo-brutalist); `glass` (translucent chrome (header, menus, dialogs) frosted over solid content; opacity computed so text clears 4.5:1 over black or white, solid wherever transparency is reduced, unsupported or switched off) |
 | density | `compact` (more on screen: data, tools, power users); `regular` (the default rhythm); `airy` (room to breathe: editorial, luxury, calm marketing) |
 | motion | `still` (state changes only, almost instant; no entrance animation); `calm` (short ease-out fades and moves); `lively` (springy overshoot on hover and enter); `spring` (a damped physical spring (Material 3 Expressive's fast spatial spring: stiffness 800, damping ratio 0.6), drawn with CSS linear()) |
@@ -298,6 +298,62 @@ Bold, rounded and springy: tonal surfaces, emphasized type and shape carry the h
   - Material wholesale (Roboto or Google Sans, baseline purple, pills everywhere): it reads as a Google app
   - Containers inside containers: Expressive itself was criticised for over-containerising
   - Bounce or shape morphing on every element: keep it for the one interaction that matters
+
+### `workspace` — Calm layered workspace
+
+Quiet surfaces in layers: two-tier corners, key and ambient shadows, nothing competing with the work.
+
+- **Suits:** productivity and collaboration tools, documents, inboxes, admin areas used all day, desktop apps packaged with Tauri.
+- **Not for:** launches, campaigns, entertainment and anything that must shout.
+- **Starting look:** `product` · **Hues:** 180°, 155°, 20°, 275°
+- **Axes:** pairing `source-superfamily`/`instrument-quiet`/`funnel` · scale `tight`/`balanced` · shape `crisp`/`soft` · depth `layered`/`glass` · density `regular` · motion `calm` · neutral `cool`/`tinted` · texture `none` · harmony `analogous`/`monochrome`
+- **Do:**
+  - Two radii by role: controls small (`rounded-sm`), overlays and panels larger (`rounded-lg`); none on edges that touch
+  - Elevation by role: cards low, menus higher, dialogs highest; shadows are a sharp key plus a soft ambient layer
+  - Frosted `.glass` only on transient surfaces (menus, popovers), if at all
+  - Decelerate in (150–250 ms), accelerate out; nothing moves while people read
+- **Don't:**
+  - An azure primary around #0078d4 with a Segoe-like humanist sans: that is Windows, not this product
+  - Mica-like tinted backdrops on content areas
+  - More than three elevation levels on one screen
+
+### `friendly` — Friendly rounded
+
+UI-first warmth: generous radii that grow with the control, pill buttons, high-contrast greys, a calm bounce.
+
+- **Suits:** consumer software, education, creative tools, onboarding-heavy products, customer portals.
+- **Not for:** dense expert tools, luxury, editorial and anything that must read as austere.
+- **Starting look:** `product` · **Hues:** 160°, 20°, 195°, 60°
+- **Axes:** pairing `public-atkinson`/`funnel`/`young-rethink` · scale `balanced` · shape `round` · depth `soft` · density `regular`/`airy` · motion `lively`/`calm` · neutral `tinted` · texture `none` · harmony `analogous`/`complementary`
+- **Do:**
+  - Radius grows with the control: small chips and inputs less, buttons fully round (pills), sheets the most
+  - Controls about 25% larger on phones; labels in sentence case
+  - Greys with real contrast: borders and secondary text never fade into the page
+  - A focus ring of 2 px with a 2 px gap, visible on every surface
+- **Don't:**
+  - A blue around 225–235° on white pills (Spectrum and Cosmos)
+  - Illustration doing the work the UI should do (that is the `playful` direction)
+  - Rounding everything to the same radius: hierarchy comes from the difference
+
+## Clone fingerprints
+
+A product reads as a copy of a design system when it combines that system's font, signature hue
+and signature shape; any one alone is fine. The engine moves a seeded hue off the fingerprints it
+can produce; the rest are for people and the `momo` critic to catch.
+
+| System | Fingerprint | Checked |
+| ------ | ----------- | ------- |
+| IBM Carbon | IBM Plex + Carbon blue #0f62fe (hue ≈ 262°) + square corners | yes |
+| Microsoft Fluent 2 | Segoe UI + azure #0078d4 + 4/8 px radii + Mica/Acrylic backdrops | no |
+| Google Material 3 | Roboto / Google Sans + baseline purple #6750A4 + pills and tonal containers everywhere | no |
+| Apple (iOS/macOS 26) | SF Pro + Liquid Glass on content + system blue; SF fonts may not be served on the web | no |
+| Shopify Polaris | Inter + #303030 bevelled buttons + #f1f1f1 canvas (its licence requires stand-alone apps to look different) | no |
+| Atlassian | Atlassian Sans at weight 653 + #1868DB | no |
+| Salesforce SLDS 2 | system font at 13 px + #066afe + circular buttons | no |
+| Adobe Spectrum 2 | Adobe Clean + pill buttons + #3b63fb | no |
+| GOV.UK | GDS Transport + #ffdd00 focus + black/blue header + 19 px body (the font is only for service.gov.uk) | no |
+| Ant Design | #1677ff (fails 4.5:1 on white) + 6 px radius + 14 px system font | no |
+| shadcn/ui | 0.625rem radius + zinc/neutral greys + Inter or Geist + Lucide: the default look of generated apps | no |
 
 ## Type pairings
 

@@ -37,10 +37,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DIRECTIONS, PAIRINGS } from './lib/design-catalog.mjs';
+import { CLONES, CLONE_NOTES, DIRECTIONS, PAIRINGS } from './lib/design-catalog.mjs';
 import { fallbackFaces } from './font-fallbacks.mjs';
 
-export { DIRECTIONS, PAIRINGS };
+export { CLONES, DIRECTIONS, PAIRINGS };
 
 // ---------------------------------------------------------------------------
 // Axes: every value a DNA can take, and what it does.
@@ -115,9 +115,10 @@ export const AXES = {
       scale: [0.0625, 0.125, 0.1875, 0.25, 0.375, 0.5, 0.625, 0.75],
     },
     soft: {
-      summary: 'the familiar product radius',
-      radius: 0.625,
-      scale: [0.125, 0.375, 0.5, 0.625, 0.875, 1, 1.5, 2],
+      // 0.5rem, not shadcn's 0.625rem: that value is the default look of generated apps.
+      summary: 'the familiar product radius (8 px), off the 10 px every shadcn app ships',
+      radius: 0.5,
+      scale: [0.125, 0.25, 0.375, 0.5, 0.75, 1, 1.25, 1.75],
     },
     round: {
       summary: 'generous curves: friendly, consumer, playful',
@@ -240,8 +241,15 @@ export function resolveDna({ direction, seed = null, set = {}, accentHue = null 
       `design-dna: depth=glass does not combine with ${axes.texture === 'grain' ? 'texture=grain' : 'density=compact'}`,
     );
   }
-  const hue =
+  let hue =
     accentHue !== null ? accentHue : seed === null ? dir.hues[0] : pick(dir.hues, seed, 'hue');
+  // A direction's own hue never lands on a design system's fingerprint: try
+  // its other hues in order. An accent the caller chose is kept as given.
+  if (accentHue === null && cloneOf({ axes, hue })) {
+    const start = dir.hues.indexOf(hue);
+    const rotated = [...dir.hues.slice(start + 1), ...dir.hues.slice(0, start)];
+    hue = rotated.find((h) => !cloneOf({ axes, hue: h })) ?? hue;
+  }
   return {
     version: 1,
     direction,
@@ -251,6 +259,18 @@ export function resolveDna({ direction, seed = null, set = {}, accentHue = null 
     look: dir.look,
     axes,
   };
+}
+
+/** The design system a DNA would read as a copy of (CLONES), or null. */
+export function cloneOf(dna) {
+  const clone = CLONES.find(
+    (c) =>
+      c.pairing.includes(dna.axes.pairing) &&
+      c.shape.includes(dna.axes.shape) &&
+      dna.hue >= c.hue[0] &&
+      dna.hue <= c.hue[1],
+  );
+  return clone ? clone.system : null;
 }
 
 /** Angle between two DNAs' brand hues, 0–180°. */
@@ -1183,6 +1203,19 @@ export function directionsDoc() {
     );
   }
   lines.push(
+    '## Clone fingerprints',
+    '',
+    "A product reads as a copy of a design system when it combines that system's font, signature hue",
+    'and signature shape; any one alone is fine. The engine moves a seeded hue off the fingerprints it',
+    'can produce; the rest are for people and the `momo` critic to catch.',
+    '',
+    '| System | Fingerprint | Checked |',
+    '| ------ | ----------- | ------- |',
+    ...CLONES.map((c) => `| ${c.system} | ${c.fingerprint} | yes |`),
+    ...CLONE_NOTES.map(([system, fingerprint]) => `| ${system} | ${fingerprint} | no |`),
+    '',
+  );
+  lines.push(
     '## Type pairings',
     '',
     'Every family is OFL-1.1, self-hosted from Fontsource (no request to Google Fonts).',
@@ -1394,6 +1427,9 @@ async function main() {
     accentHue,
     avoid,
   });
+  const clone = cloneOf(dna);
+  if (clone)
+    console.warn(`⚠ this DNA reads as a copy of ${clone}: change the accent, pairing or shape`);
   const failing = dnaContrastReport(dna).filter((r) => !r.ok);
   if (failing.length) throw new Error(`contrast below 4.5:1: ${JSON.stringify(failing)}`);
   if (opts.specimen) {

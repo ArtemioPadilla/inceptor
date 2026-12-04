@@ -4,6 +4,15 @@ import type { AxisName, Direction, Pairing } from './lib/design-catalog.mjs';
 export type { AxisName, Direction, Pairing };
 export const DIRECTIONS: Record<string, Direction>;
 export const PAIRINGS: Record<string, Pairing>;
+export const CLONES: {
+  system: string;
+  fingerprint: string;
+  pairing: string[];
+  hue: [number, number];
+  shape: string[];
+}[];
+/** The design system a DNA would read as a copy of, or null. */
+export function cloneOf(dna: Pick<Dna, 'axes' | 'hue'>): string | null;
 
 export interface AxisValue {
   summary: string;
@@ -57,7 +66,12 @@ export interface ContrastRow {
 }
 export function dnaContrastReport(dna: Dna): ContrastRow[];
 /** Contrast of `fg` on `surface` painted at `alpha` over a black or white backdrop. */
-export function contrastOver(fg: string, surface: string, alpha: number, backdrop: 'black' | 'white'): number;
+export function contrastOver(
+  fg: string,
+  surface: string,
+  alpha: number,
+  backdrop: 'black' | 'white',
+): number;
 /** Opacity (0–1) of the `.glass` surface: computed for glass DNAs, 1 otherwise. */
 export function glassOpacity(dna: Dna): number;
 /** A damped spring as a CSS `linear()` easing and its settle duration in ms. */
