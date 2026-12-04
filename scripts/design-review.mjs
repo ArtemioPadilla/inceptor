@@ -14,6 +14,8 @@
  *   --viewports <list>   WxH list (default 390x844,768x1024,1440x900)
  *   --themes <list>      light,dark (default both)
  *   --out <dir>          output folder (default design-review/, gitignored)
+ *   --touch-target <px>  phone-width touch target warning threshold (default 44;
+ *                        48 for projects that ship on Android)
  *   --strict             exit 1 when any `error` finding remains
  *
  * Needs Playwright's Chromium (`npx playwright install chromium` once, or
@@ -40,6 +42,10 @@ export function parseArgs(argv) {
     if (!m) throw new Error(`design-review: bad viewport "${v}" (expected WxH, e.g. 390x844)`);
     return { width: Number(m[1]), height: Number(m[2]) };
   });
+  const touchTarget = Number(flag('touch-target', '44'));
+  if (!Number.isFinite(touchTarget) || touchTarget < 24 || touchTarget > 96) {
+    throw new Error('design-review: --touch-target must be a number of px between 24 and 96');
+  }
   const themes = list(flag('themes', 'light,dark'));
   for (const theme of themes) {
     if (!['light', 'dark'].includes(theme)) throw new Error(`design-review: bad theme "${theme}"`);
@@ -50,6 +56,7 @@ export function parseArgs(argv) {
     viewports,
     themes,
     out: flag('out', 'design-review'),
+    touchTarget,
     strict: argv.includes('--strict'),
   };
 }
@@ -108,7 +115,9 @@ async function main() {
           const shot = `${slugForPath(path)}-${viewport.width}-${theme}.png`;
           await page.screenshot({ path: join(out, shot), fullPage: true });
           const sample = await page.evaluate(collectDesignSample);
-          const { metrics, findings } = lintDesignSample(sample);
+          const { metrics, findings } = lintDesignSample(sample, {
+            thresholds: { touchTargetPx: opts.touchTarget },
+          });
           results.push({ url: path, viewport, theme, metrics, findings, screenshot: shot });
           const e = findings.filter((f) => f.severity === 'error').length;
           console.log(

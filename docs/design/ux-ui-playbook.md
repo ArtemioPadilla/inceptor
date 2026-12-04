@@ -904,7 +904,7 @@ Android, design systems).
 
 **Rule.** 24 px minimum everywhere; 44 × 44 pt for touch on iOS; 48 × 48 dp on Android. At phone width make the main controls 48 px so one size serves both. Pointer-first desktop UI may go down to 28 pt (macOS), with `@media (pointer: fine)`.
 **Why.** WCAG 2.2 SC 2.5.8; Apple HIG (44 pt, minimum 28; macOS 28, minimum 20); Android accessibility guidance (48 dp) ([Android](https://developer.android.com/guide/topics/ui/accessibility/apps)).
-**Check.** `design:review` → `target-size`, `touch-target` (44 px by default; pass `touchTargetPx: 48` when the project ships on Android).
+**Check.** `design:review` → `target-size`, `touch-target` (44 px by default; run `npm run design:review -- --touch-target 48` when the project ships on Android).
 
 ### PLAT-3 · Edge to edge, inside the safe area
 
@@ -947,7 +947,7 @@ Android, design systems).
 
 ### PLAT-9 · Installed web apps
 
-**Rule.** `display: standalone`; a `theme-color` that matches the header in each scheme (`<meta name="theme-color" media="(prefers-color-scheme: dark)">`); maskable icons for Android. On iOS add `apple-touch-icon` and `apple-touch-startup-image`; there is no install prompt. Use `@media (display-mode: standalone)` to hide "install" UI and to show an in-app back where the browser's is gone.
+**Rule.** `display: standalone`; a `theme-color` that matches the header in each theme (generated layouts carry `data-light` and `data-dark` on the tag, set from the design DNA's background; the layout script and `src/stores/theme.ts` switch it with the theme, including a manual toggle that differs from the OS); maskable icons for Android. On iOS add `apple-touch-icon` and `apple-touch-startup-image`; there is no install prompt. Use `@media (display-mode: standalone)` to hide "install" UI and to show an in-app back where the browser's is gone.
 **Why.** Since iOS 26 every site added to the Home Screen opens as a web app; iOS supports only the `standalone` and `browser` modes, has no `beforeinstallprompt`, ignores maskable icons, and allows push and badging only once installed ([FIRT, Oct 2026](https://firt.dev/notes/pwa-ios/)).
 **Check.** manual | Lighthouse.
 

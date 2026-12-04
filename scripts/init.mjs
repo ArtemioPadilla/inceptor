@@ -19,7 +19,15 @@ import { readdirSync } from 'node:fs';
 import { accentHex, parseAccent, rebrandCss } from './accent.mjs';
 import { fallbackFaces } from './font-fallbacks.mjs';
 import { LOOKS, fontPackages, landing, lookCss } from './looks.mjs';
-import { PAIRINGS, cloneOf, dealDna, dnaFontPackages, readDnas, writeDna } from './design-dna.mjs';
+import {
+  PAIRINGS,
+  cloneOf,
+  dealDna,
+  dnaFontPackages,
+  readDnas,
+  themeColors,
+  writeDna,
+} from './design-dna.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -47,8 +55,8 @@ const lang = flag('lang', 'en');
 // Production origin (no trailing slash) → astro `site`, sitemap, robots.txt.
 const site = flag('site', null)?.replace(/\/+$/, '') ?? null;
 
-// Brand colour (#hex or oklch(L C H)): its hue re-brands the palette, the
-// favicon and theme-color. Without it the template's emerald is kept.
+// Brand colour (#hex or oklch(L C H)): its hue re-brands the palette and the
+// favicon. Without it the template's emerald is kept.
 const accent = flag('accent', null);
 let accentHue = null;
 if (accent !== null) {
@@ -88,6 +96,11 @@ if (direction !== null) {
   if (clone) console.warn(`⚠ design DNA: --accent + ${dna.axes.pairing} + ${dna.axes.shape} reads as a copy of ${clone}`);
 }
 const brandHex = accentHue === null ? '#10b981' : accentHex(accentHue);
+// Browser toolbar colour per theme: the page background (the template's neutral
+// greys, or the design DNA's tinted ones), so it joins the header.
+const { light: themeLight, dark: themeDark } = themeColors(
+  dna ?? { hue: 0, axes: { neutral: 'pure', harmony: 'complementary', depth: 'soft', texture: 'none' } },
+);
 // Starting landing built from the marketing blocks (scripts/looks.mjs). Without
 // it the minimal landing is kept; a direction brings its own starting look.
 const look = flag('look', dna?.look ?? null);
@@ -426,21 +439,25 @@ const { title = '${name}', description = '', lang = '${lang}' } = Astro.props;
 <!doctype html>
 <html lang={lang}>
   <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="${themeLight}" data-light="${themeLight}" data-dark="${themeDark}" />
     <script is:inline>
       (function () {
         try {
           const s = localStorage.getItem('theme');
           const d = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (s === 'dark' || (s === null && d)) document.documentElement.classList.add('dark');
+          const dark = s === 'dark' || (s === null && d);
+          if (dark) document.documentElement.classList.add('dark');
+          // The browser toolbar follows the resolved theme, not only the OS preference.
+          const m = document.querySelector('meta[name="theme-color"][data-dark]');
+          if (m) m.setAttribute('content', dark ? m.dataset.dark : m.dataset.light);
         } catch (_) {}
       })();
     </script>
-    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
-    <meta name="theme-color" content="${brandHex}" />
   </head>
   <body class="relative min-h-screen bg-background text-foreground antialiased">
     <a
@@ -593,7 +610,8 @@ still carries generated defaults; an agent (or human) must:
 - [${accentHue === null ? ' ' : 'x'}] \`src/styles/global.css\` — brand colour: the template ships emerald.
       Decide the action colour on purpose (a green brand can read as an
       "approved" state) and re-run with \`--accent <colour>\`, or rotate the
-      hue of the brand tokens by hand; the favicon and \`theme-color\` follow it
+      hue of the brand tokens by hand; the favicon follows it (\`theme-color\` is
+      the page background per theme, so the browser toolbar joins the header)
 - [ ] \`src/lib/site-meta.ts\` — write ${name}'s real one-line description
       (it feeds /llms.txt, JSON-LD and the default meta description)
 - [ ] \`src/pages/llms.txt.ts\` — list the real routes as they're built

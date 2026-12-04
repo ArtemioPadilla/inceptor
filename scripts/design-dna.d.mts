@@ -74,6 +74,10 @@ export function contrastOver(
 ): number;
 /** Opacity (0–1) of the `.glass` surface: computed for glass DNAs, 1 otherwise. */
 export function glassOpacity(dna: Dna): number;
+/** Page background per theme as `#rrggbb`: the browser toolbar colour. */
+export function themeColors(dna: Dna): { light: string; dark: string };
+/** The `theme-color` meta tag for a DNA (data-light / data-dark drive the switch). */
+export function themeColorMeta(dna: Dna): string;
 /** A damped spring as a CSS `linear()` easing and its settle duration in ms. */
 export function springEasing(spring: { stiffness: number; dampingRatio: number; mass?: number }): {
   duration: number;

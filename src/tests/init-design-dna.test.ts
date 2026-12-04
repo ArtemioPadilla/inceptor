@@ -9,6 +9,7 @@ import {
   PAIRINGS,
   dnaDistance,
   dnaFontPackages,
+  themeColors,
   type Dna,
 } from '../../scripts/design-dna.mjs';
 import { scanPaths } from '../../scripts/design-slop.mjs';
@@ -125,6 +126,29 @@ describe('create-inceptor-app --direction', () => {
       encoding: 'utf8',
     });
     expect(outText).toMatch(/civic/);
+  });
+
+  it('theme-color is the page background per theme, and the layout script and theme store switch it', () => {
+    const dna = JSON.parse(read('civic', 'design/dna.json')) as Dna;
+    const { light, dark } = themeColors(dna);
+    for (const name of ['civic', 'plain']) {
+      const layout = read(name, 'src/layouts/BaseLayout.astro');
+      const tag = layout.match(/<meta name="theme-color"[^>]*>/)?.[0] ?? '';
+      expect(tag, name).toMatch(
+        /content="#[0-9a-f]{6}" data-light="#[0-9a-f]{6}" data-dark="#[0-9a-f]{6}"/,
+      );
+      // The tag precedes the no-flash script, so the script can find it.
+      expect(layout.indexOf(tag)).toBeLessThan(layout.indexOf('<script is:inline>'));
+      expect(layout).toContain('m.dataset.dark : m.dataset.light');
+    }
+    expect(read('civic', 'src/layouts/BaseLayout.astro')).toContain(
+      `data-light="${light}" data-dark="${dark}"`,
+    );
+    // Neutral greys: white and the template's near-black.
+    expect(read('plain', 'src/layouts/BaseLayout.astro')).toContain(
+      'data-light="#ffffff" data-dark="#0a0a0a"',
+    );
+    expect(read('civic', 'src/stores/theme.ts')).toContain('meta[name="theme-color"][data-dark]');
   });
 
   it('the generated header is .glass chrome: solid unless the DNA is glass', () => {

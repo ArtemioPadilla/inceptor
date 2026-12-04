@@ -197,6 +197,19 @@ describe('design-review CLI', () => {
     expect(o.base).toBe('http://localhost:4321');
   });
 
+  it('the phone touch-target threshold is 44 px, and 48 px for Android on request', () => {
+    expect(parseArgs([]).touchTarget).toBe(44);
+    expect(parseArgs(['--touch-target', '48']).touchTarget).toBe(48);
+    expect(() => parseArgs(['--touch-target', 'big'])).toThrow(/touch-target/);
+    expect(() => parseArgs(['--touch-target', '12'])).toThrow(/touch-target/);
+    const t = { tag: 'button', name: 'Go', width: 80, height: 46, inline: false };
+    const phone = sample({ targets: [t], viewport: { width: 390, height: 844 } });
+    expect(rules(phone)).not.toContain('warn:touch-target');
+    expect(
+      lintDesignSample(phone, { thresholds: { touchTargetPx: 48 } }).findings.map((f) => f.rule),
+    ).toContain('touch-target');
+  });
+
   it('rejects a malformed viewport or theme', () => {
     expect(() => parseArgs(['--viewports', 'wide'])).toThrow(/viewport/);
     expect(() => parseArgs(['--themes', 'sepia'])).toThrow(/theme/);

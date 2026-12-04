@@ -4,6 +4,7 @@ export interface DesignReviewOptions {
   pages: string[];
   viewports: { width: number; height: number }[];
   themes: ('light' | 'dark')[];
+  touchTarget: number;
   out: string;
   strict: boolean;
 }

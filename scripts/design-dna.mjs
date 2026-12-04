@@ -38,6 +38,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CLONES, CLONE_NOTES, DIRECTIONS, PAIRINGS } from './lib/design-catalog.mjs';
+import { oklchStringToHex } from './accent.mjs';
 import { fallbackFaces } from './font-fallbacks.mjs';
 
 export { CLONES, DIRECTIONS, PAIRINGS };
@@ -463,6 +464,22 @@ const dnaColours = (dna) => ({
   ...primaryTokens(dna.hue),
   ...harmonyTokens(dna.axes.harmony, dna.hue),
 });
+
+/**
+ * The page background of a DNA as `#rrggbb` per theme: what the browser's
+ * toolbar (`theme-color`) should be, so it joins the header instead of
+ * clashing with it.
+ */
+export function themeColors(dna) {
+  const { background } = dnaColours(dna);
+  return { light: oklchStringToHex(background.light), dark: oklchStringToHex(background.dark) };
+}
+
+/** The `theme-color` tag: light by default, the layout's script and the theme store switch it. */
+export function themeColorMeta(dna) {
+  const { light, dark } = themeColors(dna);
+  return `<meta name="theme-color" content="${light}" data-light="${light}" data-dark="${dark}" />`;
+}
 
 /** Never more transparent than this (Microsoft's Acrylic: 0.85 light, 0.96 dark). */
 const GLASS_FLOOR = 0.7;
@@ -1142,7 +1159,10 @@ export function writeDna({ root, dna, name, nodeModules = join(root, 'node_modul
       .filter((l) => !/^import '@fontsource(-variable)?\/[^']+';$/.test(l));
     const at = lines.findIndex((l) => /^import '(\.\.\/styles|@\/styles)\/global\.css';$/.test(l));
     lines.splice(at < 0 ? 1 : at, 0, ...pkgs.map((pkg) => `import '${pkg}';`));
-    writeFileSync(layout, lines.join('\n'));
+    writeFileSync(
+      layout,
+      lines.join('\n').replace(/<meta name="theme-color"[^>]*>/, themeColorMeta(dna)),
+    );
   }
   const pkgJsonPath = join(root, 'package.json');
   const deps = existsSync(pkgJsonPath)
