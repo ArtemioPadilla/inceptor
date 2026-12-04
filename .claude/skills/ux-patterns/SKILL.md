@@ -21,6 +21,8 @@ check them one by one.
 | Transitions and feedback                              | `MOTION-*`                                                            |
 | Labels, errors, empty states, buttons                 | `COPY-*`                                                              |
 | A quick heuristic pass                                | `HEU-1` … `HEU-10`, `LAW-*`                                           |
+| Glass, translucent chrome                             | `GLASS-*`                                                             |
+| Installed PWA, Tauri desktop or Android, OS settings  | `PLAT-*`                                                              |
 
 ## The three habits this project's owner asked for
 

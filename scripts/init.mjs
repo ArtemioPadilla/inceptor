@@ -151,6 +151,16 @@ function copy(rel) {
     .replaceAll('inceptor', slug);
   writeFileSync(dst(rel), text);
 }
+// Copy without de-branding: docs about the scaffold itself (the UX playbook,
+// its references and the direction catalogue) link to the scaffold's research
+// by URL, which copy() would rewrite to the new project's repository.
+function copyAsIs(rel) {
+  const src = join(ROOT, rel);
+  if (!existsSync(src)) return;
+  copied.add(rel);
+  mkdirSync(dirname(dst(rel)), { recursive: true });
+  cpSync(src, dst(rel));
+}
 function write(rel, content) {
   mkdirSync(dirname(dst(rel)), { recursive: true });
   writeFileSync(dst(rel), content);
@@ -285,10 +295,8 @@ for (const f of [
   '.claude/skills/frontend-craft/SKILL.md',
   '.claude/skills/ux-patterns/SKILL.md',
   '.claude/skills/design-review/SKILL.md',
-  'docs/design/directions.md',
-  'docs/design/ux-ui-playbook.md',
-  'docs/design/references.md',
 ]) copy(f);
+for (const f of ['docs/design/directions.md', 'docs/design/ux-ui-playbook.md', 'docs/design/references.md']) copyAsIs(f);
 // The copied runbook is the template's: drop the table rows for workflows a
 // generated project does not have, so it only claims what exists.
 {
@@ -466,7 +474,7 @@ write('.nvmrc', '22\n');
 write('public/robots.txt', site
   ? `User-agent: *\nAllow: /\n\n# Deploy base /${slug}/ (ASTRO_BASE in .github/workflows/deploy.yml)\nSitemap: ${site}/${slug}/sitemap-index.xml\n`
   : `User-agent: *\nAllow: /\n\n# TODO(agent): point at the production sitemap (deploy base included), e.g.\n# Sitemap: https://example.com/${slug}/sitemap-index.xml\n`);
-write('.gitignore', '.env\n.env.*\n!.env.example\nnode_modules/\ndist/\n.astro/\n*.log\nbrand-kit/\ndesign-review/\n');
+write('.gitignore', '.env\n.env.*\n!.env.example\nnode_modules/\ndist/\n.astro/\n*.log\nbrand-kit/\n/design-review/\n');
 write('.env.example', `PUBLIC_REPO_SLUG=${repoSlug}\n${backend ? 'PUBLIC_API_BASE=\n' : ''}PUBLIC_BUILD_SHA=dev\nPUBLIC_VERSION=dev\n`);
 // public/ con un favicon mínimo
 write('public/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="${brandHex}"/></svg>\n`);

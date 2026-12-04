@@ -41,7 +41,7 @@ names.md
 brand-kit/
 
 # Design review output (npm run design:review): screenshots + report, re-runnable
-design-review/
+/design-review/
 
 # Deep-research working folders: the curated copy lives in docs/design/research/
 research_notes/

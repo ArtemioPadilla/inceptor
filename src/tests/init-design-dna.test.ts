@@ -98,6 +98,8 @@ describe('create-inceptor-app --direction', () => {
         '.claude/skills/ux-patterns/SKILL.md',
         '.claude/skills/design-review/SKILL.md',
         'docs/design/directions.md',
+        'docs/design/ux-ui-playbook.md',
+        'docs/design/references.md',
       ]) {
         expect(existsSync(join(out(name), rel)), `${name}: ${rel}`).toBe(true);
         expect(read(name, rel), rel).not.toMatch(/Inceptor/);
@@ -107,7 +109,13 @@ describe('create-inceptor-app --direction', () => {
         expect(pkg.scripts[script], script).toBeTruthy();
       }
       expect(pkg.devDependencies['@playwright/test']).toBeTruthy();
-      expect(read(name, '.gitignore')).toContain('design-review/');
+      // Root-anchored: a bare `design-review/` would also ignore the skill folder.
+      expect(read(name, '.gitignore').split('\n')).toContain('/design-review/');
+      // Scaffold docs are copied as they are: their research link points at the
+      // scaffold's repository, not at the new project's.
+      expect(read(name, 'docs/design/ux-ui-playbook.md')).toContain(
+        'github.com/ArtemioPadilla/inceptor/tree/main/docs/design/research',
+      );
     }
   });
 

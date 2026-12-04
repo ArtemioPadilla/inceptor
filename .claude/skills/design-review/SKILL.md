@@ -1,0 +1,57 @@
+---
+name: design-review
+description: Review a built page the way a design lead would - deterministic checks first (source slop scan, rendered-page lint at phone, tablet and desktop in light and dark), then the momo critic on the screenshots against DESIGN.md and the UX playbook, then at most two fix rounds. Use after UI work and before opening a PR that changes what a page looks like.
+---
+
+# Design review
+
+Two layers, in this order. Only the first one blocks.
+
+## 1. Deterministic checks (blocking)
+
+```bash
+npm run design:slop                       # source: tokens only, no generic tells
+npm run build && npm run preview &        # serve the production build on :4321
+npm run design:review -- --pages /,/the-page/ --out design-review
+```
+
+- `design:slop` errors (`raw-color`, `remote-font`, `placeholder-copy`) must
+  be zero. Warnings in files you touched get fixed or a reasoned
+  `design-slop-ignore <rule>: <why>` comment.
+- `design:review` renders each page at 390, 768 and 1440 px in light and
+  dark, saves screenshots and `report.json` / `report.md` under `--out`, and
+  lints what the browser computed: type scale, families, weights, spacing on
+  the `--spacing` grid, radii, shadows, colour count, line length, body size
+  and leading, 24 px targets, 44 px touch targets on phones, sideways scroll,
+  heading order, primary actions, and whether the page still wears the
+  scaffold's identity (`template-look`). Errors block: with
+  `--strict` the command exits 1 while any error remains (without it, it
+  reports and exits 0).
+- Each rule maps to a `VIS-*` / `SLOP-*` rule in
+  `docs/design/ux-ui-playbook.md`; the report says how to fix it.
+- Accessibility has its own gates (`npm run a11y`, contrast tests); they are
+  never waived for a look.
+
+## 2. Critique (advisory)
+
+Dispatch the `momo` sub-agent with the review folder, the page list and the
+spec path. It reads the screenshots, `report.json`, `DESIGN.md`, the spec and
+the playbook, and returns findings with severity (Blocker / High / Medium /
+Nit), the rule ID each breaks, the screenshot it saw it in, and a fix.
+
+- A finding only the model saw (no lint rule, no measurement) is at most
+  Medium unless a human confirms it.
+- "No high findings" is a valid result. Do not invent work.
+
+## 3. Fix rounds
+
+Fix the deterministic errors, then the critic's Blocker and High findings
+that the human agrees with. Re-run both layers. Stop after two rounds and
+report what is left: endless polishing is a cost too.
+
+## Report
+
+Give the human: the screenshot folder, the deterministic summary (errors,
+warnings by rule), the critic's top findings with rule IDs, what you fixed
+and what you did not, and anything you could not check (pages behind auth,
+real data, slow networks).
