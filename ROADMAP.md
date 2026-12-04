@@ -576,6 +576,32 @@ product's design decision, so the first item makes the step mandatory instead.
 - [~] **The site shows it** *(#340, PR #346)* — looks gallery, blocks, the Buró del
   Pueblo case and the live accent picker shipped. Open: rebuild the home with a
   look (needs its own design round) and screenshots for the case post.
+- [x] **Design DNA** — `scripts/design-dna.mjs`: 14 directions × 13 OFL type pairings ×
+  nine axes (pairing, scale, shape, depth, density, motion, neutral, texture, harmony)
+  plus hue, seeded per project, contrast-checked for every combination
+  (`src/tests/design-dna.test.ts`). `init.mjs --direction/--seed/--set/--avoid/--registry`;
+  the design round deals options with `--options N --specimen`. Answers "the looks
+  still read as siblings" above.
+- [x] **DESIGN.md contract** — every DNA writes `DESIGN.md` (Google's DESIGN.md format:
+  YAML tokens + ten sections) and `design/dna.json`; the product's own idea and the voice
+  are the project's to write and survive regeneration.
+- [x] **Slop scanner** — `npm run design:slop`: colour literals and stock palette classes
+  (the DNA cannot reach them), AI-default gradients and faces, eyebrow tics, emoji icons,
+  placeholder and cliché copy. Status tokens (`success`, `warning`) added; everything
+  `init.mjs` copies is clean (tested).
+- [x] **Rendered-page design lint** — `npm run design:review`: screenshots at 390/768/1440 in
+  light and dark and a deterministic lint of what the browser computed (type scale,
+  spacing grid, targets, line length, heading order, template likeness). Local only.
+- [x] **Skills and critic** — `.claude/skills/` (`design-direction`, `frontend-craft`,
+  `ux-patterns`, `design-review`), the `momo` critic, `docs/design/ux-ui-playbook.md`
+  (rule IDs incl. STAGE-1, SRCH-1, INPUT-1), `docs/design/references.md`; `dedalo`,
+  `forja` and `centinela` (`DESIGN_SLOP`) use them. Research:
+  `docs/design/research/ux-ui-diversity/`.
+- [ ] **Template debt the scanner found** — ~150 stock-palette classes and a few emoji
+  icons remain in showcase and docs pages (`npm run design:slop`): migrate them to tokens
+  when those pages get their own design round.
+- [ ] **Directions that need more than tokens** — the research taxonomy has 22 directions;
+  8 (kinetic type, 3D/WebGL, CJK-first, collage…) need components or assets, not tokens.
 
 ## Epic 29c — iOS packaging via Tauri — not yet started
 

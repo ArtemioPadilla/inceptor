@@ -91,23 +91,27 @@ the full UI stack now in place.
 
 ## Workflow: Claude Code orchestration + Inceptor sub-agents
 
-This repo ships four project-specific sub-agents under `.claude/agents/`. There
+This repo ships five project-specific sub-agents under `.claude/agents/`. There
 is **no** native `/goal` loop — the main Claude Code session is the orchestrator.
 In a normal conversation, Claude triages an issue and dispatches the sub-agents
 (via the Task tool) to plan, implement, and validate the work, then opens a PR.
 
 ### Sub-agents (invoked via the Task tool)
 
-- **dedalo** — runs a design round before UI work is planned: sketches several
-  directions under `docs/design/sketches/`, helps you pick one, and records the
-  decision in a spec (`docs/design/`, from `TEMPLATE.md`). Does not write product
-  code. `/design` dispatches it.
+- **dedalo** — runs a design round before UI work is planned: profiles the
+  product, deals design DNA options (`npm run design:dna -- --options 3 …`),
+  sketches several directions under `docs/design/sketches/`, helps you pick one,
+  and records the decision in a spec (`docs/design/`, from `TEMPLATE.md`). Does
+  not write product code. `/design` dispatches it.
 - **prometeo** — reads `INTEGRATION-PLAN.md` and decomposes a phase, milestone,
   or issue into an ordered, dependency-aware execution plan. Does not write code.
 - **forja** — implements a single issue: writes code, runs `npx` commands, makes
   atomic commits on a feature branch. Does not validate or open PRs.
 - **centinela** — validates forja's work (build, type-check, tests,
-  forbidden-import scan) and returns APPROVED or REJECTED.
+  forbidden-import scan, `design:slop`) and returns APPROVED or REJECTED.
+- **momo** — design critic: reads the screenshots and lint report of
+  `npm run design:review` against `DESIGN.md`, the spec and the UX playbook,
+  and returns ranked findings with rule IDs. Advisory, read-only.
 
 ### How the orchestration runs
 
@@ -122,6 +126,37 @@ The main session drives the loop, one issue at a time:
    a routing token (`RETRY_FORJA`, `NEEDS_HUMAN`, or `BLOCKED_UPSTREAM`) the
    session reads to re-dispatch forja, escalate to you, or stop.
 4. On APPROVED, the session pushes the branch and opens a PR that closes the issue.
+
+After a page is built, the `design-review` skill runs the deterministic checks
+and dispatches **momo** before the PR.
+
+### Design system for every instanced project (Epic 30)
+
+Each generated project gets its own **design DNA** instead of the scaffold's
+look: a direction from `docs/design/directions.md` (14, each with do's and
+don'ts) varied by a seed across nine axes — type pairing (13 self-hosted OFL
+pairings), scale, shape, depth, density, motion, neutrals, texture, colour
+harmony — plus the brand hue. Accessibility is not an axis: every combination
+clears 4.5:1 in both themes (`src/tests/design-dna.test.ts`).
+
+- `scripts/design-dna.mjs` (`npm run design:dna`) — deal options for a design
+  round (`--options 3 --directions … --specimen …`), apply one (`--write`:
+  managed block at the end of `src/styles/global.css`, `design/dna.json`,
+  `DESIGN.md`, font imports), avoid earlier projects (`--avoid`, `--registry`).
+  `init.mjs --direction <id> [--seed] [--set axis=value]` does it at birth.
+- `DESIGN.md` — the design contract in Google's DESIGN.md format (YAML tokens,
+  ten sections). Agents read it before writing UI.
+- `scripts/design-slop.mjs` (`npm run design:slop`) — source scan: colour
+  literals and stock palette classes (the DNA cannot reach them; status colours
+  are `success` / `warning` / `destructive` tokens), AI-default gradients and
+  faces, eyebrow tics, emoji icons, placeholder and cliché copy.
+- `scripts/design-review.mjs` (`npm run design:review`) — screenshots at
+  390/768/1440 in light and dark plus a deterministic lint of the rendered page.
+  Local only, never CI.
+- Skills in `.claude/skills/`: `design-direction`, `frontend-craft`,
+  `ux-patterns`, `design-review`. Rules with IDs: `docs/design/ux-ui-playbook.md`;
+  inspiration policy: `docs/design/references.md`; research:
+  `docs/design/research/ux-ui-diversity/`.
 
 Repeat until the scope is shipped. A typical kickoff is just a plain request, for
 example: "Land issue #N from INTEGRATION-PLAN.md — PR open against `main`,

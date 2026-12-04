@@ -1,23 +1,25 @@
 ---
-title: Sub-agents — dedalo, prometeo, forja, centinela
-description: The four agents that execute the Inceptor loop.
+title: Sub-agents — dedalo, prometeo, forja, centinela, momo
+description: The five agents that execute the Inceptor loop.
 ---
 
-Four Claude Code sub-agents under `.claude/agents/` execute the Inceptor
+Five Claude Code sub-agents under `.claude/agents/` execute the Inceptor
 development loop. The main Claude Code session is the orchestrator — it dispatches
 agents via the Task tool and reads their output to drive the next step.
 
-## The four agents
+## The five agents
 
 ### dedalo — designer
 
 Runs a design round before UI work is planned, so a page is built from a
 decision and not from the template's defaults.
 
-- **Does:** read the product and its tests, sketch three to six directions as
-  self-contained HTML under `docs/design/sketches/`, lay out each one's strength
-  and cost, and write the chosen direction into a spec from
-  `docs/design/TEMPLATE.md`
+- **Does:** read the product and its tests, deal design DNA options
+  (`npm run design:dna -- --options 3 …`: type pairing, scale, shape, depth,
+  density, motion, neutrals, texture, colour harmony and hue, all
+  contrast-checked), sketch three to six directions as self-contained HTML under
+  `docs/design/sketches/`, lay out each one's strength and cost, and write the
+  chosen direction and its DNA into a spec from `docs/design/TEMPLATE.md`
 - **Does not:** write product code, or approve its own spec (a human sets
   `status: approved`)
 - **Invoked when:** the work adds or restyles a page, a layout or the brand
@@ -48,10 +50,22 @@ on a feature branch.
 Validates forja's work and returns APPROVED or REJECTED with a routing token.
 
 - **Does:** run `npm run build`, `npm run check`, `npm run test`, forbidden-import
-  scan, ethics checklist check
+  scan, ethics checklist check, `npm run design:slop` on UI changes
 - **Returns:** `APPROVED` | `REJECTED` + one of `RETRY_FORJA`, `NEEDS_HUMAN`,
   `BLOCKED_UPSTREAM`
 - **Invoked when:** forja finishes a commit sequence
+
+### momo — design critic
+
+Looks at a built page the way a design lead would, after the deterministic
+checks.
+
+- **Does:** read the screenshots and lint report of `npm run design:review`
+  (390/768/1440 px, light and dark), `DESIGN.md`, the spec and
+  `docs/design/ux-ui-playbook.md`; return at most ten ranked findings, each with
+  a rule ID, the screenshot and a fix
+- **Does not:** edit files, or block a PR on a finding no measurement supports
+- **Invoked when:** a page is built, before its PR (the `design-review` skill)
 
 ## The loop
 
@@ -60,6 +74,7 @@ orchestrator
   → dedalo (design)     → you pick a direction and approve the spec (UI work only)
   → prometeo (plan)     → you approve
   → forja (implement)   → commits on branch
+  → momo (critique)     → findings with rule IDs (pages only, advisory)
   → centinela (verify)  → APPROVED / REJECTED
   → (on APPROVED) push branch, open PR, close issue
   → repeat for next issue
@@ -79,6 +94,7 @@ On REJECTED, the routing token drives what happens next:
 - [prometeo](https://github.com/ArtemioPadilla/inceptor/blob/main/.claude/agents/prometeo.md)
 - [forja](https://github.com/ArtemioPadilla/inceptor/blob/main/.claude/agents/forja.md)
 - [centinela](https://github.com/ArtemioPadilla/inceptor/blob/main/.claude/agents/centinela.md)
+- [momo](https://github.com/ArtemioPadilla/inceptor/blob/main/.claude/agents/momo.md)
 
 Also see the [Inceptor overview](/docs/how-we-work/inceptor/) for the complete
 loop description with usage examples.
