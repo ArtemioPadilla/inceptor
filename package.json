@@ -83,6 +83,7 @@
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.3.3",
     "tailwindcss-motion": "^1.1.1",
+    "three": "^0.180.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -120,6 +121,7 @@
     "@types/node": "^25.9.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.4",
+    "@types/three": "^0.180.0",
     "@typescript-eslint/eslint-plugin": "^8.67.0",
     "@typescript-eslint/parser": "^8.66.0",
     "@vite-pwa/astro": "^1.2.0",

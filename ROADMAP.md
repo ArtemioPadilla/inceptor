@@ -577,7 +577,7 @@ product's design decision, so the first item makes the step mandatory instead.
   Pueblo case and the live accent picker shipped. Open: rebuild the home with a
   look (needs its own design round) and screenshots for the case post.
 - [x] **Design DNA** — `scripts/design-dna.mjs`: 18 directions × 13 OFL type pairings ×
-  nine axes (pairing, scale, shape, depth, density, motion, neutral, texture, harmony)
+  ten axes (pairing, scale, shape, depth, density, motion, neutral, texture, harmony, hero)
   plus hue, seeded per project, contrast-checked for every combination
   (`src/tests/design-dna.test.ts`). `init.mjs --direction/--seed/--set/--avoid/--registry`;
   the design round deals options with `--options N --specimen`. Answers "the looks
@@ -605,9 +605,13 @@ product's design decision, so the first item makes the step mandatory instead.
   with every DNA; `DESIGN_DNA_REGISTRY` makes every new project avoid earlier ones.
 - [x] **Component slop cleared** — status colours on `success` / `warning` tokens, emoji glyphs on
   lucide icons; `design:slop src/components` has no findings.
-- [ ] **Composition variants** — the 18 directions vary tokens, not layout: all share the same
-  landing blocks (found with `design:matrix`). Needs per-direction hero and section rhythm, each
-  a page and so its own design round.
+- [x] **Hero media** — the `hero` axis: the landing's picture drawn in code from the tokens
+  (`HeroMedia`: exploded view, horizon, orbits, mesh, terrain, device, type poster; `Hero3D`:
+  three.js on demand, CSS fallback), two or three heroes per direction, `/blocks/hero-media/`
+  showcase; spec `docs/design/2026-12-04-hero-media.md`. Found with `design:matrix`: the 18
+  directions shared one skeleton and had no picture.
+- [ ] **Section composition** — below the hero the sections are still the look's (cards, ladder,
+  principles, CTA). Per-direction section rhythm and bento/horizontal layouts are the next round.
 - [ ] **Not verified here** — glass in Safari and Firefox (only Chromium available); a live
   dedalo → forja → momo run on a real project.
 - [ ] **Template debt the scanner found** — 49 stock-palette classes, 10 translucent

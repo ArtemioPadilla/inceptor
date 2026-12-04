@@ -18,13 +18,14 @@ import { fileURLToPath } from 'node:url';
 import { readdirSync } from 'node:fs';
 import { accentHex, parseAccent, rebrandCss } from './accent.mjs';
 import { fallbackFaces } from './font-fallbacks.mjs';
-import { LOOKS, fontPackages, landing, lookCss } from './looks.mjs';
+import { LOOKS, fontPackages, heroNeeds, landing, lookCss } from './looks.mjs';
 import {
   PAIRINGS,
   cloneOf,
   dealDna,
   dnaFontPackages,
   readDnas,
+  hash,
   themeColors,
   writeDna,
 } from './design-dna.mjs';
@@ -219,7 +220,9 @@ if (accentHue !== null) {
   writeFileSync(dst('src/styles/global.css'), rebrandCss(readFileSync(dst('src/styles/global.css'), 'utf8'), accentHue));
 }
 if (look !== null) {
-  const { display, blocks, assets } = LOOKS[look];
+  const { display } = LOOKS[look];
+  // The DNA's hero (HeroMedia kinds) replaces the look's own hero block.
+  const { blocks, assets, islands } = heroNeeds(look, dna?.axes.hero ?? null);
   // The look's display face: its stack and, for a face the template does not
   // ship, fallback faces computed from the font file.
   const faces = display.file
@@ -228,6 +231,7 @@ if (look !== null) {
   writeFileSync(dst('src/styles/global.css'), lookCss(readFileSync(dst('src/styles/global.css'), 'utf8'), look, faces));
   for (const block of blocks) copy(`src/components/blocks/${block}.astro`);
   for (const asset of assets) copy(`src/assets/blocks/${asset}`);
+  for (const island of islands) copy(`src/components/islands/${island}.tsx`);
 }
 for (const f of LIB) copy(`src/lib/${f}.ts`);
 copy('src/lib/api.test.ts');
@@ -366,12 +370,15 @@ write('package.json', JSON.stringify({
     'class-variance-authority', 'clsx', 'idb-keyval', 'lucide-react', 'motion',
     'nanostores', 'react', 'react-day-picker', 'react-dom', 'react-hook-form',
     'recharts', 'tailwind-merge', 'tailwindcss', 'tailwindcss-motion', 'zod',
+    // three.js only for the WebGL hero (loaded on demand by Hero3D).
+    ...(dna?.axes.hero === 'scene3d' ? ['three'] : []),
   ]),
   devDependencies: pick([
     '@playwright/test', '@testing-library/jest-dom', '@testing-library/react',
     '@testing-library/user-event', '@types/node', '@types/react',
     '@types/react-dom', 'fontkit', 'jsdom', 'npm-run-all', 'prettier',
     'prettier-plugin-astro', 'sharp', 'typescript', 'vitest',
+    ...(dna?.axes.hero === 'scene3d' ? ['@types/three'] : []),
   ]),
 }, null, 2) + '\n');
 
@@ -472,7 +479,7 @@ const { title = '${name}', description = '', lang = '${lang}' } = Astro.props;
 </html>
 `);
 
-write('src/pages/index.astro', look !== null ? landing(look, { name, lang }) : `---
+write('src/pages/index.astro', look !== null ? landing(look, { name, lang, hero: dna?.axes.hero ?? null, seed: dna ? hash(`${dna.seed}`) % 1000 : 7 }) : `---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="${name}">

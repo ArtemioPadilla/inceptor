@@ -163,6 +163,7 @@ export const DIRECTIONS = {
       neutral: ['pure', 'cool'],
       texture: ['none', 'grid'],
       harmony: ['monochrome', 'complementary'],
+      hero: ['type', 'horizon'],
     },
     do: [
       'Flush-left, ragged-right text on a visible 12-column grid; place things asymmetrically',
@@ -194,6 +195,7 @@ export const DIRECTIONS = {
       neutral: ['warm', 'pure'],
       texture: ['none', 'grain'],
       harmony: ['analogous', 'monochrome'],
+      hero: ['type', 'mesh'],
     },
     do: [
       'Body text at 18–21 px with a 60–75 character measure',
@@ -225,6 +227,7 @@ export const DIRECTIONS = {
       neutral: ['warm', 'cool'],
       texture: ['none'],
       harmony: ['monochrome', 'analogous'],
+      hero: ['mesh', 'type'],
     },
     do: [
       'Tonal steps between surfaces instead of borders',
@@ -256,6 +259,7 @@ export const DIRECTIONS = {
       neutral: ['warm', 'pure'],
       texture: ['grain', 'none'],
       harmony: ['monochrome'],
+      hero: ['type', 'terrain'],
     },
     do: [
       'Design dark first: the dark theme is the hero, light is the faithful sibling',
@@ -287,6 +291,7 @@ export const DIRECTIONS = {
       neutral: ['tinted', 'cool'],
       texture: ['none'],
       harmony: ['complementary', 'analogous'],
+      hero: ['device', 'exploded'],
     },
     do: [
       'Show the real product (screens, data, states) instead of abstract illustration',
@@ -317,6 +322,7 @@ export const DIRECTIONS = {
       neutral: ['cool', 'pure'],
       texture: ['none'],
       harmony: ['analogous', 'complementary'],
+      hero: ['exploded', 'orbits', 'scene3d'],
     },
     do: [
       'Tabular figures, right-aligned numbers, units in the column header',
@@ -347,6 +353,7 @@ export const DIRECTIONS = {
       neutral: ['cool', 'pure'],
       texture: ['grid', 'dots', 'none'],
       harmony: ['monochrome', 'complementary'],
+      hero: ['horizon', 'orbits'],
     },
     do: [
       'Real commands and real output as the hero, copyable',
@@ -378,6 +385,7 @@ export const DIRECTIONS = {
       neutral: ['pure', 'warm'],
       texture: ['none', 'dots'],
       harmony: ['complementary'],
+      hero: ['lines', 'type'],
     },
     do: [
       '2 px ink borders on cards and controls, offset shadows that move on press',
@@ -408,6 +416,7 @@ export const DIRECTIONS = {
       neutral: ['pure'],
       texture: ['none', 'grain'],
       harmony: ['complementary'],
+      hero: ['type', 'lines'],
     },
     do: [
       'Spend the boldness in one place: the hero headline, not every section',
@@ -438,6 +447,7 @@ export const DIRECTIONS = {
       neutral: ['tinted', 'warm'],
       texture: ['dots', 'none'],
       harmony: ['complementary', 'analogous'],
+      hero: ['mesh', 'lines'],
     },
     do: [
       'Illustration or a mascot drawn from the product, not stock 3D blobs',
@@ -468,6 +478,7 @@ export const DIRECTIONS = {
       neutral: ['warm', 'tinted'],
       texture: ['grain', 'none'],
       harmony: ['analogous'],
+      hero: ['mesh', 'terrain'],
     },
     do: [
       'Photography of real places, people and materials; hand-drawn marks from the product',
@@ -498,6 +509,7 @@ export const DIRECTIONS = {
       neutral: ['pure'],
       texture: ['none'],
       harmony: ['complementary'],
+      hero: ['device', 'type'],
     },
     do: [
       'One question per page in forms; a "check your answers" page before submit',
@@ -528,6 +540,7 @@ export const DIRECTIONS = {
       neutral: ['warm', 'pure'],
       texture: ['none', 'grain'],
       harmony: ['monochrome', 'analogous'],
+      hero: ['terrain', 'type'],
     },
     do: [
       'Metadata in mono: IDs, dates, sources, licences',
@@ -558,6 +571,7 @@ export const DIRECTIONS = {
       neutral: ['warm'],
       texture: ['grain'],
       harmony: ['complementary'],
+      hero: ['lines', 'mesh'],
     },
     do: [
       'Two spot colours plus ink; supporting fills as flat "inks"',
@@ -591,6 +605,7 @@ export const DIRECTIONS = {
       neutral: ['cool', 'tinted'],
       texture: ['aurora', 'none'],
       harmony: ['analogous', 'complementary'],
+      hero: ['mesh', 'device', 'scene3d'],
     },
     do: [
       'Glass only on chrome (header, menus, dialogs, a player bar): one or two `.glass` surfaces per screen',
@@ -626,6 +641,7 @@ export const DIRECTIONS = {
       neutral: ['tinted'],
       texture: ['none', 'dots'],
       harmony: ['analogous', 'complementary'],
+      hero: ['mesh', 'device'],
     },
     do: [
       'Emphasis by size and weight: one heavy display line per screen, the rest calm',
@@ -659,6 +675,7 @@ export const DIRECTIONS = {
       neutral: ['cool', 'tinted'],
       texture: ['none'],
       harmony: ['analogous', 'monochrome'],
+      hero: ['device', 'exploded', 'scene3d'],
     },
     do: [
       'Two radii by role: controls small (`rounded-sm`), overlays and panels larger (`rounded-lg`); none on edges that touch',
@@ -693,6 +710,7 @@ export const DIRECTIONS = {
       neutral: ['tinted'],
       texture: ['none'],
       harmony: ['analogous', 'complementary'],
+      hero: ['device', 'mesh'],
     },
     do: [
       'Radius grows with the control: small chips and inputs less, buttons fully round (pills), sheets the most',

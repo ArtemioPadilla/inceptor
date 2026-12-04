@@ -5,8 +5,8 @@
  *
  * The scaffold used to vary two things per project, the brand hue and the
  * display face, so every project read as a sibling of the template. A DNA
- * varies nine independent axes — type pairing, type contrast, shape, depth,
- * density, motion, neutrals, texture and colour harmony — and a *direction*
+ * varies ten independent axes — type pairing, type contrast, shape, depth,
+ * density, motion, neutrals, texture, colour harmony and the landing hero — and a *direction*
  * (scripts/lib/design-catalog.mjs) is a coherent region of that space with a
  * reason to exist: "editorial", "swiss", "civic", "brutalist"…
  *
@@ -183,6 +183,24 @@ export const AXES = {
     dots: { summary: 'a faint dot matrix behind the page' },
     aurora: {
       summary: 'soft fields of the brand colours behind the page: light for glass to bend',
+    },
+  },
+  /**
+   * The picture of the landing hero (components/blocks/HeroMedia.astro): drawn
+   * in code from the tokens, no photo. Composition, not colour: it changes the
+   * skeleton of the page, which tokens alone never did.
+   */
+  hero: {
+    lines: { summary: 'heavy display type over a graphic of lines and accents' },
+    exploded: { summary: 'a product pulled apart in layers, in 3D (CSS)' },
+    horizon: { summary: 'a wireframe floor running to a glowing sun' },
+    orbits: { summary: 'rings and data points around a core (SVG)' },
+    mesh: { summary: 'soft colour fields and a glass card' },
+    terrain: { summary: 'lit relief with annotation pins (SVG lighting)' },
+    device: { summary: 'a screen with floating chips' },
+    type: { summary: 'a poster: the first letter of the name, huge, in the display face' },
+    scene3d: {
+      summary: 'the exploded view in WebGL (three.js, loaded on demand; CSS exploded view as fallback)',
     },
   },
   /** Hues of the highlight and the two supporting fills, relative to the brand hue. */

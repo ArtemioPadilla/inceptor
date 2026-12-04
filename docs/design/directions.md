@@ -20,6 +20,7 @@ design round (`.claude/skills/design-direction/`).
 | motion | `still` (state changes only, almost instant; no entrance animation); `calm` (short ease-out fades and moves); `lively` (springy overshoot on hover and enter); `spring` (a damped physical spring with a gentle settle (Material 3 Expressive's default spatial spring: stiffness 380, damping ratio 0.8), drawn with CSS linear()) |
 | neutral | `pure` (true greys); `tinted` (greys leaning toward the brand hue); `warm` (paper and ink: warm off-white, brown-black); `cool` (cool slate greys) |
 | texture | `none` (flat colour); `grain` (a faint film grain over everything); `grid` (a faint engineering grid behind the page); `dots` (a faint dot matrix behind the page); `aurora` (soft fields of the brand colours behind the page: light for glass to bend) |
+| hero | `lines` (heavy display type over a graphic of lines and accents); `exploded` (a product pulled apart in layers, in 3D (CSS)); `horizon` (a wireframe floor running to a glowing sun); `orbits` (rings and data points around a core (SVG)); `mesh` (soft colour fields and a glass card); `terrain` (lit relief with annotation pins (SVG lighting)); `device` (a screen with floating chips); `type` (a poster: the first letter of the name, huge, in the display face); `scene3d` (the exploded view in WebGL (three.js, loaded on demand; CSS exploded view as fallback)) |
 | harmony | `complementary` (supporting fills across the wheel (the scaffold default)); `analogous` (supporting fills next to the brand hue: calm, cohesive); `monochrome` (one hue at several lightnesses: restrained, luxurious) |
 
 ## Directions
@@ -31,7 +32,7 @@ Typography and the grid are the whole system: the structure is the image.
 - **Suits:** architecture, studios, cultural institutions, infrastructure, B2B and devtools that want to read as rigorous.
 - **Not for:** children's products, warm community brands, emotional consumer goods.
 - **Starting look:** `product` · **Hues:** 264°, 150°, 230°, 25°
-- **Axes:** pairing `archivo-grid`/`plex` · scale `poster`/`balanced` · shape `sharp` · depth `flat` · density `regular`/`compact` · motion `still` · neutral `pure`/`cool` · texture `none`/`grid` · harmony `monochrome`/`complementary`
+- **Axes:** pairing `archivo-grid`/`plex` · scale `poster`/`balanced` · shape `sharp` · depth `flat` · density `regular`/`compact` · motion `still` · neutral `pure`/`cool` · texture `none`/`grid` · hero `type`/`horizon` · harmony `monochrome`/`complementary`
 - **Do:**
   - Flush-left, ragged-right text on a visible 12-column grid; place things asymmetrically
   - Rules (1 px lines) for structure instead of cards; large index numerals
@@ -48,7 +49,7 @@ Reading comes first: a serif display, a clear headline hierarchy, captions, pull
 - **Suits:** publications, research, nonprofits, essays, changelogs, documentation hubs.
 - **Not for:** transactional apps and dashboards.
 - **Starting look:** `editorial` · **Hues:** 255°, 15°, 150°, 300°
-- **Axes:** pairing `newsreader-instrument`/`source-superfamily`/`fraunces-hanken` · scale `editorial` · shape `sharp`/`crisp` · depth `flat` · density `airy`/`regular` · motion `still`/`calm` · neutral `warm`/`pure` · texture `none`/`grain` · harmony `analogous`/`monochrome`
+- **Axes:** pairing `newsreader-instrument`/`source-superfamily`/`fraunces-hanken` · scale `editorial` · shape `sharp`/`crisp` · depth `flat` · density `airy`/`regular` · motion `still`/`calm` · neutral `warm`/`pure` · texture `none`/`grain` · hero `type`/`mesh` · harmony `analogous`/`monochrome`
 - **Do:**
   - Body text at 18–21 px with a 60–75 character measure
   - Thick top rules and hairlines for structure; bylines, captions and credits
@@ -65,7 +66,7 @@ Restraint as the premium signal: large whitespace, a muted palette, few elements
 - **Suits:** premium consumer, hospitality, furniture, architecture, wellness.
 - **Not for:** data-heavy products, discount retail, urgent tasks.
 - **Starting look:** `editorial` · **Hues:** 200°, 140°, 250°, 330°
-- **Axes:** pairing `instrument-quiet`/`source-superfamily` · scale `balanced`/`editorial` · shape `sharp`/`crisp` · depth `flat` · density `airy` · motion `calm` · neutral `warm`/`cool` · texture `none` · harmony `monochrome`/`analogous`
+- **Axes:** pairing `instrument-quiet`/`source-superfamily` · scale `balanced`/`editorial` · shape `sharp`/`crisp` · depth `flat` · density `airy` · motion `calm` · neutral `warm`/`cool` · texture `none` · hero `mesh`/`type` · harmony `monochrome`/`analogous`
 - **Do:**
   - Tonal steps between surfaces instead of borders
   - Wide margins, few columns, full-bleed images with natural light
@@ -82,7 +83,7 @@ Monumental high-contrast serif, near-black canvases, one restrained accent, slow
 - **Suits:** luxury goods, spirits, hotels, film and entertainment, premium events.
 - **Not for:** public services, children, long reading, utilities.
 - **Starting look:** `editorial` · **Hues:** 15°, 300°, 200°, 75°
-- **Axes:** pairing `bodoni-albert` · scale `poster` · shape `sharp` · depth `flat` · density `airy` · motion `calm` · neutral `warm`/`pure` · texture `grain`/`none` · harmony `monochrome`
+- **Axes:** pairing `bodoni-albert` · scale `poster` · shape `sharp` · depth `flat` · density `airy` · motion `calm` · neutral `warm`/`pure` · texture `grain`/`none` · hero `type`/`terrain` · harmony `monochrome`
 - **Do:**
   - Design dark first: the dark theme is the hero, light is the faithful sibling
   - Display type huge, italics for emphasis, hairline borders at 10–15% of the ink
@@ -99,7 +100,7 @@ Calm, legible product UI where the product itself is the hero; bento grids live 
 - **Suits:** SaaS, tools, consumer apps, marketplaces.
 - **Not for:** brands that need to feel expressive or editorial.
 - **Starting look:** `product` · **Hues:** 175°, 25°, 140°, 300°
-- **Axes:** pairing `funnel`/`plex`/`source-superfamily` · scale `balanced`/`tight` · shape `soft`/`round` · depth `layered`/`soft` · density `regular` · motion `calm` · neutral `tinted`/`cool` · texture `none` · harmony `complementary`/`analogous`
+- **Axes:** pairing `funnel`/`plex`/`source-superfamily` · scale `balanced`/`tight` · shape `soft`/`round` · depth `layered`/`soft` · density `regular` · motion `calm` · neutral `tinted`/`cool` · texture `none` · hero `device`/`exploded` · harmony `complementary`/`analogous`
 - **Do:**
   - Show the real product (screens, data, states) instead of abstract illustration
   - One primary action per screen; secondary actions as outlines or links
@@ -116,7 +117,7 @@ Utilitarian density for experts: many numbers, tight rhythm, nothing decorative.
 - **Suits:** dashboards, trading, operations, analytics, admin tools.
 - **Not for:** marketing pages and first-time consumer audiences.
 - **Starting look:** `product` · **Hues:** 230°, 160°, 45°
-- **Axes:** pairing `plex`/`source-superfamily` · scale `tight` · shape `crisp` · depth `flat` · density `compact` · motion `still` · neutral `cool`/`pure` · texture `none` · harmony `analogous`/`complementary`
+- **Axes:** pairing `plex`/`source-superfamily` · scale `tight` · shape `crisp` · depth `flat` · density `compact` · motion `still` · neutral `cool`/`pure` · texture `none` · hero `exploded`/`orbits`/`scene3d` · harmony `analogous`/`complementary`
 - **Do:**
   - Tabular figures, right-aligned numbers, units in the column header
   - Two weights at most; hierarchy from position and size
@@ -133,7 +134,7 @@ The command line as an aesthetic: monospace display, prompts, plain structure.
 - **Suits:** devtools, CLIs, APIs, infrastructure, hacker communities.
 - **Not for:** non-technical audiences.
 - **Starting look:** `product` · **Hues:** 70°, 200°, 330°, 145°
-- **Axes:** pairing `terminal` · scale `tight`/`balanced` · shape `sharp` · depth `flat`/`hard` · density `compact`/`regular` · motion `still` · neutral `cool`/`pure` · texture `grid`/`dots`/`none` · harmony `monochrome`/`complementary`
+- **Axes:** pairing `terminal` · scale `tight`/`balanced` · shape `sharp` · depth `flat`/`hard` · density `compact`/`regular` · motion `still` · neutral `cool`/`pure` · texture `grid`/`dots`/`none` · hero `horizon`/`orbits` · harmony `monochrome`/`complementary`
 - **Do:**
   - Real commands and real output as the hero, copyable
   - Monospace for headings and data; a readable sans for prose
@@ -150,7 +151,7 @@ Thick outlines, hard offset shadows, flat loud fills, visible structure, a sense
 - **Suits:** indie products, creative tools, startups that want to be remembered, communities.
 - **Not for:** high-trust finance, health, government.
 - **Starting look:** `bold` · **Hues:** 285°, 25°, 330°, 230°
-- **Axes:** pairing `archivo-grid`/`bricolage-hanken` · scale `poster`/`balanced` · shape `sharp`/`crisp` · depth `hard` · density `regular` · motion `lively`/`still` · neutral `pure`/`warm` · texture `none`/`dots` · harmony `complementary`
+- **Axes:** pairing `archivo-grid`/`bricolage-hanken` · scale `poster`/`balanced` · shape `sharp`/`crisp` · depth `hard` · density `regular` · motion `lively`/`still` · neutral `pure`/`warm` · texture `none`/`dots` · hero `lines`/`type` · harmony `complementary`
 - **Do:**
   - 2 px ink borders on cards and controls, offset shadows that move on press
   - Flat saturated fills from the supporting colours behind blocks of content
@@ -167,7 +168,7 @@ Display type as the main graphic: huge headlines, blocks of colour, a graphic he
 - **Suits:** launches, events, campaigns, portfolios, consumer brands with energy.
 - **Not for:** dense tools and long reading.
 - **Starting look:** `bold` · **Hues:** 330°, 25°, 264°, 163°
-- **Axes:** pairing `bricolage-hanken`/`archivo-grid` · scale `poster` · shape `soft`/`sharp` · depth `flat`/`hard` · density `regular` · motion `lively`/`calm` · neutral `pure` · texture `none`/`grain` · harmony `complementary`
+- **Axes:** pairing `bricolage-hanken`/`archivo-grid` · scale `poster` · shape `soft`/`sharp` · depth `flat`/`hard` · density `regular` · motion `lively`/`calm` · neutral `pure` · texture `none`/`grain` · hero `type`/`lines` · harmony `complementary`
 - **Do:**
   - Spend the boldness in one place: the hero headline, not every section
   - Weight extremes (300 against 800) instead of many mid weights
@@ -184,7 +185,7 @@ Rounded type, friendly shapes, bouncy motion and a character of its own.
 - **Suits:** education, family, consumer apps, games, community.
 - **Not for:** legal, finance, enterprise procurement.
 - **Starting look:** `bold` · **Hues:** 285°, 200°, 330°, 25°
-- **Axes:** pairing `fredoka-nunito` · scale `balanced`/`poster` · shape `round` · depth `hard`/`layered` · density `regular`/`airy` · motion `lively` · neutral `tinted`/`warm` · texture `dots`/`none` · harmony `complementary`/`analogous`
+- **Axes:** pairing `fredoka-nunito` · scale `balanced`/`poster` · shape `round` · depth `hard`/`layered` · density `regular`/`airy` · motion `lively` · neutral `tinted`/`warm` · texture `dots`/`none` · hero `mesh`/`lines` · harmony `complementary`/`analogous`
 - **Do:**
   - Illustration or a mascot drawn from the product, not stock 3D blobs
   - Generous radii and targets, springy hover and press states
@@ -201,7 +202,7 @@ Natural materials, soft serif type, warm paper and grain: made by hand.
 - **Suits:** food, farming, wellness, craft, local businesses, sustainability.
 - **Not for:** devtools and dense data.
 - **Starting look:** `editorial` · **Hues:** 140°, 95°, 200°, 330°
-- **Axes:** pairing `young-rethink`/`fraunces-hanken` · scale `balanced`/`editorial` · shape `round`/`soft` · depth `layered`/`flat` · density `airy`/`regular` · motion `calm` · neutral `warm`/`tinted` · texture `grain`/`none` · harmony `analogous`
+- **Axes:** pairing `young-rethink`/`fraunces-hanken` · scale `balanced`/`editorial` · shape `round`/`soft` · depth `layered`/`flat` · density `airy`/`regular` · motion `calm` · neutral `warm`/`tinted` · texture `grain`/`none` · hero `mesh`/`terrain` · harmony `analogous`
 - **Do:**
   - Photography of real places, people and materials; hand-drawn marks from the product
   - Moss, olive, sea and berry tones from the product world
@@ -218,7 +219,7 @@ Plain, accessible, trustworthy: one thing per page, obvious actions, no decorati
 - **Suits:** government, public services, health, utilities, NGOs, anything with forms that matter.
 - **Not for:** brands that must feel aspirational.
 - **Starting look:** `product` · **Hues:** 250°, 150°, 200°
-- **Axes:** pairing `public-atkinson`/`source-superfamily` · scale `tight`/`balanced` · shape `sharp`/`crisp` · depth `flat` · density `regular` · motion `still` · neutral `pure` · texture `none` · harmony `complementary`
+- **Axes:** pairing `public-atkinson`/`source-superfamily` · scale `tight`/`balanced` · shape `sharp`/`crisp` · depth `flat` · density `regular` · motion `still` · neutral `pure` · texture `none` · hero `device`/`type` · harmony `complementary`
 - **Do:**
   - One question per page in forms; a "check your answers" page before submit
   - Underlined links, large targets, visible focus, error summaries at the top
@@ -235,7 +236,7 @@ The page as a record: catalogue numbers, captions, sources and dates are the des
 - **Suits:** archives, journalism, museums, research, histories, open data.
 - **Not for:** playful consumer products.
 - **Starting look:** `editorial` · **Hues:** 30°, 250°, 160°, 0°
-- **Axes:** pairing `source-superfamily`/`newsreader-instrument`/`plex` · scale `balanced`/`editorial` · shape `sharp` · depth `flat` · density `regular`/`compact` · motion `still` · neutral `warm`/`pure` · texture `none`/`grain` · harmony `monochrome`/`analogous`
+- **Axes:** pairing `source-superfamily`/`newsreader-instrument`/`plex` · scale `balanced`/`editorial` · shape `sharp` · depth `flat` · density `regular`/`compact` · motion `still` · neutral `warm`/`pure` · texture `none`/`grain` · hero `terrain`/`type` · harmony `monochrome`/`analogous`
 - **Do:**
   - Metadata in mono: IDs, dates, sources, licences
   - Captions and credits under every image
@@ -252,7 +253,7 @@ Two or three spot inks, overprint, grain and misregistration: the charm of print
 - **Suits:** zines, festivals, bookshops, small publishers, art collectives.
 - **Not for:** high-trust transactional products.
 - **Starting look:** `bold` · **Hues:** 345°, 230°, 50°
-- **Axes:** pairing `bricolage-hanken`/`archivo-grid` · scale `poster`/`balanced` · shape `sharp`/`crisp` · depth `flat`/`hard` · density `regular` · motion `calm`/`still` · neutral `warm` · texture `grain` · harmony `complementary`
+- **Axes:** pairing `bricolage-hanken`/`archivo-grid` · scale `poster`/`balanced` · shape `sharp`/`crisp` · depth `flat`/`hard` · density `regular` · motion `calm`/`still` · neutral `warm` · texture `grain` · hero `lines`/`mesh` · harmony `complementary`
 - **Do:**
   - Two spot colours plus ink; supporting fills as flat "inks"
   - Grain on surfaces, never under body text without an opaque layer
@@ -269,7 +270,7 @@ Light through frosted chrome over soft colour fields: depth from translucency, c
 - **Suits:** media and music apps, consumer app shells, creative tools, launches and event sites, dashboards read at a glance.
 - **Not for:** data-dense tools, long forms, text-heavy reading, public services, audiences on low-end devices.
 - **Starting look:** `bold` · **Hues:** 205°, 165°, 25°, 250°
-- **Axes:** pairing `funnel`/`young-rethink`/`bricolage-hanken` · scale `balanced`/`editorial` · shape `round`/`soft` · depth `glass` · density `regular`/`airy` · motion `calm`/`spring` · neutral `cool`/`tinted` · texture `aurora`/`none` · harmony `analogous`/`complementary`
+- **Axes:** pairing `funnel`/`young-rethink`/`bricolage-hanken` · scale `balanced`/`editorial` · shape `round`/`soft` · depth `glass` · density `regular`/`airy` · motion `calm`/`spring` · neutral `cool`/`tinted` · texture `aurora`/`none` · hero `mesh`/`device`/`scene3d` · harmony `analogous`/`complementary`
 - **Do:**
   - Glass only on chrome (header, menus, dialogs, a player bar): one or two `.glass` surfaces per screen
   - Give the glass something to bend: the aurora fields or real media behind it, not a flat white page
@@ -288,7 +289,7 @@ Bold, rounded and springy: tonal surfaces, emphasized type and shape carry the h
 - **Suits:** consumer and lifestyle apps, mobile-first products, Android companions, community, fitness and learning apps.
 - **Not for:** regulated or institutional services, dense professional tools, luxury and literary brands.
 - **Starting look:** `bold` · **Hues:** 25°, 145°, 210°, 55°
-- **Axes:** pairing `bricolage-hanken`/`young-rethink`/`funnel` · scale `poster`/`editorial` · shape `round` · depth `flat`/`soft` · density `regular` · motion `spring` · neutral `tinted` · texture `none`/`dots` · harmony `analogous`/`complementary`
+- **Axes:** pairing `bricolage-hanken`/`young-rethink`/`funnel` · scale `poster`/`editorial` · shape `round` · depth `flat`/`soft` · density `regular` · motion `spring` · neutral `tinted` · texture `none`/`dots` · hero `mesh`/`device` · harmony `analogous`/`complementary`
 - **Do:**
   - Emphasis by size and weight: one heavy display line per screen, the rest calm
   - Tonal surfaces (tinted neutrals, a coloured container for the primary group) instead of shadows
@@ -306,7 +307,7 @@ Quiet surfaces in layers: two-tier corners, key and ambient shadows, nothing com
 - **Suits:** productivity and collaboration tools, documents, inboxes, admin areas used all day, desktop apps packaged with Tauri.
 - **Not for:** launches, campaigns, entertainment and anything that must shout.
 - **Starting look:** `product` · **Hues:** 180°, 155°, 20°, 275°
-- **Axes:** pairing `source-superfamily`/`instrument-quiet`/`funnel` · scale `tight`/`balanced` · shape `crisp`/`soft` · depth `layered`/`glass` · density `regular` · motion `calm` · neutral `cool`/`tinted` · texture `none` · harmony `analogous`/`monochrome`
+- **Axes:** pairing `source-superfamily`/`instrument-quiet`/`funnel` · scale `tight`/`balanced` · shape `crisp`/`soft` · depth `layered`/`glass` · density `regular` · motion `calm` · neutral `cool`/`tinted` · texture `none` · hero `device`/`exploded`/`scene3d` · harmony `analogous`/`monochrome`
 - **Do:**
   - Two radii by role: controls small (`rounded-sm`), overlays and panels larger (`rounded-lg`); none on edges that touch
   - Elevation by role: cards low, menus higher, dialogs highest; shadows are a sharp key plus a soft ambient layer
@@ -324,7 +325,7 @@ UI-first warmth: generous radii that grow with the control, pill buttons, high-c
 - **Suits:** consumer software, education, creative tools, onboarding-heavy products, customer portals.
 - **Not for:** dense expert tools, luxury, editorial and anything that must read as austere.
 - **Starting look:** `product` · **Hues:** 160°, 20°, 195°, 60°
-- **Axes:** pairing `public-atkinson`/`funnel`/`young-rethink` · scale `balanced` · shape `round` · depth `soft` · density `regular`/`airy` · motion `lively`/`calm` · neutral `tinted` · texture `none` · harmony `analogous`/`complementary`
+- **Axes:** pairing `public-atkinson`/`funnel`/`young-rethink` · scale `balanced` · shape `round` · depth `soft` · density `regular`/`airy` · motion `lively`/`calm` · neutral `tinted` · texture `none` · hero `device`/`mesh` · harmony `analogous`/`complementary`
 - **Do:**
   - Radius grows with the control: small chips and inputs less, buttons fully round (pills), sheets the most
   - Controls about 25% larger on phones; labels in sentence case

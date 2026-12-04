@@ -8,7 +8,15 @@ export interface Look {
 export const LOOKS: Record<'editorial' | 'bold' | 'product', Look>;
 export function fontPackages(look: string): string[];
 export function lookCss(css: string, look: string, displayFaces?: string): string;
-export function landing(look: string, options: { name: string; lang: string }): string;
+export const HERO_KINDS: string[];
+export function heroNeeds(
+  look: string,
+  hero: string | null,
+): { blocks: string[]; assets: string[]; islands: string[]; deps: string[] };
+export function landing(
+  look: string,
+  options: { name: string; lang: string; hero?: string | null; seed?: number },
+): string;
 export interface LookCopy {
   eyebrow: string;
   highlight: string;

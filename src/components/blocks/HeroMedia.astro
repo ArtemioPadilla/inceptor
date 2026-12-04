@@ -1,0 +1,632 @@
+---
+/* design-slop-ignore-file glass-everywhere: the blurs are layers of a decorative picture (aria-hidden), not content surfaces */
+/**
+ * Landing hero whose image is drawn in code (marketing block, Epic 30).
+ *
+ * No photo, no third-party asset, no request: every `kind` is CSS or SVG
+ * painted with the design tokens, so one file follows the project's hue,
+ * neutrals, shape and both themes. Text always sits on a veil of the page
+ * background (as in HeroGraphic), so contrast is the DNA's 4.5:1 whatever the
+ * picture does. Motion runs only under `prefers-reduced-motion: no-preference`.
+ *
+ * kinds:
+ *  - exploded: layers of a product pulled apart in 3D (CSS transforms)
+ *  - horizon:  a wireframe floor running to a glowing sun
+ *  - orbits:   rings and data points around a core (SVG)
+ *  - mesh:     soft colour fields and a glass card
+ *  - terrain:  lit relief (SVG lighting filter) with annotation pins
+ *  - device:   a screen with floating chips
+ *  - type:     a poster: the first letter of the name, huge, in the display face
+ *  - scene3d:  the exploded view in WebGL (three.js, loaded when visible);
+ *              the CSS exploded view is what shows until then, and without WebGL
+ *
+ * Slots: `actions` (the call to action), `webgl` (scene3d only: the
+ * `<Hero3D client:visible />` island, passed by the page so projects that do
+ * not use it never import three.js), `aside` (a small card over the
+ * picture), `graphic` (replace the picture with your own; keep it aria-hidden
+ * if decorative).
+ */
+import HighlightHeadline from './HighlightHeadline.astro';
+
+type HeroMediaKind =
+  'exploded' | 'horizon' | 'orbits' | 'mesh' | 'terrain' | 'device' | 'type' | 'scene3d';
+
+interface Props {
+  kind: HeroMediaKind;
+  eyebrow?: string;
+  title: string;
+  /** Closing phrase of the title, on the highlight block. */
+  highlight?: string;
+  lead?: string;
+  tag?: 'h1' | 'h2' | 'h3';
+  /** Seeds the terrain relief, so two projects do not share one landscape. */
+  seed?: number;
+}
+const { kind, eyebrow, title, highlight, lead, tag = 'h1', seed = 7 } = Astro.props;
+const letter = (title.trim()[0] ?? 'A').toUpperCase();
+const exploded = kind === 'exploded' || kind === 'scene3d';
+const uid = `hm-${kind}`;
+---
+
+<section class="hm relative isolate overflow-hidden" data-kind={kind}>
+  <div
+    class="pointer-events-none relative z-10 mx-auto max-w-6xl px-5 pb-6 pt-10 lg:pb-32 lg:pt-20"
+  >
+    <div class="pointer-events-auto max-w-xl">
+      {eyebrow && <p class="font-mono text-sm uppercase tracking-widest text-primary">{eyebrow}</p>}
+      <HighlightHeadline tag={tag} size="hero" text={title} highlight={highlight} class="mt-4" />
+      {lead && <p class="mt-6 max-w-prose text-lg leading-relaxed text-muted-foreground">{lead}</p>}
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <slot name="actions" />
+      </div>
+    </div>
+  </div>
+
+  <div class="relative -mt-6 h-[22rem] lg:absolute lg:inset-0 lg:-z-10 lg:mt-0 lg:h-auto">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 overflow-hidden print:hidden"
+    >
+      <slot name="graphic">
+        {
+          exploded && (
+            <div class="hm-scene">
+              <div class="hm-stack">
+                <div class="hm-plate hm-p0" />
+                <div class="hm-plate hm-p1" />
+                <div class="hm-plate hm-p2">
+                  <>
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </>
+                </div>
+                <div class="hm-plate hm-p3" />
+                <div class="hm-plate hm-p4" />
+              </div>
+            </div>
+          )
+        }
+        {
+          kind === 'scene3d' && (
+            <div class="hm-webgl pointer-events-auto absolute inset-0">
+              <slot name="webgl" />
+            </div>
+          )
+        }
+        {
+          kind === 'horizon' && (
+            <div class="hm-horizon">
+              <div class="hm-sun" />
+              <div class="hm-floor" />
+            </div>
+          )
+        }
+        {
+          kind === 'orbits' && (
+            <svg class="hm-orbits" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+              <circle cx="470" cy="200" r="150" class="hm-glow" />
+              <g class="hm-ring">
+                <>
+                  <ellipse cx="470" cy="200" rx="170" ry="60" class="hm-line" />
+                  <circle cx="640" cy="200" r="5" class="hm-dot" />
+                </>
+              </g>
+              <g class="hm-ring hm-r2">
+                <>
+                  <ellipse cx="470" cy="200" rx="120" ry="150" class="hm-line hm-dashed" />
+                  <circle cx="470" cy="50" r="4" class="hm-dot" />
+                </>
+              </g>
+              <g class="hm-ring hm-r3">
+                <>
+                  <circle cx="470" cy="200" r="190" class="hm-line hm-faint" />
+                  <circle cx="470" cy="10" r="3" class="hm-dot" />
+                </>
+              </g>
+              <circle cx="470" cy="200" r="26" class="hm-core" />
+            </svg>
+          )
+        }
+        {
+          kind === 'mesh' && (
+            <div class="hm-mesh">
+              <>
+                <span class="hm-blob hm-b1" />
+                <span class="hm-blob hm-b2" />
+                <span class="hm-blob hm-b3" />
+              </>
+              <div class="hm-card">
+                <>
+                  <b />
+                  <i style="--w:82%" />
+                  <i style="--w:56%" />
+                  <i style="--w:68%" />
+                </>
+              </div>
+            </div>
+          )
+        }
+        {
+          kind === 'terrain' && (
+            <svg class="hm-terrain" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <filter id={`${uid}-f`} x="0" y="0" width="100%" height="100%">
+                  <feTurbulence
+                    type="fractalNoise"
+                    baseFrequency=".012 .02"
+                    numOctaves="5"
+                    seed={seed}
+                    result="n"
+                  />
+                  <feDiffuseLighting
+                    in="n"
+                    style="lighting-color: var(--brand-2)"
+                    surfaceScale="9"
+                    diffuse-constant="1.1"
+                  >
+                    <feDistantLight azimuth="235" elevation="38" />
+                  </feDiffuseLighting>
+                </filter>
+              </defs>
+              <rect width="640" height="400" filter={`url(#${uid}-f)`} />
+              <g class="hm-wires">
+                <>
+                  <path d="M380 250 L500 180 L590 215" />
+                  <path d="M500 180 L580 120" />
+                </>
+              </g>
+              <circle cx="380" cy="250" r="6" class="hm-pin" />
+              <circle cx="500" cy="180" r="6" class="hm-pin" />
+              <circle cx="590" cy="215" r="6" class="hm-pin" />
+            </svg>
+          )
+        }
+        {
+          kind === 'device' && (
+            <div class="hm-device">
+              <div class="hm-lid">
+                <span />
+              </div>
+              <div class="hm-base" />
+              <span class="hm-chip hm-c1">+24%</span>
+              <span class="hm-chip hm-c2">Synced</span>
+            </div>
+          )
+        }
+        {
+          kind === 'type' && (
+            <div class="hm-letter" data-letter={letter}>
+              {letter}
+            </div>
+          )
+        }
+      </slot>
+      <div class="hm-veil absolute inset-0"></div>
+    </div>
+    <div class="absolute inset-x-3 bottom-3 lg:inset-x-0 lg:bottom-8">
+      <div class="mx-auto flex max-w-6xl lg:justify-end lg:px-5"><slot name="aside" /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  @property --hm-gap {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 26px;
+  }
+  .hm {
+    --hm-ink: var(--primary);
+    --hm-soft: var(--brand-2);
+    --hm-deep: var(--brand-3);
+  }
+
+  /* The veil keeps the text on the page background: contrast never depends on the picture. */
+  .hm-veil {
+    background: linear-gradient(180deg, var(--background) 0%, transparent 26%);
+  }
+  @media (min-width: 64rem) {
+    .hm-veil {
+      background: linear-gradient(
+        90deg,
+        var(--background) 0%,
+        var(--background) 40%,
+        transparent 68%
+      );
+    }
+  }
+
+  /* exploded (and scene3d fallback) */
+  .hm-scene {
+    position: absolute;
+    inset: 0;
+    perspective: 1100px;
+    perspective-origin: 50% 30%;
+  }
+  .hm-stack {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(62deg) rotateZ(-38deg) translate(6%, 6%) scale(0.9);
+  }
+  @media (min-width: 64rem) {
+    .hm-stack {
+      transform: rotateX(62deg) rotateZ(-38deg) translate(26%, 10%);
+    }
+  }
+  .hm-plate {
+    position: absolute;
+    left: 18%;
+    top: 18%;
+    width: 64%;
+    height: 64%;
+    border-radius: var(--radius);
+    border: 1px solid color-mix(in oklch, var(--foreground) 22%, transparent);
+    transform: translateZ(calc(var(--i) * var(--hm-gap)));
+  }
+  .hm-p0 {
+    --i: 0;
+    background: color-mix(in oklch, var(--hm-deep) 55%, var(--background));
+    box-shadow: 0 30px 60px color-mix(in oklch, var(--foreground) 25%, transparent);
+  }
+  .hm-p1 {
+    --i: 1;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        color-mix(in oklch, var(--hm-ink) 35%, transparent) 0 1px,
+        transparent 1px 14px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in oklch, var(--hm-ink) 35%, transparent) 0 1px,
+        transparent 1px 14px
+      ),
+      color-mix(in oklch, var(--background) 85%, var(--hm-ink));
+  }
+  .hm-p2 {
+    --i: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+    background: color-mix(in oklch, var(--hm-ink) 18%, var(--background));
+  }
+  .hm-p2 i {
+    background: color-mix(in oklch, var(--hm-ink) 40%, transparent);
+    border-radius: calc(var(--radius) / 2);
+  }
+  .hm-p3 {
+    --i: 3;
+    background:
+      linear-gradient(
+        90deg,
+        transparent 0 8%,
+        var(--hm-soft) 8% 9%,
+        transparent 9% 30%,
+        var(--hm-soft) 30% 31%,
+        transparent 31%
+      ),
+      color-mix(in oklch, var(--background) 80%, var(--hm-deep));
+  }
+  .hm-p4 {
+    --i: 4;
+    background: color-mix(in oklch, var(--background) 30%, transparent);
+    backdrop-filter: blur(3px);
+    box-shadow: inset 0 0 40px color-mix(in oklch, var(--hm-ink) 30%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hm-stack {
+      animation: hm-breathe 7s ease-in-out infinite;
+    }
+  }
+  @keyframes hm-breathe {
+    0%,
+    100% {
+      --hm-gap: 16px;
+    }
+    50% {
+      --hm-gap: 62px;
+    }
+  }
+  .hm-webgl {
+    z-index: 1;
+  }
+
+  /* horizon */
+  .hm-horizon {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      var(--background),
+      color-mix(in oklch, var(--hm-deep) 40%, var(--background))
+    );
+  }
+  .hm-sun {
+    position: absolute;
+    left: 76%;
+    top: 22%;
+    width: 34%;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      var(--hm-ink) 0 56%,
+      color-mix(in oklch, var(--hm-ink) 35%, transparent) 58% 66%,
+      transparent 70%
+    );
+  }
+  .hm-floor {
+    position: absolute;
+    left: -50%;
+    right: -50%;
+    bottom: -2%;
+    height: 70%;
+    transform: perspective(380px) rotateX(62deg);
+    transform-origin: 50% 100%;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in oklch, var(--hm-ink) 80%, transparent) 0 1.5px,
+        transparent 1.5px 56px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        color-mix(in oklch, var(--hm-ink) 80%, transparent) 0 1.5px,
+        transparent 1.5px 56px
+      );
+    -webkit-mask: linear-gradient(transparent, #000 35%);
+    mask: linear-gradient(transparent, #000 35%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hm-floor {
+      animation: hm-scroll 2.4s linear infinite;
+    }
+  }
+  @keyframes hm-scroll {
+    to {
+      background-position:
+        0 56px,
+        0 56px;
+    }
+  }
+
+  /* orbits */
+  .hm-orbits {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hm-glow {
+    fill: color-mix(in oklch, var(--hm-ink) 22%, transparent);
+  }
+  .hm-line {
+    fill: none;
+    stroke: color-mix(in oklch, var(--hm-ink) 70%, transparent);
+  }
+  .hm-dashed {
+    stroke-dasharray: 3 6;
+  }
+  .hm-faint {
+    stroke: color-mix(in oklch, var(--hm-ink) 35%, transparent);
+  }
+  .hm-dot {
+    fill: var(--foreground);
+  }
+  .hm-core {
+    fill: var(--hm-ink);
+  }
+  .hm-ring {
+    transform-origin: 470px 200px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hm-ring {
+      animation: hm-spin 40s linear infinite;
+    }
+    .hm-r2 {
+      animation-duration: 26s;
+      animation-direction: reverse;
+    }
+    .hm-r3 {
+      animation-duration: 60s;
+    }
+  }
+  @keyframes hm-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* mesh */
+  .hm-mesh {
+    position: absolute;
+    inset: 0;
+  }
+  .hm-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(50px);
+  }
+  .hm-b1 {
+    width: 55%;
+    aspect-ratio: 1;
+    right: -8%;
+    top: -20%;
+    background: color-mix(in oklch, var(--hm-ink) 55%, var(--background));
+  }
+  .hm-b2 {
+    width: 50%;
+    aspect-ratio: 1;
+    right: 18%;
+    bottom: -30%;
+    background: color-mix(in oklch, var(--hm-soft) 65%, var(--background));
+  }
+  .hm-b3 {
+    width: 35%;
+    aspect-ratio: 1;
+    left: 45%;
+    top: 8%;
+    background: color-mix(in oklch, var(--highlight) 60%, var(--background));
+  }
+  .hm-card {
+    position: absolute;
+    right: 9%;
+    top: 16%;
+    width: min(40%, 22rem);
+    padding: 16px;
+    border-radius: calc(var(--radius) * 1.6);
+    background: color-mix(in oklch, var(--background) 62%, transparent);
+    backdrop-filter: blur(18px) saturate(1.4);
+    border: 1px solid color-mix(in oklch, var(--foreground) 14%, transparent);
+    box-shadow: 0 20px 50px color-mix(in oklch, var(--foreground) 14%, transparent);
+  }
+  .hm-card b {
+    display: block;
+    height: 10px;
+    width: 40%;
+    border-radius: 5px;
+    background: var(--foreground);
+    margin-bottom: 12px;
+  }
+  .hm-card i {
+    display: block;
+    height: 8px;
+    margin: 8px 0;
+    border-radius: 4px;
+    background: color-mix(in oklch, var(--foreground) 16%, transparent);
+    position: relative;
+  }
+  .hm-card i::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--w);
+    border-radius: 4px;
+    background: var(--foreground);
+  }
+
+  /* terrain */
+  .hm-terrain {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hm-wires path {
+    stroke: var(--foreground);
+    stroke-dasharray: 4 5;
+    fill: none;
+    opacity: 0.8;
+  }
+  .hm-pin {
+    fill: var(--hm-ink);
+    stroke: var(--background);
+    stroke-width: 3;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hm-pin {
+      animation: hm-pulse 2.4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+  }
+  @keyframes hm-pulse {
+    50% {
+      transform: scale(1.5);
+    }
+  }
+
+  /* device */
+  .hm-device {
+    position: absolute;
+    right: 7%;
+    top: 18%;
+    width: 52%;
+  }
+  .hm-lid {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border: 6px solid color-mix(in oklch, var(--foreground) 85%, var(--background));
+    border-radius: calc(var(--radius) * 1.2) calc(var(--radius) * 1.2) 4px 4px;
+    overflow: hidden;
+    background: conic-gradient(
+      from 210deg at 70% 60%,
+      var(--hm-ink),
+      var(--hm-soft),
+      var(--highlight),
+      var(--hm-deep),
+      var(--hm-ink)
+    );
+  }
+  .hm-lid span {
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur(26px) saturate(1.5);
+  }
+  .hm-base {
+    height: 10px;
+    margin: 0 -6%;
+    border-radius: 0 0 18px 18px;
+    background: linear-gradient(
+      color-mix(in oklch, var(--foreground) 25%, var(--background)),
+      color-mix(in oklch, var(--foreground) 45%, var(--background))
+    );
+  }
+  .hm-chip {
+    position: absolute;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 8px 24px color-mix(in oklch, var(--foreground) 18%, transparent);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .hm-c1 {
+    left: -8%;
+    top: 8%;
+  }
+  .hm-c2 {
+    right: -4%;
+    bottom: 14%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hm-chip {
+      animation: hm-float 5s ease-in-out infinite;
+    }
+    .hm-c2 {
+      animation-delay: -2s;
+    }
+  }
+  @keyframes hm-float {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  /* type poster */
+  .hm-letter {
+    position: absolute;
+    right: 2%;
+    bottom: -14%;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.8;
+    font-size: clamp(16rem, 38vw, 44rem);
+    color: color-mix(in oklch, var(--hm-ink) 90%, var(--background));
+    letter-spacing: -0.04em;
+    user-select: none;
+  }
+  .hm-letter::after {
+    content: attr(data-letter);
+    position: absolute;
+    inset: 0;
+    transform: translate(-4%, -3%);
+    color: transparent;
+    -webkit-text-stroke: 2px color-mix(in oklch, var(--foreground) 70%, transparent);
+  }
+</style>

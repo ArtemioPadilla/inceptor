@@ -55,6 +55,10 @@ npm run design:dna -- --options 3 --directions civic,editorial,organic \
 - Open the specimen (render it; look at it before you show it). Option A is
   the safe fit, the last is the hottest. If two read the same, deal again
   with another seed or another shortlist.
+- The `hero` axis is the landing's picture, drawn in code (no photo): `exploded`,
+  `horizon`, `orbits`, `mesh`, `terrain`, `device`, `type`, `scene3d` (WebGL,
+  loaded on demand), `lines`. Each direction allows two or three; look at the
+  specimen's axes line and ask which the product's own idea suits.
 - An option is a starting point, not a cage: `--set shape=round` or
   `--set pairing=plex` adjusts one axis. `--accent '#hex'` fixes the hue to an
   existing brand colour.
