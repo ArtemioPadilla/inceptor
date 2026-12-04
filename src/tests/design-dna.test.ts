@@ -21,6 +21,7 @@ import {
   dnaContrastReport,
   dnaDistance,
   dnaFontPackages,
+  dtcgTokens,
   glassOpacity,
   resolveDna,
   sectionOf,
@@ -394,6 +395,46 @@ describe('glass, aurora and spring', () => {
     const out = compiler.build(['glass', 'p-4']);
     expect(out).toMatch(/backdrop-filter: blur\(var\(--glass-blur\)\)/);
     expect(out).toMatch(/--glass-opacity: \d+%/);
+  });
+});
+
+describe('DTCG tokens', () => {
+  const dna = resolveDna({ direction: 'glass', seed: 'x', set: { motion: 'spring' } });
+  const tokens = dtcgTokens(dna) as Record<string, any>;
+
+  it('is a W3C Design Tokens tree: every leaf has $type and $value', () => {
+    const leaves: string[] = [];
+    const walk = (node: Record<string, any>, path: string) => {
+      if ('$value' in node) {
+        expect(typeof node.$type, path).toBe('string');
+        leaves.push(path);
+      } else {
+        for (const [k, v] of Object.entries(node)) if (!k.startsWith('$')) walk(v, `${path}.${k}`);
+      }
+    };
+    walk(tokens, 'root');
+    expect(leaves.length).toBeGreaterThan(60);
+  });
+
+  it('carries both themes, OKLCH colours, rem dimensions and ms durations', () => {
+    expect(tokens.color.light.primary.$value).toMatchObject({ colorSpace: 'oklch' });
+    expect(tokens.color.dark.background.$value.components).toHaveLength(3);
+    expect(tokens.color.light.background.$value.components[0]).not.toBe(
+      tokens.color.dark.background.$value.components[0],
+    );
+    expect(tokens.radius.md.$value.unit).toBe('rem');
+    expect(tokens.motion.duration.$value).toEqual({
+      value: AXES.motion.spring!.duration,
+      unit: 'ms',
+    });
+    expect(tokens.glass.opacity.$value).toBe(glassOpacity(dna));
+  });
+
+  it('names the font families the CSS registers, and leaves glass out of other depths', () => {
+    expect(tokens.font.display.$value[0]).toBe(PAIRINGS[dna.axes.pairing]!.display.cssFamily);
+    expect(
+      (dtcgTokens(resolveDna({ direction: 'civic' })) as Record<string, unknown>).glass,
+    ).toBeUndefined();
   });
 });
 

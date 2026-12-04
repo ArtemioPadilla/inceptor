@@ -50,6 +50,12 @@ describe('create-inceptor-app --direction', () => {
     expect(dna.axes.shape).toBe('round');
   });
 
+  it('writes design/tokens.json (DTCG) next to the DNA', () => {
+    const tokens = JSON.parse(read('civic', 'design/tokens.json'));
+    expect(tokens.color.light.primary.$type).toBe('color');
+    expect(tokens.$description).toMatch(/civic/);
+  });
+
   it('writes DESIGN.md in the DESIGN.md format, named after the project', () => {
     const md = read('civic', 'DESIGN.md');
     expect(md).toMatch(/^---\nversion: alpha\nname: "civic"/);

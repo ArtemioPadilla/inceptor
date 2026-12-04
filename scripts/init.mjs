@@ -83,7 +83,8 @@ if (direction !== null) {
       set[axis] = value;
     }
   });
-  const registry = flag('registry', null);
+  // DESIGN_DNA_REGISTRY: one registry for every project this person generates.
+  const registry = flag('registry', process.env.DESIGN_DNA_REGISTRY ?? null);
   const avoid = readDnas([...flag('avoid', '').split(',').filter(Boolean), ...(registry ? [registry] : [])]);
   try {
     dna = dealDna({ direction, seed: flag('seed', name), set, accentHue, avoid });
@@ -780,7 +781,7 @@ rewriteCi();
 // the metric-matched fallback faces are computed here.
 if (dna) {
   writeDna({ root: out, dna, name, nodeModules: join(ROOT, 'node_modules') });
-  const registry = flag('registry', null);
+  const registry = flag('registry', process.env.DESIGN_DNA_REGISTRY ?? null);
   if (registry) {
     mkdirSync(dirname(registry), { recursive: true });
     writeFileSync(registry, `${JSON.stringify({ ...dna, name, date: new Date().toISOString().slice(0, 10) })}\n`, { flag: 'a' });

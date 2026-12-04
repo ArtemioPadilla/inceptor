@@ -95,6 +95,8 @@ export function pairingFaces(dna: Dna, nodeModules: string): { faces: string; mi
 
 export const DESIGN_MD_SECTIONS: string[];
 export function designTokens(dna: Dna): Record<string, unknown>;
+/** The DNA as W3C Design Tokens (DTCG 2025.10). */
+export function dtcgTokens(dna: Dna): Record<string, unknown>;
 export function designMd(dna: Dna, options: { name: string }): string;
 export function sectionOf(md: string, heading: string): string | null;
 
