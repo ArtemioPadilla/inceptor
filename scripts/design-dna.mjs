@@ -162,9 +162,9 @@ export const AXES = {
     },
     spring: {
       summary:
-        "a damped physical spring (Material 3 Expressive's fast spatial spring: stiffness 800, damping ratio 0.6), drawn with CSS linear()",
-      ...springEasing({ stiffness: 800, dampingRatio: 0.6 }),
-      spring: { stiffness: 800, dampingRatio: 0.6 },
+        "a damped physical spring with a gentle settle (Material 3 Expressive's default spatial spring: stiffness 380, damping ratio 0.8), drawn with CSS linear()",
+      ...springEasing({ stiffness: 380, dampingRatio: 0.8 }),
+      spring: { stiffness: 380, dampingRatio: 0.8 },
     },
   },
   /** Neutrals (background, text, borders): grey, or a whisper of a hue. Lightness never changes. */
@@ -1050,14 +1050,16 @@ default). Motion explains a change (where something came from, what it became); 
 silence. \`prefers-reduced-motion\` turns transitions off.${
     AXES.motion[axes.motion].spring
       ? `
-In React islands use the same spring: \`transition={{ type: 'spring', stiffness: ${AXES.motion[axes.motion].spring.stiffness}, damping: ${
+In React islands (\`motion/react\`) use the same family of springs: \`{ type: 'spring', stiffness: ${AXES.motion[axes.motion].spring.stiffness}, damping: ${
           Math.round(
             2 *
               AXES.motion[axes.motion].spring.dampingRatio *
               Math.sqrt(AXES.motion[axes.motion].spring.stiffness) *
               10,
           ) / 10
-        } }}\` (\`motion/react\`). Springs move position and scale; colour and opacity change without bounce.`
+        } }\` by default, stiffness 800 / damping 33.9 for small elements, 200 / 22.6 for large surfaces.
+Springs move position and scale; colour and opacity use a spring without bounce (stiffness 1600,
+damping 80) or a plain transition.`
       : ''
   }
 

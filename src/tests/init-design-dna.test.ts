@@ -123,6 +123,9 @@ describe('create-inceptor-app --direction', () => {
     const header = read('plain', 'src/components/common/SiteHeader.astro');
     expect(header).toMatch(/<header class="glass /);
     expect(header).not.toMatch(/bg-background\/\d+/);
+    // Edge-to-edge (Android 15+, installed PWAs): the header clears the status bar.
+    expect(header).toContain('pt-[env(safe-area-inset-top)]');
+    expect(read('plain', 'src/layouts/BaseLayout.astro')).toContain('viewport-fit=cover');
   });
 
   it('the generated source has no slop: no literals, no stock palette, no generic tells', () => {

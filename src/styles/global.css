@@ -383,10 +383,13 @@
  * (scripts/design-dna.mjs) sets the opacity it computed for 4.5:1 over a black
  * or white backdrop; other depths keep it at 100%. Muted text becomes full ink
  * on glass: it cannot clear 4.5:1 over an unknown backdrop. */
-:root {
-  --glass-opacity: 85%;
-  --glass-blur: 12px;
-  --glass-saturate: 1.2;
+@layer base {
+  /* Layered on purpose: the design DNA block (later in @layer base) overrides. */
+  :root {
+    --glass-opacity: 85%;
+    --glass-blur: 12px;
+    --glass-saturate: 1.2;
+  }
 }
 @layer components {
   .glass {
@@ -407,4 +410,22 @@
       backdrop-filter: none;
     }
   }
+}
+
+/* Platform layer (#341, glass and platforms research). Unlayered, so it wins
+ * over the design DNA's tokens. More contrast (macOS/iOS Increase Contrast,
+ * Windows contrast themes): muted text becomes full ink and borders firm up.
+ * Safe areas: with viewport-fit=cover (generated layouts, Android
+ * edge-to-edge in a WebView, installed PWAs) content stays out of notches and
+ * rounded corners; without it the insets are 0 and nothing moves. */
+@media (prefers-contrast: more) {
+  :root {
+    --muted-foreground: var(--foreground);
+    --border: color-mix(in oklch, var(--foreground) 55%, var(--background));
+    --input: color-mix(in oklch, var(--foreground) 65%, var(--background));
+  }
+}
+body {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }

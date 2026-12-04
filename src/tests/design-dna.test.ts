@@ -344,6 +344,22 @@ describe('glass, aurora and spring', () => {
     );
   });
 
+  it('the glass defaults are layered (the DNA overrides them); the contrast layer is not', () => {
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    // Depth of `{` nesting at an offset: 0 means top level, i.e. unlayered.
+    const depth = (at: number) =>
+      [...css.slice(0, at)].reduce((d, c) => d + (c === '{' ? 1 : c === '}' ? -1 : 0), 0);
+    const defaults = css.indexOf('--glass-opacity: 85%');
+    expect(css.lastIndexOf('@layer base', defaults)).toBeGreaterThan(
+      css.lastIndexOf('}\n', defaults - 200),
+    );
+    expect(depth(defaults)).toBe(2);
+    const more = css.indexOf('@media (prefers-contrast: more) {\n  :root');
+    expect(more).toBeGreaterThan(-1);
+    expect(depth(more)).toBe(0);
+    expect(css.slice(more, more + 300)).toMatch(/--muted-foreground: var\(--foreground\)/);
+  });
+
   it('a spring easing starts at 0, ends at 1, overshoots only when underdamped', () => {
     const values = (ease: string) => ease.slice(7, -1).split(', ').map(Number);
     const bouncy = springEasing({ stiffness: 800, dampingRatio: 0.6 });
@@ -364,7 +380,7 @@ describe('glass, aurora and spring', () => {
     expect(sectionOf(md, '## Elevation & Depth')).toMatch(/chrome layer only/);
     expect(sectionOf(md, '## Elevation & Depth')).toMatch(/data-glass="off"/);
     expect(sectionOf(md, '## Motion & Micro-interaction')).toMatch(
-      /type: 'spring', stiffness: 800, damping: 33\.9/,
+      /type: 'spring', stiffness: 380, damping: 31\.2/,
     );
   });
 

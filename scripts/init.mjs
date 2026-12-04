@@ -388,7 +388,7 @@ import ThemeToggle from './ThemeToggle.astro';
 import { withBase } from '@/lib/href';
 const nav: { href: string; label: string }[] = [];
 ---
-<header class="glass sticky top-0 z-40 border-b border-border/60">
+<header class="glass sticky top-0 z-40 border-b border-border/60 pt-[env(safe-area-inset-top)]">
   <nav class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-2.5">
     <a href={withBase('/')} class="font-display text-lg font-semibold tracking-tight text-foreground">
       ${name}
@@ -428,7 +428,7 @@ const { title = '${name}', description = '', lang = '${lang}' } = Astro.props;
       })();
     </script>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
