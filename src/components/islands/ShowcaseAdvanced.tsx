@@ -1,3 +1,4 @@
+/* design-slop-ignore-file eyebrow-everywhere: showcase section labels, one per demo group */
 import * as React from 'react';
 import { BoldIcon, ItalicIcon, UnderlineIcon, AlignLeftIcon, AlignCenterIcon } from 'lucide-react';
 

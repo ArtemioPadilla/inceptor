@@ -36,11 +36,13 @@ check them one by one.
    show recent searches, popular searches or suggested categories; suggest as
    they type, navigable by keyboard, with few, well-ordered suggestions. Zero
    results always offer a way on (spelling, broader query, related items).
+   `CommandPalette` does this with `suggested` and `recentKey`.
 3. **Match the input to frequency and precision (`INPUT-1`).** Values set
-   once and roughly (a budget range, a preference) can use sliders or
-   wheels; values typed often and exactly (amounts, quantities, dates you
-   know) need a text field or a stepper, with the right `inputmode` and
-   `autocomplete`. A slider for a precise value needs a field next to it.
+   once and roughly (a budget range, a preference) can use a slider
+   (`SliderField` pairs it with a field for the exact value); values typed
+   often and exactly (amounts, quantities, dates you know) need a text field
+   or a stepper (`NumberField`), with the right `inputmode` and
+   `autocomplete`. Wheel pickers were not researched: do not default to them.
 
 ## How to use the rules
 

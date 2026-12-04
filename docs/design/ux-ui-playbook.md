@@ -369,6 +369,7 @@ position (`FLOW-9`).
 **Why.** Accelerators unseen by novices let one design serve both ([NN/g](https://www.nngroup.com/articles/flexibility-efficiency-heuristic/)); they must be easy to ignore and never the only path ([NN/g](https://www.nngroup.com/articles/ui-accelerators/)).
 **Check.** `spec`; `momo` with an empty and a seeded account.
 **Nuance.** Most users never become experts on a site, so the novice path stays primary unless use is daily ([NN/g](https://www.nngroup.com/articles/novice-vs-expert-users/), 2000). Personalise content, never navigation: systems guess wrong and few users customise ([NN/g](https://www.nngroup.com/articles/customization-personalization/)). The source video could not be read. Keep the stage in a Nano Store, read through `useClientPreference`.
+**In the scaffold.** `EmptyState` has `kind` (`first-run` with ordered `steps`, `no-results` with `suggestions`, `cleared`).
 
 ### STAGE-2 · Value before tours
 
@@ -428,6 +429,7 @@ position (`FLOW-9`).
 **Why.** Recognition over recall (heuristic #6). Success fell from 51% on the first query to 32% and 18% later ([NN/g](https://www.nngroup.com/articles/search-visible-and-simple/)); large retailers show recent and trending queries on click ([CMR](https://cmr.berkeley.edu/2025/10/when-the-search-bar-knows-what-you-want/)).
 **Check.** `spec` (focus, typing and zero-results states); manual: focus as a new and a returning user.
 **Nuance.** Recent searches on focus rest on vendor guidance ([Algolia](https://www.algolia.com/doc/ui-libraries/autocomplete/guides/adding-recent-searches)). Popular items are weaker: unrelated suggestions were used 7 times in 60 ([NN/g](https://www.nngroup.com/articles/enriched-site-search-suggestions/)); keep them if they test well. Unprompted history drew criticism for Google ([Search Engine Land](https://searchengineland.com/google-home-page-search-box-now-shows-recent-searches-default-287154)): say where history is stored and let users clear it.
+**In the scaffold.** `CommandPalette` takes `suggested` and `recentKey`: Recent and Suggested show before the first keystroke; arrow keys move through results; a query with no match offers a way out.
 
 ### SRCH-2 · A visible field, not an icon
 
@@ -495,6 +497,8 @@ position (`FLOW-9`).
 | One of 2–3                   | delivery speed     | Radios, segmented control           | Dropdown                 |
 | One of many                  | country            | Combobox with type-ahead            | Long dropdown            |
 | Formatted text               | phone, card        | One lenient field                   | Masks, split fields      |
+
+**In the scaffold.** `SliderField` pairs a slider with a field for the exact value; `NumberField` is the typeable stepper. Wheel pickers were not researched: prefer a slider with a field.
 
 ### INPUT-2 · Sliders always have another way in
 

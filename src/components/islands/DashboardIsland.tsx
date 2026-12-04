@@ -13,6 +13,7 @@ import { BarList } from '@/components/ui/bar-list';
 import { DataTable } from '@/components/ui/data-table';
 import type { ColumnDef } from '@tanstack/react-table';
 import { githubIssuesUrl } from '@/lib/api';
+import { AlertTriangleIcon } from 'lucide-react';
 
 // The repo whose GitHub Issues drive the live data on the dashboard.
 const REPO = 'ArtemioPadilla/inceptor';
@@ -127,10 +128,10 @@ function RateLimitErrorCard({
   return (
     <div
       role="alert"
-      className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-5 space-y-3"
+      className="rounded-lg border border-warning/40 bg-warning/5 p-5 space-y-3"
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 text-amber-500" aria-hidden="true">⚠</span>
+        <AlertTriangleIcon className="mt-0.5 size-4 text-warning" aria-hidden="true" />
         <div className="flex-1 space-y-1">
           <p className="font-semibold text-foreground">GitHub rate limit reached</p>
           <p className="text-sm text-muted-foreground">
@@ -161,7 +162,7 @@ function RateLimitErrorCard({
       <button
         type="button"
         onClick={onRetry}
-        className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        className="inline-flex items-center rounded-md border border-warning/40 bg-warning/10 px-3 py-1 text-xs font-medium text-foreground hover:bg-warning/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         Retry
       </button>
@@ -327,7 +328,8 @@ function DashboardInner() {
                   after a successful load. Distinct from the loading state
                   (skeleton) and from a genuine error. */}
               {openIssues.length === 0 && (
-                <span className="mt-0.5 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+                <span className="mt-0.5 text-xs text-success font-medium">
+                  {/* design-slop-ignore emoji-icon: a deliberate celebration, pinned by wave4-dashboard-states.test.ts */}
                   🎉 inbox zero
                 </span>
               )}

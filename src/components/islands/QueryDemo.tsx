@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { repoStatsUrl } from '@/lib/api';
 import QueryProvider from './QueryProvider';
 import ErrorBoundary from './ErrorBoundary';
+import { StarIcon } from 'lucide-react';
 
 /** Canonical repo slug. Reads PUBLIC_REPO_SLUG when set (fork-friendly). */
 const REPO = (import.meta.env.PUBLIC_REPO_SLUG as string | undefined) ?? 'ArtemioPadilla/inceptor';
@@ -36,7 +37,8 @@ function RepoStatsInner() {
     <div className="rounded-md border border-border bg-card px-4 py-3 text-sm text-card-foreground">
       <p className="font-medium">{data.description ?? 'No description'}</p>
       <p className="mt-1 text-xs text-muted-foreground">
-        ★ {data.stargazers_count} · {data.open_issues_count} open issues
+        <StarIcon className="mr-0.5 inline size-3.5 align-[-2px]" aria-hidden="true" />
+        {data.stargazers_count} · {data.open_issues_count} open issues
       </p>
     </div>
   );

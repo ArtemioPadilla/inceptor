@@ -154,6 +154,9 @@ clears 4.5:1 in both themes (`src/tests/design-dna.test.ts`).
   colours or `<html data-glass="off">`.
 - `DESIGN.md` — the design contract in Google's DESIGN.md format (YAML tokens,
   ten sections). Agents read it before writing UI.
+- `design/tokens.json` (W3C Design Tokens) is written with every DNA;
+  `DESIGN_DNA_REGISTRY=<file.jsonl>` makes new projects avoid earlier ones.
+  `npm run design:matrix` (maintainers) generates and checks a project per direction.
 - `scripts/design-slop.mjs` (`npm run design:slop`) — source scan: colour
   literals and stock palette classes (the DNA cannot reach them; status colours
   are `success` / `warning` / `destructive` tokens), AI-default gradients and

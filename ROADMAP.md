@@ -597,9 +597,22 @@ product's design decision, so the first item makes the step mandatory instead.
   (rule IDs incl. STAGE-1, SRCH-1, INPUT-1), `docs/design/references.md`; `dedalo`,
   `forja` and `centinela` (`DESIGN_SLOP`) use them. Research:
   `docs/design/research/ux-ui-diversity/`.
-- [ ] **Template debt the scanner found** — ~150 stock-palette classes and a few emoji
-  icons remain in showcase and docs pages (`npm run design:slop`): migrate them to tokens
-  when those pages get their own design round.
+- [x] **Components for the three habits** — `CommandPalette` (`suggested`, `recentKey`, arrow keys,
+  recovery on no results), `SliderField` (slider + exact field), `EmptyState` `kind`
+  (`first-run`, `no-results`, `cleared`); tested, `SliderField` in the form-controls showcase.
+- [x] **Design checks over every direction** — `npm run design:matrix`: 18 directions × 2 seeds
+  generate, build and pass slop and lint (36/36). `design/tokens.json` (DTCG 2025.10) is written
+  with every DNA; `DESIGN_DNA_REGISTRY` makes every new project avoid earlier ones.
+- [x] **Component slop cleared** — status colours on `success` / `warning` tokens, emoji glyphs on
+  lucide icons; `design:slop src/components` has no findings.
+- [ ] **Composition variants** — the 18 directions vary tokens, not layout: all share the same
+  landing blocks (found with `design:matrix`). Needs per-direction hero and section rhythm, each
+  a page and so its own design round.
+- [ ] **Not verified here** — glass in Safari and Firefox (only Chromium available); a live
+  dedalo → forja → momo run on a real project.
+- [ ] **Template debt the scanner found** — 49 stock-palette classes, 10 translucent
+  cards and 6 emoji remain in pages under `src/pages/` (`npm run design:slop src/pages`): migrate
+  them to tokens when those pages get their own design round.
 - [x] **Glass and platforms** — research on Liquid Glass, Material 3 Expressive and Android,
   Apple HIG, Fluent, Carbon, Polaris, Primer, Atlassian, SLDS 2, Spectrum 2, GOV.UK/USWDS
   (`docs/design/research/glass-and-platforms/`). Shipped: `depth: glass` with a computed

@@ -1,3 +1,4 @@
+/* design-slop-ignore-file eyebrow-everywhere: showcase section labels, one per demo group */
 import * as React from 'react';
 import { Flashbar, type FlashItem } from '@/components/ui/flashbar';
 import { InfoIcon, CircleAlertIcon, CircleCheckIcon, InboxIcon, WifiOffIcon } from 'lucide-react';

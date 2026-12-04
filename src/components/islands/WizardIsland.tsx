@@ -29,6 +29,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 import ErrorBoundary from './ErrorBoundary';
+import { CheckIcon } from 'lucide-react';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -119,7 +120,7 @@ function ProgressBar({
                   )}
                   aria-hidden="true"
                 >
-                  {isDone ? '✓' : index + 1}
+                  {isDone ? <CheckIcon className="size-4" aria-hidden="true" /> : index + 1}
                 </div>
                 <span
                   className={cn(
@@ -159,10 +160,10 @@ function CompletionScreen({ label }: { label: string }) {
       className="flex flex-col items-center justify-center py-16 gap-4 text-center"
     >
       <div
-        className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground text-3xl"
+        className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground"
         aria-hidden="true"
       >
-        ✓
+        <CheckIcon className="size-8" />
       </div>
       <p className="text-lg font-semibold">{label}</p>
     </div>

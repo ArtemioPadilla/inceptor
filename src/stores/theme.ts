@@ -31,8 +31,7 @@ if (typeof document !== 'undefined') {
       // Generated layouts carry data-light / data-dark on theme-color: the
       // browser toolbar follows the theme. The scaffold's own tag has neither.
       const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-dark]');
-      if (bar)
-        bar.content = (next === 'dark' ? bar.dataset.dark : bar.dataset.light) ?? bar.content;
+      if (bar) bar.content = bar.dataset[next] ?? bar.content;
       try {
         localStorage.setItem('theme', next);
       } catch (_) {

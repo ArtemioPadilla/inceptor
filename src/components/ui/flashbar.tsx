@@ -22,8 +22,8 @@ export interface FlashItem {
 
 const STYLES: Record<FlashType, { box: string; Icon: typeof InfoIcon }> = {
   info: { box: 'border-primary/30 bg-primary/10 text-foreground', Icon: InfoIcon },
-  success: { box: 'border-green-500/40 bg-green-500/10 text-foreground', Icon: CheckCircleIcon },
-  warning: { box: 'border-yellow-500/40 bg-yellow-500/10 text-foreground', Icon: AlertTriangleIcon },
+  success: { box: 'border-success/40 bg-success/10 text-foreground', Icon: CheckCircleIcon },
+  warning: { box: 'border-warning/40 bg-warning/10 text-foreground', Icon: AlertTriangleIcon },
   error: { box: 'border-destructive/40 bg-destructive/10 text-foreground', Icon: XCircleIcon },
 };
 
