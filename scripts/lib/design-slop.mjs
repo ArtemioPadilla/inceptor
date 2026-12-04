@@ -138,6 +138,16 @@ export const RULES = {
     why: 'An all-caps tracked label above every heading is a template tic, not hierarchy.',
     fix: 'Keep at most one or two per page; let size, weight and space make the hierarchy.',
   },
+  'glass-contrast': {
+    severity: 'warn',
+    why: 'A blurred surface under about 70% opacity cannot keep text at 4.5:1 over whatever scrolls behind it (bg-white/10 measures 1:1 over white).',
+    fix: 'Use the .glass class (opacity computed by the design DNA, solid fallbacks), or a solid surface.',
+  },
+  'glass-everywhere': {
+    severity: 'warn',
+    why: 'Glass belongs to the chrome layer (header, menus, dialogs); blur on content cards is a generated-site tell and costs GPU on every scroll.',
+    fix: 'Keep one or two .glass surfaces per screen, on chrome; content sits on solid surfaces.',
+  },
   'emoji-icon': {
     severity: 'warn',
     why: 'Emoji as icons render differently on every OS and read as a placeholder.',
@@ -156,6 +166,15 @@ export const RULES = {
 };
 
 const EYEBROW_LIMIT = 3;
+/** Backdrop blur, as a Tailwind class or a declaration. */
+const BLUR =
+  /(?<![\w-])(?:[\w-]+:)*backdrop-blur(?:-[\w[\].]+)?(?![\w-])|backdrop-filter\s*:\s*[^;]*blur/;
+/** A background with an opacity modifier: `bg-white/10`, `bg-background/[0.4]`. */
+const TRANSLUCENT_BG =
+  /(?<![\w-])(?:[\w-]+:)*bg-[\w-]+\/(?:\[(0?\.\d+|\d+%)\]|(\d{1,3}))(?![\w-])/g;
+/** Below this opacity a blurred surface cannot hold text at 4.5:1 over any backdrop (glass research, 2026-12). */
+const GLASS_MIN_OPACITY = 70;
+const GLASS_LIMIT = 2;
 
 function ignored(lines, i, rule) {
   const here = (line) =>
@@ -187,6 +206,7 @@ export function scanSource(file, text) {
   const isStyle = STYLE.test(file);
   const isCopy = COPY.test(file);
   const eyebrows = [];
+  const blurs = [];
 
   lines.forEach((line, i) => {
     if (isCode) {
@@ -195,6 +215,18 @@ export function scanSource(file, text) {
       for (const m of line.matchAll(PALETTE_CLASS)) add('palette-color', i, m[0]);
       if (AI_GRADIENT_FROM.test(line) && AI_GRADIENT_TO.test(line)) add('ai-gradient', i, line);
       if (EYEBROW.test(line)) eyebrows.push(i);
+      if (BLUR.test(line)) {
+        blurs.push(i);
+        // The class list may wrap: look at the neighbouring lines too.
+        const near = [lines[i - 1], line, lines[i + 1]].filter(Boolean).join(' ');
+        for (const m of near.matchAll(TRANSLUCENT_BG)) {
+          // The resting surface carries the text; hover and focus tints are transient.
+          if (/(?:^|:)(?:hover|focus|focus-visible|active|group-hover):/.test(m[0])) continue;
+          const pct =
+            m[2] !== undefined ? Number(m[2]) : parseFloat(m[1]) * (m[1].endsWith('%') ? 1 : 100);
+          if (pct < GLASS_MIN_OPACITY) add('glass-contrast', i, m[0]);
+        }
+      }
       const emoji = line.match(EMOJI);
       if (emoji && !/^\s*(?:\/\/|\*|\/\*|<!--)/.test(line)) add('emoji-icon', i, emoji[0]);
       for (const m of line.matchAll(FONT_ARBITRARY)) {
@@ -217,6 +249,18 @@ export function scanSource(file, text) {
       if (slop) add('slop-copy', i, slop[0]);
     }
   });
+
+  const glassy = blurs.filter((i) => !ignored(lines, i, 'glass-everywhere'));
+  if (glassy.length > GLASS_LIMIT && !fileIgnores.has('glass-everywhere')) {
+    findings.push({
+      file,
+      line: glassy[0] + 1,
+      rule: 'glass-everywhere',
+      severity: RULES['glass-everywhere'].severity,
+      message: `${glassy.length} blurred surfaces in one file (lines ${glassy.map((i) => i + 1).join(', ')}). ${RULES['glass-everywhere'].why}`,
+      match: lines[glassy[0]].trim().slice(0, 80),
+    });
+  }
 
   const counted = eyebrows.filter((i) => !ignored(lines, i, 'eyebrow-everywhere'));
   if (counted.length > EYEBROW_LIMIT && !fileIgnores.has('eyebrow-everywhere')) {

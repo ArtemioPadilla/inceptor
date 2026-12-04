@@ -58,6 +58,30 @@ const DISPLAY_STEPS = {
   '9xl': 128,
 };
 
+/**
+ * A damped spring as a CSS `linear()` easing: the step response of a mass on
+ * a spring (mass 1), sampled until it settles within 0.5 %. Returns the
+ * duration (ms) and the easing. Material 3 Expressive specifies its motion as
+ * springs (stiffness, damping ratio); `linear()` lets plain CSS transitions
+ * follow one, overshoot included.
+ */
+export function springEasing({ stiffness, dampingRatio, mass = 1 }) {
+  const w0 = Math.sqrt(stiffness / mass);
+  const z = dampingRatio;
+  const x = (t) => {
+    if (z >= 1) return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+    const wd = w0 * Math.sqrt(1 - z * z);
+    return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + ((z * w0) / wd) * Math.sin(wd * t));
+  };
+  let settle = 0.02;
+  for (let t = 0; t < 3; t += 0.005) if (Math.abs(1 - x(t)) > 0.005) settle = t + 0.005;
+  const steps = 24;
+  const points = Array.from({ length: steps + 1 }, (_, i) =>
+    i === steps ? 1 : Math.round(x((settle * i) / steps) * 1000) / 1000,
+  );
+  return { duration: Math.round(settle * 1000), ease: `linear(${points.join(', ')})` };
+}
+
 export const AXES = {
   /** How far headings stand above body text. `[phone, desktop]` exponents on the size/16 ratio. */
   scale: {
@@ -107,6 +131,10 @@ export const AXES = {
     soft: { summary: 'neutral diffuse shadows (Tailwind defaults)' },
     layered: { summary: 'stacked shadows tinted with the brand hue: depth without grey smudges' },
     hard: { summary: 'solid offset shadows in the ink colour: graphic, neo-brutalist' },
+    glass: {
+      summary:
+        'translucent chrome (header, menus, dialogs) frosted over solid content; opacity computed so text clears 4.5:1 over black or white, solid wherever transparency is reduced, unsupported or switched off',
+    },
   },
   /** Base spacing unit (`--spacing`): every padding, gap and size scales with it. */
   density: {
@@ -131,6 +159,12 @@ export const AXES = {
       duration: 240,
       ease: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
     },
+    spring: {
+      summary:
+        "a damped physical spring (Material 3 Expressive's fast spatial spring: stiffness 800, damping ratio 0.6), drawn with CSS linear()",
+      ...springEasing({ stiffness: 800, dampingRatio: 0.6 }),
+      spring: { stiffness: 800, dampingRatio: 0.6 },
+    },
   },
   /** Neutrals (background, text, borders): grey, or a whisper of a hue. Lightness never changes. */
   neutral: {
@@ -145,6 +179,9 @@ export const AXES = {
     grain: { summary: 'a faint film grain over everything' },
     grid: { summary: 'a faint engineering grid behind the page' },
     dots: { summary: 'a faint dot matrix behind the page' },
+    aurora: {
+      summary: 'soft fields of the brand colours behind the page: light for glass to bend',
+    },
   },
   /** Hues of the highlight and the two supporting fills, relative to the brand hue. */
   harmony: {
@@ -196,6 +233,13 @@ export function resolveDna({ direction, seed = null, set = {}, accentHue = null 
       throw new Error(`design-dna: ${axis}=${value} is not a value (use ${valid.join(' | ')})`);
     axes[axis] = value;
   }
+  // Glass needs room and a clean backdrop: blur over grain is noise, and a
+  // compact layout leaves the frosted chrome on top of dense content.
+  if (axes.depth === 'glass' && (axes.texture === 'grain' || axes.density === 'compact')) {
+    throw new Error(
+      `design-dna: depth=glass does not combine with ${axes.texture === 'grain' ? 'texture=grain' : 'density=compact'}`,
+    );
+  }
   const hue =
     accentHue !== null ? accentHue : seed === null ? dir.hues[0] : pick(dir.hues, seed, 'hue');
   return {
@@ -233,6 +277,46 @@ const INK = 'oklch(0.165 0.004 286)';
 const PAPER = 'oklch(0.99 0 0)';
 
 /** OKLCH string → WCAG 2 relative luminance (channels clipped to sRGB). */
+/** sRGB channels (0–1, gamma-encoded) of an `oklch()` colour, clipped to the gamut. */
+function srgb(value) {
+  const m = /oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(value);
+  if (!m) throw new Error(`design-dna: not an oklch() colour: ${value}`);
+  const [L, C, H] = [Number(m[1]), Number(m[2]), (Number(m[3]) * Math.PI) / 180];
+  const a = Math.cos(H) * C;
+  const b = Math.sin(H) * C;
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const mm = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const enc = (v) => {
+    const c = Math.min(1, Math.max(0, v));
+    return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+  };
+  return [
+    enc(4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s),
+    enc(-1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s),
+    enc(-0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s),
+  ];
+}
+const srgbLuminance = (rgb) => {
+  const lin = rgb.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+};
+const ratio = (y1, y2) => {
+  const [hi, lo] = [y1, y2].sort((p, q) => q - p);
+  return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+};
+
+/**
+ * Contrast of `fg` on `surface` painted at `alpha` over a backdrop (black or
+ * white): browsers composite in gamma-encoded sRGB. A backdrop blur keeps the
+ * pixels behind between black and white, so these two are the worst cases.
+ */
+export function contrastOver(fg, surface, alpha, backdrop) {
+  const k = backdrop === 'black' ? 0 : 1;
+  const mixed = srgb(surface).map((c) => alpha * c + (1 - alpha) * k);
+  return ratio(srgbLuminance(srgb(fg)), srgbLuminance(mixed));
+}
+
 export function luminance(value) {
   const m = /oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(value);
   if (!m) throw new Error(`design-dna: not an oklch() colour: ${value}`);
@@ -353,19 +437,69 @@ const TEMPLATE_NEUTRALS = Object.fromEntries(
 );
 
 /** Every text/fill pair of a DNA with its contrast in both themes; `ok` is ≥ 4.5:1. */
+const dnaColours = (dna) => ({
+  ...TEMPLATE_NEUTRALS,
+  ...neutralTokens(dna.axes.neutral, dna.hue),
+  ...primaryTokens(dna.hue),
+  ...harmonyTokens(dna.axes.harmony, dna.hue),
+});
+
+/** Never more transparent than this (Microsoft's Acrylic: 0.85 light, 0.96 dark). */
+const GLASS_FLOOR = 0.7;
+/** Headroom above the computed minimum: blur, saturate and tinted backdrops are not black or white. */
+const GLASS_MARGIN = 0.08;
+
+/**
+ * Opacity (0–1) of the `.glass` surface for a DNA: the lowest at which
+ * foreground text clears 4.5:1 over a black and over a white backdrop in both
+ * themes, plus a margin, never below 0.7. 1 (solid) when depth is not glass.
+ */
+export function glassOpacity(dna) {
+  if (dna.axes.depth !== 'glass') return 1;
+  const c = dnaColours(dna);
+  for (let a = 0.4; a <= 1; a += 0.01) {
+    const ok = ['light', 'dark'].every((t) =>
+      ['black', 'white'].every((k) => contrastOver(c.foreground[t], c.background[t], a, k) >= 4.5),
+    );
+    if (ok)
+      return Math.min(0.95, Math.max(GLASS_FLOOR, Math.round((a + GLASS_MARGIN) * 100) / 100));
+  }
+  return 1;
+}
+
+/** Share of the brand colours in the aurora fields (light, dark). */
+const AURORA = { primary: 0.14, 'brand-2': 0.16 };
+
+/** Every text/fill pair of a DNA with its contrast in both themes; `ok` is ≥ 4.5:1. */
 export function dnaContrastReport(dna) {
-  const tokens = {
-    ...TEMPLATE_NEUTRALS,
-    ...neutralTokens(dna.axes.neutral, dna.hue),
-    ...primaryTokens(dna.hue),
-    ...harmonyTokens(dna.axes.harmony, dna.hue),
-  };
-  return PAIRS.flatMap(([fg, bg]) =>
+  const tokens = dnaColours(dna);
+  const rows = PAIRS.flatMap(([fg, bg]) =>
     ['light', 'dark'].map((theme) => {
       const ratio = contrast(tokens[fg][theme], tokens[bg][theme]);
       return { pair: `${fg} on ${bg}`, theme, ratio, ok: ratio >= 4.5 };
     }),
   );
+  for (const theme of ['light', 'dark']) {
+    if (dna.axes.depth === 'glass') {
+      const a = glassOpacity(dna);
+      for (const k of ['black', 'white']) {
+        const r = contrastOver(tokens.foreground[theme], tokens.background[theme], a, k);
+        rows.push({ pair: `foreground on glass (${a}) over ${k}`, theme, ratio: r, ok: r >= 4.5 });
+      }
+    }
+    if (dna.axes.texture === 'aurora') {
+      // A field is the brand colour painted at a low alpha over the page.
+      for (const [field, share] of Object.entries(AURORA)) {
+        for (const fg of ['foreground', 'muted-foreground']) {
+          const k = srgb(tokens.background[theme]);
+          const fill = srgb(tokens[field][theme]).map((c, i) => share * c + (1 - share) * k[i]);
+          const r = ratio(srgbLuminance(srgb(tokens[fg][theme])), srgbLuminance(fill));
+          rows.push({ pair: `${fg} on the ${field} aurora field`, theme, ratio: r, ok: r >= 4.5 });
+        }
+      }
+    }
+  }
+  return rows;
 }
 
 // ---------------------------------------------------------------------------
@@ -500,6 +634,14 @@ export function dnaBlock(dna, { faces = '' } = {}) {
   for (const [token, { light, dark }] of Object.entries(colour)) {
     root.push(`    --${token}: light-dark(${light}, ${dark});`);
   }
+  // The .glass surface (global.css): translucent only for depth glass, at an
+  // opacity computed for contrast; every other depth keeps chrome solid.
+  const glass = axes.depth === 'glass';
+  root.push(
+    `    --glass-opacity: ${Math.round(glassOpacity(dna) * 100)}%;`,
+    `    --glass-blur: ${glass ? 20 : 0}px;`,
+    `    --glass-saturate: ${glass ? 1.5 : 1};`,
+  );
 
   const texture = {
     none: '',
@@ -521,6 +663,13 @@ export function dnaBlock(dna, { faces = '' } = {}) {
     dots: `  body {
     background-image: radial-gradient(color-mix(in oklch, var(--foreground) 12%, transparent) 1px, transparent 1px);
     background-size: 20px 20px;
+  }`,
+    // Shares match AURORA, which dnaContrastReport checks text against.
+    aurora: `  body {
+    background-image:
+      radial-gradient(60% 50% at 10% 0%, color-mix(in oklch, var(--primary) ${AURORA.primary * 100}%, transparent), transparent 70%),
+      radial-gradient(50% 45% at 90% 12%, color-mix(in oklch, var(--brand-2) ${AURORA['brand-2'] * 100}%, transparent), transparent 70%);
+    background-attachment: fixed;
   }`,
   }[axes.texture];
 
@@ -854,7 +1003,21 @@ TODO(agent): run the design round and record the idea here.
 
 Depth \`${axes.depth}\`: ${AXES.depth[axes.depth].summary}. Shadows come from the \`shadow-*\` scale only.
 A shadow is never the only cue that something is interactive.
-
+${
+  axes.depth === 'glass'
+    ? `
+Glass (\`.glass\`, opacity ${Math.round(glassOpacity(dna) * 100)} %, blur 20 px) is for the chrome layer only: the header,
+menus, popovers, dialogs, toolbars over media. Never on content: cards, tables, forms and
+running text sit on solid surfaces. One or two glass surfaces per screen. On glass, text is full
+ink (muted text is promoted automatically) and colour goes on the background of the primary
+action, not on links or labels. It turns solid with Increase Contrast, Reduce Transparency, forced
+colours, or \`<html data-glass="off">\` (Safari exposes no reduced-transparency preference: offer
+the switch in settings).
+`
+    : `
+\`.glass\` (for the header, menus, dialogs) stays solid in this DNA.
+`
+}
 ## Shapes
 
 Shape \`${axes.shape}\`: ${AXES.shape[axes.shape].summary}. Use \`rounded-sm\` … \`rounded-4xl\` (all
@@ -864,7 +1027,19 @@ derived from the DNA) and \`rounded-full\` for pills and avatars. Focus rings fo
 
 Motion \`${axes.motion}\`: ${AXES.motion[axes.motion].summary} (${AXES.motion[axes.motion].duration} ms by
 default). Motion explains a change (where something came from, what it became); it never decorates
-silence. \`prefers-reduced-motion\` turns transitions off.
+silence. \`prefers-reduced-motion\` turns transitions off.${
+    AXES.motion[axes.motion].spring
+      ? `
+In React islands use the same spring: \`transition={{ type: 'spring', stiffness: ${AXES.motion[axes.motion].spring.stiffness}, damping: ${
+          Math.round(
+            2 *
+              AXES.motion[axes.motion].spring.dampingRatio *
+              Math.sqrt(AXES.motion[axes.motion].spring.stiffness) *
+              10,
+          ) / 10
+        } }}\` (\`motion/react\`). Springs move position and scale; colour and opacity change without bounce.`
+      : ''
+  }
 
 ${VOICE}
 
@@ -1073,7 +1248,16 @@ export function specimenHtml(
         .join(';') +
       `;--fd:${fontStack(p.display)};--ft:${fontStack(p.text)};--fm:${fontStack(p.mono)};--r:${rem(shape.scale[3])};--r2:${rem(shape.scale[6])};--u:${rem(unit)};--sh:${shadows ? shadows.md : '0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1)'}`;
     const steps = typeSteps(dna.axes.scale);
-    const body = `<p class="eyebrow">${esc(DIRECTIONS[dna.direction].name)} · ${esc(dna.axes.pairing)}</p>
+    // Glass DNAs show their chrome as a frosted bar over the page (and its aurora).
+    const glassBar =
+      dna.axes.depth === 'glass'
+        ? `<div class="glassbar" style="--go:${Math.round(glassOpacity(dna) * 100)}%"><b>Glass header</b><span>Menu</span></div>`
+        : '';
+    const aurora =
+      dna.axes.texture === 'aurora'
+        ? `background-image:radial-gradient(60% 50% at 10% 0%,color-mix(in oklch,var(--primary) ${AURORA.primary * 100}%,transparent),transparent 70%),radial-gradient(50% 45% at 90% 12%,color-mix(in oklch,var(--brand-2) ${AURORA['brand-2'] * 100}%,transparent),transparent 70%);`
+        : '';
+    const body = `${glassBar}<p class="eyebrow">${esc(DIRECTIONS[dna.direction].name)} · ${esc(dna.axes.pairing)}</p>
 <h2 style="font-size:${steps['5xl']}">The product, in one line</h2>
 <p class="lead" style="font-size:${steps['2xl']}">A second line that says who it is for.</p>
 <p>Running text sits at 16 px or more, 45 to 75 characters per line, with enough leading to read without effort. <mark>Highlight</mark> marks the one phrase that matters.</p>
@@ -1083,7 +1267,7 @@ export function specimenHtml(
 <pre><code>npm run design:review</code></pre>`;
     return `<section class="option"><h1>Option ${String.fromCharCode(65 + i)} — ${esc(dna.direction)} <small>seed ${esc(dna.seed ?? 'canonical')} · hue ${dna.hue}°</small></h1>
 <p class="axes">${AXIS_NAMES.map((a) => `${a}: <b>${esc(dna.axes[a])}</b>`).join(' · ')}</p>
-<div class="themes"><div class="t" style="color-scheme:light;${vars('light')}">${body}</div><div class="t" style="color-scheme:dark;${vars('dark')}">${body}</div></div></section>`;
+<div class="themes"><div class="t" style="color-scheme:light;${aurora}${vars('light')}">${body}</div><div class="t" style="color-scheme:dark;${aurora}${vars('dark')}">${body}</div></div></section>`;
   };
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
@@ -1092,7 +1276,8 @@ ${[...fontFaces.values()].join('\n')}
 body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#eee;color:#111}
 .option{padding:24px}.option>h1{font-size:20px;margin:0 0 4px}.option small{font-weight:400;color:#555}.axes{font-size:12px;color:#444;margin:0 0 12px}
 .themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-.t{background:var(--background);color:var(--foreground);font-family:var(--ft);padding:calc(var(--u)*8);border:1px solid var(--border)}
+.t{background-color:var(--background);color:var(--foreground);font-family:var(--ft);padding:calc(var(--u)*8);border:1px solid var(--border);position:relative}
+.glassbar{position:sticky;top:0;display:flex;justify-content:space-between;margin:calc(var(--u)*-8) calc(var(--u)*-8) calc(var(--u)*6);padding:calc(var(--u)*3) calc(var(--u)*8);background:color-mix(in oklch,var(--background) var(--go),transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border-bottom:1px solid var(--border)}
 .t h2,.t h3{font-family:var(--fd);line-height:1.05;margin:0 0 calc(var(--u)*3)}.t .lead{font-family:var(--fd);color:var(--muted-foreground);margin:0 0 calc(var(--u)*4);line-height:1.2}
 .t p{max-width:65ch}.eyebrow{font-family:var(--fm);font-size:13px;color:var(--primary)}
 mark{background:var(--highlight);color:var(--highlight-foreground);padding:0 .2em}

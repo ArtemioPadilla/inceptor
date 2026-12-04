@@ -570,4 +570,73 @@ export const DIRECTIONS = {
       'Simulated misregistration on interactive elements',
     ],
   },
+  glass: {
+    name: 'Glass / luminous',
+    research: 'D16 (glass research 2026-12: Apple Liquid Glass, Fluent Acrylic, NN/g)',
+    summary:
+      'Light through frosted chrome over soft colour fields: depth from translucency, content kept solid and calm.',
+    suits:
+      'media and music apps, consumer app shells, creative tools, launches and event sites, dashboards read at a glance',
+    avoidFor:
+      'data-dense tools, long forms, text-heavy reading, public services, audiences on low-end devices',
+    look: 'bold',
+    hues: [205, 165, 25, 250],
+    axes: {
+      pairing: ['funnel', 'young-rethink', 'bricolage-hanken'],
+      scale: ['balanced', 'editorial'],
+      shape: ['round', 'soft'],
+      depth: ['glass'],
+      density: ['regular', 'airy'],
+      motion: ['calm', 'spring'],
+      neutral: ['cool', 'tinted'],
+      texture: ['aurora', 'none'],
+      harmony: ['analogous', 'complementary'],
+    },
+    do: [
+      'Glass only on chrome (header, menus, dialogs, a player bar): one or two `.glass` surfaces per screen',
+      'Give the glass something to bend: the aurora fields or real media behind it, not a flat white page',
+      'Full-ink text on glass; colour on the background of the primary action',
+      'Offer a "solid surfaces" switch in settings (`data-glass="off"`): Safari has no reduced-transparency query',
+    ],
+    dont: [
+      'Glass cards for content, tables or forms',
+      'Purple-to-pink colour fields (the AI default): the fields come from the brand hue and its harmony',
+      'Thin grey text, links or icons on glass',
+      'Glass stacked on glass',
+    ],
+  },
+  expressive: {
+    name: 'Tonal expressive',
+    research: 'Material 3 Expressive (Google, 2025): research-backed, not a copy',
+    summary:
+      'Bold, rounded and springy: tonal surfaces, emphasized type and shape carry the hierarchy.',
+    suits:
+      'consumer and lifestyle apps, mobile-first products, Android companions, community, fitness and learning apps',
+    avoidFor:
+      'regulated or institutional services, dense professional tools, luxury and literary brands',
+    look: 'bold',
+    hues: [25, 145, 210, 55],
+    axes: {
+      pairing: ['bricolage-hanken', 'young-rethink', 'funnel'],
+      scale: ['poster', 'editorial'],
+      shape: ['round'],
+      depth: ['flat', 'soft'],
+      density: ['regular'],
+      motion: ['spring'],
+      neutral: ['tinted'],
+      texture: ['none', 'dots'],
+      harmony: ['analogous', 'complementary'],
+    },
+    do: [
+      'Emphasis by size and weight: one heavy display line per screen, the rest calm',
+      'Tonal surfaces (tinted neutrals, a coloured container for the primary group) instead of shadows',
+      'Springs on position and scale (the `spring` motion); colour and opacity change without bounce',
+      "Keep text labels on navigation and the familiar list pattern: Google's own studies found removing them hurt usability",
+    ],
+    dont: [
+      'Material wholesale (Roboto or Google Sans, baseline purple, pills everywhere): it reads as a Google app',
+      'Containers inside containers: Expressive itself was criticised for over-containerising',
+      'Bounce or shape morphing on every element: keep it for the one interaction that matters',
+    ],
+  },
 };

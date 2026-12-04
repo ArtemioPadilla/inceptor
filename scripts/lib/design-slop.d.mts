@@ -6,6 +6,8 @@ export type SlopRule =
   | 'default-font'
   | 'remote-font'
   | 'eyebrow-everywhere'
+  | 'glass-contrast'
+  | 'glass-everywhere'
   | 'emoji-icon'
   | 'placeholder-copy'
   | 'slop-copy';

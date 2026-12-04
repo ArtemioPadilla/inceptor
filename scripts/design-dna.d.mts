@@ -56,6 +56,15 @@ export interface ContrastRow {
   ok: boolean;
 }
 export function dnaContrastReport(dna: Dna): ContrastRow[];
+/** Contrast of `fg` on `surface` painted at `alpha` over a black or white backdrop. */
+export function contrastOver(fg: string, surface: string, alpha: number, backdrop: 'black' | 'white'): number;
+/** Opacity (0–1) of the `.glass` surface: computed for glass DNAs, 1 otherwise. */
+export function glassOpacity(dna: Dna): number;
+/** A damped spring as a CSS `linear()` easing and its settle duration in ms. */
+export function springEasing(spring: { stiffness: number; dampingRatio: number; mass?: number }): {
+  duration: number;
+  ease: string;
+};
 
 export const BLOCK_START: string;
 export const BLOCK_END: string;

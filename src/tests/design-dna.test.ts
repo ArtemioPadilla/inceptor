@@ -20,9 +20,11 @@ import {
   dnaContrastReport,
   dnaDistance,
   dnaFontPackages,
+  glassOpacity,
   resolveDna,
   sectionOf,
   specimenHtml,
+  springEasing,
   typeSteps,
   writeDna,
 } from '../../scripts/design-dna.mjs';
@@ -236,6 +238,112 @@ describe('design DNA CSS', () => {
     expect(dnaBlock(resolveDna({ direction: 'product', set: { depth: 'soft' } }))).not.toMatch(
       /--shadow-md/,
     );
+  });
+});
+
+describe('glass, aurora and spring', () => {
+  it('glass at any hue, neutral and harmony keeps text at 4.5:1 over a black or white backdrop', () => {
+    const failures = [];
+    for (let hue = 0; hue < 360; hue += 15) {
+      for (const neutral of Object.keys(AXES.neutral)) {
+        for (const harmony of Object.keys(AXES.harmony)) {
+          const dna = resolveDna({
+            direction: 'glass',
+            set: { neutral, harmony, texture: 'aurora' },
+            accentHue: hue,
+          });
+          const opacity = glassOpacity(dna);
+          expect(opacity).toBeGreaterThanOrEqual(0.7);
+          expect(opacity).toBeLessThanOrEqual(0.95);
+          for (const r of dnaContrastReport(dna)) {
+            if (!r.ok)
+              failures.push(`${hue}/${neutral}/${harmony}: ${r.pair} ${r.theme} ${r.ratio}`);
+          }
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it('the report checks glass and aurora only when the DNA uses them', () => {
+    const pairs = (dna: ReturnType<typeof resolveDna>) => dnaContrastReport(dna).map((r) => r.pair);
+    const glass = pairs(resolveDna({ direction: 'glass', set: { texture: 'aurora' } }));
+    expect(glass.some((p) => /on glass .* over black/.test(p))).toBe(true);
+    expect(glass.some((p) => /muted-foreground on the primary aurora field/.test(p))).toBe(true);
+    expect(pairs(resolveDna({ direction: 'swiss' })).some((p) => /glass|aurora/.test(p))).toBe(
+      false,
+    );
+    expect(glassOpacity(resolveDna({ direction: 'swiss' }))).toBe(1);
+  });
+
+  it('glass does not combine with grain or a compact layout', () => {
+    expect(() => resolveDna({ direction: 'glass', set: { texture: 'grain' } })).toThrow(
+      /texture=grain/,
+    );
+    expect(() => resolveDna({ direction: 'glass', set: { density: 'compact' } })).toThrow(
+      /density=compact/,
+    );
+    for (const seed of SEEDS) expect(() => resolveDna({ direction: 'glass', seed })).not.toThrow();
+  });
+
+  it('the block makes .glass translucent for glass DNAs and solid for every other depth', () => {
+    const glass = dnaBlock(resolveDna({ direction: 'glass' }));
+    expect(glass).toMatch(/--glass-opacity: (7\d|8\d|9[0-5])%;/);
+    expect(glass).toMatch(/--glass-blur: 20px;/);
+    expect(glass).toMatch(/background-attachment: fixed/);
+    const flat = dnaBlock(resolveDna({ direction: 'civic' }));
+    expect(flat).toMatch(/--glass-opacity: 100%;/);
+    expect(flat).toMatch(/--glass-blur: 0px;/);
+  });
+
+  it('the scaffold ships .glass solid by default, with every way back to solid', () => {
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    const glass = css.slice(css.indexOf('Glass chrome'));
+    expect(glass).toMatch(/\.glass \{\s*background-color: var\(--background\);/);
+    expect(glass).toMatch(
+      /@supports \(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter/,
+    );
+    expect(glass).toMatch(/:root:not\(\[data-glass='off'\]\) \.glass/);
+    expect(glass).toMatch(/--muted-foreground: var\(--foreground\)/);
+    expect(glass).toMatch(
+      /@media \(prefers-reduced-transparency: reduce\), \(prefers-contrast: more\), \(forced-colors: active\)/,
+    );
+  });
+
+  it('a spring easing starts at 0, ends at 1, overshoots only when underdamped', () => {
+    const values = (ease: string) => ease.slice(7, -1).split(', ').map(Number);
+    const bouncy = springEasing({ stiffness: 800, dampingRatio: 0.6 });
+    expect(values(bouncy.ease)[0]).toBe(0);
+    expect(values(bouncy.ease).at(-1)).toBe(1);
+    expect(Math.max(...values(bouncy.ease))).toBeGreaterThan(1.05);
+    expect(bouncy.duration).toBeGreaterThan(150);
+    expect(bouncy.duration).toBeLessThan(600);
+    const critical = springEasing({ stiffness: 1600, dampingRatio: 1 });
+    expect(Math.max(...values(critical.ease))).toBeLessThanOrEqual(1);
+    expect(AXES.motion.spring!.ease).toMatch(/^linear\(0, /);
+  });
+
+  it('DESIGN.md says where glass goes and how islands use the spring', () => {
+    const md = designMd(resolveDna({ direction: 'glass', set: { motion: 'spring' } }), {
+      name: 'x',
+    });
+    expect(sectionOf(md, '## Elevation & Depth')).toMatch(/chrome layer only/);
+    expect(sectionOf(md, '## Elevation & Depth')).toMatch(/data-glass="off"/);
+    expect(sectionOf(md, '## Motion & Micro-interaction')).toMatch(
+      /type: 'spring', stiffness: 800, damping: 33\.9/,
+    );
+  });
+
+  it('a glass DNA compiles with Tailwind and keeps the .glass component', async () => {
+    const { compile } = await import('@tailwindcss/node');
+    const css = applyDnaBlock(
+      readFileSync('src/styles/global.css', 'utf8'),
+      dnaBlock(resolveDna({ direction: 'glass' })),
+    );
+    const compiler = await compile(css, { base: process.cwd(), onDependency: () => {} });
+    const out = compiler.build(['glass', 'p-4']);
+    expect(out).toMatch(/backdrop-filter: blur\(var\(--glass-blur\)\)/);
+    expect(out).toMatch(/--glass-opacity: \d+%/);
   });
 });
 

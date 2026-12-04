@@ -15,11 +15,11 @@ design round (`.claude/skills/design-direction/`).
 | pairing | `fraunces-hanken`, `bricolage-hanken`, `newsreader-instrument`, `source-superfamily`, `plex`, `bodoni-albert`, `archivo-grid`, `instrument-quiet`, `public-atkinson`, `funnel`, `terminal`, `fredoka-nunito`, `young-rethink` |
 | scale | `tight` (headings close to the text: dashboards, tools, dense product UI); `balanced` (the default hierarchy: most product and marketing pages); `editorial` (large headings over a calm text column: reading, stories); `poster` (display type as the main graphic: launches, portfolios, events) |
 | shape | `sharp` (square corners: print, Swiss, brutalist, civic); `crisp` (barely rounded: precise, technical, editorial); `soft` (the familiar product radius); `round` (generous curves: friendly, consumer, playful) |
-| depth | `flat` (no shadows: surfaces separate by borders, fills and space); `soft` (neutral diffuse shadows (Tailwind defaults)); `layered` (stacked shadows tinted with the brand hue: depth without grey smudges); `hard` (solid offset shadows in the ink colour: graphic, neo-brutalist) |
+| depth | `flat` (no shadows: surfaces separate by borders, fills and space); `soft` (neutral diffuse shadows (Tailwind defaults)); `layered` (stacked shadows tinted with the brand hue: depth without grey smudges); `hard` (solid offset shadows in the ink colour: graphic, neo-brutalist); `glass` (translucent chrome (header, menus, dialogs) frosted over solid content; opacity computed so text clears 4.5:1 over black or white, solid wherever transparency is reduced, unsupported or switched off) |
 | density | `compact` (more on screen: data, tools, power users); `regular` (the default rhythm); `airy` (room to breathe: editorial, luxury, calm marketing) |
-| motion | `still` (state changes only, almost instant; no entrance animation); `calm` (short ease-out fades and moves); `lively` (springy overshoot on hover and enter) |
+| motion | `still` (state changes only, almost instant; no entrance animation); `calm` (short ease-out fades and moves); `lively` (springy overshoot on hover and enter); `spring` (a damped physical spring (Material 3 Expressive's fast spatial spring: stiffness 800, damping ratio 0.6), drawn with CSS linear()) |
 | neutral | `pure` (true greys); `tinted` (greys leaning toward the brand hue); `warm` (paper and ink: warm off-white, brown-black); `cool` (cool slate greys) |
-| texture | `none` (flat colour); `grain` (a faint film grain over everything); `grid` (a faint engineering grid behind the page); `dots` (a faint dot matrix behind the page) |
+| texture | `none` (flat colour); `grain` (a faint film grain over everything); `grid` (a faint engineering grid behind the page); `dots` (a faint dot matrix behind the page); `aurora` (soft fields of the brand colours behind the page: light for glass to bend) |
 | harmony | `complementary` (supporting fills across the wheel (the scaffold default)); `analogous` (supporting fills next to the brand hue: calm, cohesive); `monochrome` (one hue at several lightnesses: restrained, luxurious) |
 
 ## Directions
@@ -261,6 +261,43 @@ Two or three spot inks, overprint, grain and misregistration: the charm of print
   - Blend modes on text
   - More than three inks on a page
   - Simulated misregistration on interactive elements
+
+### `glass` — Glass / luminous
+
+Light through frosted chrome over soft colour fields: depth from translucency, content kept solid and calm.
+
+- **Suits:** media and music apps, consumer app shells, creative tools, launches and event sites, dashboards read at a glance.
+- **Not for:** data-dense tools, long forms, text-heavy reading, public services, audiences on low-end devices.
+- **Starting look:** `bold` · **Hues:** 205°, 165°, 25°, 250°
+- **Axes:** pairing `funnel`/`young-rethink`/`bricolage-hanken` · scale `balanced`/`editorial` · shape `round`/`soft` · depth `glass` · density `regular`/`airy` · motion `calm`/`spring` · neutral `cool`/`tinted` · texture `aurora`/`none` · harmony `analogous`/`complementary`
+- **Do:**
+  - Glass only on chrome (header, menus, dialogs, a player bar): one or two `.glass` surfaces per screen
+  - Give the glass something to bend: the aurora fields or real media behind it, not a flat white page
+  - Full-ink text on glass; colour on the background of the primary action
+  - Offer a "solid surfaces" switch in settings (`data-glass="off"`): Safari has no reduced-transparency query
+- **Don't:**
+  - Glass cards for content, tables or forms
+  - Purple-to-pink colour fields (the AI default): the fields come from the brand hue and its harmony
+  - Thin grey text, links or icons on glass
+  - Glass stacked on glass
+
+### `expressive` — Tonal expressive
+
+Bold, rounded and springy: tonal surfaces, emphasized type and shape carry the hierarchy.
+
+- **Suits:** consumer and lifestyle apps, mobile-first products, Android companions, community, fitness and learning apps.
+- **Not for:** regulated or institutional services, dense professional tools, luxury and literary brands.
+- **Starting look:** `bold` · **Hues:** 25°, 145°, 210°, 55°
+- **Axes:** pairing `bricolage-hanken`/`young-rethink`/`funnel` · scale `poster`/`editorial` · shape `round` · depth `flat`/`soft` · density `regular` · motion `spring` · neutral `tinted` · texture `none`/`dots` · harmony `analogous`/`complementary`
+- **Do:**
+  - Emphasis by size and weight: one heavy display line per screen, the rest calm
+  - Tonal surfaces (tinted neutrals, a coloured container for the primary group) instead of shadows
+  - Springs on position and scale (the `spring` motion); colour and opacity change without bounce
+  - Keep text labels on navigation and the familiar list pattern: Google's own studies found removing them hurt usability
+- **Don't:**
+  - Material wholesale (Roboto or Google Sans, baseline purple, pills everywhere): it reads as a Google app
+  - Containers inside containers: Expressive itself was criticised for over-containerising
+  - Bounce or shape morphing on every element: keep it for the one interaction that matters
 
 ## Type pairings
 

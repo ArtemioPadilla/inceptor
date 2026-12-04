@@ -119,6 +119,12 @@ describe('create-inceptor-app --direction', () => {
     expect(outText).toMatch(/civic/);
   });
 
+  it('the generated header is .glass chrome: solid unless the DNA is glass', () => {
+    const header = read('plain', 'src/components/common/SiteHeader.astro');
+    expect(header).toMatch(/<header class="glass /);
+    expect(header).not.toMatch(/bg-background\/\d+/);
+  });
+
   it('the generated source has no slop: no literals, no stock palette, no generic tells', () => {
     expect(scanPaths([join(out('civic'), 'src')], out('civic'))).toEqual([]);
     expect(scanPaths([join(out('plain'), 'src')], out('plain'))).toEqual([]);

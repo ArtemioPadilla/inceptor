@@ -78,6 +78,19 @@ describe('design-slop rules', () => {
     expect(rules('a.astro', Array(4).fill(label).join('\n'))).toEqual(['warn:eyebrow-everywhere']);
   });
 
+  it('translucent blurred surfaces under 70% and glass on many surfaces are flagged', () => {
+    expect(rules('a.tsx', '<div className="bg-white/10 backdrop-blur-md" />')).toEqual([
+      'warn:glass-contrast',
+    ]);
+    expect(
+      rules('a.tsx', '<div className="bg-background/80 backdrop-blur-md hover:bg-accent/50" />'),
+    ).toEqual([]);
+    expect(rules('a.astro', '<header class="glass sticky top-0"></header>')).toEqual([]);
+    const card = '<div class="bg-card backdrop-blur-sm">x</div>';
+    expect(rules('a.astro', Array(2).fill(card).join('\n'))).toEqual([]);
+    expect(rules('a.astro', Array(3).fill(card).join('\n'))).toEqual(['warn:glass-everywhere']);
+  });
+
   it('emoji used as icons are flagged outside comments', () => {
     expect(rules('a.tsx', '<span>🚀 Launch</span>')).toEqual(['warn:emoji-icon']);
     expect(rules('a.tsx', '// 🚀 a comment')).toEqual([]);
