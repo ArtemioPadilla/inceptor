@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Component gallery sketch</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: light-dark(#d4d4d8, #3f3f46);
+        --ink: light-dark(#18181b, #fafafa);
+        --muted: light-dark(#52525b, #d4d4d8);
+        --surface: light-dark(#fff, #18181b);
+        --accent: light-dark(#065f46, #6ee7b7);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--surface);
+        color: var(--ink);
+        font: 1rem/1.55 system-ui;
+      }
+      main {
+        max-width: 55rem;
+        margin: auto;
+        padding: clamp(1rem, 5vw, 2.5rem);
+      }
+      h1 {
+        font-size: clamp(2rem, 6vw, 3rem);
+        letter-spacing: -0.045em;
+        line-height: 1.1;
+        margin: 0;
+      }
+      h2 {
+        font-size: 1.25rem;
+        margin: 1.5rem 0 0.55rem;
+      }
+      h3 {
+        margin: 0;
+      }
+      p {
+        color: var(--muted);
+        margin: 0.35rem 0 0.75rem;
+      }
+      article {
+        border: 1px solid var(--line);
+        padding: 1rem;
+        margin-block: 0.5rem;
+        border-radius: 0.7rem;
+      }
+      section {
+        margin-top: 1.5rem;
+      }
+      a,
+      summary {
+        color: var(--accent);
+        cursor: pointer;
+      }
+      label {
+        display: grid;
+        gap: 0.25rem;
+      }
+      input,
+      select,
+      button {
+        max-width: 100%;
+        min-height: 2.75rem;
+        padding: 0.5rem;
+        font: inherit;
+      }
+      small {
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+      .filters {
+        display: grid;
+        gap: 0.75rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+        margin-block: 1.25rem;
+      }
+      .demo {
+        border-top: 1px solid var(--line);
+        margin: 0.75rem 0 0;
+        padding-top: 0.75rem;
+      }
+      .demo label {
+        max-width: 16rem;
+      }
+      .rows article {
+        border-radius: 0;
+        border-width: 0 0 1px;
+        padding-inline: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Component gallery</h1>
+      <p>Find a component, then inspect its example and source.</p>
+      <div class="filters">
+        <label>Search components<input type="search" value="SliderField" readonly /></label
+        ><label
+          >Category<select>
+            <option>All categories</option>
+            <option>Forms</option>
+            <option>Advanced</option>
+          </select></label
+        >
+      </div>
+      <section class="rows">
+        <h2>1 matching group</h2>
+        <article id="form-controls">
+          <h3>Form controls</h3>
+          <small>Stable</small>
+          <p>Select, Checkbox, Radio group, Switch, Slider, SliderField, Textarea.</p>
+          <details>
+            <summary>Inspect Form controls</summary>
+            <div class="demo">
+              <label>SliderField <input type="range" aria-label="SliderField" /></label>
+            </div>
+          </details>
+        </article>
+        <details>
+          <summary>See recovery when there are no matches</summary>
+          <p>No components match “SliderFiled”.</p>
+          <p>Clear the search or try “SliderField”.</p>
+        </details>
+        <details>
+          <summary>See the unfiltered catalog</summary>
+          <article id="primitives">
+            <h3>Primitives</h3>
+            <small>Stable</small>
+            <p>Button, Input, Label, Card, Table, Badge.</p>
+            <details>
+              <summary>Inspect Primitives</summary>
+              <div class="demo"><button>Button</button></div>
+            </details>
+          </article>
+          <article id="form-controls-unfiltered">
+            <h3>Form controls</h3>
+            <small>Stable</small>
+            <p>Select, Checkbox, Radio group, Switch, Slider, SliderField, Textarea.</p>
+            <details>
+              <summary>Inspect Form controls</summary>
+              <div class="demo">
+                <label>SliderField <input type="range" aria-label="SliderField" /></label>
+              </div>
+            </details>
+          </article>
+          <article id="advanced">
+            <h3>Advanced inputs</h3>
+            <small>Stable</small>
+            <p>Toggle, Toggle group, Number field, Toolbar, Sheet, Rating, Tag input, Input OTP.</p>
+            <details>
+              <summary>Inspect Advanced inputs</summary>
+              <div class="demo">
+                <label>Number field <input type="number" value="1" /></label>
+              </div>
+            </details>
+          </article>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

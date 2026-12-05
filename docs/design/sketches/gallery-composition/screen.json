@@ -1,0 +1,8 @@
+{
+  "id": "gallery-composition",
+  "question": "How should visitors find and inspect a component?",
+  "options": [
+    { "id": "demo-first", "title": "Browse live demos", "file": "demo-first.html" },
+    { "id": "catalog", "title": "Search the catalog", "file": "search-first.html" }
+  ]
+}
