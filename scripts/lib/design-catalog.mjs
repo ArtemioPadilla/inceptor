@@ -724,6 +724,42 @@ export const DIRECTIONS = {
       'Rounding everything to the same radius: hierarchy comes from the difference',
     ],
   },
+  bevel: {
+    name: 'Tactile bevel',
+    research:
+      'Shopify Polaris idea (lit edges on controls), original values; its font, greys and near-black are not used',
+    summary:
+      'Controls that read as physical keys: a lit top edge, a darker lower edge, a tight shadow. Warm, tactile, calm.',
+    suits:
+      'commerce back offices, dashboards and tools people operate all day, hardware-adjacent products, settings-heavy apps',
+    avoidFor:
+      'editorial and literary brands, flat poster looks, anything that must feel weightless',
+    look: 'product',
+    hues: [35, 175, 330, 120],
+    axes: {
+      pairing: ['funnel', 'source-superfamily', 'public-atkinson'],
+      scale: ['balanced', 'tight'],
+      shape: ['soft', 'crisp'],
+      depth: ['bevel'],
+      density: ['regular', 'compact'],
+      motion: ['calm', 'still'],
+      neutral: ['warm', 'tinted'],
+      texture: ['none'],
+      hero: ['device', 'exploded'],
+      harmony: ['monochrome', 'analogous'],
+    },
+    do: [
+      'A non-neutral primary, deep enough for the lit edge to show: the bevel needs a colour to lift',
+      'The bevel on controls and key surfaces only (buttons, toggles, segmented controls); panels stay flat or low',
+      'Press states that invert the rim (the highlight moves to the bottom edge) and drop the shadow',
+      'Warm or tinted neutrals: the highlight reads as light on a material',
+    ],
+    dont: [
+      "Inter + #303030 buttons + a #f1f1f1 canvas: that is Polaris's own look, whose licence asks stand-alone apps to differ",
+      'Bevels on text, cards full of text, or every surface: it turns into skeuomorphic noise',
+      'Heavy inner shadows: the rim is 1 px; depth comes from the drop shadow',
+    ],
+  },
 };
 
 /**

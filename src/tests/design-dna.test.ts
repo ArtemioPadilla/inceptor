@@ -438,6 +438,25 @@ describe('DTCG tokens', () => {
   });
 });
 
+describe('bevel depth', () => {
+  it('writes lit-edge shadows: inner highlight and lowlight plus a drop, in every step', () => {
+    const block = dnaBlock(resolveDna({ direction: 'bevel', seed: 'k' }));
+    for (const step of ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl']) {
+      const line = block.split('\n').find((l) => l.includes(`--shadow-${step}:`)) ?? '';
+      expect(line, step).toMatch(
+        /inset 0 1px 0 0 oklch\(1 0 0 \/ 0\.32\), inset 0 -1px 0 0 oklch\(0 0 0 \/ 0\.22\)/,
+      );
+    }
+  });
+
+  it('is a direction of its own, and keeps contrast (it never touches a fill or an ink)', () => {
+    const dna = resolveDna({ direction: 'bevel', seed: 'k' });
+    expect(dna.axes.depth).toBe('bevel');
+    expect(dnaContrastReport(dna).every((r) => r.ok)).toBe(true);
+    expect(DIRECTIONS.bevel!.dont.join(' ')).toMatch(/Polaris/);
+  });
+});
+
 describe('DESIGN.md', () => {
   const dna = resolveDna({ direction: 'editorial', seed: 'Mi App' });
   const md = designMd(dna, { name: 'Mi App' });
