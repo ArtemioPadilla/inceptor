@@ -228,7 +228,7 @@ export function scanSource(file, text) {
         }
       }
       const emoji = line.match(EMOJI);
-      if (emoji && !/^\s*(?:\/\/|\*|\/\*|<!--)/.test(line)) add('emoji-icon', i, emoji[0]);
+      if (emoji && !/^\s*(?:\/\/|\*|\/\*|\{\/\*|<!--)/.test(line)) add('emoji-icon', i, emoji[0]);
       for (const m of line.matchAll(FONT_ARBITRARY)) {
         if (isDefaultFont(m[1])) add('default-font', i, m[0]);
       }

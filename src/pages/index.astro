@@ -112,7 +112,7 @@ const jsonLd = [
     <div class="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 pb-20 pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-6 lg:pb-28 lg:pt-20">
       <!-- copy -->
       <div>
-        <div class="rise inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-primary backdrop-blur" style="animation-delay:.02s">
+        <div class="rise inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-primary" style="animation-delay:.02s">
           <span class="relative flex h-2 w-2">
             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60"></span>
             <span class="relative inline-flex h-2 w-2 rounded-full bg-primary"></span>
@@ -156,7 +156,7 @@ const jsonLd = [
           </a>
           <a
             href={withBase('/gallery/')}
-            class="inline-flex items-center gap-2 rounded-xl border border-border bg-card/60 px-6 py-3 text-sm font-semibold text-foreground backdrop-blur transition-colors hover:border-primary/40 hover:bg-accent/50"
+            class="inline-flex items-center gap-2 rounded-xl border border-border bg-card/60 px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-accent/50"
           >
             Explore the gallery
           </a>
@@ -209,15 +209,15 @@ const jsonLd = [
           <path d="M200 184 v32 M184 200 h32" stroke="var(--primary-foreground)" stroke-width="3" stroke-linecap="round" opacity="0.85" />
         </svg>
         <!-- stage labels -->
-        <span class="absolute left-1/2 top-1 -translate-x-1/2 rounded-md border border-border bg-card/80 px-2 py-0.5 font-mono text-[0.65rem] text-muted-foreground backdrop-blur">issue</span>
-        <span class="absolute bottom-12 right-0 rounded-md border border-border bg-card/80 px-2 py-0.5 font-mono text-[0.65rem] text-muted-foreground backdrop-blur">merge</span>
-        <span class="absolute bottom-12 left-0 rounded-md border border-border bg-card/80 px-2 py-0.5 font-mono text-[0.65rem] text-muted-foreground backdrop-blur">review</span>
+        <span class="absolute left-1/2 top-1 -translate-x-1/2 rounded-md border border-border bg-card/80 px-2 py-0.5 font-mono text-[0.65rem] text-muted-foreground">issue</span>
+        <span class="absolute bottom-12 right-0 rounded-md border border-border bg-card/80 px-2 py-0.5 font-mono text-[0.65rem] text-muted-foreground">merge</span>
+        <span class="absolute bottom-12 left-0 rounded-md border border-border bg-card/80 px-2 py-0.5 font-mono text-[0.65rem] text-muted-foreground">review</span>
       </div>
     </div>
 
     <!-- stat strip -->
     <div class="relative mx-auto max-w-6xl px-5">
-      <dl class="rise grid grid-cols-2 divide-border rounded-2xl border border-border bg-card/40 backdrop-blur sm:grid-cols-4 sm:divide-x" style="animation-delay:.36s">
+      <dl class="rise grid grid-cols-2 divide-border rounded-2xl border border-border bg-card/40 sm:grid-cols-4 sm:divide-x" style="animation-delay:.36s">
         {stats.map((s) => (
           <div class="px-6 py-5">
             <dt class="font-display text-3xl font-semibold text-foreground">{s.value}</dt>
@@ -344,3 +344,4 @@ const jsonLd = [
 
   </main>
 </BaseLayout>
+<!-- design-slop-ignore-file eyebrow-everywhere: this page's own section labels (a design round decides them) -->

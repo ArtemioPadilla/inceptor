@@ -96,6 +96,11 @@ describe('design-slop rules', () => {
     expect(rules('a.tsx', '// 🚀 a comment')).toEqual([]);
   });
 
+  it('emoji inside a JSX or HTML comment is not an icon', () => {
+    expect(rules('a.astro', '{/* the ✅/🔵 legend */}')).toEqual([]);
+    expect(rules('a.astro', '<!-- ✅ done -->')).toEqual([]);
+  });
+
   it('placeholder copy is an error; launch clichés are warnings, in English and Spanish', () => {
     expect(rules('a.md', 'Lorem ipsum dolor sit amet')).toEqual(['error:placeholder-copy']);
     expect(rules('a.astro', '<h1>Unlock the power of your data</h1>')).toEqual(['warn:slop-copy']);
