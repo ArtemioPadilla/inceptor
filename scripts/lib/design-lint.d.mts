@@ -83,12 +83,13 @@ export function lintDesignSample(
   sample: DesignSample,
   options?: { thresholds?: Partial<DesignThresholds> },
 ): { metrics: DesignMetrics; findings: DesignFinding[] };
-export interface DesignResult {
+export type DesignResult = {
   url: string;
   viewport: { width: number; height: number };
   theme: string;
-  metrics: DesignMetrics;
   findings: DesignFinding[];
-  screenshot?: string;
-}
+} & (
+  | { metrics: DesignMetrics; screenshot?: string; failure?: never }
+  | { failure: { stage: string; message: string }; screenshot?: never }
+);
 export function formatDesignReport(results: DesignResult[]): string;

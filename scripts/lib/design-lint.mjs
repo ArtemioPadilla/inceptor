@@ -461,6 +461,12 @@ export function formatDesignReport(results) {
   ];
   for (const r of results) {
     const errors = r.findings.filter((f) => f.severity === 'error').length;
+    if (r.failure) {
+      lines.push(
+        `| ${r.url} | ${r.viewport.width}×${r.viewport.height} | ${r.theme} | — | — | — | — | 1 | 0 |`,
+      );
+      continue;
+    }
     const warns = r.findings.filter((f) => f.severity === 'warn').length;
     lines.push(
       `| ${r.url} | ${r.viewport.width}×${r.viewport.height} | ${r.theme} | ${r.metrics.fontSizes} | ${r.metrics.fontFamilies} | ${Math.round(r.metrics.offGridShare * 100)}% | ${r.metrics.radii} | ${errors} | ${warns} |`,
@@ -475,6 +481,12 @@ export function formatDesignReport(results) {
     }
     if (r.screenshot) lines.push('', `Screenshot: \`${r.screenshot}\``);
     lines.push('');
+  }
+  for (const r of results.filter((row) => row.failure)) {
+    lines.push(
+      '',
+      `- ${r.url} (${r.viewport.width}×${r.viewport.height}, ${r.theme}): ${r.failure.stage}: ${r.failure.message}`,
+    );
   }
   return lines.join('\n');
 }

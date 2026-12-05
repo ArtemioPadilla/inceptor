@@ -12,7 +12,7 @@ Two layers, in this order. Only the first one blocks.
 ```bash
 npm run design:slop                       # source: tokens only, no generic tells
 npm run build && npm run preview &        # serve the production build on :4321
-npm run design:review -- --pages /,/the-page/ --out design-review
+npm run design:review -- --pages /,/the-page/ --out design-review --strict
 ```
 
 - `design:slop` errors (`raw-color`, `remote-font`, `placeholder-copy`) must
@@ -26,7 +26,10 @@ npm run design:review -- --pages /,/the-page/ --out design-review
   heading order, primary actions, and whether the page still wears the
   scaffold's identity (`template-look`). Errors block: with
   `--strict` the command exits 1 while any error remains (without it, it
-  reports and exits 0).
+  reports findings without blocking).
+- Confirm the report contains every requested route, viewport and theme.
+  Execution failures exit nonzero in every mode. Run the spec's primary task
+  with keyboard and verify that its empty and recovery states work.
 - Each rule maps to a `VIS-*` / `SLOP-*` rule in
   `docs/design/ux-ui-playbook.md`; the report says how to fix it.
 - Accessibility has its own gates (`npm run a11y`, contrast tests); they are
