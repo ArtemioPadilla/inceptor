@@ -30,6 +30,7 @@ interface CommandPaletteProps {
   shortcut?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  finalFocus?: () => HTMLElement;
 }
 
 function CommandPalette({
@@ -40,6 +41,7 @@ function CommandPalette({
   shortcut = true,
   open: controlledOpen,
   onOpenChange,
+  finalFocus,
 }: CommandPaletteProps) {
   const [uncontrolled, setUncontrolled] = React.useState(false);
   const open = controlledOpen ?? uncontrolled;
@@ -145,6 +147,7 @@ function CommandPalette({
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-black/60 transition-opacity data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
         <BaseDialog.Popup
+          finalFocus={finalFocus}
           onKeyDown={moveFocus}
           className={cn(
             'fixed left-1/2 top-[20%] z-50 w-full max-w-lg -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl',

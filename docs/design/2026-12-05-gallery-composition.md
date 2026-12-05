@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: approved
 date: 2026-12-05
 scope: /gallery/
 sketches: docs/design/sketches/gallery-composition/

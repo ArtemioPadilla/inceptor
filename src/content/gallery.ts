@@ -14,6 +14,8 @@ export interface GalleryEntry {
   name: string;
   /** One-line summary shown on the index page. */
   summary: string;
+  /** Names of individual controls demonstrated on a grouped detail page. */
+  searchTerms?: string[];
   /**
    * Path to the source file (used to display "Edit on GitHub" link).
    * Relative to the repo root.
@@ -71,6 +73,7 @@ export const galleryManifest: GalleryEntry[] = [
     category: 'forms',
     install: 'npx shadcn@latest add select checkbox radio-group switch slider textarea --yes',
     island: 'ShowcaseFormControls',
+    searchTerms: ['SliderField'],
   },
   // Advanced inputs — Base UI + composed controls
   {
