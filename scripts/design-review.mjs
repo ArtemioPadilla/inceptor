@@ -50,9 +50,12 @@ export function parseArgs(argv) {
   for (const theme of themes) {
     if (!['light', 'dark'].includes(theme)) throw new Error(`design-review: bad theme "${theme}"`);
   }
+  const pages = list(flag('pages', '/'));
+  if (!pages.length || !viewports.length || !themes.length)
+    throw new Error('design-review: pages, viewports and themes must be nonempty');
   return {
     base: flag('base', 'http://localhost:4321').replace(/\/+$/, ''),
-    pages: list(flag('pages', '/')),
+    pages,
     viewports,
     themes,
     out: flag('out', 'design-review'),
@@ -85,6 +88,7 @@ async function main() {
     process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
   );
   const results = [];
+  const screenshots = new Set();
   try {
     for (const theme of opts.themes) {
       for (const viewport of opts.viewports) {
@@ -104,25 +108,36 @@ async function main() {
         const page = await context.newPage();
         for (const path of opts.pages) {
           const url = `${opts.base}${path.startsWith('/') ? path : `/${path}`}`;
+          let stage = 'navigation';
           try {
-            await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 });
+            const response = await page.goto(url, {
+              waitUntil: 'load',
+              timeout: 30_000,
+            });
+            if (!response?.ok())
+              throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
+            stage = 'capture';
+            await page.evaluate(() => document.fonts?.ready);
+            const name = `${slugForPath(path)}-${viewport.width}-${theme}.png`;
+            let shot = name;
+            for (let index = 2; screenshots.has(shot); index++) shot = `${index}-${name}`;
+            screenshots.add(shot);
+            await page.screenshot({ path: join(out, shot), fullPage: true, timeout: 30_000 });
+            stage = 'analysis';
+            const sample = await page.evaluate(collectDesignSample);
+            const { metrics, findings } = lintDesignSample(sample, {
+              thresholds: { touchTargetPx: opts.touchTarget },
+            });
+            results.push({ url: path, viewport, theme, metrics, findings, screenshot: shot });
           } catch (err) {
-            console.error(`✗ ${url}: ${err.message.split('\n')[0]}`);
-            console.error('  Is the site running? npm run build && npm run preview');
-            continue;
+            results.push({
+              url: path,
+              viewport,
+              theme,
+              failure: { stage, message: err.message.split('\n')[0] },
+              findings: [],
+            });
           }
-          await page.evaluate(() => document.fonts?.ready);
-          const shot = `${slugForPath(path)}-${viewport.width}-${theme}.png`;
-          await page.screenshot({ path: join(out, shot), fullPage: true });
-          const sample = await page.evaluate(collectDesignSample);
-          const { metrics, findings } = lintDesignSample(sample, {
-            thresholds: { touchTargetPx: opts.touchTarget },
-          });
-          results.push({ url: path, viewport, theme, metrics, findings, screenshot: shot });
-          const e = findings.filter((f) => f.severity === 'error').length;
-          console.log(
-            `${e ? '✗' : '✓'} ${path} ${viewport.width}px ${theme}: ${e} error(s), ${findings.length - e} warning(s)`,
-          );
         }
         await context.close();
       }
@@ -133,10 +148,10 @@ async function main() {
   writeFileSync(join(out, 'report.json'), JSON.stringify(results, null, 2) + '\n');
   writeFileSync(join(out, 'report.md'), formatDesignReport(results) + '\n');
   console.log(
-    `→ ${join(opts.out, 'report.md')} and ${results.length} screenshot(s) in ${opts.out}/`,
+    `→ ${join(opts.out, 'report.md')} and ${results.filter((r) => r.screenshot).length} screenshot(s) in ${opts.out}/`,
   );
   const errors = results.flatMap((r) => r.findings).filter((f) => f.severity === 'error').length;
-  if (opts.strict && errors) process.exit(1);
+  if (results.some((r) => r.failure) || (opts.strict && errors)) process.exitCode = 1;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

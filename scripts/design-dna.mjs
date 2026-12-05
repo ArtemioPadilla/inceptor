@@ -23,6 +23,7 @@
  *   node scripts/design-dna.mjs --list
  *   node scripts/design-dna.mjs --direction swiss --seed "My App"          # print the DNA
  *   node scripts/design-dna.mjs --direction swiss --seed "My App" --write  # apply it
+ *   node scripts/design-dna.mjs --from-current --write                      # regenerate saved DNA
  *   node scripts/design-dna.mjs --direction swiss --set shape=round --write
  *   node scripts/design-dna.mjs --compare editorial,swiss,civic            # distance table
  *   node scripts/design-dna.mjs --options 3 --directions editorial,quiet,archival \
@@ -200,7 +201,8 @@ export const AXES = {
     device: { summary: 'a screen with floating chips' },
     type: { summary: 'a poster: the first letter of the name, huge, in the display face' },
     scene3d: {
-      summary: 'the exploded view in WebGL (three.js, loaded on demand; CSS exploded view as fallback)',
+      summary:
+        'the exploded view in WebGL (three.js, loaded on demand; CSS exploded view as fallback)',
     },
   },
   /** Hues of the highlight and the two supporting fills, relative to the brand hue. */
@@ -1038,7 +1040,7 @@ export function designMd(dna, { name }) {
       .filter((v) => v !== axes[axis])
       .map((v) => `\`${v}\``)
       .join(', ') || 'none';
-  const regen = `node scripts/design-dna.mjs --direction ${dna.direction}${dna.seed ? ` --seed ${JSON.stringify(dna.seed)}` : ''} --write`;
+  const regen = 'npm run design:dna -- --from-current --write';
   const front = [
     '---',
     'version: alpha',
@@ -1448,6 +1450,7 @@ function parseCli(argv) {
     list: argv.includes('--list'),
     docs: argv.includes('--docs'),
     write: argv.includes('--write'),
+    fromCurrent: argv.includes('--from-current'),
     direction: flag('direction'),
     directions: list(flag('directions')),
     options: flag('options') === null ? null : Number(flag('options')),
@@ -1460,6 +1463,29 @@ function parseCli(argv) {
     root: flag('root') ?? process.cwd(),
     set,
   };
+}
+
+function currentDna(root) {
+  const dna = JSON.parse(readFileSync(join(root, 'design/dna.json'), 'utf8'));
+  if (
+    dna?.version !== 1 ||
+    !Object.hasOwn(DIRECTIONS, dna.direction) ||
+    !(dna.seed === null || typeof dna.seed === 'string') ||
+    !Number.isFinite(dna.hue) ||
+    dna.hue < 0 ||
+    dna.hue > 360 ||
+    !['accent', 'direction'].includes(dna.hueSource) ||
+    !dna.axes ||
+    AXIS_NAMES.some((axis) => !Object.hasOwn(dna.axes, axis))
+  )
+    throw new Error('design-dna: invalid design/dna.json');
+  const resolved = resolveDna({
+    direction: dna.direction,
+    seed: dna.seed,
+    set: dna.axes,
+    accentHue: dna.hue,
+  });
+  return { ...resolved, hueSource: dna.hueSource };
 }
 
 async function main() {
@@ -1502,7 +1528,7 @@ async function main() {
     }
     return;
   }
-  if (opts.list || !opts.direction) {
+  if (opts.list || (!opts.direction && !opts.fromCurrent)) {
     console.log('Directions (node scripts/design-dna.mjs --direction <name>):\n');
     for (const [id, d] of Object.entries(DIRECTIONS)) {
       console.log(`  ${id.padEnd(12)} ${d.summary}`);
@@ -1516,13 +1542,21 @@ async function main() {
     const { parseAccent } = await import('./accent.mjs');
     accentHue = parseAccent(opts.accent).h;
   }
-  const dna = dealDna({
-    direction: opts.direction,
-    seed: opts.seed,
-    set: opts.set,
-    accentHue,
-    avoid,
-  });
+  if (
+    opts.fromCurrent &&
+    (opts.direction || opts.seed !== null || opts.accent || Object.keys(opts.set).length)
+  ) {
+    throw new Error('design-dna: --from-current uses the saved direction, seed, accent and axes');
+  }
+  const dna = opts.fromCurrent
+    ? currentDna(opts.root)
+    : dealDna({
+        direction: opts.direction,
+        seed: opts.seed,
+        set: opts.set,
+        accentHue,
+        avoid,
+      });
   const clone = cloneOf(dna);
   if (clone)
     console.warn(`⚠ this DNA reads as a copy of ${clone}: change the accent, pairing or shape`);
@@ -1538,9 +1572,18 @@ async function main() {
     return;
   }
   const pkgPath = join(opts.root, 'package.json');
-  const name = existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, 'utf8')).name : 'project';
+  const docPath = join(opts.root, 'DESIGN.md');
+  const savedName =
+    opts.fromCurrent && existsSync(docPath)
+      ? /^---\r?\nversion: alpha\r?\nname: ("[^\n]*")\r?$/m.exec(readFileSync(docPath, 'utf8'))?.[1]
+      : null;
+  const name = savedName
+    ? JSON.parse(savedName)
+    : existsSync(pkgPath)
+      ? JSON.parse(readFileSync(pkgPath, 'utf8')).name
+      : 'project';
   const { toInstall, missingFaces } = writeDna({ root: opts.root, dna, name, nodeModules });
-  if (opts.registry) {
+  if (opts.registry && !opts.fromCurrent) {
     mkdirSync(dirname(opts.registry), { recursive: true });
     writeFileSync(
       opts.registry,

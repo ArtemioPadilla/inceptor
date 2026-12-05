@@ -11,9 +11,10 @@
  * (CHROMIUM_PATH=/path/to/chrome when Playwright's own is not installed).
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs as parseReviewArgs } from './design-review.mjs';
 import { DIRECTIONS, cloneOf, resolveDna } from './design-dna.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,16 +47,39 @@ async function waitFor(url) {
   return false;
 }
 
+export function createRunDirectory(parent) {
+  mkdirSync(parent, { recursive: true });
+  return mkdtempSync(join(parent, 'run-'));
+}
+
+export function reviewProblems(report, { pages, viewports, themes }) {
+  const key = (url, { width, height }, theme) => JSON.stringify([url, width, height, theme]);
+  const remaining = themes.flatMap((theme) =>
+    viewports.flatMap((viewport) => pages.map((page) => key(page, viewport, theme))),
+  );
+  const problems = [];
+  for (const row of report) {
+    const id = key(row.url, row.viewport, row.theme);
+    const index = remaining.indexOf(id);
+    if (index === -1) problems.push(`unexpected review: ${id}`);
+    else remaining.splice(index, 1);
+    if (row.failure) problems.push(`${id}: ${row.failure.stage}: ${row.failure.message}`);
+    else if (!row.screenshot || row.findings.some((finding) => finding.severity === 'error'))
+      problems.push(`${id}: missing screenshot or review errors`);
+  }
+  return problems.concat(remaining.map((id) => `missing review: ${id}`));
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  rmSync(opts.out, { recursive: true, force: true });
-  mkdirSync(opts.out, { recursive: true });
+  const output = createRunDirectory(opts.out);
+  console.log(`Matrix artifacts: ${output}`);
   const rows = [];
   let port = 4500;
   for (const direction of opts.directions) {
     for (let i = 0; i < opts.seeds; i++) {
       const name = `${direction}-${i}`;
-      const dir = join(opts.out, name);
+      const dir = join(output, name);
       const row = { name, problems: [] };
       rows.push(row);
       const gen = run(
@@ -78,7 +102,7 @@ async function main() {
         continue;
       }
       symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'));
-      const dna = JSON.parse(run('cat', [join(dir, 'design/dna.json')], ROOT).stdout);
+      const dna = JSON.parse(readFileSync(join(dir, 'design/dna.json'), 'utf8'));
       row.dna = `${dna.axes.pairing}/${dna.axes.shape}/${dna.axes.depth}/${dna.hue}°`;
       const clone = cloneOf(dna);
       if (clone) row.problems.push(`reads as ${clone}`);
@@ -91,36 +115,37 @@ async function main() {
       const slopErrors = JSON.parse(slop.stdout || '[]').filter((f) => f.severity === 'error');
       if (slopErrors.length) row.problems.push(`${slopErrors.length} slop error(s)`);
       const p = port++;
-      const server = spawn('npx', ['astro', 'preview', '--port', String(p)], {
-        cwd: dir,
-        stdio: 'ignore',
-      });
+      const server = spawn(
+        process.execPath,
+        [join(ROOT, 'node_modules/astro/astro.js'), 'preview', '--port', String(p)],
+        {
+          cwd: dir,
+          stdio: 'ignore',
+        },
+      );
       try {
         if (!(await waitFor(`http://localhost:${p}/`))) {
           row.problems.push('preview did not start');
           continue;
         }
-        const review = run(
-          'node',
-          [
-            'scripts/design-review.mjs',
-            '--base',
-            `http://localhost:${p}`,
-            '--viewports',
-            '390x844,1440x900',
-            '--out',
-            join(dir, 'design-review'),
-          ],
-          dir,
-        );
-        const errs = review.stdout.match(/✗ .*/g) ?? [];
-        if (review.status !== 0 && !review.stdout.includes('→'))
-          row.problems.push('design:review failed to run');
-        for (const e of errs) row.problems.push(e.slice(0, 90));
-        const warn = (review.stdout.match(/(\d+) warning/g) ?? [])
-          .map((w) => Number(w))
-          .reduce((a, b) => a + b, 0);
-        row.warnings = warn;
+        const reviewDir = join(dir, 'design-review');
+        const args = [
+          '--base',
+          `http://localhost:${p}`,
+          '--viewports',
+          '390x844,1440x900',
+          '--out',
+          reviewDir,
+          '--strict',
+        ];
+        const review = run('node', ['scripts/design-review.mjs', ...args], dir);
+        try {
+          const report = JSON.parse(readFileSync(join(reviewDir, 'report.json'), 'utf8'));
+          row.problems.push(...reviewProblems(report, parseReviewArgs(args)));
+        } catch (err) {
+          row.problems.push(`invalid or missing review report: ${err.message}`);
+        }
+        if (review.status !== 0 && !row.problems.length) row.problems.push('design:review failed');
       } finally {
         server.kill();
       }
