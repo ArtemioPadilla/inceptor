@@ -57,8 +57,8 @@ const NAV_COMMANDS: CommandItem[] = [
 
 // ─── Inner implementation ─────────────────────────────────────────────────────
 
-function GlobalSearchInner() {
-  const [open, setOpen] = React.useState(false);
+function GlobalSearchInner({ launcher }: { launcher?: HTMLElement }) {
+  const [open, setOpen] = React.useState(Boolean(launcher));
   const [query, setQuery] = React.useState('');
   const [pagefindItems, setPagefindItems] = React.useState<CommandItem[]>([]);
   const [pagefindNote, setPagefindNote] = React.useState<string | null>(null);
@@ -103,9 +103,19 @@ function GlobalSearchInner() {
       e.preventDefault();
       setOpen((o) => !o);
     }
+    if (launcher) {
+      const activate = () => setOpen(true);
+      const toggle = () => setOpen((current) => !current);
+      launcher.addEventListener('inceptor:search-open', activate);
+      launcher.addEventListener('inceptor:search-toggle', toggle);
+      return () => {
+        launcher.removeEventListener('inceptor:search-open', activate);
+        launcher.removeEventListener('inceptor:search-toggle', toggle);
+      };
+    }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  }, [launcher]);
 
   // Lazily pre-load Pagefind when the dialog opens for the first time, then
   // run search whenever the query changes.
@@ -193,7 +203,7 @@ function GlobalSearchInner() {
           an island; instead the header imports this island and renders it as a
           button via the `triggerRef` pattern. GlobalSearch manages its own open
           state and exposes a trigger button for the header to use. */}
-      <button
+      {!launcher && <button
         type="button"
         id="global-search-trigger"
         // Named by its visible text ("Search ⌘K"), never an aria-label that
@@ -223,7 +233,7 @@ function GlobalSearchInner() {
         <kbd className="hidden sm:inline-flex h-4 select-none items-center gap-0.5 rounded border border-border bg-muted px-1 text-[0.6rem] font-mono text-muted-foreground">
           ⌘K
         </kbd>
-      </button>
+      </button>}
 
       {/* The whole dialog composition lives in this one island — compound-
           component rule: all Base UI Dialog parts must share a single React
@@ -239,6 +249,7 @@ function GlobalSearchInner() {
           shortcut={false}
           open={open}
           onOpenChange={handleOpenChange}
+          finalFocus={launcher ? () => launcher : undefined}
         />
         </React.Suspense>
       )}
@@ -257,10 +268,10 @@ function GlobalSearchInner() {
  * listener to focus the sidebar input. GlobalSearch yields to it by checking
  * for the `docs-search-input` element before intercepting the keystroke.
  */
-export default function GlobalSearch() {
+export default function GlobalSearch({ launcher }: { launcher?: HTMLElement }) {
   return (
     <ErrorBoundary name="GlobalSearch">
-      <GlobalSearchInner />
+      <GlobalSearchInner launcher={launcher} />
     </ErrorBoundary>
   );
 }

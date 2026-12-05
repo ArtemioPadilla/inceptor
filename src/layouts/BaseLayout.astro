@@ -11,13 +11,8 @@ import SiteHeader from '../components/common/SiteHeader.astro';
 import SiteFooter from '../components/common/SiteFooter.astro';
 import { SITE } from '../lib/site-meta';
 import { jsonLd as serializeJsonLd } from '../lib/json-ld';
-import OfflineBanner from '../components/islands/OfflineBanner';
-import HydrationCanary from '../components/islands/HydrationCanary';
-import InstallButton from '../components/islands/InstallButton';
-import UpdateToast from '../components/islands/UpdateToast';
-import PrivacyToast from '../components/islands/PrivacyToast';
 import { withBase } from '../lib/href';
-import { flags } from '../lib/flags';
+import SiteNotices from '../components/common/SiteNotices.astro';
 
 interface AlternateLink {
   /** BCP-47 locale (e.g. 'en', 'es') or 'x-default' */
@@ -174,34 +169,6 @@ const canonicalUrl = Astro.site
     <slot />
     <SiteFooter />
     <FeedbackFAB lang={lang} />
-    <!--
-      OfflineBanner is mounted with client:idle so the online/offline event
-      listeners are live as soon as the browser finishes loading, without
-      blocking first paint. position: fixed means it doesn't affect layout.
-    -->
-    <OfflineBanner client:idle />
-    <!--
-      HydrationCanary: listens for React hydration-mismatch error signatures
-      and writes a pre-filled GitHub issue URL to sessionStorage so the FAB
-      can surface it. Renders nothing; mounted with client:idle to avoid
-      blocking first paint.
-    -->
-    <HydrationCanary client:idle />
-    <!--
-      InstallButton: appears when `beforeinstallprompt` fires (Chromium only).
-      Stays invisible on Safari/Firefox — no extra conditional needed.
-      UpdateToast: appears when a new SW is waiting; the Reload button
-      skip-waits + reloads. Both use client:idle for the same reason as
-      OfflineBanner — no need to block first paint.
-    -->
-    <InstallButton client:idle />
-    <UpdateToast client:idle />
-    <!--
-      PrivacyToast: first-load ethics disclosure (Epic 12). Tells users that
-      diagnostics stay local and only leave the device if they open an issue.
-      Shown once per browser, then suppressed via localStorage. Gated behind
-      a feature flag (on by default); client:idle so it never blocks paint.
-    -->
-    {flags.privacyToast && <PrivacyToast client:idle />}
+    <SiteNotices />
   </body>
 </html>
