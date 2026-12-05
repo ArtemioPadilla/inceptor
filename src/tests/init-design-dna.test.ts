@@ -98,6 +98,10 @@ describe('create-inceptor-app --direction', () => {
         'scripts/design-slop.mjs',
         'scripts/lib/design-slop.mjs',
         'scripts/design-review.mjs',
+        'scripts/design-companion.mjs',
+        'scripts/design-companion-client.mjs',
+        'scripts/design-companion.html',
+        'docs/design/companion.md',
         'scripts/lib/design-lint.mjs',
         '.claude/agents/momo.md',
         '.claude/skills/design-direction/SKILL.md',
@@ -112,7 +116,7 @@ describe('create-inceptor-app --direction', () => {
         expect(read(name, rel), rel).not.toMatch(/Inceptor/);
       }
       const pkg = JSON.parse(read(name, 'package.json'));
-      for (const script of ['design:dna', 'design:review', 'design:slop']) {
+      for (const script of ['design:companion', 'design:dna', 'design:review', 'design:slop']) {
         expect(pkg.scripts[script], script).toBeTruthy();
       }
       expect(pkg.devDependencies['@playwright/test']).toBeTruthy();

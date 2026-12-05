@@ -51,16 +51,16 @@ comments.
 <!-- Tokens, never hex in components. Say what each colour is for and which text goes on it.
      Say which colours are ruled out and why (docs/foundation/brand.md). -->
 
-| Token | Light | Dark | Use |
-| ----- | ----- | ---- | --- |
-| `--primary` | … | … | … |
+| Token       | Light | Dark | Use |
+| ----------- | ----- | ---- | --- |
+| `--primary` | …     | …    | …   |
 
 ## Type
 
-| Use | Family | Weight | Token |
-| --- | ------ | ------ | ----- |
-| Display | … | … | `--font-display` |
-| Text | … | … | `--font-sans` |
+| Use     | Family | Weight | Token            |
+| ------- | ------ | ------ | ---------------- |
+| Display | …      | …      | `--font-display` |
+| Text    | …      | …      | `--font-sans`    |
 
 ## The product's own idea
 
@@ -71,6 +71,13 @@ comments.
 
 <!-- Section by section, at desktop and at phone width. What moves, what is hidden,
      what stays on the first screen. Light and dark. -->
+
+## Primary task and acceptance
+
+<!-- Describe the entry point and the expected result. Cover keyboard order,
+     mobile and desktop composition, and the relevant loading, empty, error
+     and recovery states. Link the compared sketches by stable option ID.
+     Record the user's reasoning and any open decisions. -->
 
 ## UX rules
 

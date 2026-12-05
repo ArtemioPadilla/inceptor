@@ -40,6 +40,7 @@
     "add-tauri": "node scripts/add-tauri.mjs",
     "add-tauri-android": "node scripts/add-tauri-android.mjs",
     "brand:kit": "node scripts/brand-kit.mjs",
+    "design:companion": "node scripts/design-companion.mjs",
     "design:dna": "node scripts/design-dna.mjs",
     "design:review": "node scripts/design-review.mjs",
     "design:slop": "node scripts/design-slop.mjs",
