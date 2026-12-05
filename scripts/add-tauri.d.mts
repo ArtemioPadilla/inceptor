@@ -9,4 +9,13 @@ export function mergePackageJson(
   snippet: Record<string, any>,
 ): { merged: Record<string, any>; warnings: string[] };
 export function appendGitignoreSnippet(existing: string, snippet: string): string;
+export const OVERLAY_PERMISSION: string;
+export function patchWindowChrome(
+  config: Record<string, any>,
+  chrome: 'native' | 'overlay',
+): Record<string, any>;
+export function addCapabilityPermission(
+  capability: Record<string, any>,
+  permission: string,
+): Record<string, any>;
 export function main(argv?: string[]): void;

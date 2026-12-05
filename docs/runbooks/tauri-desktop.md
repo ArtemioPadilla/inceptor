@@ -77,6 +77,26 @@ handling isn't verified against how the Astro build actually emits assets.
 - **No mobile.** iOS/Android is a separate, not-yet-built addition
   (tracked in ROADMAP.md as Epic 29b).
 
+## Title bar drawn by your page (macOS), opt-in
+
+```bash
+node scripts/add-tauri.mjs --name "My App" --identifier com.example.myapp --chrome overlay
+```
+
+On macOS the window gets `titleBarStyle: "Overlay"`, a hidden title and the traffic
+lights at (16, 18), so your header and the window chrome are one surface. Windows and Linux
+keep their system title bar (these options are macOS-only in Tauri). The option names were
+checked against Tauri's `config.schema.json` (2.13); nothing here was run on a Mac, so try it
+on one before you rely on it. Two things are yours to do in the page:
+
+1. Mark the header as a drag region, or the window cannot be moved:
+   `<header data-tauri-drag-region>…</header>`. This needs the
+   `core:window:allow-start-dragging` permission, which `--chrome overlay` adds to
+   `src-tauri/capabilities/default.json` (`core:default` does not include it).
+2. Leave about 80 px on the left of the header for the traffic lights, on macOS only (for
+   example a class set from `navigator.userAgent`), and keep interactive controls out of the
+   drag region.
+
 ## Capabilities
 
 `src-tauri/capabilities/default.json` grants only `core:default` — no
