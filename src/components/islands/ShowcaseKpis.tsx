@@ -103,7 +103,7 @@ export default function ShowcaseKpis() {
             Operational
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block w-2 h-2 rounded-full bg-[oklch(0.7_0.18_70)]" />
+            <span className="inline-block w-2 h-2 rounded-full bg-warning" />
             Degraded
           </span>
           <span className="flex items-center gap-1">

@@ -15,13 +15,12 @@ export interface TrackerProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 // colorMap maps semantic TrackerBlock colors to Tailwind class strings.
-// success/warning don't have shadcn semantic vars, so we use OKLCH literals
-// that stay readable in both light and dark (no JS colour flip needed — the
-// arbitrary values are absolute, not relative to the theme).
+// Semantic tokens from global.css (--success, --warning, --destructive): they
+// carry their own light and dark values.
 const colorMap: Record<TrackerBlock['color'], string> = {
   primary: 'bg-primary',
-  success: 'bg-[oklch(0.6_0.15_140)]',
-  warning: 'bg-[oklch(0.7_0.18_70)]',
+  success: 'bg-success',
+  warning: 'bg-warning',
   destructive: 'bg-destructive',
   muted: 'bg-muted-foreground/30',
 };

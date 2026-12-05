@@ -71,13 +71,13 @@ export function ShowcaseDetailsTabbed() {
             content: (
               <div className="font-mono text-xs bg-muted rounded-md p-4 space-y-1 overflow-x-auto">
                 <p><span className="text-muted-foreground">2026-06-13 00:40:01</span>{' '}
-                  <span className="text-green-600 dark:text-green-400">INFO</span>{' '}
+                  <span className="text-success">INFO</span>{' '}
                   Build #1482 deployed</p>
                 <p><span className="text-muted-foreground">2026-06-13 00:40:03</span>{' '}
-                  <span className="text-green-600 dark:text-green-400">INFO</span>{' '}
+                  <span className="text-success">INFO</span>{' '}
                   Health check passed (200 OK)</p>
                 <p><span className="text-muted-foreground">2026-06-13 00:41:15</span>{' '}
-                  <span className="text-yellow-600 dark:text-yellow-400">WARN</span>{' '}
+                  <span className="text-warning">WARN</span>{' '}
                   Cache miss rate 18%</p>
               </div>
             ),

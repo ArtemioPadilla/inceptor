@@ -47,6 +47,7 @@ export const docsSidebar: DocsGroup[] = [
       { label: 'Spec-DD with Zod', slug: 'how-we-work/spec-dd' },
       { label: 'Orchestration', slug: 'how-we-work/orchestration' },
       { label: 'Sub-agents', slug: 'how-we-work/sub-agents' },
+      { label: 'Design system', slug: 'how-we-work/design-system' },
     ],
   },
   {

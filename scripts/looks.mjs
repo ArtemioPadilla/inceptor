@@ -230,15 +230,78 @@ ${SECTIONS.cards}
 ${SECTIONS.cta}`,
 };
 
+/** Heroes drawn by HeroMedia (the design DNA's `hero` axis); `lines` is HeroGraphic. */
+export const HERO_KINDS = [
+  'lines',
+  'exploded',
+  'horizon',
+  'orbits',
+  'mesh',
+  'terrain',
+  'device',
+  'type',
+  'scene3d',
+];
+
+const HERO_ACTIONS = `      <Fragment slot="actions">
+        <a href="#steps" class="${PRIMARY}">{t.primary}</a>
+        <a href="#steps" class="${SECONDARY}">{t.secondary}</a>
+      </Fragment>`;
+
+/** The hero of a landing for a `hero` kind (HeroGraphic for `lines`, HeroMedia otherwise). */
+function heroMarkup(kind, seed) {
+  if (kind === 'lines') {
+    return `    <HeroGraphic eyebrow={t.eyebrow} title={name} highlight={t.highlight} lead={t.lead}>
+${HERO_ACTIONS}
+    </HeroGraphic>`;
+  }
+  const web = kind === 'scene3d' ? '\n      <Hero3D slot="webgl" client:visible />' : '';
+  return `    <HeroMedia kind="${kind}" seed={${seed}} eyebrow={t.eyebrow} title={name} highlight={t.highlight} lead={t.lead}>
+${HERO_ACTIONS}${web}
+    </HeroMedia>`;
+}
+
+/** What a landing with this hero needs copied: blocks, assets and islands. */
+export function heroNeeds(look, hero) {
+  if (!hero)
+    return { blocks: LOOKS[look].blocks, assets: LOOKS[look].assets, islands: [], deps: [] };
+  const blocks = LOOKS[look].blocks.filter((b) => b !== 'HeroGraphic');
+  if (hero === 'lines') blocks.unshift('HeroGraphic');
+  else blocks.unshift('HeroMedia');
+  return {
+    blocks,
+    assets: hero === 'lines' ? ['hero-lines.svg', 'hero-accents.svg'] : [],
+    islands: hero === 'scene3d' ? ['Hero3D'] : [],
+    deps: hero === 'scene3d' ? ['three', '@types/three'] : [],
+  };
+}
+
 /** Source of `src/pages/index.astro` for a look. Placeholder copy, marked for the agent. */
-export function landing(look, { name, lang }) {
+export function landing(look, { name, lang, hero = null, seed = 7 }) {
   const t = COPY[lang] ?? COPY.en;
-  const body = BODY[look](t);
+  let body = BODY[look](t);
+  if (hero) {
+    // Keep the look's sections; replace only its hero (everything before the first section block).
+    const cut = body.search(
+      /\n {4}<section class="mx-auto max-w-6xl px-5 py-12">|\n {4}<section id="steps"/,
+    );
+    body = `${heroMarkup(hero, seed)}${body.slice(cut)}`;
+  }
   // Import only the blocks the page itself renders (HeroGraphic brings its own headline).
-  const imports = LOOKS[look].blocks
-    .filter((block) => new RegExp(`<${block}\\b`).test(body))
-    .map((block) => `import ${block} from '../components/blocks/${block}.astro';`)
-    .join('\n');
+  const imports = [
+    ...[
+      'HeroGraphic',
+      'HeroMedia',
+      'HighlightHeadline',
+      'PairedCards',
+      'LevelLadder',
+      'PrinciplesPanel',
+      'CtaBand',
+    ]
+      .filter((block) => new RegExp(`<${block}\\b`).test(body))
+      .map((block) => `import ${block} from '../components/blocks/${block}.astro';`),
+    ...(hero === 'scene3d' ? ["import Hero3D from '../components/islands/Hero3D';"] : []),
+  ].join('\n');
   const { stepsTitle: _s, ...data } = t;
   return `---
 import BaseLayout from '../layouts/BaseLayout.astro';

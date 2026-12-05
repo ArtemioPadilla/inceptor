@@ -1,0 +1,480 @@
+/**
+ * Deterministic design lint (#design-review). Two halves:
+ *
+ * - `collectDesignSample` runs IN THE BROWSER (passed to Playwright's
+ *   `page.evaluate`). It reads computed styles and boxes from the rendered
+ *   page: the type, spacing, colours, radii, shadows, interactive targets and
+ *   headings a visitor actually sees.
+ * - `lintDesignSample` is a pure function over that sample. It turns the
+ *   numbers into findings with a rule id, a severity and the evidence, so an
+ *   agent (the `momo` critic) or a human can act on them.
+ *
+ * What a computer can check without taste: a page that uses fourteen font
+ * sizes, spacing off any grid, eight radii, tap targets under 24 px, 110-
+ * character lines or a horizontal scrollbar on a phone is not well designed,
+ * whatever it looks like. What it cannot check (hierarchy, rhythm, whether the
+ * page is specific to its product) is the critic's job, with the screenshots.
+ *
+ * Thresholds come from the sources in docs/design/ux-ui-playbook.md:
+ * WCAG 2.2 2.5.8 (targets ≥ 24 px), Apple HIG / WCAG 2.5.5 (44 px on touch),
+ * 45–75 characters per line (Bringhurst, Baymard), a type scale of six to
+ * eight steps, a 4 px spacing grid. Each is overridable.
+ */
+
+/** Rule thresholds. `lintDesignSample(sample, { thresholds })` overrides any. */
+export const DEFAULT_THRESHOLDS = {
+  /** Distinct font sizes on one page: a modular scale has six to eight steps. */
+  fontSizesWarn: 9,
+  fontSizesError: 13,
+  /** Display, text, mono. A fourth family is a decision nobody made. */
+  fontFamiliesError: 4,
+  fontWeightsWarn: 5,
+  /** Share of spacing values (margin, padding, gap) off the 4 px grid. */
+  offGridShareWarn: 0.15,
+  gridUnitPx: 4,
+  radiiWarn: 5,
+  shadowsWarn: 5,
+  textColorsWarn: 9,
+  backgroundColorsWarn: 11,
+  /** Characters per line of running text (a paragraph of 120+ chars). */
+  lineLengthWarnCh: 85,
+  /** WCAG 2.2 SC 2.5.8 Target Size (Minimum), AA. */
+  targetMinPx: 24,
+  /** Comfortable touch target at phone widths (WCAG 2.5.5 AAA, Apple HIG). */
+  touchTargetPx: 44,
+  phoneMaxWidth: 480,
+  bodyTextMinPx: 14,
+  bodyLeadingMin: 1.3,
+  /** Filled primary-colour actions visible in the first viewport. */
+  primaryActionsWarn: 3,
+};
+
+/**
+ * Runs in the page (serialised by Playwright): no closures over module scope,
+ * no imports. Returns a plain JSON sample.
+ */
+export function collectDesignSample() {
+  const MAX_ELEMENTS = 4000;
+  const px = (v) => {
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+  };
+  const visible = (el, cs) => {
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return false;
+    // Visually hidden helpers (sr-only) are not part of the design.
+    if (r.width <= 1 && r.height <= 1) return false;
+    if (cs.clip === 'rect(0px, 0px, 0px, 0px)' || cs.clipPath === 'inset(50%)') return false;
+    return true;
+  };
+  const resolve = (prop, value) => {
+    const probe = document.createElement('div');
+    probe.style.setProperty(prop, value);
+    probe.style.position = 'absolute';
+    probe.style.visibility = 'hidden';
+    document.body.appendChild(probe);
+    const out = getComputedStyle(probe).getPropertyValue(prop);
+    probe.remove();
+    return out;
+  };
+  const primaryBg = resolve('background-color', 'var(--primary)');
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const zeroWidth = (cs) => {
+    if (!ctx) return parseFloat(cs.fontSize) * 0.55;
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    return ctx.measureText('0').width || parseFloat(cs.fontSize) * 0.55;
+  };
+  const firstFamily = (f) =>
+    f
+      .split(',')[0]
+      .trim()
+      .replace(/^['"]|['"]$/g, '');
+  const ownText = (el) =>
+    [...el.childNodes]
+      .filter((n) => n.nodeType === 3)
+      .map((n) => n.textContent)
+      .join('')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const text = [];
+  const spacing = [];
+  const radii = [];
+  const shadows = [];
+  const backgrounds = [];
+  const targets = [];
+  const headings = [];
+  const primaryActions = [];
+  const viewportH = window.innerHeight;
+  const TARGET_SEL =
+    'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=checkbox], [role=switch], [role=tab], [role=menuitem], [role=radio]';
+
+  const all = [...document.body.querySelectorAll('*')].slice(0, MAX_ELEMENTS);
+  for (const el of all) {
+    if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
+    if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'BR'].includes(el.tagName)) continue;
+    const cs = getComputedStyle(el);
+    if (!visible(el, cs)) continue;
+    const r = el.getBoundingClientRect();
+    const tag = el.tagName.toLowerCase();
+
+    const own = ownText(el);
+    if (own.length > 0) {
+      const size = px(cs.fontSize);
+      const lh = cs.lineHeight === 'normal' ? size * 1.2 : px(cs.lineHeight);
+      const entry = {
+        tag,
+        chars: own.length,
+        fontSize: size,
+        fontFamily: firstFamily(cs.fontFamily),
+        fontWeight: Number(cs.fontWeight) || 400,
+        leading: size ? Math.round((lh / size) * 100) / 100 : 0,
+        color: cs.color,
+      };
+      if (
+        ['p', 'li', 'dd', 'blockquote', 'figcaption'].includes(tag) &&
+        el.textContent.trim().length > 120
+      ) {
+        const padX = px(cs.paddingLeft) + px(cs.paddingRight);
+        entry.lineLengthCh = Math.round((r.width - padX) / zeroWidth(cs));
+      }
+      text.push(entry);
+    }
+
+    for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+      const m = px(cs[`margin${side}`]);
+      const p = px(cs[`padding${side}`]);
+      if (m > 0) spacing.push(m);
+      if (p > 0) spacing.push(p);
+    }
+    for (const g of [cs.rowGap, cs.columnGap]) {
+      const v = px(g);
+      if (v > 0) spacing.push(v);
+    }
+    const radius = px(cs.borderTopLeftRadius);
+    if (radius > 0 && radius < 999) radii.push(radius);
+    if (cs.boxShadow && cs.boxShadow !== 'none') shadows.push(cs.boxShadow);
+    const bg = cs.backgroundColor;
+    if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') backgrounds.push(bg);
+
+    if (el.matches(TARGET_SEL)) {
+      const parentText = el.parentElement ? ownText(el.parentElement) : '';
+      targets.push({
+        tag,
+        name: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 60),
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+        // WCAG 2.5.8 exempts targets inside a sentence (an inline link in a paragraph).
+        inline: cs.display === 'inline' && parentText.length > 0,
+      });
+      if (bg === primaryBg && r.top < viewportH && r.bottom > 0) {
+        primaryActions.push({ tag, name: (el.textContent || '').trim().slice(0, 60) });
+      }
+    }
+
+    const level = /^h[1-6]$/.test(tag)
+      ? Number(tag[1])
+      : el.getAttribute('role') === 'heading'
+        ? Number(el.getAttribute('aria-level') || 2)
+        : 0;
+    if (level) headings.push({ level, text: (el.textContent || '').trim().slice(0, 80) });
+  }
+
+  const rootCs = getComputedStyle(document.documentElement);
+  const token = (name) => rootCs.getPropertyValue(name).trim();
+  return {
+    url: location.pathname,
+    viewport: { width: window.innerWidth, height: window.innerHeight },
+    theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+    overflowX: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
+    tokens: {
+      primary: token('--primary'),
+      radius: token('--radius'),
+      fontDisplay: firstFamily(token('--font-display')),
+      fontSans: firstFamily(token('--font-sans')),
+      spacing: token('--spacing'),
+    },
+    text,
+    spacing,
+    radii,
+    shadows,
+    backgrounds,
+    targets,
+    headings,
+    primaryActions,
+  };
+}
+
+const distinct = (values) => [...new Set(values)];
+const share = (part, whole) => (whole === 0 ? 0 : part / whole);
+
+/** The scaffold's own defaults: a page that keeps most of them looks like the template. */
+export const TEMPLATE_FINGERPRINT = {
+  primaryHue: 163,
+  radius: '0.625rem',
+  fontDisplay: 'Fraunces Variable',
+  fontSans: 'Hanken Grotesk Variable',
+};
+
+/** `0.25rem` → 4, `3.6px` → 3.6; null when the token is absent or unparseable. */
+export function spacingUnitPx(value) {
+  const m = /^([\d.]+)(rem|px)$/.exec(String(value ?? '').trim());
+  if (!m) return null;
+  const n = Number(m[1]) * (m[2] === 'rem' ? 16 : 1);
+  return n > 0 ? n : null;
+}
+
+function hueOf(color) {
+  const m = /oklch\(\s*[\d.]+%?\s+[\d.]+\s+([\d.]+)/i.exec(color ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * Pure: findings and metrics for one sample. Severity `error` is a defect a
+ * user will hit (overflow, tiny targets); `warn` is a design smell to weigh.
+ */
+export function lintDesignSample(sample, { thresholds = {} } = {}) {
+  const t = { ...DEFAULT_THRESHOLDS, ...thresholds };
+  const findings = [];
+  const add = (rule, severity, message, evidence) =>
+    findings.push({ rule, severity, message, ...(evidence === undefined ? {} : { evidence }) });
+
+  // The grid is the project's own `--spacing` (a design DNA can make it 3.6 or
+  // 4.4 px), unless a threshold pins it.
+  const unit = thresholds.gridUnitPx ?? spacingUnitPx(sample.tokens?.spacing) ?? t.gridUnitPx;
+  const sizes = distinct(sample.text.map((x) => x.fontSize)).sort((a, b) => a - b);
+  const families = distinct(sample.text.map((x) => x.fontFamily));
+  const weights = distinct(sample.text.map((x) => x.fontWeight)).sort((a, b) => a - b);
+  const offGrid = sample.spacing.filter(
+    (v) => v > 2 && Math.abs(v / unit - Math.round(v / unit)) > 0.05,
+  );
+  const gridCandidates = sample.spacing.filter((v) => v > 2);
+  const radii = distinct(sample.radii).sort((a, b) => a - b);
+  const shadows = distinct(sample.shadows);
+  const textColors = distinct(sample.text.map((x) => x.color));
+  const backgrounds = distinct(sample.backgrounds);
+  const phone = sample.viewport.width <= t.phoneMaxWidth;
+
+  const metrics = {
+    fontSizes: sizes.length,
+    fontFamilies: families.length,
+    fontWeights: weights.length,
+    offGridShare: Math.round(share(offGrid.length, gridCandidates.length) * 100) / 100,
+    radii: radii.length,
+    shadows: shadows.length,
+    textColors: textColors.length,
+    backgroundColors: backgrounds.length,
+    targets: sample.targets.length,
+    headings: sample.headings.length,
+  };
+
+  if (sizes.length >= t.fontSizesError) {
+    add(
+      'type-scale',
+      'error',
+      `${sizes.length} distinct font sizes: no type scale is being followed.`,
+      sizes,
+    );
+  } else if (sizes.length >= t.fontSizesWarn) {
+    add(
+      'type-scale',
+      'warn',
+      `${sizes.length} distinct font sizes; a modular scale has six to eight steps.`,
+      sizes,
+    );
+  }
+  if (families.length >= t.fontFamiliesError) {
+    add(
+      'type-families',
+      'error',
+      `${families.length} font families; keep to display, text and mono.`,
+      families,
+    );
+  }
+  if (weights.length >= t.fontWeightsWarn) {
+    add(
+      'type-weights',
+      'warn',
+      `${weights.length} font weights; two or three carry a hierarchy.`,
+      weights,
+    );
+  }
+  if (metrics.offGridShare > t.offGridShareWarn) {
+    add(
+      'spacing-grid',
+      'warn',
+      `${Math.round(metrics.offGridShare * 100)}% of spacing values are off the ${Math.round(unit * 100) / 100} px grid.`,
+      distinct(offGrid).slice(0, 12),
+    );
+  }
+  if (radii.length >= t.radiiWarn) {
+    add(
+      'radius-scale',
+      'warn',
+      `${radii.length} corner radii; a shape scale needs three or four.`,
+      radii,
+    );
+  }
+  if (shadows.length >= t.shadowsWarn) {
+    add(
+      'elevation-scale',
+      'warn',
+      `${shadows.length} distinct shadows; an elevation scale needs three or four.`,
+      shadows.length,
+    );
+  }
+  if (textColors.length >= t.textColorsWarn) {
+    add(
+      'color-count',
+      'warn',
+      `${textColors.length} text colours; tokens should give foreground, muted, primary and a few states.`,
+      textColors,
+    );
+  }
+  if (backgrounds.length >= t.backgroundColorsWarn) {
+    add(
+      'color-count',
+      'warn',
+      `${backgrounds.length} background colours on one page.`,
+      backgrounds.length,
+    );
+  }
+
+  const longLines = sample.text.filter((x) => (x.lineLengthCh ?? 0) > t.lineLengthWarnCh);
+  if (longLines.length) {
+    add(
+      'line-length',
+      'warn',
+      `${longLines.length} block(s) of running text exceed ${t.lineLengthWarnCh} characters per line (aim for 45–75).`,
+      longLines.map((x) => x.lineLengthCh),
+    );
+  }
+  const smallBody = sample.text.filter((x) => x.chars > 80 && x.fontSize < t.bodyTextMinPx);
+  if (smallBody.length) {
+    add(
+      'body-size',
+      'warn',
+      `${smallBody.length} paragraph(s) of running text under ${t.bodyTextMinPx} px.`,
+      distinct(smallBody.map((x) => x.fontSize)),
+    );
+  }
+  const tightBody = sample.text.filter(
+    (x) => x.chars > 80 && x.leading > 0 && x.leading < t.bodyLeadingMin,
+  );
+  if (tightBody.length) {
+    add(
+      'body-leading',
+      'warn',
+      `${tightBody.length} paragraph(s) with line-height under ${t.bodyLeadingMin}.`,
+      distinct(tightBody.map((x) => x.leading)),
+    );
+  }
+
+  const tooSmall = sample.targets.filter(
+    (x) => !x.inline && (x.width < t.targetMinPx || x.height < t.targetMinPx),
+  );
+  if (tooSmall.length) {
+    add(
+      'target-size',
+      'error',
+      `${tooSmall.length} interactive target(s) under ${t.targetMinPx}×${t.targetMinPx} px (WCAG 2.2 SC 2.5.8).`,
+      tooSmall.slice(0, 10),
+    );
+  }
+  if (phone) {
+    const cramped = sample.targets.filter(
+      (x) =>
+        !x.inline &&
+        (x.width < t.touchTargetPx || x.height < t.touchTargetPx) &&
+        !(x.width < t.targetMinPx || x.height < t.targetMinPx),
+    );
+    if (cramped.length) {
+      add(
+        'touch-target',
+        'warn',
+        `${cramped.length} target(s) under ${t.touchTargetPx} px at phone width.`,
+        cramped.slice(0, 10),
+      );
+    }
+  }
+  if (sample.overflowX > 1) {
+    add(
+      'overflow-x',
+      'error',
+      `The page scrolls sideways by ${sample.overflowX} px at ${sample.viewport.width} px wide.`,
+    );
+  }
+
+  const h1s = sample.headings.filter((h) => h.level === 1).length;
+  if (h1s !== 1) add('heading-h1', 'warn', `${h1s} h1 elements; a page has exactly one.`);
+  for (let i = 1; i < sample.headings.length; i++) {
+    const prev = sample.headings[i - 1].level;
+    const cur = sample.headings[i].level;
+    if (cur > prev + 1) {
+      add(
+        'heading-order',
+        'warn',
+        `Heading level jumps from h${prev} to h${cur}.`,
+        sample.headings[i].text,
+      );
+      break;
+    }
+  }
+  if (sample.primaryActions.length >= t.primaryActionsWarn) {
+    add(
+      'primary-actions',
+      'warn',
+      `${sample.primaryActions.length} filled primary actions in the first screen: if everything is the primary, nothing is.`,
+      sample.primaryActions.map((a) => a.name),
+    );
+  }
+
+  const tk = sample.tokens ?? {};
+  const same = [
+    hueOf(tk.primary) !== null && Math.abs(hueOf(tk.primary) - TEMPLATE_FINGERPRINT.primaryHue) < 4,
+    tk.radius === TEMPLATE_FINGERPRINT.radius,
+    tk.fontDisplay === TEMPLATE_FINGERPRINT.fontDisplay,
+    tk.fontSans === TEMPLATE_FINGERPRINT.fontSans,
+  ].filter(Boolean).length;
+  metrics.templateLikeness = same / 4;
+  if (same >= 3) {
+    add(
+      'template-look',
+      'warn',
+      `${same} of 4 identity tokens (brand hue, radius, display face, text face) are still the scaffold's: the page will read as the template.`,
+      tk,
+    );
+  }
+
+  return { metrics, findings };
+}
+
+/** Pure: a Markdown summary of many linted samples (one row per page × viewport × theme). */
+export function formatDesignReport(results) {
+  const lines = [
+    '# Design review — deterministic lint',
+    '',
+    '| Page | Viewport | Theme | Sizes | Families | Off-grid | Radii | Errors | Warnings |',
+    '| ---- | -------- | ----- | ----- | -------- | -------- | ----- | ------ | -------- |',
+  ];
+  for (const r of results) {
+    const errors = r.findings.filter((f) => f.severity === 'error').length;
+    const warns = r.findings.filter((f) => f.severity === 'warn').length;
+    lines.push(
+      `| ${r.url} | ${r.viewport.width}×${r.viewport.height} | ${r.theme} | ${r.metrics.fontSizes} | ${r.metrics.fontFamilies} | ${Math.round(r.metrics.offGridShare * 100)}% | ${r.metrics.radii} | ${errors} | ${warns} |`,
+    );
+  }
+  lines.push('');
+  for (const r of results) {
+    if (!r.findings.length) continue;
+    lines.push(`## ${r.url} · ${r.viewport.width}px · ${r.theme}`, '');
+    for (const f of r.findings) {
+      lines.push(`- **${f.severity}** \`${f.rule}\` — ${f.message}`);
+    }
+    if (r.screenshot) lines.push('', `Screenshot: \`${r.screenshot}\``);
+    lines.push('');
+  }
+  return lines.join('\n');
+}

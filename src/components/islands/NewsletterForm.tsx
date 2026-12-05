@@ -62,7 +62,7 @@ function NewsletterFormInner() {
 
   if (status === 'success') {
     return (
-      <p className="text-sm text-emerald-400">
+      <p className="text-sm text-success">
         Subscribed — check your inbox for a confirmation email.
       </p>
     );

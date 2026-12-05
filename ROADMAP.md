@@ -576,6 +576,63 @@ product's design decision, so the first item makes the step mandatory instead.
 - [~] **The site shows it** *(#340, PR #346)* — looks gallery, blocks, the Buró del
   Pueblo case and the live accent picker shipped. Open: rebuild the home with a
   look (needs its own design round) and screenshots for the case post.
+- [x] **Design DNA** — `scripts/design-dna.mjs`: 18 directions × 13 OFL type pairings ×
+  ten axes (pairing, scale, shape, depth, density, motion, neutral, texture, harmony, hero)
+  plus hue, seeded per project, contrast-checked for every combination
+  (`src/tests/design-dna.test.ts`). `init.mjs --direction/--seed/--set/--avoid/--registry`;
+  the design round deals options with `--options N --specimen`. Answers "the looks
+  still read as siblings" above.
+- [x] **DESIGN.md contract** — every DNA writes `DESIGN.md` (Google's DESIGN.md format:
+  YAML tokens + ten sections) and `design/dna.json`; the product's own idea and the voice
+  are the project's to write and survive regeneration.
+- [x] **Slop scanner** — `npm run design:slop`: colour literals and stock palette classes
+  (the DNA cannot reach them), AI-default gradients and faces, eyebrow tics, emoji icons,
+  placeholder and cliché copy. Status tokens (`success`, `warning`) added; everything
+  `init.mjs` copies is clean (tested).
+- [x] **Rendered-page design lint** — `npm run design:review`: screenshots at 390/768/1440 in
+  light and dark and a deterministic lint of what the browser computed (type scale,
+  spacing grid, targets, line length, heading order, template likeness). Local only.
+- [x] **Skills and critic** — `.claude/skills/` (`design-direction`, `frontend-craft`,
+  `ux-patterns`, `design-review`), the `momo` critic, `docs/design/ux-ui-playbook.md`
+  (rule IDs incl. STAGE-1, SRCH-1, INPUT-1), `docs/design/references.md`; `dedalo`,
+  `forja` and `centinela` (`DESIGN_SLOP`) use them. Research:
+  `docs/design/research/ux-ui-diversity/`.
+- [x] **Components for the three habits** — `CommandPalette` (`suggested`, `recentKey`, arrow keys,
+  recovery on no results), `SliderField` (slider + exact field), `EmptyState` `kind`
+  (`first-run`, `no-results`, `cleared`); tested, `SliderField` in the form-controls showcase.
+- [x] **Design checks over every direction** — `npm run design:matrix`: 18 directions × 2 seeds
+  generate, build and pass slop and lint (36/36). `design/tokens.json` (DTCG 2025.10) is written
+  with every DNA; `DESIGN_DNA_REGISTRY` makes every new project avoid earlier ones.
+- [x] **Component slop cleared** — status colours on `success` / `warning` tokens, emoji glyphs on
+  lucide icons; `design:slop src/components` has no findings.
+- [x] **Hero media** — the `hero` axis: the landing's picture drawn in code from the tokens
+  (`HeroMedia`: exploded view, horizon, orbits, mesh, terrain, device, type poster; `Hero3D`:
+  three.js on demand, CSS fallback), two or three heroes per direction, `/blocks/hero-media/`
+  showcase; spec `docs/design/2026-12-04-hero-media.md`. Found with `design:matrix`: the 18
+  directions shared one skeleton and had no picture.
+- [ ] **Section composition** — below the hero the sections are still the look's (cards, ladder,
+  principles, CTA). Per-direction section rhythm and bento/horizontal layouts are the next round.
+- [ ] **Not verified here** — glass in Safari and Firefox (only Chromium available); a live
+  dedalo → forja → momo run on a real project.
+- [ ] **Template debt the scanner found** — 49 stock-palette classes, 10 translucent
+  cards and 6 emoji remain in pages under `src/pages/` (`npm run design:slop src/pages`): migrate
+  them to tokens when those pages get their own design round.
+- [x] **Glass and platforms** — research on Liquid Glass, Material 3 Expressive and Android,
+  Apple HIG, Fluent, Carbon, Polaris, Primer, Atlassian, SLDS 2, Spectrum 2, GOV.UK/USWDS
+  (`docs/design/research/glass-and-platforms/`). Shipped: `depth: glass` with a computed
+  safe opacity and solid fallbacks, `texture: aurora`, `motion: spring` (CSS `linear()`),
+  directions `glass`, `expressive`, `workspace`, `friendly`, clone fingerprints, `soft` off
+  shadcn's radius, `prefers-contrast: more` and safe-area handling, playbook `GLASS-*` and
+  `PLAT-*` rules.
+- [x] **Platform follow-ups, part 1** — `theme-color` per theme from the DNA's page
+  background, switched by the layout script and the theme store; `design:review --touch-target 48`
+  for Android.
+- [ ] **Platform follow-ups, part 2** — need a device or OS to verify: Tauri desktop title
+  bar style and an app menu per OS (`titleBarStyle`, macOS app menu, Windows 32/48 px title
+  bar); Tauri Android predictive back (`onBackButtonPress`) closing sheets before routing back;
+  a "tactile bevel" direction (Polaris idea, original values).
+- [ ] **Directions that need more than tokens** — the research taxonomy has 22 directions;
+  8 (kinetic type, 3D/WebGL, CJK-first, collage…) need components or assets, not tokens.
 
 ## Epic 29c — iOS packaging via Tauri — not yet started
 

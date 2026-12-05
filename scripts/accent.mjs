@@ -89,6 +89,13 @@ export function parseAccent(input) {
   return color;
 }
 
+/** `oklch(L C H)` (plain numbers, as global.css and the design DNA write them) → `#rrggbb`. */
+export function oklchStringToHex(value) {
+  const m = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)$/.exec(value.trim());
+  if (!m) throw new Error(`accent: not an oklch(L C H) colour: ${value}`);
+  return oklchToHex({ l: Number(m[1]), c: Number(m[2]), h: Number(m[3]) });
+}
+
 /** The light-mode primary at `hue`, as a hex: favicon fill and theme-color. */
 export function accentHex(hue) {
   return oklchToHex({ ...PRIMARY_LIGHT, h: hue });

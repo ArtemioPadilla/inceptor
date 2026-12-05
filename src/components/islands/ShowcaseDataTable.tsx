@@ -32,9 +32,9 @@ const PEOPLE: Person[] = [
 ];
 
 const STATUS_STYLES: Record<Person['status'], string> = {
-  active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-  inactive: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
-  pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+  active: 'bg-success/15 text-foreground',
+  inactive: 'bg-muted text-muted-foreground',
+  pending: 'bg-warning/15 text-foreground',
 };
 
 // Escape a value for a CSV cell — wraps in quotes and doubles embedded quotes

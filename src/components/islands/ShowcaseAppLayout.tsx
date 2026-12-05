@@ -40,7 +40,7 @@ function SplitPanelDetails() {
         ].map(([k, v]) => (
           <div key={k} className="flex justify-between">
             <dt className="text-muted-foreground">{k}</dt>
-            <dd className={`font-medium ${k === 'Status' ? 'text-green-600 dark:text-green-400' : ''}`}>
+            <dd className={`font-medium ${k === 'Status' ? 'text-success' : ''}`}>
               {v}
             </dd>
           </div>
@@ -64,7 +64,7 @@ function ResourceListContent() {
             className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-2 text-sm"
           >
             <span className="font-medium">{name}</span>
-            <span className="text-xs text-green-600 dark:text-green-400">Running</span>
+            <span className="text-xs text-success">Running</span>
           </li>
         ))}
       </ul>

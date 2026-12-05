@@ -1,7 +1,12 @@
 import * as React from 'react';
-import { CommandPalette } from '@/components/ui/command-palette';
 import type { CommandItem } from '@/components/ui/command-palette';
 import ErrorBoundary from './ErrorBoundary';
+
+// The palette (dialog, filtering, recents) is only needed once someone opens it:
+// loaded on first open so it stays out of every page's static JS budget.
+const CommandPalette = React.lazy(() =>
+  import('@/components/ui/command-palette').then((m) => ({ default: m.CommandPalette })),
+);
 
 // ─── Pagefind type shim ──────────────────────────────────────────────────────
 // Pagefind is a postbuild artifact loaded at runtime via a dynamic import that
@@ -169,6 +174,10 @@ function GlobalSearchInner() {
     return base;
   }, [pagefindItems, pagefindNote]);
 
+  // Once opened, the palette stays mounted (closing it keeps its state clean).
+  const [opened, setOpened] = React.useState(false);
+  if (open && !opened) setOpened(true); // derived state: set during render, not in an effect
+
   function handleOpenChange(next: boolean) {
     setOpen(next);
     if (!next) {
@@ -219,16 +228,20 @@ function GlobalSearchInner() {
       {/* The whole dialog composition lives in this one island — compound-
           component rule: all Base UI Dialog parts must share a single React
           root. CommandPalette handles the dialog internally. */}
-      <CommandPalette
-        items={allItems}
-        placeholder="Search pages or type a command…"
-        // We manage open state here so we can control the ⌘K binding and also
-        // reset pagefind results on close. Disable the built-in ⌘K inside
-        // CommandPalette to avoid double-registration.
-        shortcut={false}
-        open={open}
-        onOpenChange={handleOpenChange}
-      />
+      {opened && (
+        <React.Suspense fallback={null}>
+        <CommandPalette
+          items={allItems}
+          placeholder="Search pages or type a command…"
+          // We manage open state here so we can control the ⌘K binding and also
+          // reset pagefind results on close. Disable the built-in ⌘K inside
+          // CommandPalette to avoid double-registration.
+          shortcut={false}
+          open={open}
+          onOpenChange={handleOpenChange}
+        />
+        </React.Suspense>
+      )}
     </>
   );
 }

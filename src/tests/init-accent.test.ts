@@ -77,12 +77,14 @@ describe('create-inceptor-app --accent', () => {
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-  it('re-brands the tokens, the favicon and theme-color', () => {
+  it('re-brands the tokens and the favicon, and leaves no emerald in the layout', () => {
     const hex = accentHex(parseAccent(ROSA).h);
     expect(rosa('src/styles/global.css')).not.toMatch(EMERALD_HUE);
     expect(rosa('public/favicon.svg')).toContain(`fill="${hex}"`);
-    expect(rosa('src/layouts/BaseLayout.astro')).toContain(
-      `<meta name="theme-color" content="${hex}" />`,
+    // theme-color is the page background per theme (init-design-dna.test.ts),
+    // so the browser toolbar joins the header instead of carrying a brand colour.
+    expect(rosa('src/layouts/BaseLayout.astro')).toMatch(
+      /<meta name="theme-color" content="#[0-9a-f]{6}" data-light="#[0-9a-f]{6}" data-dark="#[0-9a-f]{6}" \/>/,
     );
     for (const rel of ['public/favicon.svg', 'src/layouts/BaseLayout.astro']) {
       expect(rosa(rel).toLowerCase(), rel).not.toContain('#10b981');

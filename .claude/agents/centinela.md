@@ -169,6 +169,28 @@ If the spec is missing or not approved, REJECT with failure class
 decision nobody made. The remedy is a design round (`/design`, the `dedalo`
 sub-agent).
 
+### 5.3 Design quality (UI changes)
+
+For PRs that touch `src/pages/**`, `src/layouts/**`, `src/components/**` or
+`src/styles/**`:
+
+1. Run `npm run design:slop -- <the changed files>`. Any **error**
+   (`raw-color`, `remote-font`, `placeholder-copy`: a colour that bypasses the
+   tokens, a Google Fonts request, lorem ipsum) is a REJECT with failure class
+   `DESIGN_SLOP` and `verdict_token: RETRY_FORJA`. Warnings go in the report.
+2. If the PR applies or changes the design DNA (`design/dna.json`, the
+   `design-dna` block at the end of `src/styles/global.css`, `DESIGN.md`),
+   check the three name the same direction and seed and that the spec's
+   `## Design DNA` matches. A hand-edited managed block is a REJECT
+   (`RETRY_FORJA`: rerun `npm run design:dna -- … --write`).
+3. If the orchestrator ran the `design-review` skill, read its
+   `report.json`: deterministic **errors** there (sideways scroll, targets
+   under 24 px, a page with no type scale…) are a REJECT with `DESIGN_SLOP`.
+   The `momo` critique is advisory: quote its Blocker and High findings in
+   the report, but do not reject on a finding no measurement supports.
+
+These run locally. Never add them to CI (`AGENTS.md`, CI budget).
+
 ### 6. Bundle-size sanity check
 
 If forja added any new top-level dependency:
@@ -219,6 +241,7 @@ trailing fenced JSON block carrying machine-readable verdict tokens:
 - `FORBIDDEN_IMPORT` — grep scan caught a banned import
 - `ETHICS_OR_UX_FAIL` — checklist gate or `ux:check` failed
 - `REPORTING_MISMATCH` — forja's report doesn't match the actual diff
+- `DESIGN_SLOP` — `design:slop` or `design:review` reported a deterministic error
 
 ## Output format — APPROVED
 

@@ -76,6 +76,14 @@
     --accent-foreground: light-dark(oklch(0.3 0.06 163), oklch(0.92 0.05 165));
     --destructive: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
     --destructive-foreground: light-dark(oklch(0.985 0 0), oklch(0.145 0.02 25));
+    /* Status colours (success, warning) next to destructive, so components
+       never reach for Tailwind's stock green/amber (npm run design:slop).
+       Semantic, so neither --accent nor the design DNA rotates them. Each
+       works as text on the background and as a fill under its foreground. */
+    --success: light-dark(oklch(0.52 0.13 150), oklch(0.75 0.15 150));
+    --success-foreground: light-dark(oklch(0.985 0 0), oklch(0.2 0.03 150));
+    --warning: light-dark(oklch(0.53 0.14 55), oklch(0.8 0.15 75));
+    --warning-foreground: light-dark(oklch(0.985 0 0), oklch(0.22 0.04 70));
     --border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 12%));
     --input: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
     --ring: light-dark(oklch(0.6 0.13 163), oklch(0.78 0.155 164));
@@ -124,6 +132,10 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -360,4 +372,60 @@
     animation: none;
     background-position: 50% 0;
   }
+}
+
+/* Glass chrome (#341): `.glass` is for the chrome layer only — the header,
+ * menus, popovers, dialogs, toolbars over media — never for content. It is
+ * opaque by default and translucent only where backdrop-filter works; it turns
+ * solid again when the user reduces transparency, asks for more contrast or
+ * forces colours, and when the app switches it off (<html data-glass="off">:
+ * Safari exposes no reduced-transparency preference). The design DNA
+ * (scripts/design-dna.mjs) sets the opacity it computed for 4.5:1 over a black
+ * or white backdrop; other depths keep it at 100%. Muted text becomes full ink
+ * on glass: it cannot clear 4.5:1 over an unknown backdrop. */
+@layer base {
+  /* Layered on purpose: the design DNA block (later in @layer base) overrides. */
+  :root {
+    --glass-opacity: 85%;
+    --glass-blur: 12px;
+    --glass-saturate: 1.2;
+  }
+}
+@layer components {
+  .glass {
+    background-color: var(--background);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    :root:not([data-glass='off']) .glass {
+      --muted-foreground: var(--foreground);
+      background-color: color-mix(in oklch, var(--background) var(--glass-opacity), transparent);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    :root:not([data-glass='off']) .glass {
+      background-color: var(--background);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* Platform layer (#341, glass and platforms research). Unlayered, so it wins
+ * over the design DNA's tokens. More contrast (macOS/iOS Increase Contrast,
+ * Windows contrast themes): muted text becomes full ink and borders firm up.
+ * Safe areas: with viewport-fit=cover (generated layouts, Android
+ * edge-to-edge in a WebView, installed PWAs) content stays out of notches and
+ * rounded corners; without it the insets are 0 and nothing moves. */
+@media (prefers-contrast: more) {
+  :root {
+    --muted-foreground: var(--foreground);
+    --border: color-mix(in oklch, var(--foreground) 55%, var(--background));
+    --input: color-mix(in oklch, var(--foreground) 65%, var(--background));
+  }
+}
+body {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }

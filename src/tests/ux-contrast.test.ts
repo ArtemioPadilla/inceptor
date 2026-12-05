@@ -105,6 +105,11 @@ const pairs: Array<[fg: string, bg: string, label: string]> = [
   ['--highlight-foreground', '--highlight', 'ink on the highlight block'],
   ['--brand-2-foreground', '--brand-2', 'ink on the mid-light brand fill'],
   ['--brand-3-foreground', '--brand-3', 'white on the deep brand fill'],
+  ['--success-foreground', '--success', 'text on a success fill'],
+  ['--warning-foreground', '--warning', 'text on a warning fill'],
+  ['--destructive-foreground', '--destructive', 'text on a destructive fill'],
+  ['--success', '--background', 'success text on the page'],
+  ['--warning', '--background', 'warning text on the page'],
 ];
 
 describe('WCAG AA contrast (Epic 12 criterion #5)', () => {
