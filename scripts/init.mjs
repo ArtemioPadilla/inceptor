@@ -347,6 +347,18 @@ function pick(names) {
   }));
 }
 const backend = archetype !== 'static';
+for (const file of ['scripts/check-budgets.mjs', 'scripts/lib/bundle-graph.mjs', 'scripts/lib/bundle-graph.d.mts']) {
+  copy(file);
+}
+// The three archetypes share the same generated frontend. Only the optional
+// WebGL hero hydrates React on the starter route (63.7 kB gz measured).
+const sceneHero = dna?.axes.hero === 'scene3d';
+write('performance-budgets.json', JSON.stringify({
+  '//': 'Measure new routes with npm run check:budgets -- --report. Set their own budgets with about 5% headroom and never raise a limit to absorb a regression.',
+  groups: {
+    home: { pages: ['/'], maxStaticJsGzKb: sceneHero ? 67 : 1, dominantChunk: sceneHero ? 'client' : 'none' },
+  },
+}, null, 2) + '\n');
 write('package.json', JSON.stringify({
   name: slug,
   type: 'module',
@@ -357,7 +369,8 @@ write('package.json', JSON.stringify({
     build: 'astro build',
     preview: 'astro preview',
     'check:astro': 'astro check',
-    check: 'npm-run-all --parallel check:astro type-check test --serial build',
+    'check:budgets': 'node scripts/check-budgets.mjs',
+    check: 'npm-run-all --parallel check:astro type-check test --serial build check:budgets',
     'type-check': 'tsc --noEmit',
     test: 'vitest run',
     format: 'prettier --write .',
