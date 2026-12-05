@@ -3,13 +3,15 @@ title: Roadmap
 description: Open epics and planned work.
 ---
 
-The scaffold is live at **https://artemiop.com/inceptor/** (commit `f9a95b8`, June
-2026). All 27 integration issues from [INTEGRATION-PLAN.md](/docs/history/integration-plan/)
-are merged.
+The scaffold is live at **https://artemiop.com/inceptor/**. All 27 integration
+issues from [INTEGRATION-PLAN.md](/docs/history/integration-plan/) are merged.
 
-## Current status (June 2026)
+## Current status
 
-`main` is green: `npm run check` → 0 errors, 470+ tests, 66+ pages built.
+`main` is kept green by `npm run check` (Astro check, type-check, tests, lint,
+TS-pragma check, build and per-page JS budgets). Test and page counts change
+with every PR, so they are not repeated here — the dated snapshot lives in
+[`ROADMAP.md`](https://github.com/ArtemioPadilla/inceptor/blob/main/ROADMAP.md).
 
 Planned work is organized by Epic. Completed items are checked.
 
@@ -17,7 +19,7 @@ Planned work is organized by Epic. Completed items are checked.
 
 - [x] One-shot Docker refresh wrapper (`scripts/refresh-baselines.sh`)
 - [ ] Run the refresh in Linux CI environment — needs Docker
-- [ ] Remove `continue-on-error: true` from `.github/workflows/visual.yml` once baselines are stable
+- [x] `continue-on-error: true` is gone from `.github/workflows/visual.yml` (it runs on dispatch and weekly, not per PR)
 
 ## Epic 2 — Performance verification
 
@@ -35,7 +37,7 @@ Planned work is organized by Epic. Completed items are checked.
 
 ## Epic 5 — Dependency hygiene
 
-- [x] TypeScript 6, vitest 4, zod 4, lucide 1.17, GitHub Actions bumped to majors
+- [x] TypeScript 6, vitest, zod 4, lucide 1 and GitHub Actions bumped to majors (current versions: [Stack overview](/docs/stack/overview/))
 - [x] Astro-6 dependabot `ignore` (peer-capped by `@vite-pwa/astro`)
 - [ ] Re-pin `@base-ui-components/react` to stable (blocked: rc.0 is latest)
 - [ ] Astro 5 → 6 (blocked: `@vite-pwa/astro` peer-caps at ^5)

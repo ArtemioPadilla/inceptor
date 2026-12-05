@@ -30,7 +30,7 @@ function bumpMessage() {
     added.length ? `Rules the gate now runs: ${added.join(', ')}.` : 'No rules joined the gate.',
     removed.length ? `Rules it no longer runs: ${removed.join(', ')}.` : '',
     'Run `npm run build && npm run a11y` (or dispatch visual.yml), fix what it finds, then',
-    'update scripts/lib/axe-gate.verified.json (docs/runbooks/ci-cost.md, "a11y gate").',
+    'update scripts/lib/axe-gate.verified.json (src/content/docs/building/testing.md, "When axe-core changes").',
   ]
     .filter(Boolean)
     .join('\n');

@@ -20,6 +20,10 @@ categories — validated against the full shadcn/ui catalog (47 components) at
 Without a stated policy, contributors had no rule for when adding a component is
 free versus when it incurs an external dependency that everyone inherits.
 
+> **Note (2026-12-01):** the "roughly 44 components" figure is a June 2026
+> snapshot, kept as written. `src/components/ui/` has grown well past it; the
+> current inventory is in the component catalog and rendered at `/gallery`.
+
 The question: what is the standing policy for the component library — its
 primitive basis, its build style, and its dependency posture?
 
