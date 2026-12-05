@@ -9,7 +9,7 @@ a look as data, **build** with tokens only, **check** what was built.
 
 ## 1. Choose: the design DNA
 
-A **direction** is a coherent region of the design space (there are 18: Swiss,
+A **direction** is a coherent region of the design space (there are 19: Swiss,
 editorial, quiet, luxury, product, instrument, terminal, brutalist, poster,
 playful, organic, civic, archival, riso, glass, expressive, workspace,
 friendly). Inside it, a **seed** varies ten axes: type pairing, scale, shape,

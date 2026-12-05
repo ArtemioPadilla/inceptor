@@ -134,6 +134,10 @@ export const AXES = {
     soft: { summary: 'neutral diffuse shadows (Tailwind defaults)' },
     layered: { summary: 'stacked shadows tinted with the brand hue: depth without grey smudges' },
     hard: { summary: 'solid offset shadows in the ink colour: graphic, neo-brutalist' },
+    bevel: {
+      summary:
+        'a lit edge: a 1 px inner highlight on top, a darker inner line below and a tight drop shadow, so controls read as physical keys',
+    },
     glass: {
       summary:
         'translucent chrome (header, menus, dialogs) frosted over solid content; opacity computed so text clears 4.5:1 over black or white, solid wherever transparency is reduced, unsupported or switched off',
@@ -573,6 +577,22 @@ const SHADOW_STEPS = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'];
 function shadowScale(depth, hue) {
   if (depth === 'soft') return null;
   if (depth === 'flat') return Object.fromEntries(SHADOW_STEPS.map((s) => [s, '0 0 #0000']));
+  if (depth === 'bevel') {
+    // Inner highlight and lowlight are white and black at low alpha: they
+    // lift or press whatever fill is under them, in both themes, and never
+    // touch text contrast. The drop shadow tightens as the step grows.
+    const rim = 'inset 0 1px 0 0 oklch(1 0 0 / 0.32), inset 0 -1px 0 0 oklch(0 0 0 / 0.22)';
+    const drop = [
+      '0 1px 1px oklch(0 0 0 / 0.18)',
+      '0 1px 2px oklch(0 0 0 / 0.2)',
+      '0 2px 3px oklch(0 0 0 / 0.2)',
+      '0 2px 4px oklch(0 0 0 / 0.22), 0 1px 1px oklch(0 0 0 / 0.14)',
+      '0 4px 8px oklch(0 0 0 / 0.22), 0 1px 2px oklch(0 0 0 / 0.16)',
+      '0 8px 16px oklch(0 0 0 / 0.22), 0 2px 4px oklch(0 0 0 / 0.16)',
+      '0 16px 32px oklch(0 0 0 / 0.24), 0 4px 8px oklch(0 0 0 / 0.16)',
+    ];
+    return Object.fromEntries(SHADOW_STEPS.map((s, i) => [s, `${rim}, ${drop[i]}`]));
+  }
   if (depth === 'hard') {
     const off = [1, 2, 3, 4, 6, 8, 12];
     return Object.fromEntries(

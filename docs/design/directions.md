@@ -15,7 +15,7 @@ design round (`.claude/skills/design-direction/`).
 | pairing | `fraunces-hanken`, `bricolage-hanken`, `newsreader-instrument`, `source-superfamily`, `plex`, `bodoni-albert`, `archivo-grid`, `instrument-quiet`, `public-atkinson`, `funnel`, `terminal`, `fredoka-nunito`, `young-rethink` |
 | scale | `tight` (headings close to the text: dashboards, tools, dense product UI); `balanced` (the default hierarchy: most product and marketing pages); `editorial` (large headings over a calm text column: reading, stories); `poster` (display type as the main graphic: launches, portfolios, events) |
 | shape | `sharp` (square corners: print, Swiss, brutalist, civic); `crisp` (barely rounded: precise, technical, editorial); `soft` (the familiar product radius (8 px), off the 10 px every shadcn app ships); `round` (generous curves: friendly, consumer, playful) |
-| depth | `flat` (no shadows: surfaces separate by borders, fills and space); `soft` (neutral diffuse shadows (Tailwind defaults)); `layered` (stacked shadows tinted with the brand hue: depth without grey smudges); `hard` (solid offset shadows in the ink colour: graphic, neo-brutalist); `glass` (translucent chrome (header, menus, dialogs) frosted over solid content; opacity computed so text clears 4.5:1 over black or white, solid wherever transparency is reduced, unsupported or switched off) |
+| depth | `flat` (no shadows: surfaces separate by borders, fills and space); `soft` (neutral diffuse shadows (Tailwind defaults)); `layered` (stacked shadows tinted with the brand hue: depth without grey smudges); `hard` (solid offset shadows in the ink colour: graphic, neo-brutalist); `bevel` (a lit edge: a 1 px inner highlight on top, a darker inner line below and a tight drop shadow, so controls read as physical keys); `glass` (translucent chrome (header, menus, dialogs) frosted over solid content; opacity computed so text clears 4.5:1 over black or white, solid wherever transparency is reduced, unsupported or switched off) |
 | density | `compact` (more on screen: data, tools, power users); `regular` (the default rhythm); `airy` (room to breathe: editorial, luxury, calm marketing) |
 | motion | `still` (state changes only, almost instant; no entrance animation); `calm` (short ease-out fades and moves); `lively` (springy overshoot on hover and enter); `spring` (a damped physical spring with a gentle settle (Material 3 Expressive's default spatial spring: stiffness 380, damping ratio 0.8), drawn with CSS linear()) |
 | neutral | `pure` (true greys); `tinted` (greys leaning toward the brand hue); `warm` (paper and ink: warm off-white, brown-black); `cool` (cool slate greys) |
@@ -335,6 +335,24 @@ UI-first warmth: generous radii that grow with the control, pill buttons, high-c
   - A blue around 225–235° on white pills (Spectrum and Cosmos)
   - Illustration doing the work the UI should do (that is the `playful` direction)
   - Rounding everything to the same radius: hierarchy comes from the difference
+
+### `bevel` — Tactile bevel
+
+Controls that read as physical keys: a lit top edge, a darker lower edge, a tight shadow. Warm, tactile, calm.
+
+- **Suits:** commerce back offices, dashboards and tools people operate all day, hardware-adjacent products, settings-heavy apps.
+- **Not for:** editorial and literary brands, flat poster looks, anything that must feel weightless.
+- **Starting look:** `product` · **Hues:** 35°, 175°, 330°, 120°
+- **Axes:** pairing `funnel`/`source-superfamily`/`public-atkinson` · scale `balanced`/`tight` · shape `soft`/`crisp` · depth `bevel` · density `regular`/`compact` · motion `calm`/`still` · neutral `warm`/`tinted` · texture `none` · hero `device`/`exploded` · harmony `monochrome`/`analogous`
+- **Do:**
+  - A non-neutral primary, deep enough for the lit edge to show: the bevel needs a colour to lift
+  - The bevel on controls and key surfaces only (buttons, toggles, segmented controls); panels stay flat or low
+  - Press states that invert the rim (the highlight moves to the bottom edge) and drop the shadow
+  - Warm or tinted neutrals: the highlight reads as light on a material
+- **Don't:**
+  - Inter + #303030 buttons + a #f1f1f1 canvas: that is Polaris's own look, whose licence asks stand-alone apps to differ
+  - Bevels on text, cards full of text, or every surface: it turns into skeuomorphic noise
+  - Heavy inner shadows: the rim is 1 px; depth comes from the drop shadow
 
 ## Clone fingerprints
 
