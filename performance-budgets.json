@@ -2,32 +2,55 @@
   "//": "Page-size budgets, a HARD gate: scripts/check-budgets.mjs reads dist/ at the end of `npm run check` (so on every PR) and fails when a page's STATICALLY loaded gzipped JS exceeds its budget. Statically loaded = the chunks a page's HTML names (astro-island component-url/renderer-url, <script src>) plus their static imports; dynamic import() chunks are excluded and reported separately as '+lazy JS'. Units: kB = 1024 bytes, gzip level 6. POLICY: never raise a budget to absorb a regression; fix the regression. A budget is set from a measurement with about 5% headroom. An `overrides` entry (pattern -> kB, first match wins) may only be LOWER than or equal to its group budget. A new page that no group covers fails the gate: measure it (`npm run check:budgets -- --report`) and add it. See docs/building/performance-budgets.md.",
   "groups": {
     "site": {
-      "//": "Content pages (home, docs, blog, Spanish mirror, how-it-works, looks): only the layout islands (GlobalSearch, OfflineBanner, HydrationCanary, InstallButton, UpdateToast, PrivacyToast, ThemeToggle, FeedbackFAB). React's client runtime (client.*.js, 56.3 kB gz) dominates, then the Base UI backdrop/portal stack (13.8 kB). Measured on main 2026-11-29: 110.5 kB on most pages, heaviest /looks 112.6 kB. +5% => 119.",
-      "pages": ["/", "/404", "/blog/*", "/docs/*", "/es/*", "/how-it-works", "/looks"],
-      "maxStaticJsGzKb": 119,
-      "dominantChunk": "client"
+      "//": "Content pages with static chrome and on-demand search. After the layout change, SiteNotices is the largest static chunk and these routes measure 5.0 kB gz. The 6 kB cap rounds up to a whole kilobyte.",
+      "pages": [
+        "/",
+        "/404",
+        "/blog/*",
+        "/docs/*",
+        "/es/*",
+        "/how-it-works"
+      ],
+      "maxStaticJsGzKb": 6,
+      "dominantChunk": "SiteNotices"
     },
     "forms": {
       "//": "/login and /contact: the layout islands plus react-hook-form and zod (schemas.*.js). React's client runtime (client.*.js, 56.3 kB gz) dominates. Measured on main 2026-11-29: /login 148.4 kB, /contact 149.5 kB. +5% => 157.",
-      "pages": ["/login", "/contact"],
+      "pages": [
+        "/login",
+        "/contact"
+      ],
       "maxStaticJsGzKb": 157,
       "dominantChunk": "client"
     },
     "gallery": {
-      "//": "The component gallery. The index mounts every demo (charts included) and is the heaviest page in the repo; the shared Recharts chunk (use-mounted.*.js, 92.5 kB gz) dominates it and /gallery/charts and /gallery/extras, React's client runtime (client.*.js, 56.3 kB) the rest, so dominantChunk names both. Measured on main 2026-11-29: /gallery 536.7 kB => 564 (group ceiling, listed first so the family override does not catch it); heaviest component page /gallery/field-type 231.4 kB => 244.",
-      "pages": ["/gallery/*"],
-      "maxStaticJsGzKb": 564,
-      "dominantChunk": ["client", "use-mounted"],
+      "//": "The index is a static catalog with a lightweight filter; SiteNotices dominates its measured 5.0 kB gz. Detail pages still hydrate demos, dominated by client or use-mounted for charts. Their cap stays 244 kB.",
+      "pages": [
+        "/gallery/*"
+      ],
+      "maxStaticJsGzKb": 244,
+      "dominantChunk": [
+        "client",
+        "use-mounted",
+        "SiteNotices"
+      ],
       "overrides": {
-        "/gallery": 564,
+        "/gallery": 6,
         "/gallery/*": 244
       }
     },
     "demos": {
       "//": "Demos, page blocks and showcase recipes. React's client runtime (client.*.js, 56.3 kB gz) dominates everything except /demos/dashboard, where the Recharts chunk (use-mounted.*.js, 92.5 kB) does. Measured on main 2026-11-29: /demos/dashboard 339.9 kB => 357 (group ceiling); other demos, heaviest /demos/data/large 203.0 => 214; blocks, heaviest /blocks/settings 165.0 => 174; showcase recipes, heaviest /showcase/resource-details 123.8 => 130; /showcase itself is a redirect stub => 1.",
-      "pages": ["/demos/*", "/blocks/*", "/showcase/*"],
+      "pages": [
+        "/demos/*",
+        "/blocks/*",
+        "/showcase/*"
+      ],
       "maxStaticJsGzKb": 357,
-      "dominantChunk": ["client", "use-mounted"],
+      "dominantChunk": [
+        "client",
+        "use-mounted"
+      ],
       "overrides": {
         "/demos/dashboard": 357,
         "/demos/*": 214,
@@ -38,9 +61,20 @@
     },
     "redirects": {
       "//": "Redirect stubs Astro emits for `redirects` in astro.config.mjs: a meta refresh and no script (dominantChunk none: there is no chunk). Measured 0.0 kB; held to 1 so any script landing on one fails.",
-      "pages": ["/dashboard", "/data/*"],
+      "pages": [
+        "/dashboard",
+        "/data/*"
+      ],
       "maxStaticJsGzKb": 1,
       "dominantChunk": "none"
+    },
+    "looks": {
+      "//": "The interactive accent-picker preview on /looks still hydrates React (client). Measured at 68.9 kB gz after the layout change, rounded to 73 with 5% headroom.",
+      "pages": [
+        "/looks"
+      ],
+      "maxStaticJsGzKb": 73,
+      "dominantChunk": "client"
     }
   }
 }

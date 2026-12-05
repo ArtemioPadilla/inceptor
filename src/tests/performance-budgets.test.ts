@@ -55,7 +55,7 @@ describe('performance-budgets.json', () => {
       '/es/': 'site',
       '/es/docs/': 'site',
       '/how-it-works/': 'site',
-      '/looks/': 'site',
+      '/looks/': 'looks',
       '/login/': 'forms',
       '/contact/': 'forms',
       '/gallery/': 'gallery',
@@ -76,7 +76,7 @@ describe('performance-budgets.json', () => {
   });
 
   it('names both dominant chunks where charts dominate some pages, so the gate prints no false warning', () => {
-    expect(budgets.groups.gallery?.dominantChunk).toEqual(['client', 'use-mounted']);
+    expect(budgets.groups.gallery?.dominantChunk).toEqual(['client', 'use-mounted', 'SiteNotices']);
     expect(budgets.groups.demos?.dominantChunk).toEqual(['client', 'use-mounted']);
   });
 
