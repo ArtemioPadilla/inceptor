@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -70,6 +71,23 @@ describe('create-inceptor-app output', () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  it('ships a budget for its homepage and rejects an oversized initial script', () => {
+    const pkg = JSON.parse(readOut('package.json')) as { scripts: Record<string, string> };
+    expect(pkg.scripts.check).toMatch(/--serial build check:budgets$/);
+    const dist = join(dir, 'budget-fixture');
+    mkdirSync(join(dist, '_astro'), { recursive: true });
+    writeFileSync(join(dist, 'index.html'), '<script type="module" src="/_astro/oversized.js"></script>');
+    const payload = Array.from({ length: 100 }, (_, index) =>
+      createHash('sha256').update(String(index)).digest('hex'),
+    ).join('');
+    writeFileSync(join(dist, '_astro', 'oversized.js'), `console.log('${payload}');`);
+    expect(() => execFileSync('node', ['scripts/check-budgets.mjs'], {
+      cwd: out,
+      env: { ...process.env, BUDGET_DIST: dist },
+      stdio: 'pipe',
+    })).toThrow(/check-budgets failed/);
   });
 
   it('keeps JS identifiers valid when the slug contains hyphens', () => {

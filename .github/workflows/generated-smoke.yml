@@ -1,0 +1,56 @@
+name: Generated project smoke
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'scripts/**'
+      - 'src/**'
+      - 'server-node/**'
+      - 'server-flask/**'
+      - 'package*.json'
+      - 'vitest*'
+      - '.nvmrc'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/generated-smoke.yml'
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: generated-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  smoke:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        archetype: [static, backend-node, backend-flask]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - name: CI budget breaker
+        run: node scripts/ci-budget.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CI_DAILY_RUN_LIMIT: ${{ vars.CI_DAILY_RUN_LIMIT || '50' }}
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
+        if: matrix.archetype == 'backend-flask'
+        with:
+          python-version: '3.12'
+      - name: Generate, install and verify
+        env:
+          ARCHETYPE: ${{ matrix.archetype }}
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: npm exec --yes --package=npm@11 -- bash scripts/smoke-generated.sh "$ARCHETYPE"

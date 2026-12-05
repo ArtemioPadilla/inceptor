@@ -55,3 +55,15 @@ dominates it.
 `lighthouse-budgets.json` (Lighthouse CI, run locally with `npm run perf`) is
 complementary: it measures timings and resource counts in a browser, which this
 gate does not.
+
+## Generated projects
+
+All three archetypes start with an explicit budget for `/`. They run the
+budget check after the build in `npm run check`. The default starter has a
+1 kB gz limit. The optional WebGL hero starts at 67 kB gz, based on a measured
+63.7 kB gz plus about 5%. Run `npm run check:budgets -- --report` to measure
+new routes before assigning their budgets.
+
+From the Inceptor template, run `bash scripts/smoke-generated.sh static` with
+Node 22 and npm 11 to check a clean generation. Use `backend-node` or
+`backend-flask` to verify the corresponding API as well.
