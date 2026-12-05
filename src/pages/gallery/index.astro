@@ -80,9 +80,9 @@ const populatedCategoryCount = categoryOrder.filter((cat) => getByCategory(cat).
                           entry.status === 'stable' &&
                             'border-primary/30 bg-primary/10 text-primary',
                           entry.status === 'beta' &&
-                            'border-yellow-500/40 bg-yellow-500/15 text-yellow-600 dark:text-yellow-300',
+                            'border-warning/40 bg-warning/15 text-foreground',
                           entry.status === 'experimental' &&
-                            'border-orange-500/40 bg-orange-500/15 text-orange-600 dark:text-orange-300',
+                            'border-warning/40 bg-warning/15 text-foreground',
                         ]}
                       >
                         {entry.status}

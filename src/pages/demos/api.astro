@@ -16,8 +16,8 @@ const endpoints = [
   { method: 'GET', path: '/api/docs', desc: 'Swagger UI.' },
 ];
 const methodColor: Record<string, string> = {
-  GET: 'text-emerald-600 dark:text-emerald-400',
-  POST: 'text-amber-600 dark:text-amber-400',
+  GET: 'text-success',
+  POST: 'text-warning',
 };
 ---
 
@@ -42,7 +42,7 @@ const methodColor: Record<string, string> = {
       class:list={[
         'rounded-lg border p-4 text-sm',
         apiEnabled
-          ? 'border-emerald-500/40 bg-emerald-500/5'
+          ? 'border-success/40 bg-success/5'
           : 'border-border bg-muted/40 text-muted-foreground',
       ]}
     >
