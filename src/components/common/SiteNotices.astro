@@ -3,25 +3,46 @@ import { flags } from '@/lib/flags';
 ---
 
 <div
-  id="site-offline"
-  hidden
-  role="status"
-  aria-live="polite"
-  class="fixed inset-x-0 bottom-4 z-50 mx-auto w-fit max-w-[calc(100%-2rem)] rounded-full border border-destructive/40 bg-background px-4 py-2 text-sm font-medium text-destructive shadow-lg motion-preset-slide-up-md motion-reduce:motion-none"
+  class="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-50 flex max-w-[calc(100%-2rem)] flex-col items-start gap-2 [&>*]:pointer-events-auto"
 >
-  <span aria-hidden="true">●</span> You're offline — using cached data.
-</div>
-<div
-  id="site-install"
-  hidden
-  class="fixed bottom-4 left-4 z-50 motion-preset-slide-right-md motion-reduce:motion-none"
->
-  <button
-    type="button"
-    class="rounded-full border border-primary/40 bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg focus-visible:outline-2 focus-visible:outline-ring"
+  <div
+    id="site-offline"
+    hidden
+    role="status"
+    aria-live="polite"
+    class="w-fit max-w-full rounded-full border border-destructive/40 bg-background px-4 py-2 text-sm font-medium text-destructive shadow-lg motion-preset-slide-up-md motion-reduce:motion-none"
   >
-    <span aria-hidden="true">&#11015;</span> Install app
-  </button>
+    <span aria-hidden="true">●</span> You're offline — using cached data.
+  </div>
+  <div id="site-install" hidden class="motion-preset-slide-right-md motion-reduce:motion-none">
+    <button
+      type="button"
+      class="rounded-full border border-primary/40 bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      <span aria-hidden="true">&#11015;</span> Install app
+    </button>
+  </div>
+  {
+    flags.privacyToast && (
+      <div
+        id="site-privacy"
+        hidden
+        role="status"
+        aria-live="polite"
+        class="max-w-xs rounded-lg border border-border bg-card px-4 py-3 text-card-foreground shadow-lg motion-preset-slide-up-md motion-reduce:motion-none"
+      >
+        <p class="text-sm text-foreground">
+          Diagnostics are captured locally and only sent if you open an issue.
+        </p>
+        <button
+          type="button"
+          class="mt-2 rounded-md border border-input bg-background px-3 py-1 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          Got it
+        </button>
+      </div>
+    )
+  }
 </div>
 <div
   id="site-update"
@@ -39,27 +60,6 @@ import { flags } from '@/lib/flags';
     Reload
   </button>
 </div>
-{
-  flags.privacyToast && (
-    <div
-      id="site-privacy"
-      hidden
-      role="status"
-      aria-live="polite"
-      class="fixed bottom-4 left-4 z-50 max-w-xs rounded-lg border border-border bg-card px-4 py-3 text-card-foreground shadow-lg motion-preset-slide-up-md motion-reduce:motion-none"
-    >
-      <p class="text-sm text-foreground">
-        Diagnostics are captured locally and only sent if you open an issue.
-      </p>
-      <button
-        type="button"
-        class="mt-2 rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring"
-      >
-        Got it
-      </button>
-    </div>
-  )
-}
 
 <script>
   import { $online } from '@/stores/online';

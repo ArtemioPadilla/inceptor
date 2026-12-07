@@ -1,10 +1,14 @@
 ---
+import { withBase } from '@/lib/href';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroGraphic from '../../components/blocks/HeroGraphic.astro';
+import BlockInstall from '../../components/blocks/BlockInstall.astro';
 import HeroMedia from '../../components/blocks/HeroMedia.astro';
 import Hero3D from '../../components/islands/Hero3D';
 
 // Design spec: docs/design/2026-12-04-hero-media.md (approved).
 const kinds = [
+  ['lines', 'Lines, accent shapes and a display headline.'],
   ['exploded', 'A product pulled apart in layers (CSS 3D).'],
   ['scene3d', 'The same view in WebGL (three.js), loaded when it scrolls into view.'],
   ['horizon', 'A wireframe floor running to a glowing sun.'],
@@ -31,6 +35,8 @@ const BUTTON =
       on the picture.
     </p>
 
+    <BlockInstall item="hero-media" />
+
     <div class="mt-10 space-y-10">
       {
         kinds.map(([kind, note]) => (
@@ -40,8 +46,13 @@ const BUTTON =
               <span class="font-sans font-normal text-muted-foreground">· {note}</span>
             </h2>
             <div class="mt-3 overflow-hidden rounded-xl border border-border">
-              <HeroMedia
+              {kind === 'lines' ? (
+                <HeroGraphic title="River atlas" highlight="starts here" lead="Review the narrow-screen layout before release." tag="h3">
+                  <a slot="actions" href={withBase('/docs/how-we-work/design-system/')} class={`${BUTTON} bg-primary text-primary-foreground`}>Use this design</a>
+                </HeroGraphic>
+              ) : <HeroMedia
                 kind={kind}
+                tag="h3"
                 title="Your product"
                 highlight="starts here."
                 lead="Placeholder copy for the preview."
@@ -50,14 +61,14 @@ const BUTTON =
               >
                 <Fragment slot="actions">
                   <a
-                    href="#main"
+                    href={withBase('/docs/how-we-work/design-system/')}
                     class={`${BUTTON} bg-primary text-primary-foreground hover:bg-primary/90`}
                   >
-                    Get started
+                    Use this design
                   </a>
                 </Fragment>
                 {kind === 'scene3d' && <Hero3D slot="webgl" client:visible />}
-              </HeroMedia>
+              </HeroMedia>}
             </div>
           </section>
         ))

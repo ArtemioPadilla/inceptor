@@ -11,7 +11,7 @@ description: Get a working local copy of the scaffold in under five minutes.
 
 Run `npm run doctor` at any time to verify your environment.
 
-## Clone & install
+## Start from the complete template
 
 ```sh
 gh repo create my-thing --template ArtemioPadilla/inceptor --public --clone
@@ -27,19 +27,38 @@ npm run dev
 
 Visit `http://localhost:4321/` for the app, `http://localhost:4321/docs/` for these docs.
 
-## The 5-second tour
+## Generate a lean app
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Astro dev server with HMR |
-| `npm run build` | Production build (static + service worker) |
-| `npm run check` | All gates: type-check + Astro check + tests + build |
-| `npm run test` | Vitest unit tests |
-| `npm run test:visual` | Playwright visual regression |
-| `npm run monday` | Monday-morning dashboard |
-| `npm run ship` | Push current branch + open PR |
-| `npm run doctor` | Preflight environment check |
-| `npm run docs` | Open the docs INDEX |
+Use this path when you want a starter with the core components and your
+own design, using the complete site as a reference.
+
+```bash
+git clone https://github.com/ArtemioPadilla/inceptor.git
+cd inceptor
+npm install
+node scripts/init.mjs --name my-app --out ../my-app --direction glass --seed inceptor-looks
+cd ../my-app
+npm install
+npm run check
+npm run dev
+```
+
+Choose a different direction in [Looks](/looks/#directions), or add more
+components using the [install guide](/docs/building/adding-a-component/#install-from-inceptor).
+
+## Commands
+
+| Command               | What it does                                        |
+| --------------------- | --------------------------------------------------- |
+| `npm run dev`         | Astro dev server with HMR                           |
+| `npm run build`       | Production build (static + service worker)          |
+| `npm run check`       | All gates: type-check + Astro check + tests + build |
+| `npm run test`        | Vitest unit tests                                   |
+| `npm run test:visual` | Playwright visual regression                        |
+| `npm run monday`      | Monday-morning dashboard                            |
+| `npm run ship`        | Push current branch + open PR                       |
+| `npm run doctor`      | Preflight environment check                         |
+| `npm run docs`        | Open the docs INDEX                                 |
 
 ## Next
 

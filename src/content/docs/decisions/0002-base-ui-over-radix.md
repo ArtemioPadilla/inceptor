@@ -49,7 +49,7 @@ Use **Base UI** primitives for every interactive shadcn component. Forbid
 - Cannot copy-paste shadcn examples wholesale — every interactive component
   needs manual conversion
 - Base UI is pre-1.0 (`1.0.0-rc.0`) so dep pinning needs occasional bumps until
-  GA (tracked in [`ROADMAP.md`](../../ROADMAP.md) Epic 5)
+  GA (tracked in [`ROADMAP.md`](https://github.com/ArtemioPadilla/inceptor/blob/main/ROADMAP.md) Epic 5)
 - `asChild` slot prop has no direct Base UI equivalent — Base UI uses
   `render={<Component />}` instead. `forja`'s brief documents the conversion.
 - `Field.Control` SSR limitations surfaced during Phase 1 (PR #17) — required a
@@ -68,7 +68,7 @@ None.
 
 - [shadcn/ui Astro docs](https://ui.shadcn.com/docs/installation/astro)
 - [Base UI](https://base-ui.com)
-- [`INTEGRATION-PLAN.md`](../../INTEGRATION-PLAN.md) Phase 1
+- [`INTEGRATION-PLAN.md`](https://github.com/ArtemioPadilla/inceptor/blob/main/INTEGRATION-PLAN.md) Phase 1
 - PR #16 — `feat: install base component set` (captures conversion patterns)
 - PR #17 — `feat: /showcase page` (surfaces and fixes Form/Field.Control SSR
   incompatibility)

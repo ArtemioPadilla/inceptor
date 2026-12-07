@@ -23,7 +23,11 @@ review step before commit.
 ```tsx
 <Wizard
   steps={[
-    { title: 'Basics', content: <BasicsFields />, validate: () => basicsSchema.safeParse(values).success },
+    {
+      title: 'Basics',
+      content: <BasicsFields />,
+      validate: () => basicsSchema.safeParse(values).success,
+    },
     { title: 'Details', content: <DetailFields /> },
     { title: 'Review', content: <ReviewSummary /> },
   ]}
@@ -39,4 +43,4 @@ review step before commit.
   a backend is wired) the API payload.
 - **A review step before any irreversible commit.**
 
-Live: [`/gallery/wizard/`](/gallery/wizard/).
+Live: [`/showcase/wizard/`](/showcase/wizard/).

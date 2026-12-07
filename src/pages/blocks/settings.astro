@@ -1,5 +1,6 @@
 ---
 import { withBase } from '@/lib/href';
+import BlockInstall from '../../components/blocks/BlockInstall.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlockPreviewToggle from '../../components/gallery/BlockPreviewToggle.astro';
 import SettingsDemo from '../../components/islands/SettingsDemo';
@@ -23,6 +24,8 @@ import settingsDemoSource from '../../components/islands/SettingsDemo.tsx?raw';
         demo.
       </p>
     </header>
+
+    <BlockInstall item="settings-block" />
 
     <BlockPreviewToggle id="settings" code={settingsDemoSource} lang="tsx">
       <SettingsDemo client:visible />
