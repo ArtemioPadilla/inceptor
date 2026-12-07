@@ -57,6 +57,12 @@ const canonicalUrl = Astro.site
 <!doctype html>
 <html lang={lang} data-transition-base={withBase('/')}>
   <head>
+    <!-- Chromium can check the destination's opt-in before its stylesheet loads. -->
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <!--
       Zero-flash theme script: runs synchronously before first paint.
       Reads localStorage.theme; falls back to prefers-color-scheme on
@@ -76,7 +82,7 @@ const canonicalUrl = Astro.site
         }
       })();
     </script>
-    {/* Cross-document View Transitions (global.css `@view-transition`) reject their
+    {/* Cross-document View Transitions reject their
         promises when the browser aborts a transition (a navigation that starts before
         the last one settled, a fast back/forward, or a page that doesn't opt in).
         Nothing awaits them, so each abort became an "Uncaught (in promise)" console

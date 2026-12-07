@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import baseLayout from '../layouts/BaseLayout.astro?raw';
 
 /**
- * Issue #355: global.css opts every page into cross-document View Transitions.
+ * Issue #355: BaseLayout opts its pages into cross-document View Transitions.
  * When the browser aborts one (a navigation that starts before the last one
  * settled, a fast back/forward, a page that does not opt in), the transition's
  * promises reject and nothing awaits them, so each abort became an
