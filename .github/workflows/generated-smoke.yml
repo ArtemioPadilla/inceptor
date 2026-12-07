@@ -54,3 +54,32 @@ jobs:
           ARCHETYPE: ${{ matrix.archetype }}
           ASTRO_TELEMETRY_DISABLED: '1'
         run: npm exec --yes --package=npm@11 -- bash scripts/smoke-generated.sh "$ARCHETYPE"
+
+  registry:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - name: CI budget breaker
+        run: node scripts/ci-budget.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CI_DAILY_RUN_LIMIT: ${{ vars.CI_DAILY_RUN_LIMIT || '50' }}
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build and test published registry artifacts
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+          ASTRO_BASE: /inceptor
+        run: |
+          npm run build
+          npm run check:links
+          npm run preview -- --host 127.0.0.1 --port 4321 &
+          preview=$!
+          trap 'kill "$preview"' EXIT
+          curl --fail --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4321/inceptor/registry.json >/dev/null
+          bash scripts/smoke-registry.sh http://127.0.0.1:4321/inceptor --all

@@ -88,6 +88,6 @@ describe('performance-budgets.json', () => {
 describe('npm run check', () => {
   it('runs the budget gate after the build, in the serial tail', () => {
     expect(pkg.scripts['check:budgets']).toBe('node scripts/check-budgets.mjs');
-    expect(pkg.scripts.check).toMatch(/--serial build check:budgets$/);
+    expect(pkg.scripts.check).toMatch(/--serial build check:budgets check:links$/);
   });
 });

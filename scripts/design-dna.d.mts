@@ -109,5 +109,5 @@ export function writeDna(options: { root: string; dna: Dna; name: string; nodeMo
 export function directionsDoc(): string;
 export function specimenHtml(
   dnas: Dna[],
-  options?: { title?: string; nodeModules?: string },
+  options?: { title?: string; nodeModules?: string; theme?: 'light' | 'dark' },
 ): string;

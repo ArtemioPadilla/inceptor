@@ -3,16 +3,20 @@ title: What you get
 description: Feature inventory shipped with the scaffold.
 ---
 
-## Pages
+## See it and use it
 
-| Route | Purpose |
-|---|---|
-| `/` | Hello-World landing — replace with your own |
-| `/showcase` | Component gallery (light + dark, side by side) |
-| `/dashboard` | KPI + charts + table composed demo |
-| `/data` | TanStack Query persistent fetch (GitHub Issues) |
-| `/data/large` | 50,000-row virtualized table demo |
-| `/docs` | These docs (Starlight) |
+| Capability                                 | Try it                                                                                                                                                                                          | Use it                                                                                                     |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| UI components                              | [Gallery](/gallery/)                                                                                                                                                                            | Follow the setup and install command on the component's page.                                              |
+| Design directions                          | [Looks](/looks/#directions)                                                                                                                                                                     | Copy the direction's seed and generator command.                                                           |
+| Hero graphics and page layouts             | [Blocks](/blocks/)                                                                                                                                                                              | Install the block, then copy its usage from the Code tab.                                                  |
+| Dashboard, AI chat, data, settings and API | [Demos](/demos/)                                                                                                                                                                                | Open the source on each demo. Chat uses simulated responses.                                               |
+| PWA and feedback                           | [PWA controls](/gallery/pwa/)                                                                                                                                                                   | Follow the [runtime recipe](/docs/building/adding-a-component/#pwa-and-feedback).                          |
+| Design checks                              | [Design system](/docs/how-we-work/design-system/)                                                                                                                                               | Run the source scan, browser review or maintainer matrix locally.                                          |
+| Design Companion                           | [Companion guide](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/design/companion.md)                                                                                                | Run `npm run design:companion -- start` locally, then publish a sketch in that session.                    |
+| Brand exports                              | [Brand kit recipe](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/recipes/brand-kit.md)                                                                                              | Run `npm run brand:kit` to produce the zip and logo variants.                                              |
+| Node and Flask backends                    | [Backend guide](/docs/building/backend/)                                                                                                                                                        | Generate the backend archetype, start it and check `/api/health`.                                          |
+| Tauri desktop and Android                  | [Desktop](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/runbooks/tauri-desktop.md) · [Android](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/runbooks/tauri-android.md) | Apply the scripts from an Inceptor checkout to the target project, then verify the native app on a device. |
 
 ## Runtime stack
 

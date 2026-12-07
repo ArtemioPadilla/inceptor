@@ -49,6 +49,19 @@ haven't uploaded yet and want to change it, edit `identifier` in
 
 ## First run
 
+From a lean project with Tauri desktop configured, use the script in the
+original checkout. This example assumes sibling directories.
+
+```bash
+node ../inceptor/scripts/add-tauri-android.mjs
+```
+
+Confirm the Android package identifier in the generated configuration.
+On a device or emulator, open a screen and a dialog before testing the
+system Back gesture and verifying the page's layout in the native WebView.
+
+In the complete checkout, run the package command below instead.
+
 ```bash
 npm run add-tauri-android    # or: node scripts/add-tauri-android.mjs
 npm install

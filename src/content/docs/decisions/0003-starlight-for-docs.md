@@ -11,7 +11,7 @@ description: Architecture Decision Record.
 
 ## Status
 
-Superseded by [0004](./0004-custom-docs-route) — Starlight was never shipped; a
+Superseded by [0004](/docs/decisions/0004-custom-docs-route/) — Starlight was never shipped; a
 custom `/docs/[...slug].astro` route replaced it.
 
 Date: 2026-05-28

@@ -71,7 +71,8 @@
     "looks": {
       "//": "The interactive accent-picker preview on /looks still hydrates React (client). Measured at 68.9 kB gz after the layout change, rounded to 73 with 5% headroom.",
       "pages": [
-        "/looks"
+        "/looks",
+        "/looks/*"
       ],
       "maxStaticJsGzKb": 73,
       "dominantChunk": "client"

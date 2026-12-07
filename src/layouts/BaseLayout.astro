@@ -55,7 +55,7 @@ const canonicalUrl = Astro.site
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-transition-base={withBase('/')}>
   <head>
     <!--
       Zero-flash theme script: runs synchronously before first paint.
@@ -93,7 +93,24 @@ const canonicalUrl = Astro.site
             if (vt[key] && typeof vt[key].catch === 'function') vt[key].catch(function () {});
           });
         }
-        addEventListener('pageswap', quiet);
+        function skipOnOptOut(event) {
+          quiet(event);
+          var vt = event.viewTransition;
+          var entry = event.activation && event.activation.entry;
+          if (!vt || !entry || !entry.url || typeof vt.skipTransition !== 'function') return;
+          var destination = new URL(entry.url, location.href);
+          var base = document.documentElement.getAttribute('data-transition-base') || '/';
+          var path = destination.pathname.startsWith(base)
+            ? destination.pathname.slice(base.length)
+            : null;
+          // Standalone examples and pages outside the shared Astro layouts
+          // do not opt in. Chrome can reject in the destination's realm.
+          var inApp = path === '' || (path !== null
+            && /^(?:docs|es|looks|blocks|gallery|demos|blog|contact|login|how-it-works|showcase)(?:\/|$)/.test(path)
+            && !/\.[^/]+$/.test(path));
+          if (destination.origin !== location.origin || !inApp) vt.skipTransition();
+        }
+        addEventListener('pageswap', skipOnOptOut);
         addEventListener('pagereveal', quiet);
       })();
     </script>

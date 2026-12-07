@@ -27,12 +27,13 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - name: Build
-        run: npm run build
+        run: PUBLIC_VERSION="$(node -p 'require("./package.json").version')" npm run build
         env:
           # GitHub *project* pages serve at `<domain>/<repo>/`, so the build
           # needs the repo name as its base path. Defaults to this repo's slug;
           # override with an ASTRO_BASE repo secret (e.g. set it to `/` if you
           # later move to a root/custom-domain user-pages deploy).
+          PUBLIC_BUILD_SHA: ${{ github.sha }}
           ASTRO_BASE: ${{ secrets.ASTRO_BASE || '/inceptor' }}
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5

@@ -7,6 +7,7 @@ import sitemap from '@astrojs/sitemap';
 // Single-sourced canonical origin — see site.config.mjs for the rationale.
 // astro.config.mjs cannot import site-meta.ts directly because it runs in
 // Node before Vite starts (import.meta.env is unavailable here).
+import { rehypeSiteLinks } from './scripts/rehype-site-links.mjs';
 import { SITE_ORIGIN } from './site.config.mjs';
 
 // Subpath the site is served under. GitHub *project* pages live at
@@ -24,6 +25,7 @@ export default defineConfig({
   // this project repo is served at https://artemiop.com/inceptor/.
   site: SITE_ORIGIN,
   base: BASE,
+  markdown: { rehypePlugins: [[rehypeSiteLinks, { base: BASE }]] },
   // i18n routing — English at root (no prefix), Spanish under /es/.
   // `prefixDefaultLocale: false` keeps existing English URLs unchanged.
   i18n: {
@@ -49,8 +51,7 @@ export default defineConfig({
     mdx(),
     sitemap({
       // Don't bloat the sitemap with test artifacts or generated content
-      filter: (page) =>
-        !page.includes('/_') && !page.includes('/404') && !page.endsWith('.json'),
+      filter: (page) => !page.includes('/_') && !page.includes('/404') && !page.endsWith('.json'),
     }),
     react(),
     AstroPWA({
@@ -90,6 +91,7 @@ export default defineConfig({
       workbox: {
         // Precache all static assets produced by the Astro build
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webp,woff2}'],
+        globIgnores: ['looks/*/*.html'],
         // Fall back to index for any navigation that doesn't match a static file
         navigateFallback: BASE,
         // Never fall back for API routes — they must not serve the SPA shell

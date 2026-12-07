@@ -6,7 +6,7 @@ description: Architecture Decision Record.
 
 ## Status
 
-`Proposed` | `Accepted` | `Deprecated` | `Superseded by [NNNN](./NNNN-...)`
+`Proposed` | `Accepted` | `Deprecated` | `Superseded by NNNN`
 
 Date: YYYY-MM-DD
 
@@ -31,7 +31,7 @@ rejected.
 
 ## Supersedes
 
-[NNNN](./NNNN-...) if this replaces an earlier decision. Otherwise: "None."
+NNNN if this replaces an earlier decision. Otherwise: "None."
 
 ## References
 

@@ -216,6 +216,7 @@ mkdirSync(out, { recursive: true });
 
 // --- reusable copies (self-contained: solo dependen de @/lib/utils, base-ui, etc.) ---
 copy('src/styles/global.css');
+copyAsIs('components.json');
 if (accentHue !== null) {
   writeFileSync(dst('src/styles/global.css'), rebrandCss(readFileSync(dst('src/styles/global.css'), 'utf8'), accentHue));
 }
@@ -242,6 +243,8 @@ copy('src/components/islands/ErrorBoundary.tsx');
 copy('src/components/islands/QueryProvider.tsx');
 copy('src/components/common/ThemeToggle.astro');
 copy('src/components/common/FeedbackFAB.astro');
+copy('src/components/ui/slider-field.tsx');
+copy('src/components/ui/command-palette.tsx');
 copyImportClosure();
 for (const f of ['vitest.config.ts', 'vitest.setup.ts', '.prettierrc.json', '.prettierignore', '.editorconfig', '.nvmrc']) copy(f);
 copy('.claude/agents/dedalo.md');

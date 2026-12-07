@@ -31,14 +31,23 @@
  *   node --experimental-strip-types scripts/gen-registry.ts
  */
 
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
+import ts from 'typescript';
 import type { GalleryEntry } from '../src/content/gallery.ts';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
-const repoRoot = join(__dirname, '..');
+function findRepoRoot(dir: string): string {
+  if (existsSync(join(dir, 'src/content/gallery.ts'))) return dir;
+  const parent = dirname(dir);
+  if (parent === dir) throw new Error('Cannot locate the Inceptor registry sources');
+  return findRepoRoot(parent);
+}
+const repoRoot = existsSync(join(process.cwd(), 'src/content/gallery.ts'))
+  ? process.cwd()
+  : findRepoRoot(__dirname);
 
 /** Import the gallery manifest lazily so the test can call generateRegistry() without I/O at module load. */
 async function loadManifest(): Promise<GalleryEntry[]> {
@@ -61,6 +70,7 @@ const MANUAL_FILES: Record<string, string[]> = {
     'radio-group.tsx',
     'switch.tsx',
     'slider.tsx',
+    'slider-field.tsx',
     'textarea.tsx',
   ],
   advanced: [
@@ -80,7 +90,13 @@ const MANUAL_FILES: Record<string, string[]> = {
     'menubar.tsx',
     'stepper.tsx',
   ],
-  overlays: ['tooltip.tsx', 'popover.tsx', 'alert-dialog.tsx', 'hover-card.tsx', 'context-menu.tsx'],
+  overlays: [
+    'tooltip.tsx',
+    'popover.tsx',
+    'alert-dialog.tsx',
+    'hover-card.tsx',
+    'context-menu.tsx',
+  ],
   disclosure: [
     'accordion.tsx',
     'collapsible.tsx',
@@ -101,9 +117,22 @@ const MANUAL_FILES: Record<string, string[]> = {
     'empty-state.tsx',
     'error-state.tsx',
   ],
-  kpis: ['kpi-card.tsx', 'metric.tsx', 'progress-bar.tsx', 'tracker.tsx', 'callout.tsx', 'divider.tsx'],
+  kpis: [
+    'kpi-card.tsx',
+    'metric.tsx',
+    'progress-bar.tsx',
+    'tracker.tsx',
+    'callout.tsx',
+    'divider.tsx',
+  ],
   // "extras" reuses two components that physically live under ui/charts/.
-  extras: ['tree-view.tsx', 'timeline.tsx', 'bar-list.tsx', 'charts/sparkline.tsx', 'charts/gauge.tsx'],
+  extras: [
+    'tree-view.tsx',
+    'timeline.tsx',
+    'bar-list.tsx',
+    'charts/sparkline.tsx',
+    'charts/gauge.tsx',
+  ],
   pwa: ['InstallButton.tsx', 'UpdateToast.tsx'],
   // data-table's URL-state hook is a distinct file closely coupled to it.
   'data-table': ['data-table.tsx', 'use-data-table-url-state.ts'],
@@ -166,14 +195,16 @@ function itemType(entry: GalleryEntry, files: string[]): string {
   return 'registry:ui';
 }
 
-const IMPORT_RE = /from\s+['"]([^'"]+)['"]/g;
+function sourceImports(source: string) {
+  return ts.preProcessFile(source, true, true).importedFiles.map(({ fileName }) => fileName);
+}
 
 /** Extract bare npm package names imported by a file's source. Best-effort. */
 function extractPackageDeps(source: string): Set<string> {
   const deps = new Set<string>();
-  for (const m of source.matchAll(IMPORT_RE)) {
-    const spec = m[1];
-    if (!spec || spec.startsWith('.') || spec.startsWith('@/') || spec.startsWith('node:')) continue;
+  for (const spec of sourceImports(source)) {
+    if (!spec || spec.startsWith('.') || spec.startsWith('@/') || spec.startsWith('node:'))
+      continue;
     // Scoped package (@scope/pkg[/subpath]) vs unscoped (pkg[/subpath]).
     const parts = spec.split('/');
     const pkg = spec.startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0];
@@ -222,7 +253,10 @@ function topLevelCommaIndex(args: string): number {
  * wrong, earlier `color-scheme`-only block), walk every `light-dark(...)`
  * call directly and split its two arguments at their top-level comma.
  */
-function parseThemeTokens(cssContent: string): { light: Record<string, string>; dark: Record<string, string> } {
+function parseThemeTokens(cssContent: string): {
+  light: Record<string, string>;
+  dark: Record<string, string>;
+} {
   const light: Record<string, string> = {};
   const dark: Record<string, string> = {};
   const DECL_RE = /--([\w-]+):\s*light-dark\(/g;
@@ -373,6 +407,167 @@ export async function generateRegistry(): Promise<{
     homepage: 'https://artemiop.com',
     items,
   };
+}
+
+const RESOLVE_EXTENSIONS = ['', '.ts', '.tsx', '.astro', '.css', '/index.ts', '/index.tsx'];
+
+function loadInstallSource(path: string): string | undefined {
+  try {
+    return readFileSync(join(repoRoot, path), 'utf8');
+  } catch (error) {
+    if (
+      (error as NodeJS.ErrnoException).code === 'ENOENT' ||
+      (error as NodeJS.ErrnoException).code === 'EISDIR'
+    )
+      return undefined;
+    throw error;
+  }
+}
+
+/** Resolve an install's complete source closure without consulting a third-party registry. */
+export function installFiles(entryFiles: string[]) {
+  const queue = [...entryFiles];
+  const seen = new Map<string, string>();
+  for (const path of queue) {
+    if (seen.has(path)) continue;
+    const source = loadInstallSource(path);
+    if (source === undefined) throw new Error(`Missing registry file ${path}`);
+    seen.set(path, source);
+    for (const specifier of sourceImports(source)) {
+      if (!specifier) continue;
+      const spec = specifier.split('?')[0]!;
+      const base = spec.startsWith('@/')
+        ? 'src/' + spec.slice(2)
+        : spec.startsWith('.')
+          ? posix.join(posix.dirname(path), spec)
+          : null;
+      if (!base) continue;
+      if (!base.startsWith('src/'))
+        throw new Error(`Registry import outside src: ${path}: ${spec}`);
+      const resolved = RESOLVE_EXTENSIONS.map((ext) => base + ext).find(
+        (candidate) => loadInstallSource(candidate) !== undefined,
+      );
+      if (!resolved) throw new Error(`Unresolved registry import ${path}: ${spec}`);
+      if (!seen.has(resolved)) queue.push(resolved);
+    }
+  }
+  return [...seen]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([path, content]) => ({
+      path,
+      type: 'registry:file' as const,
+      target: path,
+      content,
+    }));
+}
+
+export async function generateInstallItems() {
+  const { items } = await generateRegistry();
+  const pkg = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'));
+  const extraItems = [
+    {
+      name: 'feedback-fab',
+      type: 'registry:component',
+      title: 'FeedbackFAB',
+      description: 'Local diagnostics and a pre-filled GitHub issue form.',
+      files: [registryFile('src/components/common/FeedbackFAB.astro')],
+    },
+    {
+      name: 'slider-field',
+      type: 'registry:ui',
+      title: 'SliderField',
+      description: 'Slider with a precise numeric input.',
+      files: [registryFile('src/components/ui/slider-field.tsx')],
+    },
+    {
+      name: 'command-palette',
+      type: 'registry:ui',
+      title: 'CommandPalette',
+      description: 'Keyboard command dialog with suggestions and recent items.',
+      files: [registryFile('src/components/ui/command-palette.tsx')],
+    },
+    {
+      name: 'app-layout-block',
+      type: 'registry:block',
+      title: 'App Layout variants',
+      description: 'Both sidebar examples and their shared app layout.',
+      files: [registryFile('src/components/islands/BlockAppLayoutVariants.tsx')],
+    },
+    {
+      name: 'login-block',
+      type: 'registry:block',
+      title: 'Login block',
+      description: 'Branded form with validation and password visibility.',
+      files: [registryFile('src/components/islands/LoginForm.tsx')],
+    },
+    {
+      name: 'settings-block',
+      type: 'registry:block',
+      title: 'Settings block',
+      description: 'Profile, notification, appearance and danger-zone tabs.',
+      files: [registryFile('src/components/islands/SettingsDemo.tsx')],
+    },
+    {
+      name: 'marketing-blocks',
+      type: 'registry:block',
+      title: 'Marketing blocks',
+      description: 'Astro components and graphics for a static landing.',
+      files: [
+        'HeroGraphic',
+        'HighlightHeadline',
+        'PairedCards',
+        'LevelLadder',
+        'PrinciplesPanel',
+        'CtaBand',
+      ]
+        .map((block) => registryFile(`src/components/blocks/${block}.astro`))
+        .concat(
+          ['hero-lines', 'hero-accents'].map((asset) =>
+            registryFile(`src/assets/blocks/${asset}.svg`),
+          ),
+        ),
+    },
+    {
+      name: 'hero-media',
+      type: 'registry:block',
+      title: 'Hero media',
+      description: 'Token-based hero pictures with optional lazy WebGL.',
+      files: [
+        registryFile('src/components/blocks/HeroMedia.astro'),
+        registryFile('src/components/islands/Hero3D.tsx'),
+      ],
+    },
+  ];
+  return [...items, ...extraItems].map(({ name, type, title, description, files: roots }) => {
+    const entryFiles = roots.map(({ path }) => path);
+    if (name === 'pwa') entryFiles.push('src/lib/pwa-register.ts', 'src/types/vite-pwa.d.ts');
+    const files = installFiles(entryFiles);
+    const packages = new Set(files.flatMap(({ content }) => [...extractPackageDeps(content)]));
+    if (name === 'pwa') packages.add('@vite-pwa/astro');
+    const dependencies = [...packages]
+      .filter((dep) => dep !== 'react' && dep !== 'react-dom' && !dep.includes(':'))
+      .sort()
+      .map((dep) => {
+        const range = pkg.dependencies[dep] ?? pkg.devDependencies[dep];
+        if (!range)
+          throw new Error(`Registry dependency ${name}: ${dep} is missing from package.json`);
+        return `${dep}@${range}`;
+      });
+    return {
+      $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+      name,
+      type,
+      title,
+      description,
+      files,
+      dependencies,
+      devDependencies: [...packages].sort().flatMap((dep) => {
+        const types = '@types/' + dep.replace(/^@/, '').replace('/', '__');
+        const range = pkg.devDependencies[types];
+        return range ? [`${types}@${range}`] : [];
+      }),
+    };
+  });
 }
 
 // When run directly (not imported by the test), write the file.

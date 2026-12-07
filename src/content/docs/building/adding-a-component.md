@@ -1,6 +1,6 @@
 ---
 title: Adding a component
-description: "Two paths: shadcn CLI for primitive-free, hand-write for interactive Base UI."
+description: 'Two paths: shadcn CLI for primitive-free, hand-write for interactive Base UI.'
 ---
 
 There are two paths depending on whether the component needs an interactive
@@ -62,3 +62,82 @@ Key Base UI differences vs Radix:
 4. **Add to `/showcase`** if it deserves a composed demo — create a `ShowcaseFoo.tsx` island.
 
 Full guide → [`docs/COMPONENTS.md §2`](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/COMPONENTS.md#2-adding-a-shadcn-component)
+
+## Install from Inceptor
+
+In a lean Inceptor project, import `SliderField`, `CommandPalette`, and
+`EmptyState` from `@/components/ui/`. Newly generated projects already include them.
+For other components, use the command on the [gallery](/gallery/) or
+[block](/blocks/) page from your project's root. The registry bundles the source
+files, local imports, and npm dependencies.
+
+### Prepare an external Astro project
+
+Use Node 22 or newer with Astro, React, TypeScript, and Tailwind 4. Configure
+`@/*` to resolve to `./src/*` in `tsconfig.json`. Then, from the project root:
+
+```bash
+mkdir -p src/styles
+curl -fL https://artemiop.com/inceptor/r/inceptor-theme.css -o src/styles/inceptor.css
+curl -fL https://artemiop.com/inceptor/r/components.json -o components.json
+npm install tailwindcss-motion
+npx shadcn@4.24.1 add https://artemiop.com/inceptor/r/slider-field.json
+npm run build
+```
+
+For a project that already has `components.json`, merge the Inceptor aliases
+and keep your stylesheet path. Import `@/styles/inceptor.css` in your Astro
+layout before your own styles, or supply the equivalent semantic tokens.
+The registry items leave your stylesheet and theme configuration in place.
+Review existing-file prompts and omit `--overwrite`.
+
+To use the slider, import it into a React component, give it a label and
+controlled state, then mount that component with an Astro client directive:
+
+```tsx
+import { useState } from 'react';
+import { SliderField } from '@/components/ui/slider-field';
+
+export default function BudgetField() {
+  const [value, setValue] = useState(300);
+  return (
+    <SliderField
+      label="Budget"
+      unit="USD"
+      min={0}
+      max={1000}
+      step={10}
+      value={value}
+      onValueChange={setValue}
+    />
+  );
+}
+```
+
+Save the example to `src/components/BudgetField.tsx`, import it into an Astro
+page and render `<BudgetField client:load />`. The field accepts arrow
+keys and exact numeric entry. The [navigation demo](/gallery/navigation/)
+has the live CommandPalette with its keyboard interaction.
+
+For a page block, install it using its page's command, then use the
+**Code** tab. For the App Layout block, import
+`BlockAppLayoutIconCollapse` from `@/components/islands/BlockAppLayoutVariants`
+and render it with `client:load` inside a container with a defined height.
+
+### PWA and feedback
+
+The [PWA entry](/gallery/pwa/) installs the two prompt controls and their
+shared stores. In an external app, configure
+[@vite-pwa/astro](https://vite-pwa-org.netlify.app/frameworks/astro), then feed
+its registration callbacks into the installed store with `initPwaRegister()`
+from `@/lib/pwa-register`. Import it in an Astro layout module script and call
+it once. Render `<InstallButton client:load />` and `<UpdateToast client:load />`
+from `@/components/islands/`. The install store listens for
+`beforeinstallprompt` when the module loads.
+Use the PWA demo's simulation to exercise both controls before testing a real
+browser install.
+
+For feedback, follow the [error-reporting workflow](/docs/ethics-ux/quality-bar/)
+and install `npx shadcn@4.24.1 add https://artemiop.com/inceptor/r/feedback-fab.json`. Use the [FeedbackFAB source](https://github.com/ArtemioPadilla/inceptor/blob/main/src/components/common/FeedbackFAB.astro)
+with your repository configured. Confirm the issue form opens with the intended
+repository and redacted diagnostics before enabling reporting in production.

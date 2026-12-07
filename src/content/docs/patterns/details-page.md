@@ -27,4 +27,4 @@ as the content region, optionally with a `SplitPanel` for contextual detail.
 - **Read-only by default**; edit is an explicit affordance (see the
   [create flow](/docs/patterns/create-flow/) for the edit surface).
 
-Live: [`/gallery/resource-details/`](/gallery/resource-details/).
+Live: [`/showcase/resource-details/`](/showcase/resource-details/).

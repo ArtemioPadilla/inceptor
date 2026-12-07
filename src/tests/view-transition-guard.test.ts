@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import baseLayout from '../layouts/BaseLayout.astro?raw';
 
 /**
@@ -84,6 +84,24 @@ describe('view-transition rejection guard (BaseLayout)', () => {
     expect(() => fire('pageswap', { finished: aborted() })).not.toThrow();
     await settle();
     expect(unhandled).toEqual([]);
+  });
+
+  it.each([
+    ['/inceptor/gallery/', false],
+    ['/inceptor/example.html', true],
+    ['/outside/', true],
+  ])('skips browser-only transitions before navigating to %s when needed', (target, shouldSkip) => {
+    runGuard();
+    document.documentElement.setAttribute('data-transition-base', '/inceptor/');
+    const skipTransition = vi.fn();
+    const event = new Event('pageswap');
+    Object.defineProperties(event, {
+      viewTransition: { value: { skipTransition } },
+      activation: { value: { entry: { url: new URL(target, window.location.href).href } } },
+    });
+    window.dispatchEvent(event);
+    expect(skipTransition).toHaveBeenCalledTimes(Number(shouldSkip));
+    document.documentElement.removeAttribute('data-transition-base');
   });
 
   it('is an inline <head> script that runs before the module scripts and first paint', () => {
