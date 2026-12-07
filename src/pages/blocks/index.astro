@@ -1,38 +1,7 @@
 ---
 import { withBase } from '@/lib/href';
+import { blockDemos } from '@/content/site-demos';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-
-const blocks = [
-  {
-    href: '/blocks/hero-media/',
-    name: 'Hero media',
-    summary: 'Nine graphics driven by design tokens, including an optional WebGL scene.',
-  },
-  {
-    href: '/blocks/marketing/',
-    name: 'Marketing blocks',
-    summary:
-      'Six landing blocks in plain Astro with zero JS: hero with a theme-aware graphic, highlight headline, paired cards, level ladder, principles panel and CTA band.',
-  },
-  {
-    href: '/blocks/login/',
-    name: 'Login block',
-    summary:
-      'A branded, centered login form: email/password (PasswordInput), a "Forgot password?" link, and an optional "Sign up" link.',
-  },
-  {
-    href: '/blocks/settings/',
-    name: 'Settings block',
-    summary:
-      'Sectioned Tabs — Profile, Notifications, Appearance, and a destructive Danger zone gated by an AlertDialog confirmation.',
-  },
-  {
-    href: '/blocks/app-layout/',
-    name: 'App Layout sidebar variants',
-    summary:
-      'AppLayoutIsland with an icon-collapse rail and a dual (primary + contextual) sidebar — opt-in, backward compatible.',
-  },
-];
 ---
 
 <BaseLayout
@@ -66,7 +35,7 @@ const blocks = [
 
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
-        blocks.map((block) => (
+        blockDemos.map((block) => (
           <li>
             <a
               href={withBase(block.href)}

@@ -1,0 +1,34 @@
+---
+import BlockInstall from '@/components/blocks/BlockInstall.astro';
+import FeedbackFAB from '@/components/common/FeedbackFAB.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/lib/href';
+---
+
+<BaseLayout
+  title="Feedback and diagnostics"
+  description="Preview a feedback report locally."
+  showFeedback={false}
+>
+  <main id="main-content" class="mx-auto max-w-3xl space-y-8 px-4 py-12">
+    <header>
+      <a href={withBase('/demos/')} class="text-sm text-primary underline underline-offset-4"
+        >All demos</a
+      >
+      <h1 class="mt-3 text-3xl font-bold tracking-tight">Feedback and diagnostics</h1>
+    </header>
+    <section
+      aria-labelledby="try-feedback"
+      class="space-y-4 rounded-lg border border-border bg-card p-5"
+    >
+      <h2 id="try-feedback" class="text-xl font-semibold">Preview a sample report</h2>
+      <p class="max-w-prose text-muted-foreground">
+        Open the feedback button, enter a sample title and inspect <strong>Show diagnostics</strong
+        >. Select <strong>Preview report</strong> to see the report on this page. This demo keeps the
+        sample report in your current tab.
+      </p>
+      <FeedbackFAB lang="en" previewOnly />
+    </section>
+    <BlockInstall item="feedback-fab" label="Install the feedback control and its dependencies" />
+  </main>
+</BaseLayout>

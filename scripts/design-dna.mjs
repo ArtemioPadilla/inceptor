@@ -1406,7 +1406,7 @@ export function specimenHtml(
 <div class="specimen-body">
 <p class="eyebrow">Design review</p><h1 style="font-size:var(--display-size)">River atlas</h1><p>Review the layout and release notes before publishing.</p>
 <details><summary class="btn primary">View review notes</summary><p>Check the narrow-screen layout. Review is ready for feedback.</p></details>
-<div class="specimen-status"><p>Preview ready</p><p>Review pending</p></div>
+<div class="specimen-status"><p>Preview ready</p><label class="review-status"><input id="review-complete" type="checkbox"><span>Review pending</span><span>Review complete</span></label></div>
 <details><summary>Design settings</summary><dl class="specimen-axes">${AXIS_NAMES.map((axis) => `<dt>${axis}</dt><dd>${esc(dna.axes[axis])}</dd>`).join('')}</dl></details>
 </div></main>`;
     }
@@ -1463,14 +1463,16 @@ body:has(.public-specimen){background:transparent}
 .public-specimen .eyebrow{color:var(--foreground)}
 .specimen-status{display:flex;gap:8px;flex-wrap:wrap;margin:1rem 0}
 .specimen-status p{margin:0;padding:4px 10px;background:var(--brand-2);color:var(--brand-2-foreground);border-radius:var(--r)}
-.specimen-status p+p{background:var(--brand-3);color:var(--brand-3-foreground)}
+.review-status{display:flex;align-items:center;gap:8px;padding:4px 10px;background:var(--brand-3);color:var(--brand-3-foreground);border-radius:var(--r);min-height:36px;cursor:pointer}
+.review-status span:last-child,.review-status input:checked+span{display:none}
+.review-status input:checked~span:last-child{display:inline}
 .specimen-glass::before{content:'';position:absolute;inset:0 0 auto;height:11rem;z-index:-1;background:repeating-linear-gradient(126deg,transparent 0 42px,var(--brand-2) 42px 78px,transparent 78px 132px),linear-gradient(108deg,var(--primary) 0 29%,var(--brand-3) 29% 65%,var(--brand-2) 65%)}
 .specimen-glass .glassbar{box-sizing:border-box;position:relative;margin:0;min-height:3rem;color:var(--foreground);background:var(--background);border-bottom-color:var(--border)}
-@supports (backdrop-filter:blur(1px)){.specimen-glass .glassbar{background:color-mix(in oklch,var(--background) var(--go),transparent);backdrop-filter:blur(20px) saturate(1.5)}}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.specimen-glass .glassbar{background:color-mix(in oklch,var(--background) var(--go),transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}}
 .specimen-glass .specimen-body{position:relative;margin-top:3rem;background:var(--background);border-radius:var(--r2) var(--r2) 0 0}
 .solid-option{display:flex;align-items:center;gap:8px;min-height:44px;font:inherit}
-:root[data-glass=off] .specimen-glass .glassbar,.specimen-glass:has(#solid-toolbar:checked) .glassbar{background:var(--background);backdrop-filter:none}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){.specimen-glass .glassbar{background:var(--background);backdrop-filter:none}}
+:root[data-glass=off] .specimen-glass .glassbar,.specimen-glass:has(#solid-toolbar:checked) .glassbar{background:var(--background);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){.specimen-glass .glassbar{background:var(--background);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){.public-specimen .btn{transition:none}}
 </style></head><body>
 ${dnas.map(panel).join('\n')}

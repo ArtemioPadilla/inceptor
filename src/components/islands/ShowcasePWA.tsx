@@ -1,99 +1,74 @@
-import { $installPrompt, $needsRefresh, markNeedsRefresh, setUpdateActivator } from '@/stores/install';
+import {
+  $installPrompt,
+  $needsRefresh,
+  markNeedsRefresh,
+  setUpdateActivator,
+} from '@/stores/install';
+import { $online } from '@/stores/online';
 import ErrorBoundary from './ErrorBoundary';
 
-/**
- * Showcase demo for the PWA install + update prompt components.
- *
- * Because `beforeinstallprompt` only fires in Chromium, and a real SW update
- * only happens after deployment, we expose simulation buttons here so the
- * showcase can demonstrate both UIs in any browser / dev environment.
- *
- * This component intentionally does NOT use the real InstallButton /
- * UpdateToast islands (those are global singletons in BaseLayout). Instead it
- * renders inline simulated versions so the showcase section is self-contained.
- */
-export default function ShowcasePWA() {
-  function simulateInstallPrompt() {
-    // Set a fake BeforeInstallPromptEvent-shaped object so InstallButton renders.
-    // The real event is only available in Chromium, so we cast to satisfy the store type.
-    const fake = {
-      type: 'beforeinstallprompt',
-      preventDefault: () => {},
-      platforms: ['web'],
-      userChoice: Promise.resolve({ outcome: 'accepted' as const, platform: 'web' }),
-      prompt: async () => {},
-      // Event base members (minimal)
-      bubbles: false,
-      cancelBubble: false,
-      cancelable: false,
-      composed: false,
-      currentTarget: null,
-      defaultPrevented: true,
-      eventPhase: 0,
-      isTrusted: false,
-      returnValue: true,
-      srcElement: null,
-      target: null,
-      timeStamp: Date.now(),
-      composedPath: () => [],
-      initEvent: () => {},
-      stopImmediatePropagation: () => {},
-      stopPropagation: () => {},
-      AT_TARGET: 2,
-      BUBBLING_PHASE: 3,
-      CAPTURING_PHASE: 1,
-      NONE: 0,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => false,
-    } as unknown as BeforeInstallPromptEvent;
-    $installPrompt.set(fake);
-  }
+let samplePrompt: BeforeInstallPromptEvent | undefined;
+let restoreUpdate: (() => void) | undefined;
 
-  function simulateUpdate() {
-    // Wire a no-op activator so activateUpdate() doesn't fall back to reload.
-    setUpdateActivator(async () => {
-      $needsRefresh.set(false);
-    });
-    markNeedsRefresh();
-  }
+function simulateInstallPrompt() {
+  if ($installPrompt.get()) return;
+  samplePrompt = Object.assign(new Event('beforeinstallprompt'), {
+    platforms: ['web'],
+    userChoice: Promise.resolve({ outcome: 'accepted' as const, platform: 'web' }),
+    prompt: async () => {},
+  });
+  $installPrompt.set(samplePrompt);
+}
 
-  function clearAll() {
-    $installPrompt.set(null);
+function simulateUpdate() {
+  if ($needsRefresh.get()) return;
+  restoreUpdate = setUpdateActivator(async () => {
     $needsRefresh.set(false);
-  }
+    restoreUpdate?.();
+    restoreUpdate = undefined;
+  });
+  markNeedsRefresh();
+}
 
+function resetSimulation() {
+  if ($installPrompt.get() === samplePrompt) $installPrompt.set(null);
+  samplePrompt = undefined;
+  if (restoreUpdate) {
+    $needsRefresh.set(false);
+    restoreUpdate();
+    restoreUpdate = undefined;
+  }
+  $online.set(navigator.onLine);
+}
+
+const controls = [
+  { name: 'Simulate install prompt', run: simulateInstallPrompt },
+  { name: 'Simulate SW update', run: simulateUpdate },
+  { name: 'Simulate offline', run: () => $online.set(false) },
+  { name: 'Reset simulation', run: resetSimulation },
+];
+
+export default function ShowcasePWA() {
   return (
     <ErrorBoundary name="ShowcasePWA">
-    <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
-        Simulate the global PWA signals. The install button and update toast
-        are mounted in BaseLayout — trigger them here to see them appear.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={simulateInstallPrompt}
-          className="rounded-md border border-border bg-secondary text-secondary-foreground px-3 py-1.5 text-sm hover:bg-secondary/80"
-        >
-          Simulate install prompt
-        </button>
-        <button
-          type="button"
-          onClick={simulateUpdate}
-          className="rounded-md border border-border bg-secondary text-secondary-foreground px-3 py-1.5 text-sm hover:bg-secondary/80"
-        >
-          Simulate SW update
-        </button>
-        <button
-          type="button"
-          onClick={clearAll}
-          className="rounded-md border border-border bg-muted text-muted-foreground px-3 py-1.5 text-sm hover:bg-muted/80"
-        >
-          Clear both
-        </button>
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          Trigger the site's install, update and offline notices. These controls simulate browser
+          signals while keeping your current installation and network connection.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {controls.map(({ name, run }) => (
+            <button
+              key={name}
+              type="button"
+              onClick={run}
+              className="min-h-11 rounded-md border border-border bg-secondary px-3 py-1.5 text-sm text-secondary-foreground hover:bg-secondary/80 focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {name}
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
     </ErrorBoundary>
   );
 }

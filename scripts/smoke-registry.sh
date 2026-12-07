@@ -17,7 +17,7 @@ if [[ "${2:-}" == "--all" ]]; then
   (("${#items[@]}" > 25))
 fi
 
-node "$root/scripts/init.mjs" --name 'Registry lean check' --out "$scratch/lean"
+node "$root/scripts/init.mjs" --name 'Budget Demo' --out "$scratch/lean" --look product --direction expressive --seed inceptor-looks
 mkdir -p "$scratch/external/src/styles"
 node --input-type=module - "$root/package.json" "$scratch/external/package.json" <<'JS'
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -31,24 +31,30 @@ writeFileSync(process.argv[3], JSON.stringify({
   devDependencies: pick(['typescript', '@astrojs/check', '@types/react', '@types/react-dom', '@types/node']),
 }, null, 2));
 JS
-cat >"$scratch/external/astro.config.mjs" <<'JS'
-import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
-import tailwindcss from '@tailwindcss/vite';
-
-export default defineConfig({ integrations: [react()], vite: { plugins: [tailwindcss()] } });
-JS
-cat >"$scratch/external/tsconfig.json" <<'JSON'
-{
-  "extends": "astro/tsconfigs/strict",
-  "compilerOptions": {
-    "paths": { "@/*": ["./src/*"] },
-    "jsx": "react-jsx",
-    "jsxImportSource": "react",
-    "skipLibCheck": true
+# Compile the snippets as published, including the stylesheet change for lean.
+node --input-type=module - "$root/src/content/docs/building/demo-project.md" "$scratch" <<'JS'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+const [guidePath, scratch] = process.argv.slice(2);
+const guide = readFileSync(guidePath, 'utf8');
+function snippet(path) {
+  const after = guide.split('Create `' + path + '`')[1];
+  const code = after?.match(/```[a-z]+\n([\s\S]+?)```/)?.[1];
+  if (!code) throw new Error(`Missing ${path} in the public adoption guide`);
+  return code;
+}
+for (const host of ['lean', 'external']) {
+  const files = host === 'external'
+    ? ['astro.config.mjs', 'tsconfig.json', 'src/components/BudgetDemo.tsx', 'src/pages/budget.astro']
+    : ['src/components/BudgetDemo.tsx', 'src/pages/budget.astro'];
+  for (const path of files) {
+    const output = join(scratch, host, path);
+    mkdirSync(dirname(output), { recursive: true });
+    const code = snippet(path);
+    writeFileSync(output, host === 'lean' ? code.replace('@/styles/inceptor.css', '@/styles/global.css') : code);
   }
 }
-JSON
+JS
 curl -fLsS "$base/r/components.json" -o "$scratch/external/components.json"
 curl -fLsS "$base/r/inceptor-theme.css" -o "$scratch/external/src/styles/inceptor.css"
 
@@ -105,41 +111,9 @@ sys.exit(process.wait())
 PYTHON
     cmp "$scratch/$host.css" "src/styles/$style.css"
     if [[ "$host" == lean ]]; then grep -q 'registry smoke original file marker' src/lib/utils.ts; fi
-    cat >src/components/RegistryExample.tsx <<'TSX'
-import { useState } from 'react';
-import { SliderField } from '@/components/ui/slider-field';
-import { CommandPalette } from '@/components/ui/command-palette';
-
-export default function RegistryExample() {
-  const [value, setValue] = useState(300);
-  return (
-    <>
-      <SliderField label="Budget" min={0} max={1000} value={value} onValueChange={setValue} />
-      <CommandPalette items={[{ label: 'Budget', onSelect: () => setValue(300) }]} />
-    </>
-  );
-}
-TSX
-    cat >src/pages/registry-smoke.astro <<ASTRO
----
-import '@/styles/$style.css';
-import RegistryExample from '@/components/RegistryExample';
-import { BlockAppLayoutIconCollapse } from '@/components/islands/BlockAppLayoutVariants';
-import InstallButton from '@/components/islands/InstallButton';
----
-<html lang="en">
-  <head><meta charset="utf-8" /><title>Registry smoke</title></head>
-  <body>
-    <h1>Registry smoke</h1>
-    <RegistryExample client:load />
-    <div style="height: 24rem"><BlockAppLayoutIconCollapse client:load /></div>
-    <InstallButton client:load />
-  </body>
-</html>
-ASTRO
     npm run check:astro
     npm run build
-    test -s dist/registry-smoke/index.html
+    test -s dist/budget/index.html
     printf 'Registry install and build passed for %s\n' "$host"
   )
 done

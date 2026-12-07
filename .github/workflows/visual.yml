@@ -7,6 +7,11 @@ name: Visual regression
 # repos and cheap elsewhere; see docs/runbooks/ci-cost.md.
 on:
   workflow_dispatch:
+    inputs:
+      cross_browser:
+        description: Run the public Glass and Hero smoke tests in Firefox and WebKit
+        type: boolean
+        default: false
   schedule:
     - cron: '17 6 * * 1'
 
@@ -33,11 +38,23 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Build Astro (required before preview server)
+        id: astro
         run: npm run build
+
+      - name: Install Firefox and WebKit
+        if: inputs.cross_browser
+        run: npx playwright install --with-deps firefox webkit
+
+      - name: Test public examples in Firefox and WebKit
+        if: inputs.cross_browser
+        env:
+          PLAYWRIGHT_PUBLIC_ENGINES: '1'
+        run: npx playwright test tests/visual/public-engines.spec.ts --workers=1
 
       # Gating since 2026-06: baselines are captured in the same Linux image CI
       # uses (scripts/refresh-baselines.sh), so diffs are real regressions.
       - name: Run Playwright visual tests
+        if: ${{ !cancelled() && steps.astro.outcome == 'success' }}
         id: pw
         run: npx playwright test
 

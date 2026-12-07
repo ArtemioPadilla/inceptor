@@ -45,6 +45,7 @@ npm run dev
 
 Choose a different direction in [Looks](/looks/#directions), or add more
 components using the [install guide](/docs/building/adding-a-component/#install-from-inceptor).
+To try a complete screen, follow [Build the budget demo](/docs/building/demo-project/).
 
 ## Commands
 

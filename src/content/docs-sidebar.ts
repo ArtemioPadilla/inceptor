@@ -62,6 +62,7 @@ export const docsSidebar: DocsGroup[] = [
   {
     label: 'Building',
     items: [
+      { label: 'Build the budget demo', slug: 'building/demo-project' },
       { label: 'Adding a component', slug: 'building/adding-a-component' },
       { label: 'Hydration directives', slug: 'building/hydration' },
       { label: 'Compound-component gotcha', slug: 'building/compound-components' },

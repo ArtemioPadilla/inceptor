@@ -17,9 +17,10 @@
 
 interface Props {
   lang?: 'es' | 'en';
+  previewOnly?: boolean;
 }
 
-const { lang = 'es' } = Astro.props;
+const { lang = 'es', previewOnly = false } = Astro.props;
 
 // Where the feedback issues get filed. To use this scaffold for your own
 // project, set PUBLIC_REPO_SLUG in .env (or your deploy host's env settings)
@@ -57,6 +58,8 @@ const tr = {
     copied: '¡Copiado!',
     cancel: 'Cancelar',
     open_on_github: 'Abrir en GitHub',
+    preview_report: 'Previsualizar informe',
+    report_preview: 'Vista previa local del informe',
     badge_errors_label: 'errores detectados',
     similar_issues: 'Problemas similares',
     file_anyway: 'Reportar de todas formas',
@@ -87,6 +90,8 @@ const tr = {
     copied: 'Copied!',
     cancel: 'Cancel',
     open_on_github: 'Open on GitHub',
+    preview_report: 'Preview report',
+    report_preview: 'Local report preview',
     badge_errors_label: 'errors detected',
     similar_issues: 'Similar issues',
     file_anyway: 'File anyway',
@@ -96,7 +101,7 @@ const tr = {
 ---
 
 <!-- FAB button -->
-<div class="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:bottom-6 right-5 z-50 w-12 h-12">
+<div class:list={['w-12 h-12', !previewOnly && 'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:bottom-6 right-5 z-50']}>
   <button
     id="inceptor-report-btn"
     type="button"
@@ -133,6 +138,7 @@ const tr = {
      max-h + overflow-auto ensure it stays scrollable on small viewports. -->
 <dialog
   id="inceptor-report-modal"
+  data-preview-only={previewOnly ? 'true' : undefined}
   data-repo={repoSlug}
   data-lang={lang}
   data-build-sha={buildSha}
@@ -289,6 +295,14 @@ const tr = {
           </div>
         </div>
       </details>
+      {previewOnly && (
+        <section id="inceptor-report-preview" aria-labelledby="inceptor-report-preview-title" hidden>
+          <h3 id="inceptor-report-preview-title" tabindex="-1" class="mb-2 text-sm font-semibold">
+            {tr.report_preview}
+          </h3>
+          <pre class="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-muted p-3 text-xs"></pre>
+        </section>
+      )}
     </div>
 
     <!-- Footer -->
@@ -327,7 +341,7 @@ const tr = {
                  bg-primary text-primary-foreground hover:bg-primary/90
                  focus:outline-none focus:ring-2 focus:ring-ring transition-colors"
         >
-          {tr.open_on_github}
+          {previewOnly ? tr.preview_report : tr.open_on_github}
         </button>
       </div>
     </footer>
@@ -490,6 +504,8 @@ const tr = {
     var repoRaw    = modal.dataset.repo || '';
     var repo       = /^[\w.-]+\/[\w.-]+$/.test(repoRaw) ? repoRaw : '';
     var lang       = modal.dataset.lang || 'es';
+    var previewOnly = modal.dataset.previewOnly === 'true';
+    var preview = document.getElementById('inceptor-report-preview');
     var buildSha   = modal.dataset.buildSha || 'dev';
     var appVersion = modal.dataset.appVersion || 'dev';
     var noneLabel  = modal.dataset.lDiagnosticsNone || 'None captured';
@@ -555,7 +571,7 @@ const tr = {
     }
 
     // Debounce dedupe check on title input
-    if (titleEl && repo) {
+    if (titleEl && repo && !previewOnly) {
       titleEl.addEventListener('input', function () {
         dupeAcknowledged = false;
         hideSimilarIssues();
@@ -583,7 +599,7 @@ const tr = {
     // Open modal — but if HydrationCanary stored a pending report URL from a
     // React hydration mismatch, surface that directly instead of the generic form.
     btn.addEventListener('click', function () {
-      var pending = sessionStorage.getItem('feedbackfab.pending-report');
+      var pending = previewOnly ? null : sessionStorage.getItem('feedbackfab.pending-report');
       if (pending) {
         sessionStorage.removeItem('feedbackfab.pending-report');
         window.open(pending, '_blank', 'noopener,noreferrer');
@@ -591,6 +607,7 @@ const tr = {
       }
       dupeAcknowledged = false;
       hideSimilarIssues();
+      if (preview) preview.hidden = true;
       populateDiagnostics();
       modal.showModal();
     });
@@ -725,6 +742,15 @@ const tr = {
           if (expected) body += '\n\n**Comportamiento esperado / Expected behavior**\n' + expected;
         }
         body += '\n\n<details>\n<summary>Diagnostics</summary>\n\n' + diagText + '\n</details>';
+
+        if (previewOnly) {
+          if (preview) {
+            preview.querySelector('pre').textContent = title + '\n\n' + body;
+            preview.hidden = false;
+            preview.querySelector('h3').focus();
+          }
+          return;
+        }
 
         var labelMap = { bug: 'bug', feature: 'enhancement', question: 'question', translation: 'translation' };
         // Truncate to ~6500 chars — conservative limit for GitHub URL params.
