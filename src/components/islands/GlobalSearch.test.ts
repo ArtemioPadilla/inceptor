@@ -11,6 +11,7 @@ const readRoot = (p: string) =>
   readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf-8');
 
 const headerSrc = readRoot('src/components/common/SiteHeader.astro');
+const launcherSrc = readRoot('src/components/common/GlobalSearch.astro');
 
 describe('GlobalSearch island — source guards', () => {
   // ── 1. File existence & basic structure ──────────────────────────────────
@@ -23,8 +24,8 @@ describe('GlobalSearch island — source guards', () => {
   });
 
   // ── 2. CommandPalette composition ────────────────────────────────────────
-  it('imports CommandPalette from @/components/ui/command-palette', () => {
-    expect(islandSrc).toMatch(/from ['"]@\/components\/ui\/command-palette['"]/);
+  it('loads CommandPalette dynamically', () => {
+    expect(islandSrc).toMatch(/import\(['"]@\/components\/ui\/command-palette['"]\)/);
     expect(islandSrc).toContain('CommandPalette');
   });
 
@@ -90,12 +91,9 @@ describe('GlobalSearch island — source guards', () => {
 });
 
 describe('SiteHeader — GlobalSearch integration guards', () => {
-  it('imports GlobalSearch from @/components/islands/GlobalSearch', () => {
-    expect(headerSrc).toMatch(/from ['"]@\/components\/islands\/GlobalSearch['"]/);
-  });
-
-  it('mounts GlobalSearch with client:idle', () => {
-    // client:idle ensures the island does not block first paint
-    expect(headerSrc).toMatch(/<GlobalSearch\s+client:idle\s*\/>/);
+  it('renders an Astro trigger and imports the React root only on demand', () => {
+    expect(headerSrc).toContain('<GlobalSearch />');
+    expect(launcherSrc).toContain("await import('@/components/islands/mount-global-search')");
+    expect(launcherSrc).toContain("addEventListener('click'");
   });
 });

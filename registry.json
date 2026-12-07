@@ -105,6 +105,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/components/ui/slider-field.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/components/ui/textarea.tsx",
           "type": "registry:ui"
         }
@@ -114,7 +118,9 @@
         "lucide-react",
         "react"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "primitives"
+      ],
       "cssVars": {
         "light": {
           "accent": "oklch(0.96 0.02 163)",
@@ -501,8 +507,8 @@
           "popover": "oklch(1 0 0)",
           "popover-foreground": "oklch(0.145 0 0)",
           "ring": "oklch(0.6 0.13 163)",
-          "card": "oklch(1 0 0)",
           "foreground": "oklch(0.145 0 0)",
+          "card": "oklch(1 0 0)",
           "primary": "oklch(0.50 0.123 163)",
           "primary-foreground": "oklch(0.99 0 0)"
         },
@@ -516,8 +522,8 @@
           "popover": "oklch(0.205 0 0)",
           "popover-foreground": "oklch(0.985 0 0)",
           "ring": "oklch(0.78 0.155 164)",
-          "card": "oklch(0.205 0 0)",
           "foreground": "oklch(0.985 0 0)",
+          "card": "oklch(0.205 0 0)",
           "primary": "oklch(0.78 0.155 164)",
           "primary-foreground": "oklch(0.2 0.03 165)"
         }
@@ -744,7 +750,6 @@
       "dependencies": [
         "@tanstack/react-table",
         "@tanstack/react-virtual",
-        "filtered to zero",
         "lucide-react",
         "react"
       ],

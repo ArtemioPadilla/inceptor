@@ -1,0 +1,139 @@
+---
+import { withBase } from '@/lib/href';
+import { DESIGN_PREVIEW_SEED } from '@/lib/design-preview';
+import { DIRECTIONS } from '../../../scripts/design-dna.mjs';
+
+const directions = Object.entries(DIRECTIONS);
+const initial = ['glass', 'expressive'];
+const base = withBase('/looks/');
+---
+
+<section
+  id="directions"
+  aria-labelledby="direction-heading"
+  data-direction-comparison
+  data-base={base}
+>
+  <h2 id="direction-heading" class="text-2xl font-semibold">Compare design directions</h2>
+  <p class="mt-2 max-w-prose text-muted-foreground">
+    The same project screen in {directions.length} directions. Expressive applies Material 3 principles
+    using Inceptor’s own design tokens.
+  </p>
+  <div class="my-4" data-theme-control hidden>
+    <label for="direction-theme" class="mr-2 text-sm font-medium">Preview theme</label>
+    <select id="direction-theme" class="min-h-11 rounded-md border border-input bg-background px-3">
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </div>
+  <div class="mt-4 grid gap-5 md:grid-cols-2">
+    {
+      initial.map((direction, index) => (
+        <article class="min-w-0 space-y-3" data-direction-panel>
+          <div data-picker hidden>
+            <label for={`direction-${index}`} class="block text-sm font-medium">
+              {index === 0 ? 'First direction' : 'Second direction'}
+            </label>
+            <select
+              id={`direction-${index}`}
+              class="mt-1 min-h-11 w-full rounded-md border border-input bg-background px-3"
+            >
+              {directions.map(([key, entry]) => (
+                <option value={key} selected={key === direction}>
+                  {entry.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <iframe
+            title={DIRECTIONS[direction]!.name}
+            hidden
+            class="h-[29rem] w-full rounded-xl border border-border"
+            sandbox="allow-scripts"
+          />
+          <p class="overflow-x-auto rounded-md bg-muted px-3 py-2 font-mono text-xs">
+            <code
+              data-command
+            >{`node scripts/init.mjs --name my-app --out ../my-app --seed ${DESIGN_PREVIEW_SEED} --direction ${direction}`}</code>
+          </p>
+          <a
+            data-example
+            href={`${base}${direction}/light.html`}
+            class="text-sm text-primary underline underline-offset-4"
+          >
+            Open or save the example HTML
+          </a>
+        </article>
+      ))
+    }
+  </div>
+  <details class="mt-5">
+    <summary class="cursor-pointer py-2 font-medium">Browse all directions</summary>
+    <ul class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        directions.map(([key, direction]) => (
+          <li>
+            <a href={`${base}${key}/light.html`} class="text-primary underline underline-offset-4">
+              {direction.name}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+</section>
+
+<script>
+  for (const section of document.querySelectorAll<HTMLElement>('[data-direction-comparison]')) {
+    const theme = section.querySelector<HTMLSelectElement>('#direction-theme')!;
+    const panels = [...section.querySelectorAll<HTMLElement>('[data-direction-panel]')].map(
+      (panel) => ({
+        select: panel.querySelector<HTMLSelectElement>('select')!,
+        frame: panel.querySelector<HTMLIFrameElement>('iframe')!,
+        link: panel.querySelector<HTMLAnchorElement>('[data-example]')!,
+        command: panel.querySelector<HTMLElement>('[data-command]')!,
+      }),
+    );
+    const update = () => {
+      for (const { select, frame, link, command } of panels) {
+        const url = `${section.dataset.base}${select.value}/${theme.value}.html`;
+        if (frame.getAttribute('src') !== url) frame.setAttribute('src', url);
+        frame.hidden = false;
+        frame.title = select.selectedOptions[0]!.label;
+        link.href = url;
+        command.textContent = command.textContent!.replace(
+          /--direction \S+$/,
+          `--direction ${select.value}`,
+        );
+      }
+    };
+    const read = () => {
+      const query = new URL(location.href).searchParams;
+      theme.value = query.get('theme') === 'dark' ? 'dark' : 'light';
+      panels.forEach(({ select }, index) => {
+        const value = query.get(index ? 'second' : 'first');
+        select.value = [...select.options].some((option) => option.value === value)
+          ? value!
+          : index
+            ? 'expressive'
+            : 'glass';
+      });
+      update();
+    };
+    section.addEventListener('change', () => {
+      const url = new URL(location.href);
+      url.searchParams.set('first', panels[0]!.select.value);
+      url.searchParams.set('second', panels[1]!.select.value);
+      url.searchParams.set('theme', theme.value);
+      history.replaceState(history.state, '', url);
+      update();
+    });
+    addEventListener('popstate', read);
+    section
+      .querySelectorAll<HTMLElement>('[data-picker], [data-theme-control]')
+      .forEach((control) => {
+        control.hidden = false;
+      });
+    read();
+  }
+</script>

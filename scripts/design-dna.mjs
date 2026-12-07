@@ -23,6 +23,7 @@
  *   node scripts/design-dna.mjs --list
  *   node scripts/design-dna.mjs --direction swiss --seed "My App"          # print the DNA
  *   node scripts/design-dna.mjs --direction swiss --seed "My App" --write  # apply it
+ *   node scripts/design-dna.mjs --from-current --write                      # regenerate saved DNA
  *   node scripts/design-dna.mjs --direction swiss --set shape=round --write
  *   node scripts/design-dna.mjs --compare editorial,swiss,civic            # distance table
  *   node scripts/design-dna.mjs --options 3 --directions editorial,quiet,archival \
@@ -1059,7 +1060,7 @@ export function designMd(dna, { name }) {
       .filter((v) => v !== axes[axis])
       .map((v) => `\`${v}\``)
       .join(', ') || 'none';
-  const regen = `node scripts/design-dna.mjs --direction ${dna.direction}${dna.seed ? ` --seed ${JSON.stringify(dna.seed)}` : ''} --write`;
+  const regen = 'npm run design:dna -- --from-current --write';
   const front = [
     '---',
     'version: alpha',
@@ -1359,7 +1360,7 @@ export function directionsDoc() {
 /** A self-contained HTML specimen of DNAs side by side, light and dark, for the design round. */
 export function specimenHtml(
   dnas,
-  { title = 'Design DNA specimen', nodeModules = 'node_modules' } = {},
+  { title = 'Design DNA specimen', nodeModules = 'node_modules', theme = null } = {},
 ) {
   const fontFaces = new Map();
   for (const dna of dnas) {
@@ -1398,6 +1399,17 @@ export function specimenHtml(
         .join(';') +
       `;--fd:${fontStack(p.display)};--ft:${fontStack(p.text)};--fm:${fontStack(p.mono)};--r:${rem(shape.scale[3])};--r2:${rem(shape.scale[6])};--u:${rem(unit)};--sh:${shadows ? shadows.md : '0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1)'}`;
     const steps = typeSteps(dna.axes.scale);
+    if (theme) {
+      const glass = dna.axes.depth === 'glass';
+      return `<main data-pagefind-ignore class="public-specimen t${glass ? ' specimen-glass' : ''}" style="color-scheme:${theme};${vars(theme)};--go:${Math.round(glassOpacity(dna) * 100)}%;--display-size:${steps['5xl']};--motion:${AXES.motion[dna.axes.motion].duration}ms ${AXES.motion[dna.axes.motion].ease}">
+<header class="specimen-toolbar${glass ? ' glassbar' : ''}"><strong>Projects</strong>${glass ? '<label class="solid-option"><input type="checkbox" id="solid-toolbar"> Solid toolbar</label>' : ''}</header>
+<div class="specimen-body">
+<p class="eyebrow">Design review</p><h1 style="font-size:var(--display-size)">River atlas</h1><p>Review the layout and release notes before publishing.</p>
+<details><summary class="btn primary">View review notes</summary><p>Check the narrow-screen layout. Review is ready for feedback.</p></details>
+<div class="specimen-status"><p>Preview ready</p><p>Review pending</p></div>
+<details><summary>Design settings</summary><dl class="specimen-axes">${AXIS_NAMES.map((axis) => `<dt>${axis}</dt><dd>${esc(dna.axes[axis])}</dd>`).join('')}</dl></details>
+</div></main>`;
+    }
     // Glass DNAs show their chrome as a frosted bar over the page (and its aurora).
     const glassBar =
       dna.axes.depth === 'glass'
@@ -1440,8 +1452,29 @@ mark{background:var(--highlight);color:var(--highlight-foreground);padding:0 .2e
 label{display:grid;gap:calc(var(--u)*2);font-weight:600;font-size:14px;max-width:24rem}
 input{font:inherit;font-weight:400;padding:calc(var(--u)*2.5) calc(var(--u)*3);border:1px solid var(--input);border-radius:var(--r);background:var(--background);color:var(--foreground)}
 pre{font-family:var(--fm);background:var(--muted);color:var(--foreground);padding:calc(var(--u)*3);border-radius:var(--r);margin-top:calc(var(--u)*6)}
+body:has(.public-specimen){background:transparent}
+.public-specimen{box-sizing:border-box;min-height:100vh;padding:0;border:0;isolation:isolate}
+.specimen-body{padding:clamp(16px,calc(var(--u)*7),32px)}
+.specimen-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px clamp(16px,calc(var(--u)*7),32px);color:var(--brand-2-foreground);background:var(--brand-2)}
+.public-specimen h1{font-family:var(--fd);line-height:1;overflow-wrap:anywhere;margin:.35em 0}
+.public-specimen .btn{cursor:pointer;width:fit-content;min-height:44px;transition:border-radius var(--motion)}
+.public-specimen details[open] .btn{border-radius:var(--r2)}
+.public-specimen :focus-visible{outline:2px solid var(--foreground);outline-offset:3px}
+.public-specimen .eyebrow{color:var(--foreground)}
+.specimen-status{display:flex;gap:8px;flex-wrap:wrap;margin:1rem 0}
+.specimen-status p{margin:0;padding:4px 10px;background:var(--brand-2);color:var(--brand-2-foreground);border-radius:var(--r)}
+.specimen-status p+p{background:var(--brand-3);color:var(--brand-3-foreground)}
+.specimen-glass::before{content:'';position:absolute;inset:0 0 auto;height:11rem;z-index:-1;background:repeating-linear-gradient(126deg,transparent 0 42px,var(--brand-2) 42px 78px,transparent 78px 132px),linear-gradient(108deg,var(--primary) 0 29%,var(--brand-3) 29% 65%,var(--brand-2) 65%)}
+.specimen-glass .glassbar{box-sizing:border-box;position:relative;margin:0;min-height:3rem;color:var(--foreground);background:var(--background);border-bottom-color:var(--border)}
+@supports (backdrop-filter:blur(1px)){.specimen-glass .glassbar{background:color-mix(in oklch,var(--background) var(--go),transparent);backdrop-filter:blur(20px) saturate(1.5)}}
+.specimen-glass .specimen-body{position:relative;margin-top:3rem;background:var(--background);border-radius:var(--r2) var(--r2) 0 0}
+.solid-option{display:flex;align-items:center;gap:8px;min-height:44px;font:inherit}
+:root[data-glass=off] .specimen-glass .glassbar,.specimen-glass:has(#solid-toolbar:checked) .glassbar{background:var(--background);backdrop-filter:none}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){.specimen-glass .glassbar{background:var(--background);backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.public-specimen .btn{transition:none}}
 </style></head><body>
 ${dnas.map(panel).join('\n')}
+${theme ? '<script>document.getElementById("solid-toolbar")?.addEventListener("change", function () { if (this.checked) document.documentElement.dataset.glass = "off"; else delete document.documentElement.dataset.glass; });</script>' : ''}
 </body></html>
 `;
 }
@@ -1469,6 +1502,7 @@ function parseCli(argv) {
     list: argv.includes('--list'),
     docs: argv.includes('--docs'),
     write: argv.includes('--write'),
+    fromCurrent: argv.includes('--from-current'),
     direction: flag('direction'),
     directions: list(flag('directions')),
     options: flag('options') === null ? null : Number(flag('options')),
@@ -1481,6 +1515,29 @@ function parseCli(argv) {
     root: flag('root') ?? process.cwd(),
     set,
   };
+}
+
+function currentDna(root) {
+  const dna = JSON.parse(readFileSync(join(root, 'design/dna.json'), 'utf8'));
+  if (
+    dna?.version !== 1 ||
+    !Object.hasOwn(DIRECTIONS, dna.direction) ||
+    !(dna.seed === null || typeof dna.seed === 'string') ||
+    !Number.isFinite(dna.hue) ||
+    dna.hue < 0 ||
+    dna.hue > 360 ||
+    !['accent', 'direction'].includes(dna.hueSource) ||
+    !dna.axes ||
+    AXIS_NAMES.some((axis) => !Object.hasOwn(dna.axes, axis))
+  )
+    throw new Error('design-dna: invalid design/dna.json');
+  const resolved = resolveDna({
+    direction: dna.direction,
+    seed: dna.seed,
+    set: dna.axes,
+    accentHue: dna.hue,
+  });
+  return { ...resolved, hueSource: dna.hueSource };
 }
 
 async function main() {
@@ -1523,7 +1580,7 @@ async function main() {
     }
     return;
   }
-  if (opts.list || !opts.direction) {
+  if (opts.list || (!opts.direction && !opts.fromCurrent)) {
     console.log('Directions (node scripts/design-dna.mjs --direction <name>):\n');
     for (const [id, d] of Object.entries(DIRECTIONS)) {
       console.log(`  ${id.padEnd(12)} ${d.summary}`);
@@ -1537,13 +1594,21 @@ async function main() {
     const { parseAccent } = await import('./accent.mjs');
     accentHue = parseAccent(opts.accent).h;
   }
-  const dna = dealDna({
-    direction: opts.direction,
-    seed: opts.seed,
-    set: opts.set,
-    accentHue,
-    avoid,
-  });
+  if (
+    opts.fromCurrent &&
+    (opts.direction || opts.seed !== null || opts.accent || Object.keys(opts.set).length)
+  ) {
+    throw new Error('design-dna: --from-current uses the saved direction, seed, accent and axes');
+  }
+  const dna = opts.fromCurrent
+    ? currentDna(opts.root)
+    : dealDna({
+        direction: opts.direction,
+        seed: opts.seed,
+        set: opts.set,
+        accentHue,
+        avoid,
+      });
   const clone = cloneOf(dna);
   if (clone)
     console.warn(`⚠ this DNA reads as a copy of ${clone}: change the accent, pairing or shape`);
@@ -1559,9 +1624,18 @@ async function main() {
     return;
   }
   const pkgPath = join(opts.root, 'package.json');
-  const name = existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, 'utf8')).name : 'project';
+  const docPath = join(opts.root, 'DESIGN.md');
+  const savedName =
+    opts.fromCurrent && existsSync(docPath)
+      ? /^---\r?\nversion: alpha\r?\nname: ("[^\n]*")\r?$/m.exec(readFileSync(docPath, 'utf8'))?.[1]
+      : null;
+  const name = savedName
+    ? JSON.parse(savedName)
+    : existsSync(pkgPath)
+      ? JSON.parse(readFileSync(pkgPath, 'utf8')).name
+      : 'project';
   const { toInstall, missingFaces } = writeDna({ root: opts.root, dna, name, nodeModules });
-  if (opts.registry) {
+  if (opts.registry && !opts.fromCurrent) {
     mkdirSync(dirname(opts.registry), { recursive: true });
     writeFileSync(
       opts.registry,

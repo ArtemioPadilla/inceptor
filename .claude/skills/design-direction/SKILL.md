@@ -65,6 +65,11 @@ npm run design:dna -- --options 3 --directions civic,editorial,organic \
 
 ## 4. Help the human choose
 
+Use the companion described in `docs/design/companion.md` when a side-by-side
+comparison helps and the user accepts the offer. For layout-only comparisons,
+hold the content and DNA fixed. In a different environment, the same HTML
+sketches can be reviewed directly and discussed in chat.
+
 For each option: its strength, its cost, and what it would make of the
 product's own idea. Recommend one; give the others a fair case. The human
 picks, mixes axes, or asks for another deal. Never decide for them.

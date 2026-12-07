@@ -150,3 +150,11 @@ survives.  The cron stays green during outages.
 5. Choose your outage policy and add `--fail-on-error` if needed.
 6. Replace the inline commit block with the `commit-with-retry` composite once
    it is available in your repo (`.github/actions/commit-with-retry`).
+
+### Verify the snapshot pattern locally
+
+From the Inceptor template run
+`npx vitest run src/tests/workflow-snapshot-smoke.test.ts`. The test uses a
+local HTTP fixture and temporary Git remote. It checks that rejected data
+leaves the previous snapshot intact, identical data creates no commit, and
+the composite action preserves a concurrent change and reports rejected pushes.

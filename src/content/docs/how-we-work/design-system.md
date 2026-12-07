@@ -9,10 +9,12 @@ a look as data, **build** with tokens only, **check** what was built.
 
 ## 1. Choose: the design DNA
 
+[Compare the directions on the same screen](/looks/#directions), then copy its generation command.
+
 A **direction** is a coherent region of the design space (there are 19: Swiss,
 editorial, quiet, luxury, product, instrument, terminal, brutalist, poster,
 playful, organic, civic, archival, riso, glass, expressive, workspace,
-friendly). Inside it, a **seed** varies ten axes: type pairing, scale, shape,
+friendly, bevel). Inside it, a **seed** varies ten axes: type pairing, scale, shape,
 depth, density, motion, neutrals, texture, colour harmony and **hero** (the
 landing's picture, drawn in code from the tokens: no photo, no third-party
 asset; see the [hero media](/blocks/hero-media/) page), plus the brand hue. Two projects in the same direction still differ; one project always
@@ -30,7 +32,8 @@ npm run design:dna -- --direction civic --seed "My App" --write
 
 `--write` rewrites the managed block at the end of `src/styles/global.css`,
 `design/dna.json`, `design/tokens.json` (W3C Design Tokens), `DESIGN.md` (the
-contract agents read) and the font imports. Set `DESIGN_DNA_REGISTRY` to a
+contract agents read) and the font imports. To regenerate exactly what was saved, use
+`npm run design:dna -- --from-current --write`. Set `DESIGN_DNA_REGISTRY` to a
 `.jsonl` file and every new project moves away from the ones before it.
 
 Accessibility is not an axis. Every combination keeps text at 4.5:1 in light

@@ -1,5 +1,6 @@
 ---
 import { withBase } from '@/lib/href';
+import BlockInstall from '../../components/blocks/BlockInstall.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlockPreviewToggle from '../../components/gallery/BlockPreviewToggle.astro';
 import LoginForm from '../../components/islands/LoginForm';
@@ -24,6 +25,8 @@ import loginFormSource from '../../components/islands/LoginForm.tsx?raw';
         See the full page composition at <a href={withBase('/login/')} class="text-primary underline underline-offset-2 hover:text-primary/80">/login</a>.
       </p>
     </header>
+
+    <BlockInstall item="login-block" />
 
     <BlockPreviewToggle id="login" code={loginFormSource} lang="tsx">
       <div class="rounded-xl border border-border bg-card p-6">

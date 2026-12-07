@@ -216,6 +216,7 @@ mkdirSync(out, { recursive: true });
 
 // --- reusable copies (self-contained: solo dependen de @/lib/utils, base-ui, etc.) ---
 copy('src/styles/global.css');
+copyAsIs('components.json');
 if (accentHue !== null) {
   writeFileSync(dst('src/styles/global.css'), rebrandCss(readFileSync(dst('src/styles/global.css'), 'utf8'), accentHue));
 }
@@ -242,6 +243,8 @@ copy('src/components/islands/ErrorBoundary.tsx');
 copy('src/components/islands/QueryProvider.tsx');
 copy('src/components/common/ThemeToggle.astro');
 copy('src/components/common/FeedbackFAB.astro');
+copy('src/components/ui/slider-field.tsx');
+copy('src/components/ui/command-palette.tsx');
 copyImportClosure();
 for (const f of ['vitest.config.ts', 'vitest.setup.ts', '.prettierrc.json', '.prettierignore', '.editorconfig', '.nvmrc']) copy(f);
 copy('.claude/agents/dedalo.md');
@@ -301,6 +304,9 @@ copy('scripts/brand-kit.mjs');
 // the design round deals a DNA with the same engine.
 for (const f of [
   'scripts/design-dna.mjs',
+  'scripts/design-companion.mjs',
+  'scripts/design-companion-client.mjs',
+  'scripts/design-companion.html',
   'scripts/lib/design-catalog.mjs',
   'scripts/font-fallbacks.mjs',
   'scripts/accent.mjs',
@@ -314,7 +320,12 @@ for (const f of [
   '.claude/skills/ux-patterns/SKILL.md',
   '.claude/skills/design-review/SKILL.md',
 ]) copy(f);
-for (const f of ['docs/design/directions.md', 'docs/design/ux-ui-playbook.md', 'docs/design/references.md']) copyAsIs(f);
+for (const f of [
+  'docs/design/companion.md',
+  'docs/design/directions.md',
+  'docs/design/ux-ui-playbook.md',
+  'docs/design/references.md',
+]) copyAsIs(f);
 // The copied runbook is the template's: drop the table rows for workflows a
 // generated project does not have, so it only claims what exists.
 {
@@ -339,6 +350,18 @@ function pick(names) {
   }));
 }
 const backend = archetype !== 'static';
+for (const file of ['scripts/check-budgets.mjs', 'scripts/lib/bundle-graph.mjs', 'scripts/lib/bundle-graph.d.mts']) {
+  copy(file);
+}
+// The three archetypes share the same generated frontend. Only the optional
+// WebGL hero hydrates React on the starter route (63.7 kB gz measured).
+const sceneHero = dna?.axes.hero === 'scene3d';
+write('performance-budgets.json', JSON.stringify({
+  '//': 'Measure new routes with npm run check:budgets -- --report. Set their own budgets with about 5% headroom and never raise a limit to absorb a regression.',
+  groups: {
+    home: { pages: ['/'], maxStaticJsGzKb: sceneHero ? 67 : 1, dominantChunk: sceneHero ? 'client' : 'none' },
+  },
+}, null, 2) + '\n');
 write('package.json', JSON.stringify({
   name: slug,
   type: 'module',
@@ -349,11 +372,13 @@ write('package.json', JSON.stringify({
     build: 'astro build',
     preview: 'astro preview',
     'check:astro': 'astro check',
-    check: 'npm-run-all --parallel check:astro type-check test --serial build',
+    'check:budgets': 'node scripts/check-budgets.mjs',
+    check: 'npm-run-all --parallel check:astro type-check test --serial build check:budgets',
     'type-check': 'tsc --noEmit',
     test: 'vitest run',
     format: 'prettier --write .',
     'brand:kit': 'node scripts/brand-kit.mjs',
+    'design:companion': 'node scripts/design-companion.mjs',
     'design:dna': 'node scripts/design-dna.mjs',
     'design:review': 'node scripts/design-review.mjs',
     'design:slop': 'node scripts/design-slop.mjs',
@@ -499,7 +524,7 @@ write('.nvmrc', '22\n');
 write('public/robots.txt', site
   ? `User-agent: *\nAllow: /\n\n# Deploy base /${slug}/ (ASTRO_BASE in .github/workflows/deploy.yml)\nSitemap: ${site}/${slug}/sitemap-index.xml\n`
   : `User-agent: *\nAllow: /\n\n# TODO(agent): point at the production sitemap (deploy base included), e.g.\n# Sitemap: https://example.com/${slug}/sitemap-index.xml\n`);
-write('.gitignore', '.env\n.env.*\n!.env.example\nnode_modules/\ndist/\n.astro/\n*.log\nbrand-kit/\n/design-review/\n');
+write('.gitignore', '.env\n.env.*\n!.env.example\nnode_modules/\ndist/\n.astro/\n*.log\nbrand-kit/\n/design-review/\n/.inceptor/design-companion/\n');
 write('.env.example', `PUBLIC_REPO_SLUG=${repoSlug}\n${backend ? 'PUBLIC_API_BASE=\n' : ''}PUBLIC_BUILD_SHA=dev\nPUBLIC_VERSION=dev\n`);
 // public/ con un favicon mínimo
 write('public/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="${brandHex}"/></svg>\n`);

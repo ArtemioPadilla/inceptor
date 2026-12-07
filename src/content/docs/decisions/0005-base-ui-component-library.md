@@ -11,7 +11,7 @@ Date: 2026-06-01
 
 ## Context
 
-ADR [0002](./0002-base-ui-over-radix) settled the *primitive layer*: Base UI
+ADR [0002](/docs/decisions/0002-base-ui-over-radix/) settled the *primitive layer*: Base UI
 over Radix for the interactive shadcn components. It did not settle the broader
 question that surfaced as the catalog grew past the original handful of
 components: how far does the bundled library go, and what gets pulled in as a
@@ -72,12 +72,12 @@ markup/CSS, needs-a-dependency); this is documentation, not a code boundary.
 
 ## Supersedes
 
-None — extends ADR [0002](./0002-base-ui-over-radix) from the primitive layer to
+None — extends ADR [0002](/docs/decisions/0002-base-ui-over-radix/) from the primitive layer to
 the whole library.
 
 ## References
 
 - `docs/component-catalog.md` — full inventory and coverage scorecard
-- ADR [0002](./0002-base-ui-over-radix) — Base UI over Radix for primitives
+- ADR [0002](/docs/decisions/0002-base-ui-over-radix/) — Base UI over Radix for primitives
 - `ROADMAP.md` Epic 16 — Gallery + Demo surface
 - [Base UI](https://base-ui.com) · [shadcn/ui](https://ui.shadcn.com)

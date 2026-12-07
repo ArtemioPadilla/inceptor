@@ -37,6 +37,11 @@ For each component you build or change, design and check: default, hover,
 and at 1440 px. In light and in dark. Targets at least 24 px, and 44 px for
 the main controls on a phone.
 
+Check the task identified in the spec with real product content. Put the
+entry point for that task where people encounter it in the intended reading
+and keyboard order. Keep actions, labels and section boundaries that help
+people orient or act.
+
 ## Hierarchy
 
 - One primary action per view. Secondary actions look secondary.

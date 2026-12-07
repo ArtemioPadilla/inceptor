@@ -27,12 +27,12 @@ import type { Page } from '@playwright/test';
 type JsonValue = string | number | boolean | null | JsonValue[] | { [k: string]: JsonValue };
 
 /**
- * Registers `page.route` intercepts that fulfill same-origin `**/data/*.json`
- * requests with deterministic fixture payloads.
+ * Registers `page.route` intercepts that fulfill same-origin JSON requests
+ * under `data/` with deterministic fixture payloads.
  *
  * @param page     The Playwright `Page` object.
  * @param overrides Map of URL glob → JSON payload. Keys are matched via
- *                  Playwright's route glob (e.g. `**/data/cities.json`).
+ *                  Playwright's route glob (e.g. `/data/cities.json`).
  */
 export async function mockDataRoutes(
   page: Page,

@@ -12,7 +12,7 @@ Date: 2026-06-01
 ## Context
 
 The earlier docs-site decision recorded as
-[0003 — Astro Starlight for the docs site](./0003-starlight-for-docs) chose
+[0003 — Astro Starlight for the docs site](/docs/decisions/0003-starlight-for-docs/) chose
 Astro Starlight v0.37 mounted at `/docs/*` to fix the F5 documentation-friction
 finding (8+ overlapping top-level markdown files, no nav, no search).
 
@@ -70,7 +70,7 @@ route gives full control over slug shape (`decisions/0004-...`).
 
 ## Supersedes
 
-[0003 — Astro Starlight for the docs site](./0003-starlight-for-docs). Starlight
+[0003 — Astro Starlight for the docs site](/docs/decisions/0003-starlight-for-docs/). Starlight
 was never shipped; this route replaces it.
 
 ## References
