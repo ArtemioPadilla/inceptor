@@ -18,8 +18,10 @@ import data from '../pages/demos/data.astro?raw';
 import dashboard from '../pages/demos/dashboard.astro?raw';
 
 describe('@view-transition setup', () => {
-  it('declares @view-transition { navigation: auto; }', () => {
-    expect(css).toMatch(/@view-transition\s*\{[^}]*navigation:\s*auto/);
+  it('opts into navigation transitions in the inline head', () => {
+    expect(baseLayout).toMatch(
+      /<head>[\s\S]*?<style is:inline>\s*@view-transition\s*\{\s*navigation:\s*auto/,
+    );
   });
 
   it('honors prefers-reduced-motion', () => {

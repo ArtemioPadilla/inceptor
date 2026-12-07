@@ -52,12 +52,33 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `tailwind-merge` | `^3.6.0` | `cn()` helper in `src/lib/utils.ts` |
 | `tailwindcss` | `^4.3.3` | Styling (via `@tailwindcss/vite`) |
 | `tailwindcss-motion` | `^1.1.1` | CSS-only motion utilities (`@plugin` directive) |
+| `three` | `^0.180.0` | WebGL scenes for the on-demand 3D hero |
 | `zod` | `^4.4.3` | Schemas for every cross-boundary type; `z.infer` for the type |
 | `@anthropic-ai/sdk` (dev) | `^0.117.1` | Feedback/triage tooling (dev only) |
 | `@astrojs/check` (dev) | `^0.9.12` | `npm run check:astro` diagnostics |
 | `@astrojs/sitemap` (dev) | `^3.7.6` | Sitemap generation at build |
 | `@axe-core/playwright` (dev) | `^4.14.1` | Axe accessibility passes in the browser specs |
+| `@fontsource-variable/albert-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/archivo` (dev) | `^5.3.0` | Self-hosted display sans serif used by the design catalogue |
+| `@fontsource-variable/atkinson-hyperlegible-next` (dev) | `^5.3.0` | Self-hosted high-legibility sans serif used by the design catalogue |
+| `@fontsource-variable/bodoni-moda` (dev) | `^5.3.0` | Self-hosted high-contrast display serif used by the design catalogue |
 | `@fontsource-variable/bricolage-grotesque` (dev) | `^5.3.0` | Self-hosted webfont for a look preset |
+| `@fontsource-variable/fredoka` (dev) | `^5.3.0` | Self-hosted rounded display sans serif used by the design catalogue |
+| `@fontsource-variable/funnel-display` (dev) | `^5.3.0` | Self-hosted display sans serif used by the design catalogue |
+| `@fontsource-variable/funnel-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/ibm-plex-sans` (dev) | `^5.3.0` | Self-hosted body sans serif used by the design catalogue |
+| `@fontsource-variable/instrument-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/martian-mono` (dev) | `^5.3.0` | Self-hosted monospace used by the design catalogue |
+| `@fontsource-variable/newsreader` (dev) | `^5.3.0` | Self-hosted editorial serif used by the design catalogue |
+| `@fontsource-variable/nunito` (dev) | `^5.3.0` | Self-hosted rounded body sans serif used by the design catalogue |
+| `@fontsource-variable/public-sans` (dev) | `^5.3.0` | Self-hosted body sans serif used by the design catalogue |
+| `@fontsource-variable/rethink-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/source-code-pro` (dev) | `^5.3.1` | Self-hosted monospace used by the design catalogue |
+| `@fontsource-variable/source-sans-3` (dev) | `^5.3.1` | Self-hosted body sans serif used by the design catalogue |
+| `@fontsource-variable/source-serif-4` (dev) | `^5.3.1` | Self-hosted body serif used by the design catalogue |
+| `@fontsource/ibm-plex-mono` (dev) | `^5.3.0` | Self-hosted monospace used by the design catalogue |
+| `@fontsource/instrument-serif` (dev) | `^5.3.0` | Self-hosted display serif used by the design catalogue |
+| `@fontsource/young-serif` (dev) | `^5.3.0` | Self-hosted display serif used by the design catalogue |
 | `@guidepup/virtual-screen-reader` (dev) | `^0.33.0` | Screen-reader layer in tests |
 | `@lhci/cli` (dev) | `^0.16.1` | Lighthouse CI |
 | `@playwright/test` (dev) | `^1.65.1` | Visual, a11y and keyboard specs (`tests/visual/`) |
@@ -67,6 +88,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `@types/node` (dev) | `^25.9.2` | Node typings |
 | `@types/react` (dev) | `^19.2.17` | React typings |
 | `@types/react-dom` (dev) | `^19.2.4` | React DOM typings |
+| `@types/three` (dev) | `^0.180.0` | Three.js typings for the 3D hero |
 | `@typescript-eslint/eslint-plugin` (dev) | `^8.67.0` | ESLint TypeScript rules |
 | `@typescript-eslint/parser` (dev) | `^8.66.0` | ESLint TypeScript parser |
 | `@vite-pwa/astro` (dev) | `^1.2.0` | PWA + service worker + offline cache |
@@ -85,7 +107,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `vitest` (dev) | `^5.1.2` | Tests |
 | `node` (engines) | `>=22` | Runtime |
 
-npm scripts (see `package.json`): `dev`, `server:flask`, `server:node`, `build`, `build:no-search`, `preview`, `check:astro`, `check:pragmas`, `check:budgets`, `check`, `type-check`, `test`, `test:watch`, `tdd`, `test:visual`, `test:visual:update`, `a11y`, `a11y:sr`, `keyboard-nav`, `ux:check`, `format`, `format:check`, `lighthouse`, `perf`, `refresh-baselines`, `monday`, `ship`, `doctor`, `docs`, `new-issue`, `init`, `add-tauri`, `add-tauri-android`, `brand:kit`, `gen:catalog`, `gen:stack`, `gen:registry`, `vibe-test`, `lint`, `hooks:install`.
+npm scripts (see `package.json`): `dev`, `server:flask`, `server:node`, `build`, `build:no-search`, `preview`, `check:astro`, `check:pragmas`, `check:links`, `check:budgets`, `check`, `type-check`, `test`, `test:watch`, `tdd`, `test:visual`, `test:visual:update`, `a11y`, `a11y:sr`, `keyboard-nav`, `ux:check`, `format`, `format:check`, `lighthouse`, `perf`, `refresh-baselines`, `monday`, `ship`, `doctor`, `docs`, `new-issue`, `init`, `add-tauri`, `add-tauri-android`, `brand:kit`, `design:companion`, `design:dna`, `design:review`, `design:slop`, `design:matrix`, `gen:catalog`, `gen:stack`, `gen:registry`, `vibe-test`, `lint`, `hooks:install`.
 <!-- stack:end -->
 
 ## What is intentionally absent

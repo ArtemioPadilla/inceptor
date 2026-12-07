@@ -1,3 +1,4 @@
+/* design-slop-ignore-file eyebrow-everywhere: showcase section labels, one per demo group */
 import * as React from 'react';
 
 import { TreeView, type TreeNode } from '@/components/ui/tree-view';

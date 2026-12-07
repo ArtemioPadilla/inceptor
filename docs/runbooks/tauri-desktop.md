@@ -20,6 +20,20 @@ work exactly as before.
 3. **Tauri CLI** — installed as a `devDependency` by `npm install` once
    this scaffold has been added to your project.
 
+## Add Tauri to a lean project
+
+From the generated project's root, run the installer in your Inceptor
+checkout. This example assumes the two projects are siblings.
+
+```bash
+node ../inceptor/scripts/add-tauri.mjs --name "My App" --identifier com.example.myapp
+```
+
+The installer creates `src-tauri/tauri.conf.json` with the selected identifier
+and adds `tauri:dev` and `tauri:build` to your package scripts. On macOS, verify
+the app opens from the native bundle and its assets and keyboard navigation
+work in the WebView.
+
 ## First run
 
 ```bash

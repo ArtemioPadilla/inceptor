@@ -72,10 +72,10 @@ function ContactFormInner() {
 
   if (status === 'success') {
     return (
-      <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-300">
+      <div className="rounded-lg border border-success/40 bg-success/10 p-4 text-sm text-foreground">
         Thanks — your message is on its way. I'll get back to you soon.
         {!endpoint && flags.channel !== 'production' && (
-          <p className="mt-2 text-xs text-emerald-200/70">
+          <p className="mt-2 text-xs text-muted-foreground">
             (Demo mode: set <code className="font-mono">PUBLIC_CONTACT_ENDPOINT</code> to wire a real handler.)
           </p>
         )}

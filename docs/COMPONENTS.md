@@ -798,10 +798,10 @@ next subsection: today's cross-document transitions do not keep islands alive).
 
 ### Cross-document View Transitions
 
-`global.css` opts every page into cross-document View Transitions
-(`@view-transition { navigation: auto; }`); this is a CSS feature, not Astro's
-`<ClientRouter />`, so every navigation is still a full page load and islands
-unmount normally. When the browser aborts a transition (a second navigation
+An inline `@view-transition { navigation: auto; }` rule in `BaseLayout.astro`
+enables cross-document transitions before external stylesheets load.
+Navigation still loads a new document and islands unmount normally.
+When the browser aborts a transition (a second navigation
 before the first settles, a fast back/forward), the transition's promises
 reject. An inline guard in `BaseLayout.astro`'s `<head>` handles them on
 `pageswap` and `pagereveal`, so aborts no longer show up as

@@ -1,5 +1,6 @@
 ---
 import { withBase } from '@/lib/href';
+import BlockInstall from '../../components/blocks/BlockInstall.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlockPreviewToggle from '../../components/gallery/BlockPreviewToggle.astro';
 import { BlockAppLayoutIconCollapse, BlockAppLayoutDual } from '../../components/islands/BlockAppLayoutVariants';
@@ -21,7 +22,10 @@ import blockAppLayoutVariantsSource from '../../components/islands/BlockAppLayou
         <a href={withBase('/showcase/app-layout/')} class="text-primary underline underline-offset-2 hover:text-primary/80">AppLayoutIsland</a>
         — omitting it preserves the original shipped behavior exactly.
       </p>
+      <a href={withBase('/looks/#directions')} class="inline-block text-sm text-primary underline underline-offset-4">Compare design directions</a>
     </header>
+
+    <BlockInstall item="app-layout-block" />
 
     <section aria-labelledby="icon-collapse-heading">
       <h2 id="icon-collapse-heading" class="text-xl font-semibold mb-1">Icon-collapse</h2>

@@ -51,7 +51,7 @@ Standups, sprint reviews, sprint retros are dropped. Lessons-learned go to
 `docs/lessons.md` **only when centinela rejects the same issue twice in a row**
 — specific trigger, low overhead.
 
-Full framework: [`docs/PRINCIPLES.md`](../PRINCIPLES.md) §1.
+Full framework: [`docs/PRINCIPLES.md`](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/PRINCIPLES.md) §1.
 
 ## Consequences
 

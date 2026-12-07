@@ -4,16 +4,16 @@ import { Badge } from '@/components/ui/badge';
 import { formatFieldValue, type FieldType, type StatusTone } from '@/lib/field-type';
 import { cn } from '@/lib/utils';
 
-// Tone -> Tailwind classes. Mirrors ShowcaseDataTable's STATUS_STYLES map
-// (src/components/islands/ShowcaseDataTable.tsx) so a 'status' fieldType
-// look identical to that hand-rolled example, just derived from data instead
-// of a per-consumer switch statement.
+// Tone -> token classes (--success, --warning, --destructive, --primary,
+// --muted in global.css), so a re-brand or a design DNA reaches the badges.
+// The tint carries the tone; the text stays at full contrast and the label
+// itself says the status, so colour is never the only signal.
 const STATUS_TONE_CLASS: Record<StatusTone, string> = {
-  success: 'border-transparent bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-  warning: 'border-transparent bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-  danger: 'border-transparent bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-  info: 'border-transparent bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-  neutral: 'border-transparent bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
+  success: 'border-success/30 bg-success/15 text-foreground',
+  warning: 'border-warning/30 bg-warning/15 text-foreground',
+  danger: 'border-destructive/30 bg-destructive/15 text-foreground',
+  info: 'border-primary/30 bg-primary/10 text-foreground',
+  neutral: 'border-transparent bg-muted text-muted-foreground',
 };
 
 export interface FieldDisplayProps {

@@ -11,13 +11,8 @@ import SiteHeader from '../components/common/SiteHeader.astro';
 import SiteFooter from '../components/common/SiteFooter.astro';
 import { SITE } from '../lib/site-meta';
 import { jsonLd as serializeJsonLd } from '../lib/json-ld';
-import OfflineBanner from '../components/islands/OfflineBanner';
-import HydrationCanary from '../components/islands/HydrationCanary';
-import InstallButton from '../components/islands/InstallButton';
-import UpdateToast from '../components/islands/UpdateToast';
-import PrivacyToast from '../components/islands/PrivacyToast';
 import { withBase } from '../lib/href';
-import { flags } from '../lib/flags';
+import SiteNotices from '../components/common/SiteNotices.astro';
 
 interface AlternateLink {
   /** BCP-47 locale (e.g. 'en', 'es') or 'x-default' */
@@ -60,8 +55,14 @@ const canonicalUrl = Astro.site
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-transition-base={withBase('/')}>
   <head>
+    <!-- Chromium can check the destination's opt-in before its stylesheet loads. -->
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <!--
       Zero-flash theme script: runs synchronously before first paint.
       Reads localStorage.theme; falls back to prefers-color-scheme on
@@ -81,7 +82,7 @@ const canonicalUrl = Astro.site
         }
       })();
     </script>
-    {/* Cross-document View Transitions (global.css `@view-transition`) reject their
+    {/* Cross-document View Transitions reject their
         promises when the browser aborts a transition (a navigation that starts before
         the last one settled, a fast back/forward, or a page that doesn't opt in).
         Nothing awaits them, so each abort became an "Uncaught (in promise)" console
@@ -98,7 +99,24 @@ const canonicalUrl = Astro.site
             if (vt[key] && typeof vt[key].catch === 'function') vt[key].catch(function () {});
           });
         }
-        addEventListener('pageswap', quiet);
+        function skipOnOptOut(event) {
+          quiet(event);
+          var vt = event.viewTransition;
+          var entry = event.activation && event.activation.entry;
+          if (!vt || !entry || !entry.url || typeof vt.skipTransition !== 'function') return;
+          var destination = new URL(entry.url, location.href);
+          var base = document.documentElement.getAttribute('data-transition-base') || '/';
+          var path = destination.pathname.startsWith(base)
+            ? destination.pathname.slice(base.length)
+            : null;
+          // Standalone examples and pages outside the shared Astro layouts
+          // do not opt in. Chrome can reject in the destination's realm.
+          var inApp = path === '' || (path !== null
+            && /^(?:docs|es|looks|blocks|gallery|demos|blog|contact|login|how-it-works|showcase)(?:\/|$)/.test(path)
+            && !/\.[^/]+$/.test(path));
+          if (destination.origin !== location.origin || !inApp) vt.skipTransition();
+        }
+        addEventListener('pageswap', skipOnOptOut);
         addEventListener('pagereveal', quiet);
       })();
     </script>
@@ -174,34 +192,6 @@ const canonicalUrl = Astro.site
     <slot />
     <SiteFooter />
     <FeedbackFAB lang={lang} />
-    <!--
-      OfflineBanner is mounted with client:idle so the online/offline event
-      listeners are live as soon as the browser finishes loading, without
-      blocking first paint. position: fixed means it doesn't affect layout.
-    -->
-    <OfflineBanner client:idle />
-    <!--
-      HydrationCanary: listens for React hydration-mismatch error signatures
-      and writes a pre-filled GitHub issue URL to sessionStorage so the FAB
-      can surface it. Renders nothing; mounted with client:idle to avoid
-      blocking first paint.
-    -->
-    <HydrationCanary client:idle />
-    <!--
-      InstallButton: appears when `beforeinstallprompt` fires (Chromium only).
-      Stays invisible on Safari/Firefox — no extra conditional needed.
-      UpdateToast: appears when a new SW is waiting; the Reload button
-      skip-waits + reloads. Both use client:idle for the same reason as
-      OfflineBanner — no need to block first paint.
-    -->
-    <InstallButton client:idle />
-    <UpdateToast client:idle />
-    <!--
-      PrivacyToast: first-load ethics disclosure (Epic 12). Tells users that
-      diagnostics stay local and only leave the device if they open an issue.
-      Shown once per browser, then suppressed via localStorage. Gated behind
-      a feature flag (on by default); client:idle so it never blocks paint.
-    -->
-    {flags.privacyToast && <PrivacyToast client:idle />}
+    <SiteNotices />
   </body>
 </html>

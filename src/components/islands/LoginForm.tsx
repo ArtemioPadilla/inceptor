@@ -75,7 +75,7 @@ function LoginFormInner({
     return (
       <div
         role="status"
-        className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-300"
+        className="rounded-lg border border-success/40 bg-success/10 p-4 text-sm text-foreground"
       >
         Signed in — redirecting…
       </div>

@@ -33,21 +33,34 @@ comments.
 
 <!-- Which one, what was taken from the others, and why. In the human's words where possible. -->
 
+## Design DNA
+
+<!-- The decision as data. dedalo deals options with
+     `npm run design:dna -- --options 3 --directions … --specimen …`; once this spec is
+     approved, forja applies the chosen one with the command below, which writes the
+     tokens (src/styles/global.css), design/dna.json, DESIGN.md and the font imports. -->
+
+- Direction: `…` (docs/design/directions.md)
+- Seed: `…`
+- Axes: pairing `…` · scale `…` · shape `…` · depth `…` · density `…` · motion `…` · neutral `…` · texture `…` · harmony `…` · hue `…`
+- Apply: `npm run design:dna -- --direction … --seed "…" --write`
+- Options that lost: …
+
 ## Palette
 
 <!-- Tokens, never hex in components. Say what each colour is for and which text goes on it.
      Say which colours are ruled out and why (docs/foundation/brand.md). -->
 
-| Token | Light | Dark | Use |
-| ----- | ----- | ---- | --- |
-| `--primary` | … | … | … |
+| Token       | Light | Dark | Use |
+| ----------- | ----- | ---- | --- |
+| `--primary` | …     | …    | …   |
 
 ## Type
 
-| Use | Family | Weight | Token |
-| --- | ------ | ------ | ----- |
-| Display | … | … | `--font-display` |
-| Text | … | … | `--font-sans` |
+| Use     | Family | Weight | Token            |
+| ------- | ------ | ------ | ---------------- |
+| Display | …      | …      | `--font-display` |
+| Text    | …      | …      | `--font-sans`    |
 
 ## The product's own idea
 
@@ -58,6 +71,21 @@ comments.
 
 <!-- Section by section, at desktop and at phone width. What moves, what is hidden,
      what stays on the first screen. Light and dark. -->
+
+## Primary task and acceptance
+
+<!-- Describe the entry point and the expected result. Cover keyboard order,
+     mobile and desktop composition, and the relevant loading, empty, error
+     and recovery states. Link the compared sketches by stable option ID.
+     Record the user's reasoning and any open decisions. -->
+
+## UX rules
+
+<!-- The playbook rules (docs/design/ux-ui-playbook.md) this page depends on, by flow,
+     e.g. "Search: SRCH-1 recent and popular searches on focus". momo and centinela
+     check them by ID. -->
+
+- …
 
 ## Requirements found in tests
 

@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/bricolage-grotesque';
 import { withBase } from '@/lib/href';
+import DirectionComparison from '../components/blocks/DirectionComparison.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AccentPicker from '../components/islands/AccentPicker';
 import HeroGraphic from '../components/blocks/HeroGraphic.astro';
@@ -54,6 +55,8 @@ const FRAME =
         >.
       </p>
     </header>
+
+    <DirectionComparison />
 
     <section aria-labelledby="accent-title" class="space-y-3">
       <h2 id="accent-title" class="text-xl font-semibold">Try an accent</h2>

@@ -16,6 +16,7 @@ export default function ThemeIndicator() {
       className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-1 text-xs text-muted-foreground"
       data-testid="theme-indicator"
     >
+      {/* design-slop-ignore emoji-icon: avoids two icon imports in the shared client chunk (page JS budgets) */}
       <span aria-hidden="true">{theme === 'dark' ? '🌙' : '☀️'}</span>
       <span>
         Current theme: <strong className="text-foreground">{theme}</strong>

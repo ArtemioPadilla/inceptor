@@ -5,6 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
+import { SliderField } from '@/components/ui/slider-field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
   Select,
@@ -30,6 +31,7 @@ function FormControlsInner() {
   const [notify, setNotify] = React.useState(true);
   const [terms, setTerms] = React.useState(false);
   const [tier, setTier] = React.useState('monthly');
+  const [budget, setBudget] = React.useState(300);
   const [volume, setVolume] = React.useState(60);
 
   return (
@@ -87,6 +89,9 @@ function FormControlsInner() {
         </div>
         <Slider aria-label="Volume" value={volume} onValueChange={(v) => setVolume(Array.isArray(v) ? v[0] : v)} />
       </div>
+
+      {/* Slider + exact value (INPUT-1): approximate by dragging, precise by typing */}
+      <SliderField label="Budget" unit="USD" min={0} max={1000} step={10} value={budget} onValueChange={setBudget} />
 
       {/* Textarea */}
       <div className="space-y-2">

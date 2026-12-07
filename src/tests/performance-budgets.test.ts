@@ -55,7 +55,7 @@ describe('performance-budgets.json', () => {
       '/es/': 'site',
       '/es/docs/': 'site',
       '/how-it-works/': 'site',
-      '/looks/': 'site',
+      '/looks/': 'looks',
       '/login/': 'forms',
       '/contact/': 'forms',
       '/gallery/': 'gallery',
@@ -76,7 +76,7 @@ describe('performance-budgets.json', () => {
   });
 
   it('names both dominant chunks where charts dominate some pages, so the gate prints no false warning', () => {
-    expect(budgets.groups.gallery?.dominantChunk).toEqual(['client', 'use-mounted']);
+    expect(budgets.groups.gallery?.dominantChunk).toEqual(['client', 'use-mounted', 'SiteNotices']);
     expect(budgets.groups.demos?.dominantChunk).toEqual(['client', 'use-mounted']);
   });
 
@@ -88,6 +88,6 @@ describe('performance-budgets.json', () => {
 describe('npm run check', () => {
   it('runs the budget gate after the build, in the serial tail', () => {
     expect(pkg.scripts['check:budgets']).toBe('node scripts/check-budgets.mjs');
-    expect(pkg.scripts.check).toMatch(/--serial build check:budgets$/);
+    expect(pkg.scripts.check).toMatch(/--serial build check:budgets check:links$/);
   });
 });

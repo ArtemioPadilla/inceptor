@@ -6,6 +6,7 @@ export interface AccentColor {
 }
 export function parseAccent(input: string): AccentColor;
 export function accentHex(hue: number): string;
+export function oklchStringToHex(value: string): string;
 export function rebrandCss(css: string, hue: number): string;
 export interface TokenPair {
   light: string;

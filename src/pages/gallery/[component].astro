@@ -1,5 +1,6 @@
 ---
 import { fileURLToPath } from 'node:url';
+import { registryInstall } from '@/lib/registry-install';
 import { withBase } from '@/lib/href';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { galleryManifest, type GalleryEntry } from '../../content/gallery';
@@ -68,7 +69,7 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
     </nav>
 
     <header class="mb-8 border-b border-border pb-6">
-      <div class="flex items-start justify-between gap-4">
+      <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1
             class="text-3xl font-bold tracking-tight text-foreground"
@@ -78,7 +79,7 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
           </h1>
           <p class="mt-2 text-muted-foreground">{entry.summary}</p>
         </div>
-        <div class="flex shrink-0 items-center gap-2">
+        <div class="flex max-w-full flex-wrap items-center gap-2">
           {/* Stability glyph (ROADMAP Epic 16) — same ✅/🔵/🧪 legend as docs/component-catalog.md,
               now inline at the point of use instead of only in the standalone doc table. */}
           <span
@@ -115,15 +116,22 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
             {entry.source}
           </a>
         </span>
-        {entry.install && (
-          <span>
-            Install:
-            <code class="ml-1 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground border border-border">
-              {entry.install}
-            </code>
-          </span>
-        )}
+        <a href={withBase('/docs/building/adding-a-component/#install-from-inceptor')} class="text-primary underline underline-offset-4">
+          Setup for Inceptor and Astro
+        </a>
       </div>
+      <p class="mt-4 overflow-x-auto rounded-md bg-muted px-3 py-2 text-sm">
+        <code>{registryInstall(entry.slug, Astro.site ?? Astro.url)}</code>
+      </p>
+      {entry.slug === 'form-controls' && (
+        <p class="mt-2 text-sm text-muted-foreground">SliderField is included in new Inceptor projects. Install it by itself with <code class="break-all">{registryInstall('slider-field', Astro.site ?? Astro.url)}</code>.</p>
+      )}
+      {entry.slug === 'navigation' && (
+        <p class="mt-2 text-sm text-muted-foreground">CommandPalette is included in new Inceptor projects. Install it by itself with <code class="break-all">{registryInstall('command-palette', Astro.site ?? Astro.url)}</code>.</p>
+      )}
+      {entry.slug === 'pwa' && (
+        <p class="mt-2 text-sm text-muted-foreground">The installer adds the controls. Follow the <a href={withBase('/docs/building/adding-a-component/#pwa-and-feedback')} class="text-primary underline">PWA integration recipe</a> to connect them to a service worker.</p>
+      )}
     </header>
 
     <section class="space-y-6">

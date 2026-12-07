@@ -4,7 +4,9 @@
  *
  *   node scripts/init.mjs --name my-app --archetype static --out ../my-app \
  *     [--repo owner/repo] [--lang en|es] [--site https://example.com] \
- *     [--accent '#d6006f'] [--look editorial|bold|product]
+ *     [--accent '#d6006f'] [--look editorial|bold|product] \
+ *     [--direction swiss|editorial|…] [--seed <s>] [--set axis=value]… \
+ *     [--avoid ../other/design/dna.json,…] [--registry ~/dna.jsonl]
  *
  * Copia un subconjunto *core* (UI ~18, lib, stores/theme, islas de infra,
  * layout, landing mínima), renombra/de-brandea, y deja `npm run check` verde.
@@ -16,7 +18,17 @@ import { fileURLToPath } from 'node:url';
 import { readdirSync } from 'node:fs';
 import { accentHex, parseAccent, rebrandCss } from './accent.mjs';
 import { fallbackFaces } from './font-fallbacks.mjs';
-import { LOOKS, fontPackages, landing, lookCss } from './looks.mjs';
+import { LOOKS, fontPackages, heroNeeds, landing, lookCss } from './looks.mjs';
+import {
+  PAIRINGS,
+  cloneOf,
+  dealDna,
+  dnaFontPackages,
+  readDnas,
+  hash,
+  themeColors,
+  writeDna,
+} from './design-dna.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -44,8 +56,8 @@ const lang = flag('lang', 'en');
 // Production origin (no trailing slash) → astro `site`, sitemap, robots.txt.
 const site = flag('site', null)?.replace(/\/+$/, '') ?? null;
 
-// Brand colour (#hex or oklch(L C H)): its hue re-brands the palette, the
-// favicon and theme-color. Without it the template's emerald is kept.
+// Brand colour (#hex or oklch(L C H)): its hue re-brands the palette and the
+// favicon. Without it the template's emerald is kept.
 const accent = flag('accent', null);
 let accentHue = null;
 if (accent !== null) {
@@ -56,18 +68,54 @@ if (accent !== null) {
     process.exit(1);
   }
 }
+// Design DNA (Epic 30, scripts/design-dna.mjs): a direction from
+// docs/design/directions.md, varied per project by a seed (the name by
+// default) and moved away from earlier projects (--avoid, --registry). It
+// sets the type pairing, scale, shape, depth, density, motion, neutrals,
+// texture, colour harmony and, without --accent, the brand hue. Without
+// --direction the scaffold's look is kept and the design round deals one.
+const direction = flag('direction', null);
+let dna = null;
+if (direction !== null) {
+  const set = {};
+  args.forEach((a, i) => {
+    if (a === '--set' && args[i + 1]) {
+      const [axis, value] = args[i + 1].split('=');
+      set[axis] = value;
+    }
+  });
+  // DESIGN_DNA_REGISTRY: one registry for every project this person generates.
+  const registry = flag('registry', process.env.DESIGN_DNA_REGISTRY ?? null);
+  const avoid = readDnas([...flag('avoid', '').split(',').filter(Boolean), ...(registry ? [registry] : [])]);
+  try {
+    dna = dealDna({ direction, seed: flag('seed', name), set, accentHue, avoid });
+  } catch (err) {
+    console.error(`✗ ${err.message}`);
+    process.exit(1);
+  }
+  if (accentHue === null) accentHue = dna.hue;
+  const clone = cloneOf(dna);
+  if (clone) console.warn(`⚠ design DNA: --accent + ${dna.axes.pairing} + ${dna.axes.shape} reads as a copy of ${clone}`);
+}
 const brandHex = accentHue === null ? '#10b981' : accentHex(accentHue);
+// Browser toolbar colour per theme: the page background (the template's neutral
+// greys, or the design DNA's tinted ones), so it joins the header.
+const { light: themeLight, dark: themeDark } = themeColors(
+  dna ?? { hue: 0, axes: { neutral: 'pure', harmony: 'complementary', depth: 'soft', texture: 'none' } },
+);
 // Starting landing built from the marketing blocks (scripts/looks.mjs). Without
-// it the minimal landing is kept.
-const look = flag('look', null);
+// it the minimal landing is kept; a direction brings its own starting look.
+const look = flag('look', dna?.look ?? null);
 if (look !== null && !Object.hasOwn(LOOKS, look)) {
   console.error(`✗ --look inválido: ${look} (usa ${Object.keys(LOOKS).join(' | ')})`);
   process.exit(1);
 }
 // Display, text and mono font packages the layout imports.
-const FONT_PACKAGES = look === null
-  ? ['@fontsource-variable/fraunces', '@fontsource-variable/hanken-grotesk', '@fontsource-variable/jetbrains-mono']
-  : fontPackages(look);
+const FONT_PACKAGES = dna
+  ? dnaFontPackages(dna)
+  : look === null
+    ? ['@fontsource-variable/fraunces', '@fontsource-variable/hanken-grotesk', '@fontsource-variable/jetbrains-mono']
+    : fontPackages(look);
 
 if (!out) {
   console.error('✗ Falta --out <dir>. Ej: node scripts/init.mjs --name app --archetype static --out ../app');
@@ -118,6 +166,16 @@ function copy(rel) {
     .replaceAll('inceptor', slug);
   writeFileSync(dst(rel), text);
 }
+// Copy without de-branding: docs about the scaffold itself (the UX playbook,
+// its references and the direction catalogue) link to the scaffold's research
+// by URL, which copy() would rewrite to the new project's repository.
+function copyAsIs(rel) {
+  const src = join(ROOT, rel);
+  if (!existsSync(src)) return;
+  copied.add(rel);
+  mkdirSync(dirname(dst(rel)), { recursive: true });
+  cpSync(src, dst(rel));
+}
 function write(rel, content) {
   mkdirSync(dirname(dst(rel)), { recursive: true });
   writeFileSync(dst(rel), content);
@@ -158,11 +216,14 @@ mkdirSync(out, { recursive: true });
 
 // --- reusable copies (self-contained: solo dependen de @/lib/utils, base-ui, etc.) ---
 copy('src/styles/global.css');
+copyAsIs('components.json');
 if (accentHue !== null) {
   writeFileSync(dst('src/styles/global.css'), rebrandCss(readFileSync(dst('src/styles/global.css'), 'utf8'), accentHue));
 }
 if (look !== null) {
-  const { display, blocks, assets } = LOOKS[look];
+  const { display } = LOOKS[look];
+  // The DNA's hero (HeroMedia kinds) replaces the look's own hero block.
+  const { blocks, assets, islands } = heroNeeds(look, dna?.axes.hero ?? null);
   // The look's display face: its stack and, for a face the template does not
   // ship, fallback faces computed from the font file.
   const faces = display.file
@@ -171,6 +232,7 @@ if (look !== null) {
   writeFileSync(dst('src/styles/global.css'), lookCss(readFileSync(dst('src/styles/global.css'), 'utf8'), look, faces));
   for (const block of blocks) copy(`src/components/blocks/${block}.astro`);
   for (const asset of assets) copy(`src/assets/blocks/${asset}`);
+  for (const island of islands) copy(`src/components/islands/${island}.tsx`);
 }
 for (const f of LIB) copy(`src/lib/${f}.ts`);
 copy('src/lib/api.test.ts');
@@ -181,6 +243,8 @@ copy('src/components/islands/ErrorBoundary.tsx');
 copy('src/components/islands/QueryProvider.tsx');
 copy('src/components/common/ThemeToggle.astro');
 copy('src/components/common/FeedbackFAB.astro');
+copy('src/components/ui/slider-field.tsx');
+copy('src/components/ui/command-palette.tsx');
 copyImportClosure();
 for (const f of ['vitest.config.ts', 'vitest.setup.ts', '.prettierrc.json', '.prettierignore', '.editorconfig', '.nvmrc']) copy(f);
 copy('.claude/agents/dedalo.md');
@@ -211,12 +275,15 @@ for (const f of [
 // meant to be edited once the project has a real mark.
 copy('scripts/brand-kit.mjs');
 {
-  const displayPkg = LOOKS[look ?? 'editorial'].display.pkg;
-  const file = `${displayPkg.split('/').pop()}-latin-wght-normal.woff2`;
+  const dnaDisplay = dna ? PAIRINGS[dna.axes.pairing].display : null;
+  const displayPkg = dnaDisplay?.pkg ?? LOOKS[look ?? 'editorial'].display.pkg;
+  const file = dnaDisplay?.file ?? `${displayPkg.split('/').pop()}-latin-wght-normal.woff2`;
+  // A static face ships one weight (400); a variable one draws the wordmark at 700.
+  const weight = dnaDisplay && dnaDisplay.cssFamily === dnaDisplay.family ? 400 : 700;
   write('brand-kit.config.json', JSON.stringify({
     name,
     lang: 'en',
-    wordmark: { text: name, font: `node_modules/${displayPkg}/files/${file}`, weight: 700, tracking: -0.01 },
+    wordmark: { text: name, font: `node_modules/${displayPkg}/files/${file}`, weight, tracking: -0.01 },
     symbol: 'public/favicon.svg',
     ink: '#0a0a0a',
     paper: '#ffffff',
@@ -231,6 +298,34 @@ copy('scripts/brand-kit.mjs');
     notes: [],
   }, null, 2) + '\n');
 }
+// Design system tooling (Epic 30): the DNA engine and its catalogue, the slop
+// scanner, the rendered-page review, the skills that drive them, the critic
+// and the playbook they cite. Copied whether or not --direction was given:
+// the design round deals a DNA with the same engine.
+for (const f of [
+  'scripts/design-dna.mjs',
+  'scripts/design-companion.mjs',
+  'scripts/design-companion-client.mjs',
+  'scripts/design-companion.html',
+  'scripts/lib/design-catalog.mjs',
+  'scripts/font-fallbacks.mjs',
+  'scripts/accent.mjs',
+  'scripts/design-slop.mjs',
+  'scripts/lib/design-slop.mjs',
+  'scripts/design-review.mjs',
+  'scripts/lib/design-lint.mjs',
+  '.claude/agents/momo.md',
+  '.claude/skills/design-direction/SKILL.md',
+  '.claude/skills/frontend-craft/SKILL.md',
+  '.claude/skills/ux-patterns/SKILL.md',
+  '.claude/skills/design-review/SKILL.md',
+]) copy(f);
+for (const f of [
+  'docs/design/companion.md',
+  'docs/design/directions.md',
+  'docs/design/ux-ui-playbook.md',
+  'docs/design/references.md',
+]) copyAsIs(f);
 // The copied runbook is the template's: drop the table rows for workflows a
 // generated project does not have, so it only claims what exists.
 {
@@ -255,6 +350,18 @@ function pick(names) {
   }));
 }
 const backend = archetype !== 'static';
+for (const file of ['scripts/check-budgets.mjs', 'scripts/lib/bundle-graph.mjs', 'scripts/lib/bundle-graph.d.mts']) {
+  copy(file);
+}
+// The three archetypes share the same generated frontend. Only the optional
+// WebGL hero hydrates React on the starter route (63.7 kB gz measured).
+const sceneHero = dna?.axes.hero === 'scene3d';
+write('performance-budgets.json', JSON.stringify({
+  '//': 'Measure new routes with npm run check:budgets -- --report. Set their own budgets with about 5% headroom and never raise a limit to absorb a regression.',
+  groups: {
+    home: { pages: ['/'], maxStaticJsGzKb: sceneHero ? 67 : 1, dominantChunk: sceneHero ? 'client' : 'none' },
+  },
+}, null, 2) + '\n');
 write('package.json', JSON.stringify({
   name: slug,
   type: 'module',
@@ -265,11 +372,16 @@ write('package.json', JSON.stringify({
     build: 'astro build',
     preview: 'astro preview',
     'check:astro': 'astro check',
-    check: 'npm-run-all --parallel check:astro type-check test --serial build',
+    'check:budgets': 'node scripts/check-budgets.mjs',
+    check: 'npm-run-all --parallel check:astro type-check test --serial build check:budgets',
     'type-check': 'tsc --noEmit',
     test: 'vitest run',
     format: 'prettier --write .',
     'brand:kit': 'node scripts/brand-kit.mjs',
+    'design:companion': 'node scripts/design-companion.mjs',
+    'design:dna': 'node scripts/design-dna.mjs',
+    'design:review': 'node scripts/design-review.mjs',
+    'design:slop': 'node scripts/design-slop.mjs',
   },
   // Versions come from the template's own package.json so the generated
   // project can never drift from what this repo actually builds and tests
@@ -283,12 +395,15 @@ write('package.json', JSON.stringify({
     'class-variance-authority', 'clsx', 'idb-keyval', 'lucide-react', 'motion',
     'nanostores', 'react', 'react-day-picker', 'react-dom', 'react-hook-form',
     'recharts', 'tailwind-merge', 'tailwindcss', 'tailwindcss-motion', 'zod',
+    // three.js only for the WebGL hero (loaded on demand by Hero3D).
+    ...(dna?.axes.hero === 'scene3d' ? ['three'] : []),
   ]),
   devDependencies: pick([
-    '@testing-library/jest-dom', '@testing-library/react',
+    '@playwright/test', '@testing-library/jest-dom', '@testing-library/react',
     '@testing-library/user-event', '@types/node', '@types/react',
     '@types/react-dom', 'fontkit', 'jsdom', 'npm-run-all', 'prettier',
     'prettier-plugin-astro', 'sharp', 'typescript', 'vitest',
+    ...(dna?.axes.hero === 'scene3d' ? ['@types/three'] : []),
   ]),
 }, null, 2) + '\n');
 
@@ -327,14 +442,14 @@ import ThemeToggle from './ThemeToggle.astro';
 import { withBase } from '@/lib/href';
 const nav: { href: string; label: string }[] = [];
 ---
-<header class="sticky top-0 z-40 border-b border-border/60 bg-background/75 backdrop-blur-md">
+<header class="glass sticky top-0 z-40 border-b border-border/60 pt-[env(safe-area-inset-top)]">
   <nav class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-2.5">
     <a href={withBase('/')} class="font-display text-lg font-semibold tracking-tight text-foreground">
       ${name}
     </a>
     <div class="ml-auto flex items-center gap-1 font-mono text-xs sm:text-sm">
       {nav.map((n) => (
-        <a href={withBase(n.href)} class="rounded-md px-2 py-1 text-muted-foreground transition-colors hover:text-primary">{n.label}</a>
+        <a href={withBase(n.href)} class="rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">{n.label}</a>
       ))}
       <span class="ml-1"><ThemeToggle lang="${lang}" /></span>
     </div>
@@ -357,21 +472,25 @@ const { title = '${name}', description = '', lang = '${lang}' } = Astro.props;
 <!doctype html>
 <html lang={lang}>
   <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="${themeLight}" data-light="${themeLight}" data-dark="${themeDark}" />
     <script is:inline>
       (function () {
         try {
           const s = localStorage.getItem('theme');
           const d = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (s === 'dark' || (s === null && d)) document.documentElement.classList.add('dark');
+          const dark = s === 'dark' || (s === null && d);
+          if (dark) document.documentElement.classList.add('dark');
+          // The browser toolbar follows the resolved theme, not only the OS preference.
+          const m = document.querySelector('meta[name="theme-color"][data-dark]');
+          if (m) m.setAttribute('content', dark ? m.dataset.dark : m.dataset.light);
         } catch (_) {}
       })();
     </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
-    <meta name="theme-color" content="${brandHex}" />
   </head>
   <body class="relative min-h-screen bg-background text-foreground antialiased">
     <a
@@ -385,7 +504,7 @@ const { title = '${name}', description = '', lang = '${lang}' } = Astro.props;
 </html>
 `);
 
-write('src/pages/index.astro', look !== null ? landing(look, { name, lang }) : `---
+write('src/pages/index.astro', look !== null ? landing(look, { name, lang, hero: dna?.axes.hero ?? null, seed: dna ? hash(`${dna.seed}`) % 1000 : 7 }) : `---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="${name}">
@@ -405,7 +524,7 @@ write('.nvmrc', '22\n');
 write('public/robots.txt', site
   ? `User-agent: *\nAllow: /\n\n# Deploy base /${slug}/ (ASTRO_BASE in .github/workflows/deploy.yml)\nSitemap: ${site}/${slug}/sitemap-index.xml\n`
   : `User-agent: *\nAllow: /\n\n# TODO(agent): point at the production sitemap (deploy base included), e.g.\n# Sitemap: https://example.com/${slug}/sitemap-index.xml\n`);
-write('.gitignore', '.env\n.env.*\n!.env.example\nnode_modules/\ndist/\n.astro/\n*.log\nbrand-kit/\n');
+write('.gitignore', '.env\n.env.*\n!.env.example\nnode_modules/\ndist/\n.astro/\n*.log\nbrand-kit/\n/design-review/\n/.inceptor/design-companion/\n');
 write('.env.example', `PUBLIC_REPO_SLUG=${repoSlug}\n${backend ? 'PUBLIC_API_BASE=\n' : ''}PUBLIC_BUILD_SHA=dev\nPUBLIC_VERSION=dev\n`);
 // public/ con un favicon mínimo
 write('public/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="${brandHex}"/></svg>\n`);
@@ -494,27 +613,38 @@ const lookNote = look === null
   : '\nStarting landing: generated with `--look ' + look + '` (' + LOOKS[look].summary + '),\n'
     + 'from the blocks in `src/components/blocks/`. It is a starting point, not a\n'
     + 'design: its copy is placeholder and the design round still comes first.\n';
+const dnaNote = dna === null
+  ? ''
+  : '\nDesign DNA: direction `' + dna.direction + '`, seed `' + dna.seed + '`, hue ' + dna.hue + '° ('
+    + Object.entries(dna.axes).map(([axis, value]) => axis + ' ' + value).join(', ') + ').\n'
+    + 'Applied at init (`design/dna.json`, the managed block at the end of\n'
+    + '`src/styles/global.css`, `DESIGN.md`). The design round can deal another.\n';
 write('CLAUDE.md', `# ${name} — agent context
 
 Generated by create-inceptor-app from the Inceptor scaffold
 (https://github.com/ArtemioPadilla/inceptor). Workflow: issue → Claude Code
 orchestrates dedalo (design) → prometeo (plan) → forja (implement) →
-centinela (validate) → PR → merge.
-${lookNote}
+centinela (validate) → PR → merge; momo (critique) reviews built pages.
+${lookNote}${dnaNote}
 ## ⚠️ Re-brand checklist — do this BEFORE shipping features
 
 This project was instanced from a template. The machine-readable identity
 still carries generated defaults; an agent (or human) must:
 
 - [ ] **Design round first** — run \`/design\` (the \`dedalo\` sub-agent) before
-      building pages: it sketches several directions, you pick one, and the
-      decision lands in \`docs/design/\`. Skipping it is how a project ends up
-      looking like its template. \`centinela\` rejects page work with no
-      approved spec
+      building pages: it profiles the product, deals design DNA options
+      (\`npm run design:dna -- --options 3 …\`), sketches them, you pick one, and
+      the decision lands in \`docs/design/\` and \`DESIGN.md\`. Skipping it is
+      how a project ends up looking like its template. \`centinela\` rejects
+      page work with no approved spec
+- [ ] \`DESIGN.md\` — ${dna === null ? 'created when a design DNA is applied (\`npm run design:dna -- --direction … --write\`); then write' : 'write'}
+      the two \`TODO(agent)\` parts with the human: the product's own idea and
+      its voice. Regenerating the DNA keeps them
 - [${accentHue === null ? ' ' : 'x'}] \`src/styles/global.css\` — brand colour: the template ships emerald.
       Decide the action colour on purpose (a green brand can read as an
       "approved" state) and re-run with \`--accent <colour>\`, or rotate the
-      hue of the brand tokens by hand; the favicon and \`theme-color\` follow it
+      hue of the brand tokens by hand; the favicon follows it (\`theme-color\` is
+      the page background per theme, so the browser toolbar joins the header)
 - [ ] \`src/lib/site-meta.ts\` — write ${name}'s real one-line description
       (it feeds /llms.txt, JSON-LD and the default meta description)
 - [ ] \`src/pages/llms.txt.ts\` — list the real routes as they're built
@@ -527,6 +657,23 @@ still carries generated defaults; an agent (or human) must:
 
 Conventions inherited from the scaffold: Conventional Commits + issue refs,
 never push to main, every PR passes \`npm run check\`.
+
+## Design system — read \`DESIGN.md\` before touching UI
+
+- \`DESIGN.md\` (Google's DESIGN.md format: YAML tokens, then prose) is the
+  design contract: tokens, the direction's do's and don'ts, the voice. It is
+  generated from \`design/dna.json\` by \`npm run design:dna -- … --write\`,
+  which also rewrites the managed block at the end of
+  \`src/styles/global.css\` (never edit that block by hand).
+- Skills (\`.claude/skills/\`): \`design-direction\` (choose and apply a DNA),
+  \`frontend-craft\` (tokens only, every state, no generic tells),
+  \`ux-patterns\` (rule IDs from \`docs/design/ux-ui-playbook.md\`),
+  \`design-review\` (deterministic checks, then the \`momo\` critic).
+- Checks, local only (never in CI): \`npm run design:slop\` scans the source;
+  \`npm run design:review\` renders pages at 390, 768 and 1440 px in light and
+  dark and lints them (run \`npx playwright install chromium\` once).
+- Directions and type pairings: \`docs/design/directions.md\`. Inspiration
+  and its limits: \`docs/design/references.md\`.
 
 ## CI budget — set this up now, agents read \`AGENTS.md\`
 
@@ -661,7 +808,20 @@ function rewriteCi() {
 }
 rewriteCi();
 
+// Apply the design DNA last: global.css is final (accent, look) and the
+// layout exists. The template's node_modules holds every catalogue font, so
+// the metric-matched fallback faces are computed here.
+if (dna) {
+  writeDna({ root: out, dna, name, nodeModules: join(ROOT, 'node_modules') });
+  const registry = flag('registry', process.env.DESIGN_DNA_REGISTRY ?? null);
+  if (registry) {
+    mkdirSync(dirname(registry), { recursive: true });
+    writeFileSync(registry, `${JSON.stringify({ ...dna, name, date: new Date().toISOString().slice(0, 10) })}\n`, { flag: 'a' });
+  }
+}
+
 console.log(`✓ Listo: ${out}`);
+if (dna) console.log(`  design DNA: ${dna.direction} · seed «${dna.seed}» · hue ${dna.hue}° → DESIGN.md, design/dna.json`);
 console.log(`  cd ${out} && npm install && npm run check`);
 console.log('  ⚠ CI: configura un presupuesto de Actions con «stop usage» y alertas (Billing > Budgets and alerts); ver docs/runbooks/ci-cost.md y AGENTS.md');
 if (backend) console.log('  backend en ./server (ver su README); PUBLIC_API_BASE → su URL');

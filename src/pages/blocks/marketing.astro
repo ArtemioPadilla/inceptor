@@ -1,5 +1,6 @@
 ---
 import { withBase } from '@/lib/href';
+import BlockInstall from '../../components/blocks/BlockInstall.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlockPreviewToggle from '../../components/gallery/BlockPreviewToggle.astro';
 import HeroGraphic from '../../components/blocks/HeroGraphic.astro';
@@ -79,6 +80,8 @@ const BUTTON =
         >.
       </p>
     </header>
+
+    <BlockInstall item="marketing-blocks" />
 
     <section aria-labelledby="b-hero" class="space-y-4">
       <h2 id="b-hero" class="text-xl font-semibold">Hero with a theme-aware graphic</h2>

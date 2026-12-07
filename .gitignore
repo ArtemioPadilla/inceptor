@@ -39,3 +39,13 @@ names.md
 
 # Brand kit output (npm run brand:kit): generated, re-runnable
 brand-kit/
+
+# Design review output (npm run design:review): screenshots + report, re-runnable
+/design-review/
+
+# Deep-research working folders: the curated copy lives in docs/design/research/
+research_notes/
+reports/
+/design-matrix/
+
+/.inceptor/design-companion/

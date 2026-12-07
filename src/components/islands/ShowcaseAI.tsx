@@ -1,3 +1,4 @@
+/* design-slop-ignore-file eyebrow-everywhere: showcase section labels, one per demo group */
 import * as React from 'react';
 import ErrorBoundary from './ErrorBoundary';
 import { ChatThread, ChatMessage } from '@/components/ui/ai/chat-message';

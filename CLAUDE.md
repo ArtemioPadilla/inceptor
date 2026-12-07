@@ -64,12 +64,33 @@ the full UI stack now in place.
 | `tailwind-merge` | `^3.6.0` | `cn()` helper in `src/lib/utils.ts` |
 | `tailwindcss` | `^4.3.3` | Styling (via `@tailwindcss/vite`) |
 | `tailwindcss-motion` | `^1.1.1` | CSS-only motion utilities (`@plugin` directive) |
+| `three` | `^0.180.0` | WebGL scenes for the on-demand 3D hero |
 | `zod` | `^4.4.3` | Schemas for every cross-boundary type; `z.infer` for the type |
 | `@anthropic-ai/sdk` (dev) | `^0.117.1` | Feedback/triage tooling (dev only) |
 | `@astrojs/check` (dev) | `^0.9.12` | `npm run check:astro` diagnostics |
 | `@astrojs/sitemap` (dev) | `^3.7.6` | Sitemap generation at build |
 | `@axe-core/playwright` (dev) | `^4.14.1` | Axe accessibility passes in the browser specs |
+| `@fontsource-variable/albert-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/archivo` (dev) | `^5.3.0` | Self-hosted display sans serif used by the design catalogue |
+| `@fontsource-variable/atkinson-hyperlegible-next` (dev) | `^5.3.0` | Self-hosted high-legibility sans serif used by the design catalogue |
+| `@fontsource-variable/bodoni-moda` (dev) | `^5.3.0` | Self-hosted high-contrast display serif used by the design catalogue |
 | `@fontsource-variable/bricolage-grotesque` (dev) | `^5.3.0` | Self-hosted webfont for a look preset |
+| `@fontsource-variable/fredoka` (dev) | `^5.3.0` | Self-hosted rounded display sans serif used by the design catalogue |
+| `@fontsource-variable/funnel-display` (dev) | `^5.3.0` | Self-hosted display sans serif used by the design catalogue |
+| `@fontsource-variable/funnel-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/ibm-plex-sans` (dev) | `^5.3.0` | Self-hosted body sans serif used by the design catalogue |
+| `@fontsource-variable/instrument-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/martian-mono` (dev) | `^5.3.0` | Self-hosted monospace used by the design catalogue |
+| `@fontsource-variable/newsreader` (dev) | `^5.3.0` | Self-hosted editorial serif used by the design catalogue |
+| `@fontsource-variable/nunito` (dev) | `^5.3.0` | Self-hosted rounded body sans serif used by the design catalogue |
+| `@fontsource-variable/public-sans` (dev) | `^5.3.0` | Self-hosted body sans serif used by the design catalogue |
+| `@fontsource-variable/rethink-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/source-code-pro` (dev) | `^5.3.1` | Self-hosted monospace used by the design catalogue |
+| `@fontsource-variable/source-sans-3` (dev) | `^5.3.1` | Self-hosted body sans serif used by the design catalogue |
+| `@fontsource-variable/source-serif-4` (dev) | `^5.3.1` | Self-hosted body serif used by the design catalogue |
+| `@fontsource/ibm-plex-mono` (dev) | `^5.3.0` | Self-hosted monospace used by the design catalogue |
+| `@fontsource/instrument-serif` (dev) | `^5.3.0` | Self-hosted display serif used by the design catalogue |
+| `@fontsource/young-serif` (dev) | `^5.3.0` | Self-hosted display serif used by the design catalogue |
 | `@guidepup/virtual-screen-reader` (dev) | `^0.33.0` | Screen-reader layer in tests |
 | `@lhci/cli` (dev) | `^0.16.1` | Lighthouse CI |
 | `@playwright/test` (dev) | `^1.65.1` | Visual, a11y and keyboard specs (`tests/visual/`) |
@@ -79,6 +100,7 @@ the full UI stack now in place.
 | `@types/node` (dev) | `^25.9.2` | Node typings |
 | `@types/react` (dev) | `^19.2.17` | React typings |
 | `@types/react-dom` (dev) | `^19.2.4` | React DOM typings |
+| `@types/three` (dev) | `^0.180.0` | Three.js typings for the 3D hero |
 | `@typescript-eslint/eslint-plugin` (dev) | `^8.67.0` | ESLint TypeScript rules |
 | `@typescript-eslint/parser` (dev) | `^8.66.0` | ESLint TypeScript parser |
 | `@vite-pwa/astro` (dev) | `^1.2.0` | PWA + service worker + offline cache |
@@ -97,7 +119,7 @@ the full UI stack now in place.
 | `vitest` (dev) | `^5.1.2` | Tests |
 | `node` (engines) | `>=22` | Runtime |
 
-npm scripts (see `package.json`): `dev`, `server:flask`, `server:node`, `build`, `build:no-search`, `preview`, `check:astro`, `check:pragmas`, `check:budgets`, `check`, `type-check`, `test`, `test:watch`, `tdd`, `test:visual`, `test:visual:update`, `a11y`, `a11y:sr`, `keyboard-nav`, `ux:check`, `format`, `format:check`, `lighthouse`, `perf`, `refresh-baselines`, `monday`, `ship`, `doctor`, `docs`, `new-issue`, `init`, `add-tauri`, `add-tauri-android`, `brand:kit`, `gen:catalog`, `gen:stack`, `gen:registry`, `vibe-test`, `lint`, `hooks:install`.
+npm scripts (see `package.json`): `dev`, `server:flask`, `server:node`, `build`, `build:no-search`, `preview`, `check:astro`, `check:pragmas`, `check:links`, `check:budgets`, `check`, `type-check`, `test`, `test:watch`, `tdd`, `test:visual`, `test:visual:update`, `a11y`, `a11y:sr`, `keyboard-nav`, `ux:check`, `format`, `format:check`, `lighthouse`, `perf`, `refresh-baselines`, `monday`, `ship`, `doctor`, `docs`, `new-issue`, `init`, `add-tauri`, `add-tauri-android`, `brand:kit`, `design:companion`, `design:dna`, `design:review`, `design:slop`, `design:matrix`, `gen:catalog`, `gen:stack`, `gen:registry`, `vibe-test`, `lint`, `hooks:install`.
 <!-- stack:end -->
 
 The table above is generated from `package.json` by
@@ -179,23 +201,27 @@ the `scripts` block of `package.json`.
 
 ## Workflow: Claude Code orchestration + Inceptor sub-agents
 
-This repo ships four project-specific sub-agents under `.claude/agents/`. There
+This repo ships five project-specific sub-agents under `.claude/agents/`. There
 is **no** native `/goal` loop — the main Claude Code session is the orchestrator.
 In a normal conversation, Claude triages an issue and dispatches the sub-agents
 (via the Task tool) to plan, implement, and validate the work, then opens a PR.
 
 ### Sub-agents (invoked via the Task tool)
 
-- **dedalo** — runs a design round before UI work is planned: sketches several
-  directions under `docs/design/sketches/`, helps you pick one, and records the
-  decision in a spec (`docs/design/`, from `TEMPLATE.md`). Does not write product
-  code. `/design` dispatches it.
+- **dedalo** — runs a design round before UI work is planned: profiles the
+  product, deals design DNA options (`npm run design:dna -- --options 3 …`),
+  sketches several directions under `docs/design/sketches/`, helps you pick one,
+  and records the decision in a spec (`docs/design/`, from `TEMPLATE.md`). Does
+  not write product code. `/design` dispatches it.
 - **prometeo** — reads `INTEGRATION-PLAN.md` and decomposes a phase, milestone,
   or issue into an ordered, dependency-aware execution plan. Does not write code.
 - **forja** — implements a single issue: writes code, runs `npx` commands, makes
   atomic commits on a feature branch. Does not validate or open PRs.
 - **centinela** — validates forja's work (build, type-check, tests,
-  forbidden-import scan) and returns APPROVED or REJECTED.
+  forbidden-import scan, `design:slop`) and returns APPROVED or REJECTED.
+- **momo** — design critic: reads the screenshots and lint report of
+  `npm run design:review` against `DESIGN.md`, the spec and the UX playbook,
+  and returns ranked findings with rule IDs. Advisory, read-only.
 
 ### How the orchestration runs
 
@@ -210,6 +236,53 @@ The main session drives the loop, one issue at a time:
    a routing token (`RETRY_FORJA`, `NEEDS_HUMAN`, or `BLOCKED_UPSTREAM`) the
    session reads to re-dispatch forja, escalate to you, or stop.
 4. On APPROVED, the session pushes the branch and opens a PR that closes the issue.
+
+After a page is built, the `design-review` skill runs the deterministic checks
+and dispatches **momo** before the PR.
+
+### Design system for every instanced project (Epic 30)
+
+Each generated project gets its own **design DNA** instead of the scaffold's
+look: a direction from `docs/design/directions.md` (18, each with do's and
+don'ts) varied by a seed across ten axes — type pairing (13 self-hosted OFL
+pairings), scale, shape, depth, density, motion, neutrals, texture, colour
+harmony and **hero** (the landing's picture, drawn in code: exploded view,
+horizon, orbits, mesh, terrain, device, type poster, or WebGL on demand;
+`HeroMedia` + `Hero3D`, spec `docs/design/2026-12-04-hero-media.md`) — plus the
+brand hue. Accessibility is not an axis: every combination
+clears 4.5:1 in both themes (`src/tests/design-dna.test.ts`).
+
+- `scripts/design-dna.mjs` (`npm run design:dna`) — deal options for a design
+  round (`--options 3 --directions … --specimen …`), apply one (`--write`:
+  managed block at the end of `src/styles/global.css`, `design/dna.json`,
+  `DESIGN.md`, font imports), avoid earlier projects (`--avoid`, `--registry`).
+  `init.mjs --direction <id> [--seed] [--set axis=value]` does it at birth.
+  A seeded hue never lands on a major design system's font + hue + shape
+  fingerprint (clone check); directions borrow those systems' rules, not
+  their faces.
+- `.glass` (in `global.css`) is chrome only — header, menus, dialogs. It is
+  solid unless the DNA's depth is `glass`, where the engine computes an
+  opacity that keeps text at 4.5:1 over any backdrop; it turns solid again
+  under `prefers-reduced-transparency`, `prefers-contrast: more`, forced
+  colours or `<html data-glass="off">`.
+- `DESIGN.md` — the design contract in Google's DESIGN.md format (YAML tokens,
+  ten sections). Agents read it before writing UI.
+- `design/tokens.json` (W3C Design Tokens) is written with every DNA;
+  `DESIGN_DNA_REGISTRY=<file.jsonl>` makes new projects avoid earlier ones.
+  `npm run design:matrix` (maintainers) generates and checks a project per direction.
+- `scripts/design-slop.mjs` (`npm run design:slop`) — source scan: colour
+  literals and stock palette classes (the DNA cannot reach them; status colours
+  are `success` / `warning` / `destructive` tokens), AI-default gradients and
+  faces, eyebrow tics, emoji icons, placeholder and cliché copy.
+- `scripts/design-review.mjs` (`npm run design:review`) — screenshots at
+  390/768/1440 in light and dark plus a deterministic lint of the rendered page.
+  Local only, never CI.
+- Skills in `.claude/skills/`: `design-direction`, `frontend-craft`,
+  `ux-patterns`, `design-review`. Rules with IDs: `docs/design/ux-ui-playbook.md`;
+  inspiration policy: `docs/design/references.md`; research:
+  `docs/design/research/ux-ui-diversity/` and
+  `docs/design/research/glass-and-platforms/` (Liquid Glass, Material 3
+  Expressive and Android, Apple HIG, Fluent, Carbon, Spectrum, GOV.UK…).
 
 Repeat until the scope is shipped. A typical kickoff is just a plain request, for
 example: "Land issue #N from INTEGRATION-PLAN.md — PR open against `main`,
@@ -287,8 +360,8 @@ are the most common memory leak in island-heavy Astro pages, and they are
 especially dangerous if Astro's `<ClientRouter />` is ever adopted (the old
 island unmounts but its listeners persist).
 
-Today navigation uses **cross-document** View Transitions, enabled purely in CSS
-(`@view-transition { navigation: auto; }` in `src/styles/global.css`).
+Navigation uses **cross-document** View Transitions through the inline
+`@view-transition { navigation: auto; }` rule in `src/layouts/BaseLayout.astro`.
 `<ClientRouter />` is **not** used, so every navigation is a full page load and
 islands unmount normally. If `<ClientRouter />` is ever adopted, the cleanup
 rules below become critical rather than hygiene. Details and the abort guard:
