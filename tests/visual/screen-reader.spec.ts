@@ -82,6 +82,23 @@ for (const route of routes) {
   });
 }
 
+test('screen reader — a dashboard rate limit is announced politely', async ({ context, page }) => {
+  const entries = await watchAnnouncements(context);
+  await page.route('https://api.github.com/repos/**/issues**', (route) =>
+    route.fulfill({ status: 429, json: { message: 'Rate limit exceeded' } }),
+  );
+  await page.goto('/demos/dashboard/');
+
+  const message = /GitHub rate limit reached/;
+  await expect(page.getByRole('status').filter({ hasText: message })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  await expect
+    .poll(() => announcementsMatching(entries, message, { politeness: 'polite' }))
+    .toHaveLength(1);
+  expect(announcementsMatching(entries, message, { politeness: 'assertive' })).toHaveLength(0);
+  expect(classifyAnnouncements(entries).map((violation) => violation.message)).toEqual([]);
+});
+
 test('screen reader — a toast is announced once, politely; an error toast once, assertively', async ({
   context,
   page,
