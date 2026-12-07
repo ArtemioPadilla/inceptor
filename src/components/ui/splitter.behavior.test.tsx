@@ -53,7 +53,8 @@ describe('Splitter', () => {
 
     const trigger = screen.getByRole('separator');
     expect(trigger).toHaveAttribute('tabindex', '0');
-    expect(trigger).toHaveAttribute('aria-orientation', 'horizontal');
+    // The divider between side-by-side panels is vertical.
+    expect(trigger).toHaveAttribute('aria-orientation', 'vertical');
   });
 
   it('resizes panels via arrow keys on the focused resize trigger (keyboard resize contract)', async () => {

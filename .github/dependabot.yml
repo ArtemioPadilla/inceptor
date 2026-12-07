@@ -46,6 +46,9 @@ updates:
       tanstack:
         patterns:
           - "@tanstack/*"
+      zag:
+        patterns:
+          - "@zag-js/*"
       tooling:
         patterns:
           - "@playwright/*"
