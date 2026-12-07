@@ -16,9 +16,27 @@ const base = withBase('/looks/');
 >
   <h2 id="direction-heading" class="text-2xl font-semibold">Compare design directions</h2>
   <p class="mt-2 max-w-prose text-muted-foreground">
-    The same project screen in {directions.length} directions. Expressive applies Material 3 principles
-    using Inceptor’s own design tokens.
+    Compare the same sample screen in {directions.length} directions. Glass UI uses a translucent
+    toolbar. Expressive applies Material 3 principles using Inceptor’s design tokens.
   </p>
+  <ul class="mt-3 flex flex-wrap gap-x-5">
+    <li>
+      <a
+        href={`${base}glass/light.html`}
+        class="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
+      >
+        Open Glass UI demo
+      </a>
+    </li>
+    <li>
+      <a
+        href={`${base}expressive/light.html`}
+        class="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
+      >
+        Open Material 3 Expressive demo
+      </a>
+    </li>
+  </ul>
   <div class="my-4" data-theme-control hidden>
     <label for="direction-theme" class="mr-2 text-sm font-medium">Preview theme</label>
     <select id="direction-theme" class="min-h-11 rounded-md border border-input bg-background px-3">

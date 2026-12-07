@@ -1,8 +1,7 @@
 # Receta: gráficos decorativos que siguen el tema (máscaras CSS, CSP estricta)
 
 Para un mapa, una ilustración o un patrón que debe verse bien en claro y en
-oscuro sin duplicar archivos y sin estilos en línea. Sale del mapa de calles
-del home de **Buró del Pueblo**.
+oscuro sin duplicar archivos y sin estilos en línea.
 
 ## El problema
 
