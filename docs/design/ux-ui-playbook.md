@@ -382,7 +382,7 @@ position (`FLOW-9`).
 
 **Rule.** Every collection's empty state says it is empty (not loading), what will appear, and offers the action or sample data that fills it.
 **Why.** Empty states teach and lead to the key task ([NN/g](https://www.nngroup.com/articles/empty-state-interface-design/)).
-**Check.** `momo` (empty-account screenshot); `/showcase`.
+**Check.** `momo` (empty-account screenshot); `/gallery/`.
 
 ### STAGE-4 · Hints in context, once
 
@@ -613,7 +613,7 @@ against 42% ([NN/g](https://www.nngroup.com/articles/web-form-design/)).
 
 **Rule.** Loading, empty (first run), empty (no match), error and success; offline where it applies. Never "empty" while loading. Errors keep data and offer a retry.
 **Why.** "No records" during a load misinforms ([NN/g](https://www.nngroup.com/articles/empty-state-interface-design/)).
-**Check.** `spec`; `/showcase`.
+**Check.** `spec`; `/gallery/`.
 
 ### FLOW-3 · Sign-up at the moment of value
 

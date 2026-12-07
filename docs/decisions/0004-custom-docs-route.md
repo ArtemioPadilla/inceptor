@@ -9,7 +9,7 @@ Date: 2026-06-01
 ## Context
 
 An earlier Starlight ADR — recorded in the docs content collection as
-`decisions/0003-starlight-for-docs`, the now-superseded Starlight decision —
+`decisions/0010-starlight-for-docs`, the now-superseded Starlight decision —
 chose Astro Starlight v0.37 mounted at `/docs/*` to fix the F5 documentation-friction
 finding (8+ overlapping top-level markdown files, no nav, no search).
 
@@ -68,7 +68,7 @@ route gives full control over slug shape (`decisions/0004-...`).
 ## Supersedes
 
 The Starlight docs-site decision recorded in the docs content collection as
-`decisions/0003-starlight-for-docs`. Starlight was never shipped; this route
+`decisions/0010-starlight-for-docs`. Starlight was never shipped; this route
 replaces it.
 
 ## References

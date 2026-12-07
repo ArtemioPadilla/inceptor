@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { mockDashboardIssues } from '../helpers';
 import { checkAriaInvariants, readFocusFacts } from '../../scripts/lib/aria-invariants.mjs';
 import {
   announcementsMatching,
@@ -72,6 +73,7 @@ async function settle(page: Page, route: string) {
 for (const route of routes) {
   test(`screen reader — ${route}`, async ({ context, page }) => {
     const entries = await watchAnnouncements(context);
+    if (route === '/demos/dashboard/') await mockDashboardIssues(page);
     await settle(page, route);
 
     const tree = (await ariaTreeViolations(page)).filter((line) => !isUpstreamBaseUi(route, line));
@@ -87,7 +89,13 @@ test('screen reader — a dashboard rate limit is announced politely', async ({ 
   await page.route('https://api.github.com/repos/**/issues**', (route) =>
     route.fulfill({ status: 429, json: { message: 'Rate limit exceeded' } }),
   );
-  await page.goto('/demos/dashboard/');
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.status() === 429 && new URL(response.url()).searchParams.get('state') === 'open',
+    ),
+    page.goto('/demos/dashboard/'),
+  ]);
 
   const message = /GitHub rate limit reached/;
   await expect(page.getByRole('status').filter({ hasText: message })).toBeVisible();

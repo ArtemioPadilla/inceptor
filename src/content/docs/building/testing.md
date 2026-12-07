@@ -62,11 +62,11 @@ npx vitest --run        # single run (CI mode)
 Playwright tests live in `tests/` at the repo root. Two separate runs:
 
 - **`visual.yml`** CI workflow — snapshots in `tests/__screenshots__/`
-- **`a11y/keyboard-nav.spec.ts`** — tab-walk on `/showcase`, asserts 100% keyboard reachability
+- **`tests/visual/keyboard-nav.spec.ts`** — checks tab order and visible focus on the home page, gallery, form controls and dashboard
 
 ```bash
 npx playwright test                         # run all
-npx playwright test tests/a11y/             # a11y only
+npx playwright test tests/visual/a11y.spec.ts tests/visual/screen-reader.spec.ts
 npx playwright test --update-snapshots      # refresh screenshots (Linux env required)
 ```
 

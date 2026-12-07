@@ -45,6 +45,7 @@ export default defineConfig({
     '/data': asset('demos/data'),
     '/data/large': asset('demos/data/large'),
     '/showcase': asset('gallery'),
+    '/docs/decisions/0003-starlight-for-docs': asset('docs/decisions/0010-starlight-for-docs'),
   },
   integrations: [
     // MDX for the /docs/* content collection — lets pages embed React components

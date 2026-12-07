@@ -1,57 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { mockDashboardIssues } from '../helpers';
 
 test('dashboard page screenshot', async ({ page }) => {
-  // Register the GitHub API mock BEFORE the first navigation so TanStack Query
-  // sees deterministic data on the very first fetch. Without this the spec
-  // depended on live network data, causing non-reproducible screenshots across
-  // CI runs (the primary flake source caught in issue #175).
-  await page.route('https://api.github.com/repos/**/issues**', async (route) => {
-    const url = new URL(route.request().url());
-    const state = url.searchParams.get('state');
-
-    const payload =
-      state === 'open'
-        ? [
-            {
-              id: 1,
-              number: 1,
-              title: 'Sample open issue',
-              html_url: '#',
-              state: 'open',
-              user: { login: 'alice' },
-              labels: [],
-              created_at: '2026-01-01T00:00:00Z',
-            },
-            {
-              id: 2,
-              number: 2,
-              title: 'Another open issue',
-              html_url: '#',
-              state: 'open',
-              user: { login: 'bob' },
-              labels: [{ id: 1, name: 'bug', color: 'd73a4a' }],
-              created_at: '2026-01-02T00:00:00Z',
-            },
-          ]
-        : [
-            {
-              id: 3,
-              number: 3,
-              title: 'Sample closed issue',
-              html_url: '#',
-              state: 'closed',
-              user: { login: 'alice' },
-              labels: [],
-              created_at: '2025-12-15T00:00:00Z',
-            },
-          ];
-
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(payload),
-    });
-  });
+  await mockDashboardIssues(page);
 
   await page.goto('/demos/dashboard');
   await page.waitForLoadState('networkidle');

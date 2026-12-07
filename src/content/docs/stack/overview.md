@@ -33,9 +33,9 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `@tanstack/react-query` | `^5.108.4` | Per-island Query client |
 | `@tanstack/react-table` | `^8.21.3` | `<DataTable>` engine |
 | `@tanstack/react-virtual` | `^3.14.28` | `<DataTable>` row virtualization |
-| `@zag-js/editable` | `^1.43.0` | Editable primitive, allowed by ADR 0009 (not Radix) |
-| `@zag-js/react` | `^1.43.0` | Zag.js React adapter, allowed by ADR 0009 (not Radix) |
-| `@zag-js/splitter` | `^1.43.0` | Splitter primitive, allowed by ADR 0009 (not Radix) |
+| `@zag-js/editable` | `^1.49.0` | Editable primitive, allowed by ADR 0009 (not Radix) |
+| `@zag-js/react` | `^1.49.0` | Zag.js React adapter, allowed by ADR 0009 (not Radix) |
+| `@zag-js/splitter` | `^1.49.0` | Splitter primitive, allowed by ADR 0009 (not Radix) |
 | `astro` | `^5.18.2` | Islands architecture — ships zero JS by default |
 | `class-variance-authority` | `^0.7.1` | Variant API for shadcn |
 | `clsx` | `^2.1.1` | `cn()` helper in `src/lib/utils.ts` |

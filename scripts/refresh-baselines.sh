@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Refresh Playwright visual baselines inside the same Linux image CI uses.
+# Refresh visual baselines with Playwright's Ubuntu Noble image.
 #
 # Why: visual baselines are pixel-stable only within the same OS + font stack
 # they were captured in. macOS-captured baselines drift in CI's Linux runners.
@@ -9,11 +9,12 @@
 # Usage:
 #   bash scripts/refresh-baselines.sh
 #
-# After it finishes, commit the updated tests/__screenshots__/ files, push,
-# and remove `continue-on-error: true` from .github/workflows/visual.yml.
+# After it finishes, commit the updated tests/__screenshots__/ files and run
+# the Visual regression workflow for the pull request.
 set -euo pipefail
 
-IMAGE="mcr.microsoft.com/playwright:v1.60.0-noble"
+playwright_version="$(node -p 'require("./package-lock.json").packages["node_modules/@playwright/test"].version')"
+IMAGE="mcr.microsoft.com/playwright:v${playwright_version}-noble"
 
 if ! command -v docker >/dev/null 2>&1; then
   echo "✗ docker is not installed."
@@ -50,4 +51,3 @@ echo "  1. git diff --stat tests/__screenshots__/      # what changed"
 echo "  2. git add tests/__screenshots__/"
 echo "  3. git commit -m 'test(visual): refresh baselines in Linux Docker'"
 echo "  4. Open a PR and verify .github/workflows/visual.yml goes green"
-echo "  5. In that PR, remove 'continue-on-error: true' from visual.yml:39"

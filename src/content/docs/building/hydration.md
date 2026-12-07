@@ -13,7 +13,7 @@ needs to be interactive.
 |---|---|---|
 | `client:load` | Above-the-fold interactivity required on first paint. Reserved for rare critical islands. We have **none** today. | — |
 | `client:idle` | Secondary interactivity that should be ready shortly after load, but is not blocking. | `FeedbackFAB` (loaded at idle so it doesn't compete with page content) |
-| `client:visible` | Below-the-fold components — hydrate when they scroll into view. Best default for most showcase and on-demand widgets. | Every island in `/showcase` |
+| `client:visible` | Below-the-fold components — hydrate when they scroll into view. Best default for most showcase and on-demand widgets. | Every island in `/gallery/` |
 | `client:media="(max-width: 768px)"` | Viewport-conditional — only hydrate on matching media. Good for mobile-only menus. | (Not in use yet) |
 | `client:only="react"` | SSR cannot render this component (e.g. it reads `window` at import time). Last resort — sends no HTML at all. | (Not in use yet) |
 
