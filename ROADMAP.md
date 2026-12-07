@@ -585,7 +585,7 @@ product's design decision, so the first item makes the step mandatory instead.
 - [~] **The site shows it** *(#340, PR #346)* — looks gallery, blocks, the Buró del
   Pueblo case and the live accent picker shipped. Open: rebuild the home with a
   look (needs its own design round) and screenshots for the case post.
-- [x] **Design DNA** — `scripts/design-dna.mjs`: 18 directions × 13 OFL type pairings ×
+- [x] **Design DNA** — `scripts/design-dna.mjs`: 19 directions × 13 OFL type pairings ×
   ten axes (pairing, scale, shape, depth, density, motion, neutral, texture, harmony, hero)
   plus hue, seeded per project, contrast-checked for every combination
   (`src/tests/design-dna.test.ts`). `init.mjs --direction/--seed/--set/--avoid/--registry`;
@@ -636,10 +636,11 @@ product's design decision, so the first item makes the step mandatory instead.
 - [x] **Platform follow-ups, part 1** — `theme-color` per theme from the DNA's page
   background, switched by the layout script and the theme store; `design:review --touch-target 48`
   for Android.
+- [x] **Tactile bevel** — `depth: bevel` (lit edge: inner highlight, inner lowlight, tight drop) and
+  the `bevel` direction (Polaris idea, original values and a clone warning in its don'ts).
 - [ ] **Platform follow-ups, part 2** — need a device or OS to verify: Tauri desktop title
   bar style and an app menu per OS (`titleBarStyle`, macOS app menu, Windows 32/48 px title
-  bar); Tauri Android predictive back (`onBackButtonPress`) closing sheets before routing back;
-  a "tactile bevel" direction (Polaris idea, original values).
+  bar); Tauri Android predictive back (`onBackButtonPress`) closing sheets before routing back.
 - [ ] **Directions that need more than tokens** — the research taxonomy has 22 directions;
   8 (kinetic type, 3D/WebGL, CJK-first, collage…) need components or assets, not tokens.
 

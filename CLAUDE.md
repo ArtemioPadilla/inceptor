@@ -243,7 +243,7 @@ and dispatches **momo** before the PR.
 ### Design system for every instanced project (Epic 30)
 
 Each generated project gets its own **design DNA** instead of the scaffold's
-look: a direction from `docs/design/directions.md` (18, each with do's and
+look: a direction from `docs/design/directions.md` (19, each with do's and
 don'ts) varied by a seed across ten axes — type pairing (13 self-hosted OFL
 pairings), scale, shape, depth, density, motion, neutrals, texture, colour
 harmony and **hero** (the landing's picture, drawn in code: exploded view,
