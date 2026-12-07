@@ -13,6 +13,10 @@ Between PRs #92 and #99, the Inceptor scaffold grew from a handful of proof-of-c
 components to a complete, production-quality library: 44 components across 19 gallery
 categories, with every interactive primitive hand-wrapped on Base UI (not Radix).
 
+> **Note (2026-12-01):** the counts above are a June 2026 snapshot, kept as
+> written. The library has grown since; see the [component gallery](/gallery/) for
+> the current inventory.
+
 ## What shipped
 
 ### Primitive components (no runtime dependency)

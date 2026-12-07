@@ -60,7 +60,9 @@ Skip it on tier-0 PRs (path glob: only `docs/**`, `*.md`, `tests/**`).
 For tier-2 PRs (new persuasive surface), also run:
 
 ```bash
-npm run a11y        # axe-core on /, /gallery, /demos/dashboard, /docs
+npm run a11y        # tests/visual/a11y.spec.ts (axe-core on /, /gallery/, /demos/dashboard/,
+                    # /docs/, /login/, /contact/) + tests/visual/screen-reader.spec.ts
+                    # (the same six routes plus /gallery/toast/ for the screen-reader layer)
 ```
 
 Capture exit codes and the first ~20 lines of any error output. Do not retry —

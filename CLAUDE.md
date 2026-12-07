@@ -13,6 +13,12 @@ before pushing: validate locally, push once per ready PR (draft while
 iterating), never add the `ci:override` label, ask before anything that
 triggers more than ~10 CI runs. Runbook: `docs/runbooks/ci-cost.md`.
 
+The gates behind these rules live in code: `scripts/ci-budget.mjs` (daily
+breaker), `scripts/ci-changes.mjs` (docs-only path filter),
+`scripts/check-budgets.mjs` (per-page JS budgets, run by `npm run check`) and
+`.claude/hooks/ci-push-guard.mjs` (opt-in hook that asks for confirmation once
+several CI-triggering commands ran in a day).
+
 ## Active integration
 
 Integration complete; `INTEGRATION-PLAN.md` is the historical record of every
@@ -21,36 +27,120 @@ the full UI stack now in place.
 
 ## Stack (installed)
 
+<!-- stack:start -->
+<!-- Generated from package.json by scripts/sync-stack-versions.mjs. Do not edit by hand; run `npm run gen:stack`. -->
+
 | Package | Version | Role |
 |---|---|---|
-| `astro` | `^5.18.1` | islands architecture, ship zero JS by default |
-| `@astrojs/react` | `^5.0.5` | React 19 integration |
-| `react` / `react-dom` | `^19.2.6` | only for interactive islands |
-| `tailwindcss` | `^4.3.0` | via `@tailwindcss/vite` (NOT `@astrojs/tailwind`) |
-| `@tailwindcss/vite` | `^4.3.0` | Vite plugin for Tailwind v4 |
+| `@astrojs/mdx` | `^4.3.14` | MDX support for docs and blog content |
+| `@astrojs/react` | `^5.0.7` | React 19 integration for interactive islands |
+| `@base-ui-components/react` | `^1.0.0-rc.0` | Shadcn primitives (NOT Radix) |
+| `@fontsource-variable/fraunces` | `^5.3.0` | Self-hosted display webfont (no request to Google Fonts) |
+| `@fontsource-variable/hanken-grotesk` | `^5.3.0` | Self-hosted body webfont |
+| `@fontsource-variable/jetbrains-mono` | `^5.3.0` | Self-hosted monospace webfont |
+| `@hookform/resolvers` | `^5.4.0` | Zod resolver for `<Form>` |
+| `@nanostores/react` | `^1.1.0` | React bindings for Nano Stores (cross-island state) |
+| `@tailwindcss/vite` | `^4.3.5` | Vite plugin for Tailwind v4 (NOT `@astrojs/tailwind`) |
+| `@tanstack/query-persist-client-core` | `^5.108.4` | Query cache persistence |
+| `@tanstack/react-query` | `^5.108.4` | Per-island Query client |
+| `@tanstack/react-table` | `^8.21.3` | `<DataTable>` engine |
+| `@tanstack/react-virtual` | `^3.14.28` | `<DataTable>` row virtualization |
+| `@zag-js/editable` | `^1.43.0` | Editable primitive, allowed by ADR 0009 (not Radix) |
+| `@zag-js/react` | `^1.43.0` | Zag.js React adapter, allowed by ADR 0009 (not Radix) |
+| `@zag-js/splitter` | `^1.43.0` | Splitter primitive, allowed by ADR 0009 (not Radix) |
+| `astro` | `^5.18.2` | Islands architecture — ships zero JS by default |
+| `class-variance-authority` | `^0.7.1` | Variant API for shadcn |
+| `clsx` | `^2.1.1` | `cn()` helper in `src/lib/utils.ts` |
+| `idb-keyval` | `^6.2.5` | IndexedDB persister backend |
+| `lucide-react` | `^1.82.0` | Icons |
+| `motion` | `^12.40.0` | React animations (LazyMotion + domAnimation); import from `motion/react` |
+| `nanostores` | `^1.4.2` | Cross-island state |
+| `react` | `^19.2.7` | Only for interactive islands |
+| `react-day-picker` | `^10.0.1` | Calendar and date-picker engine |
+| `react-dom` | `^19.2.8` | Only for interactive islands |
+| `react-hook-form` | `^7.85.0` | `<Form>` state |
+| `recharts` | `^3.8.1` | Charts (lazy chunk) |
+| `sucrase` | `^3.35.1` | In-browser TS/JSX transform for the Playground island |
+| `tailwind-merge` | `^3.6.0` | `cn()` helper in `src/lib/utils.ts` |
+| `tailwindcss` | `^4.3.3` | Styling (via `@tailwindcss/vite`) |
 | `tailwindcss-motion` | `^1.1.1` | CSS-only motion utilities (`@plugin` directive) |
-| `@base-ui-components/react` | `^1.0.0-rc.0` | shadcn primitives (NOT Radix) |
-| `class-variance-authority` | `^0.7.1` | variant API for shadcn |
-| `clsx` + `tailwind-merge` | `^2.1.1` / `^3.6.0` | `cn()` helper in `src/lib/utils.ts` |
-| `lucide-react` | `^1.16.0` | icons |
-| `@fontsource-variable/{fraunces,hanken-grotesk,jetbrains-mono}` | `^5.3.0` | self-hosted webfonts (no request to Google Fonts); fallback faces via `scripts/font-fallbacks.mjs` |
-| `react-hook-form` + `zod` + `@hookform/resolvers` | `^7.76.1` / `^3.25.76` / `^5.4.0` | `<Form>` |
-| `@tanstack/react-table` + `@tanstack/react-virtual` | `^8.21.3` / `^3.13.26` | `<DataTable>` |
-| `@tanstack/react-query` + `@tanstack/query-persist-client-core` | `^5.100.14` | per-island Query + persistence |
-| `idb-keyval` | `^6.2.4` | IndexedDB persister backend |
-| `nanostores` + `@nanostores/react` | `^1.3.0` / `^1.1.0` | cross-island state |
-| `recharts` | `^3.8.1` | charts (lazy chunk) |
-| `motion` | `^12.40.0` | React animations (LazyMotion + domAnimation) |
-| `@vite-pwa/astro` (devDep) + `workbox-window` | `^1.2.0` / `^7.4.1` | PWA + SW + offline cache |
-| `vitest` | `^2.0.0` | tests |
-| `typescript` | `^5.6.0` | strict mode |
+| `three` | `^0.180.0` | WebGL scenes for the on-demand 3D hero |
+| `zod` | `^4.4.3` | Schemas for every cross-boundary type; `z.infer` for the type |
+| `@anthropic-ai/sdk` (dev) | `^0.117.1` | Feedback/triage tooling (dev only) |
+| `@astrojs/check` (dev) | `^0.9.12` | `npm run check:astro` diagnostics |
+| `@astrojs/sitemap` (dev) | `^3.7.6` | Sitemap generation at build |
+| `@axe-core/playwright` (dev) | `^4.14.1` | Axe accessibility passes in the browser specs |
+| `@fontsource-variable/albert-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/archivo` (dev) | `^5.3.0` | Self-hosted display sans serif used by the design catalogue |
+| `@fontsource-variable/atkinson-hyperlegible-next` (dev) | `^5.3.0` | Self-hosted high-legibility sans serif used by the design catalogue |
+| `@fontsource-variable/bodoni-moda` (dev) | `^5.3.0` | Self-hosted high-contrast display serif used by the design catalogue |
+| `@fontsource-variable/bricolage-grotesque` (dev) | `^5.3.0` | Self-hosted webfont for a look preset |
+| `@fontsource-variable/fredoka` (dev) | `^5.3.0` | Self-hosted rounded display sans serif used by the design catalogue |
+| `@fontsource-variable/funnel-display` (dev) | `^5.3.0` | Self-hosted display sans serif used by the design catalogue |
+| `@fontsource-variable/funnel-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/ibm-plex-sans` (dev) | `^5.3.0` | Self-hosted body sans serif used by the design catalogue |
+| `@fontsource-variable/instrument-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/martian-mono` (dev) | `^5.3.0` | Self-hosted monospace used by the design catalogue |
+| `@fontsource-variable/newsreader` (dev) | `^5.3.0` | Self-hosted editorial serif used by the design catalogue |
+| `@fontsource-variable/nunito` (dev) | `^5.3.0` | Self-hosted rounded body sans serif used by the design catalogue |
+| `@fontsource-variable/public-sans` (dev) | `^5.3.0` | Self-hosted body sans serif used by the design catalogue |
+| `@fontsource-variable/rethink-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
+| `@fontsource-variable/source-code-pro` (dev) | `^5.3.1` | Self-hosted monospace used by the design catalogue |
+| `@fontsource-variable/source-sans-3` (dev) | `^5.3.1` | Self-hosted body sans serif used by the design catalogue |
+| `@fontsource-variable/source-serif-4` (dev) | `^5.3.1` | Self-hosted body serif used by the design catalogue |
+| `@fontsource/ibm-plex-mono` (dev) | `^5.3.0` | Self-hosted monospace used by the design catalogue |
+| `@fontsource/instrument-serif` (dev) | `^5.3.0` | Self-hosted display serif used by the design catalogue |
+| `@fontsource/young-serif` (dev) | `^5.3.0` | Self-hosted display serif used by the design catalogue |
+| `@guidepup/virtual-screen-reader` (dev) | `^0.33.0` | Screen-reader layer in tests |
+| `@lhci/cli` (dev) | `^0.16.1` | Lighthouse CI |
+| `@playwright/test` (dev) | `^1.65.1` | Visual, a11y and keyboard specs (`tests/visual/`) |
+| `@testing-library/jest-dom` (dev) | `^8.0.0` | DOM matchers for component tests |
+| `@testing-library/react` (dev) | `^16.3.3` | Behavior tests for React islands |
+| `@testing-library/user-event` (dev) | `^14.6.13` | User-interaction simulation in tests |
+| `@types/node` (dev) | `^25.9.2` | Node typings |
+| `@types/react` (dev) | `^19.2.17` | React typings |
+| `@types/react-dom` (dev) | `^19.2.4` | React DOM typings |
+| `@types/three` (dev) | `^0.180.0` | Three.js typings for the 3D hero |
+| `@typescript-eslint/eslint-plugin` (dev) | `^8.67.0` | ESLint TypeScript rules |
+| `@typescript-eslint/parser` (dev) | `^8.66.0` | ESLint TypeScript parser |
+| `@vite-pwa/astro` (dev) | `^1.2.0` | PWA + service worker + offline cache |
+| `@vitest/expect` (dev) | `^4.1.8` | Vitest assertion typings |
+| `eslint` (dev) | `^9.39.5` | Lint (`npm run lint`) |
+| `eslint-plugin-jsx-a11y` (dev) | `^6.10.2` | Static accessibility lint for JSX |
+| `eslint-plugin-react-hooks` (dev) | `^7.1.1` | Hooks rules for islands |
+| `fontkit` (dev) | `^3.0.0` | Outlines the wordmark font for the brand kit (`npm run brand:kit`) |
+| `jsdom` (dev) | `^29.1.1` | DOM environment for Vitest |
+| `npm-run-all` (dev) | `^4.1.5` | Runs `check` sub-scripts in parallel and in series |
+| `pagefind` (dev) | `^1.5.2` | Static site search index built after `astro build` |
+| `prettier` (dev) | `^3.10.1` | Formatting (`npm run format:check`) |
+| `prettier-plugin-astro` (dev) | `^0.14.1` | Prettier support for `.astro` files |
+| `sharp` (dev) | `^0.34.5` | Image processing at build |
+| `typescript` (dev) | `^6.0.3` | Strict mode |
+| `vitest` (dev) | `^5.1.2` | Tests |
+| `node` (engines) | `>=22` | Runtime |
 
-> `@radix-ui/*`, `@tremor/react`, `framer-motion`, and `@astrojs/tailwind` are intentionally absent (see warnings below).
+npm scripts (see `package.json`): `dev`, `server:flask`, `server:node`, `build`, `build:no-search`, `preview`, `check:astro`, `check:pragmas`, `check:links`, `check:budgets`, `check`, `type-check`, `test`, `test:watch`, `tdd`, `test:visual`, `test:visual:update`, `a11y`, `a11y:sr`, `keyboard-nav`, `ux:check`, `format`, `format:check`, `lighthouse`, `perf`, `refresh-baselines`, `monday`, `ship`, `doctor`, `docs`, `new-issue`, `init`, `add-tauri`, `add-tauri-android`, `brand:kit`, `design:companion`, `design:dna`, `design:review`, `design:slop`, `design:matrix`, `gen:catalog`, `gen:stack`, `gen:registry`, `vibe-test`, `lint`, `hooks:install`.
+<!-- stack:end -->
+
+The table above is generated from `package.json` by
+`scripts/sync-stack-versions.mjs` — never edit it by hand; change
+`package.json` (or a role in the script) and run `npm run gen:stack`.
+`src/tests/stack-table-drift.test.ts` fails when the package set drifts.
+
+- `@zag-js/*` is allowed by [ADR 0009](docs/decisions/0009-zag-js-for-gap-primitives.md)
+  for primitives Base UI does not cover; it is not Radix.
+- `workbox-window` is **not** a direct dependency: it is installed
+  transitively by `@vite-pwa/astro`, so it is absent from the table on purpose.
+- `@radix-ui/*`, `@tremor/react`, `framer-motion`, and `@astrojs/tailwind` are intentionally absent (see warnings below).
 
 ## File organization
 
 - `src/components/ui/` — shadcn primitives (owned, copy-pasted)
 - `src/components/ui/charts/` — Recharts wrappers themed to shadcn CSS vars
+- `src/components/blocks/` — Astro page blocks (`CtaBand`, `HeroGraphic`, …) used by `/blocks/marketing` and `/looks`
+- `src/components/gallery/` — gallery chrome (`CodeSnippet`, `BlockPreviewToggle`)
+- `src/components/marketing/` — marketing pieces (`StatusBadgeStrip`, `TimelineStage`)
+- `src/components/docs/` — docs chrome (`DocsSidebar`, `DocsSearch`)
 - `src/components/islands/` — React islands (hydrated via `client:*` directives)
 - `src/components/common/` — Astro components shared across pages (FeedbackFAB lives here)
 - `src/layouts/` — Astro layouts
@@ -60,6 +150,15 @@ the full UI stack now in place.
 - `src/pages/` — Astro pages (routes)
 - `src/tests/` — Vitest tests for pages, configs, and docs
 - `src/types/` — shared TypeScript types
+- `src/schemas/` — Zod schemas for every cross-boundary type (`z.infer` for the type)
+- `src/content/` — content collections (docs, blog) plus `gallery.ts`, the manifest every new component is added to
+- `src/i18n/` — EN/ES UI strings
+- `scripts/` — repo tooling (`init.mjs`, generators, CI gates)
+- `server-node/`, `server-flask/` — optional self-hosted backend archetypes (ADR 0006)
+- `mcp-server/` — MCP server that exposes `registry.json` to coding agents
+- `templates/` — scaffolding templates (e.g. `tauri-desktop`) copied by the `add-tauri*` scripts
+- `registry.json` — shadcn-style component registry, generated by `npm run gen:registry`
+- `.claude/{agents,commands,hooks,checklists}` — sub-agents, slash commands, push guard and ethics checklist
 
 ## Path aliases
 
@@ -72,11 +171,22 @@ the full UI stack now in place.
 | `npm run dev` | local dev server (port 4321) |
 | `npm run build` | production build |
 | `npm run preview` | preview the production build |
-| `npm run check` | Astro typecheck + diagnostics |
+| `npm run check` | the full local gate: `check:astro`, `type-check`, `test`, `lint` and `check:pragmas` in parallel, then `build` and `check:budgets` in series |
+| `npm run check:budgets` | per-page JS budgets against `dist/` (run after `build`) |
+| `npm run check:pragmas` | fails on a `@ts-nocheck` / `@ts-expect-error` without a ` -- reason` |
 | `npm run type-check` | `tsc --noEmit` |
 | `npm run test` | Vitest |
+| `npm run lint` | ESLint |
+| `npm run format:check` | Prettier check (not part of `check` or any workflow) |
+| `npm run a11y` | Playwright axe + screen-reader specs (browser; CI runs them only in `visual.yml`) |
+| `npm run a11y:sr` | screen-reader layer only |
+| `npm run gen:catalog` | regenerate `docs/component-catalog.md` from `src/content/gallery.ts` |
+| `npm run gen:stack` | regenerate the Stack table from `package.json` (`-- --check` to verify) |
 | `npx shadcn@latest add <component>` | add a shadcn/ui component |
 | `npx astro add <integration>` | add an Astro integration |
+
+Everything else (`init`, `ship`, `doctor`, `test:visual`, `perf`, …) is listed in
+the `scripts` block of `package.json`.
 
 ## Inceptor conventions
 
@@ -247,8 +357,15 @@ This is what `src/components/islands/ShowcaseDialog.tsx`, `ShowcaseTabs.tsx`,
 React islands that attach event listeners, start intervals, or create observers
 **must clean up all side-effects when the component unmounts.** Stale listeners
 are the most common memory leak in island-heavy Astro pages, and they are
-especially dangerous if Astro View Transitions are ever enabled (the old island
-unmounts but its listeners persist).
+especially dangerous if Astro's `<ClientRouter />` is ever adopted (the old
+island unmounts but its listeners persist).
+
+Navigation uses **cross-document** View Transitions through the inline
+`@view-transition { navigation: auto; }` rule in `src/layouts/BaseLayout.astro`.
+`<ClientRouter />` is **not** used, so every navigation is a full page load and
+islands unmount normally. If `<ClientRouter />` is ever adopted, the cleanup
+rules below become critical rather than hygiene. Details and the abort guard:
+`docs/COMPONENTS.md` section 12.
 
 ### Rules
 
@@ -349,9 +466,19 @@ carrying explicit `TODO(agent)` markers — resolve them before shipping.
 ## Quality bar
 
 - Every PR must pass `npm run build`, `npm run check`, `npm run test`.
-- New UI components must appear in the `/showcase` page.
-- New dashboards must appear in the `/dashboard` page.
-- Accessibility regressions block merge once axe-core is wired in CI.
+- New UI components get an entry in `src/content/gallery.ts` (rendered at
+  `/gallery`), then `npm run gen:catalog` to refresh `docs/component-catalog.md`.
+  The root `/showcase` is only a redirect to `/gallery` (`astro.config.mjs`), but
+  `src/pages/showcase/` still holds real pages (`app-layout`, `wizard`,
+  `resource-details`) for composed layouts.
+- New dashboards go under `/demos/dashboard` (`/dashboard` redirects there).
+- Other gates in `npm run check`: ESLint (`lint`), `check:pragmas`,
+  `check:budgets` (per-page JS budgets) and the axe-core pin
+  (`src/tests/axe-gate-pin.test.ts`, part of `npm run test`).
+- Browser accessibility passes (`npm run a11y`) run in CI only from
+  `visual.yml` (manual dispatch and weekly), not per PR. For UI changes, ask
+  the human and dispatch `visual.yml` once when it is justified; it is not an
+  automatic requirement (see the CI budget rules in `AGENTS.md`).
 
 ## References
 

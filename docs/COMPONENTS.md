@@ -14,11 +14,11 @@ hydration directive, how theming works, and what is forbidden.
 | `src/components/islands/` | React islands — one file per interactive composition, hydrated via a `client:*` directive from an `.astro` page. |
 | `src/components/common/` | Shared Astro components that appear on every page (e.g. `FeedbackFAB.astro`, `ThemeToggle.astro`). No React; no hydration cost. |
 | `src/layouts/` | Astro layout files (`BaseLayout.astro`). One per page type. |
-| `src/lib/` | Pure utilities — `utils.ts` (exports `cn()`), future query client, etc. |
-| `src/stores/` | Nano Stores for cross-island state (Phase 2+). Not React Context. |
+| `src/lib/` | Pure utilities — `utils.ts` (exports `cn()`), `queryClient`, `disposer.ts`, `define-theme.ts`, etc. |
+| `src/stores/` | Nano Stores for cross-island state. Not React Context. |
 | `src/styles/global.css` | Tailwind v4 import, CSS variable tokens (light + dark), and `@theme inline` mappings. |
 | `src/pages/` | Astro routes. Astro treats every file here as a page — **do not put test files in `src/pages/`**. |
-| `src/tests/` | Tests that target page-level sources (e.g. `showcase.test.ts`). |
+| `src/tests/` | Tests that target page-level sources and configs (e.g. `gallery-page.test.ts`, `claude-md.test.ts`). |
 | `components.json` | shadcn CLI configuration — `style: "default"`, alias `@/*`. |
 
 ---
@@ -54,7 +54,7 @@ Then add a test alongside the component:
 # src/components/ui/<name>.test.ts
 ```
 
-Finally, add the component to `/showcase` (see `src/pages/showcase.astro`).
+Finally, add an entry to `src/content/gallery.ts` (it is rendered at `/gallery`) and run `npm run gen:catalog` to refresh `docs/component-catalog.md`. `/showcase` is only a redirect to `/gallery`.
 
 ### Path B — Hand-written with Base UI (for interactive primitives)
 
@@ -99,7 +99,7 @@ grep -r '@radix-ui' src/components/ui/
 # Must return nothing — no Radix imports allowed
 ```
 
-Add tests and add the component to `/showcase`.
+Add tests, add an entry to `src/content/gallery.ts` and run `npm run gen:catalog`.
 
 ---
 
@@ -111,11 +111,15 @@ needs to be interactive.
 
 | Directive | When to use | Example in this repo |
 |---|---|---|
-| `client:load` | Above-the-fold interactivity required on first paint. Reserved for rare critical islands. We have **none** today. | — |
-| `client:idle` | Secondary interactivity that should be ready shortly after load, but is not blocking. | `FeedbackFAB` (loaded at idle so it doesn't compete with page content) |
-| `client:visible` | Below-the-fold components — hydrate when they scroll into view. Best default for most showcase and on-demand widgets. | Every island in `/showcase` |
+| `client:load` | Above-the-fold interactivity required on first paint. Reserved for rare critical islands; today it is used only on the composed layout pages (`/showcase/app-layout`, `/showcase/wizard`, `/showcase/resource-details`, `/blocks/app-layout`), where the island is the page. | `ShowcaseWizardLinear` on `/showcase/wizard` |
+| `client:idle` | Secondary interactivity that should be ready shortly after load, but is not blocking. | `GlobalSearch` in `SiteHeader.astro`, `OfflineBanner` in `BaseLayout.astro` |
+| `client:visible` | Below-the-fold components — hydrate when they scroll into view. Best default for gallery demos and on-demand widgets. | Every demo island in `/gallery`, `DashboardIsland` on `/demos/dashboard` |
 | `client:media="(max-width: 768px)"` | Viewport-conditional — only hydrate on matching media. Good for mobile-only menus. | (Not in use yet) |
 | `client:only="react"` | SSR cannot render this component (e.g. it reads `window` at import time). Last resort — it sends no HTML to the browser at all. | (Not in use yet) |
+
+`FeedbackFAB` is not an island at all: it is a plain Astro component
+(`src/components/common/FeedbackFAB.astro`) driven by an inline script, so it
+has no `client:*` directive.
 
 Usage in an `.astro` file:
 
@@ -275,10 +279,11 @@ theme.light.primary; // oklch(0.5 0.123 262.88)
 theme.dark.primary; // oklch(0.78 0.155 262.88)
 ```
 
-This isn't wired into a build step — it exists so a future
-`create-inceptor-app` setup script can call it once with a project's brand
-color instead of a human hand-tuning ~20 CSS variables, per the "re-brand
-when instantiating" workflow this file documents elsewhere.
+It is wired into the setup flow: `npm run init -- --accent <color>`
+(`scripts/init.mjs`, using the dependency-free port in `scripts/accent.mjs`)
+calls it once with a project's brand color instead of a human hand-tuning ~20
+CSS variables, per the "re-brand when instantiating" workflow this file
+documents elsewhere.
 
 ### Layer 2 — Tailwind utility mapping via `@theme inline`
 
@@ -358,7 +363,7 @@ is:
 This means: apply dark styles to any element that is a descendant of a `.dark`
 element (including the element itself). Adding `class="dark"` to `<html>` makes
 the whole page dark. Adding it to any inner `<div>` makes that subtree dark — as
-used in `/showcase`'s "Dark" preview column.
+used in the gallery's "Dark" preview column.
 
 ### Zero-flash initialization
 
@@ -402,7 +407,7 @@ next page load.
 ### Forcing dark on a subtree
 
 To preview a component in dark mode independently of the page theme — for
-example, in a side-by-side showcase — wrap it in a `<div class="dark">`:
+example, in a side-by-side gallery preview — wrap it in a `<div class="dark">`:
 
 ```astro
 <div class="dark rounded-lg border border-border bg-background p-6">
@@ -699,7 +704,7 @@ for interactions that genuinely require JavaScript: spring physics,
 
 ## 10. Forbidden imports
 
-These are hard rules. The CI forbidden-import scan (when added) and code review
+These are hard rules. The CI forbidden-import scan (`src/tests/forbidden-imports.test.ts`) and code review
 will reject any PR that violates them.
 
 | Import | Why forbidden | Correct alternative |
@@ -708,7 +713,7 @@ will reject any PR that violates them.
 | `framer-motion` | Framer Motion merged with Motion One into the `motion` package in December 2024. The old package is no longer maintained. | `motion/react` — see Section 9 for the LazyMotion pattern. |
 | `@tremor/react` | Tremor Raw is copy-paste only — you own the source in `src/components/ui/`. The `@tremor/react` npm package is a bundled distribution you cannot customize or tree-shake properly. | Copy-paste from [raw.tremor.so](https://raw.tremor.so) into `src/components/ui/` |
 | `@astrojs/tailwind` | This integration is deprecated for Tailwind v4. It does not exist. | `@tailwindcss/vite` registered as a Vite plugin in `astro.config.mjs` |
-| `React.createContext` for **cross-island** state | Astro's partial hydration creates a separate React root per island. Context does not cross island boundaries. | Nano Stores (`nanostores` + `@nanostores/react`) — arriving in Phase 2. |
+| `React.createContext` for **cross-island** state | Astro's partial hydration creates a separate React root per island. Context does not cross island boundaries. | Nano Stores (`nanostores` + `@nanostores/react`). |
 
 **Note on React Context:** Context inside a single island file (i.e., a
 compound component under `src/components/islands/`) is fine and expected — for
@@ -788,7 +793,8 @@ Any island that fetches remote data should follow the same three-state model:
 
 Every React island that registers side-effects in `useEffect` must clean them up
 in the cleanup function. Stale listeners are the most common memory leak and are
-especially dangerous if Astro View Transitions are added later.
+especially dangerous if Astro's `<ClientRouter />` is ever adopted (see the
+next subsection: today's cross-document transitions do not keep islands alive).
 
 ### Cross-document View Transitions
 
@@ -962,5 +968,5 @@ Use this before opening a PR:
 - [ ] Compound components are wrapped in one island file, not spread across an `.astro` page.
 - [ ] CSS classes use semantic tokens (`bg-background`, `text-foreground`) not literal palette values (`bg-gray-950`).
 - [ ] A `*.test.ts` file ships alongside the component, covering at minimum: export exists, no forbidden imports.
-- [ ] Component appears in `/showcase` (`src/pages/showcase.astro`).
-- [ ] `npm run build`, `npm run check`, `npm run test` all pass.
+- [ ] Component has an entry in `src/content/gallery.ts` (rendered at `/gallery`), and `npm run gen:catalog` was run so `docs/component-catalog.md` is current.
+- [ ] `npm run check` passes: it already runs Astro check, type-check, the tests, ESLint, the TS-pragma check, the build and the per-page JS budgets (`check:budgets`).

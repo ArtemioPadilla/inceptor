@@ -6,8 +6,7 @@
 
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/ArtemioPadilla/inceptor/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
-[![Components](https://img.shields.io/badge/components-~44-emerald)](./docs/component-catalog.md)
-[![Deps beyond stack](https://img.shields.io/badge/deps%20beyond%20stack-0-success)](./docs/component-catalog.md)
+[![Components](https://img.shields.io/badge/components-catalog-emerald)](./docs/component-catalog.md)
 
 Inceptor is a production-grade web template built around **Issue-Driven Development**. It ships an islands-architecture Astro site with a full UI kit, a custom docs site, a component gallery, live demos, a blog, and PWA/offline support — and a `FeedbackFAB` that lets real users file pre-filled GitHub issues straight from the running app.
 
@@ -26,11 +25,11 @@ Inceptor is a production-grade web template built around **Issue-Driven Developm
 | **Motion** (`motion/react`) | Lazy React animations |
 | **PWA** (`@vite-pwa/astro` + Workbox) | Service worker + offline cache |
 
-Everything else (Recharts, Nano Stores, react-hook-form + Zod, lucide, vitest) lives in [`CLAUDE.md`](./CLAUDE.md). No dependencies beyond this curated stack — dependency-free components add zero extra weight.
+Everything else (Recharts, Nano Stores, react-hook-form + Zod, lucide, vitest, and a few focused libraries such as the Zag.js primitives allowed by [ADR 0009](./docs/decisions/0009-zag-js-for-gap-primitives.md) and `react-day-picker`) is listed with its real version in [`CLAUDE.md`](./CLAUDE.md), a table generated from `package.json` by `npm run gen:stack`.
 
-### ~44 components across 13 gallery categories
+### 25 gallery entries across 15 categories
 
-Primitives, form controls, advanced inputs, navigation, compound components (Dialog/Tabs/Toast/Form), overlays, disclosure, feedback, DataTable, KPIs, charts, and data-viz extras. Full inventory in [`docs/component-catalog.md`](./docs/component-catalog.md).
+Primitives, form controls, advanced inputs, navigation, compound components (Dialog/Tabs/Toast/Form), overlays, disclosure, feedback, DataTable, KPIs, charts, and data-viz extras. Full inventory (the counts above come from it) in [`docs/component-catalog.md`](./docs/component-catalog.md).
 
 ### Optional self-hosted backend
 
@@ -48,6 +47,8 @@ Two interchangeable archetypes — **`server-node/`** (Hono, reuses the frontend
 
 - **[Gallery](https://artemiop.com/inceptor/gallery/)** — every component rendered live
 - **[Demos](https://artemiop.com/inceptor/demos/)** — dashboard + data-table in context, plus the [backend API contract](https://artemiop.com/inceptor/demos/api/)
+- **[Looks](https://artemiop.com/inceptor/looks/)** — starting looks (theme presets) to pick from
+- **[Blocks](https://artemiop.com/inceptor/blocks/)** — installable page blocks (app layout, login, settings, marketing)
 - **[Docs](https://artemiop.com/inceptor/docs/)** — custom docs site with search
 - **[Blog](https://artemiop.com/inceptor/blog/)** — content-collection example
 
@@ -60,7 +61,7 @@ npm install
 npm run dev          # http://localhost:4321
 ```
 
-Useful scripts: `npm run build`, `npm run preview`, `npm run check` (typecheck + tests + build), `npm run test`.
+Useful scripts: `npm run build`, `npm run preview`, `npm run check` (Astro check, type-check, tests, lint, build and per-page JS budgets), `npm run test`.
 
 ## Deploy
 

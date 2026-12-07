@@ -126,14 +126,11 @@ function RateLimitErrorCard({
     error.rateLimitReset !== undefined ? resetMinutes(error.rateLimitReset) : null;
 
   return (
-    <div
-      role="alert"
-      className="rounded-lg border border-warning/40 bg-warning/5 p-5 space-y-3"
-    >
+    <div className="rounded-lg border border-warning/40 bg-warning/5 p-5 space-y-3">
       <div className="flex items-start gap-3">
         <AlertTriangleIcon className="mt-0.5 size-4 text-warning" aria-hidden="true" />
         <div className="flex-1 space-y-1">
-          <p className="font-semibold text-foreground">GitHub rate limit reached</p>
+          <p role="status" className="font-semibold text-foreground">GitHub rate limit reached</p>
           <p className="text-sm text-muted-foreground">
             The GitHub API allows{' '}
             <strong className="text-foreground">60 requests per hour</strong> for

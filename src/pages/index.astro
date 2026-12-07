@@ -21,10 +21,14 @@ const pageCount = Object.keys(pageFiles).length;
 const testFiles = import.meta.glob('../\*\*/\*.test.{ts,tsx,js,jsx}');
 const testFileCount = Object.keys(testFiles).length;
 
-// componentCount stays as a declared constant — it reflects the number of
-// component primitives under src/components/ui/ which we own (44 files as of
-// this commit). Updated when new components ship.
-const componentCount = 44;
+// componentCount: every component file under src/components/ui/ (including the
+// ai/, charts/ and field-type/ subfolders), counted at build time so it cannot
+// go stale like the hand-written 44 did. Test files are excluded.
+const componentFiles = import.meta.glob([
+  '../components/ui/**/*.tsx',
+  '!../components/ui/**/*.test.tsx',
+]);
+const componentCount = Object.keys(componentFiles).length;
 
 const stats = [
   // pageCount = files in src/pages/**; see comment above for caveats.

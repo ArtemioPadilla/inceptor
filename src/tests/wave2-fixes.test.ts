@@ -141,6 +141,15 @@ describe('audit wave 2 — trust & polish', () => {
       expect(page).toContain('pageCount');
     });
 
+    it.each(['src/pages/index.astro', 'src/pages/es/index.astro'])(
+      'derives componentCount from src/components/ui in %s instead of a literal (#377)',
+      (file) => {
+        const page = read(file);
+        expect(page).not.toMatch(/componentCount\s*=\s*\d+/);
+        expect(page).toMatch(/import\.meta\.glob\([\s\S]*components\/ui\/\*\*\/\*\.tsx/);
+      },
+    );
+
     it('computes testFileCount via import.meta.glob at build time', () => {
       const page = read('src/pages/index.astro');
       expect(page).toContain('testFileCount');

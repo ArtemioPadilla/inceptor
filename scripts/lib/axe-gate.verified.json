@@ -1,5 +1,5 @@
 {
-  "$comment": "The axe-core version and gated rule ids the a11y gate (tests/visual/a11y.spec.ts) last ran green against. src/tests/axe-gate-pin.test.ts fails when the installed axe-core differs. Update this file only after `npm run build && npm run a11y` passes on the new engine; see docs/runbooks/ci-cost.md.",
+  "$comment": "The axe-core version and gated rule ids the a11y gate (tests/visual/a11y.spec.ts) last ran green against. src/tests/axe-gate-pin.test.ts fails when the installed axe-core differs. Update this file only after `npm run build && npm run a11y` passes on the new engine; see src/content/docs/building/testing.md ('When axe-core changes').",
   "axeCore": "4.14.1",
   "verifiedRun": "npm run a11y, local, on main + PR #369 (2026-11-30): 28/28 green, light and dark",
   "rules": [
