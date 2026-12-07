@@ -7,6 +7,14 @@ test('compares directions, exposes the glass fallback and restores selections', 
   await page.emulateMedia({ contrast: 'no-preference' });
   await page.goto('/looks/');
   const compare = page.getByRole('region', { name: 'Compare design directions' });
+  await expect(compare.getByRole('link', { name: 'Open Glass UI demo' })).toHaveAttribute(
+    'href',
+    /\/looks\/glass\/light\.html$/,
+  );
+  await expect(compare.getByRole('link', { name: 'Open Material 3 Expressive demo' })).toHaveAttribute(
+    'href',
+    /\/looks\/expressive\/light\.html$/,
+  );
   const frames = compare.locator('iframe');
   await expect(frames).toHaveCount(2);
   const glass = page.frameLocator('iframe[src*="/glass/"]');
@@ -26,6 +34,7 @@ test('compares directions, exposes the glass fallback and restores selections', 
 });
 
 for (const route of [
+  'looks/',
   'gallery/form-controls/',
   'gallery/pwa/',
   'gallery/toast/',

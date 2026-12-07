@@ -49,8 +49,8 @@ describe('/looks', () => {
   });
 });
 
-describe('the Buró del Pueblo case', () => {
-  const post = readFileSync('src/content/blog/2026-11-design-round-buro-del-pueblo.md', 'utf8');
+describe('the Inceptor design round guide', () => {
+  const post = readFileSync('src/content/blog/2026-11-design-round.md', 'utf8');
 
   it('is a blog post that links the looks and the design round', () => {
     expect(post).toMatch(/^---\ntitle: /);
@@ -59,7 +59,7 @@ describe('the Buró del Pueblo case', () => {
     expect(post).toMatch(/dedalo|design round/i);
   });
 
-  it('publishes no screenshot of the other project', () => {
+  it('uses a text-only guide', () => {
     expect(post).not.toMatch(/!\[[^\]]*\]\(/);
   });
 });

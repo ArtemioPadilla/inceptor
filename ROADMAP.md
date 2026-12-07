@@ -567,11 +567,9 @@ not optional disclosure.
 
 ## Epic 30 — Design quality for instanced projects (#341) — in progress
 
-Projects instanced from the scaffold come out looking like the scaffold.
-Re-branding Buró del Pueblo showed where the gain was: a design round before
-code, a highlight and supporting colours, landing blocks, and more than one
-starting point. The scaffold can raise the floor; it cannot make each
-product's design decision, so the first item makes the step mandatory instead.
+Generated projects start with a design round before implementation. Inceptor
+provides highlight and supporting colours, landing blocks and starting looks
+to explore during that round.
 
 - [x] **Design round before planning** *(#336, PR #342)* — `dedalo` sub-agent, `/design`,
   `docs/design/TEMPLATE.md`, and a `centinela` gate (`DESIGN_SPEC_MISSING`).

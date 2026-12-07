@@ -46,6 +46,7 @@ export default defineConfig({
     '/data/large': asset('demos/data/large'),
     '/showcase': asset('gallery'),
     '/docs/decisions/0003-starlight-for-docs': asset('docs/decisions/0010-starlight-for-docs'),
+    '/blog/2026-11-design-round-buro-del-pueblo': asset('blog/2026-11-design-round'),
   },
   integrations: [
     // MDX for the /docs/* content collection — lets pages embed React components

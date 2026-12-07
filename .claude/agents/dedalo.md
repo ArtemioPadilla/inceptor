@@ -41,9 +41,8 @@ not design something the tests will reject.
 
 A palette and a font pairing do not make a page specific. Look for one thing
 only this product has: its data, its place, its promise, an object from its
-world. Buró del Pueblo's hero is a street map of the colonias it launches in,
-and its mark is a door ajar. If you cannot name the idea, say so in the spec
-instead of hiding it behind decoration.
+world. A service tied to a place could use a map to show where it operates.
+If you cannot name the idea, record that in the spec.
 
 ### 4. Deal the design DNA options
 
