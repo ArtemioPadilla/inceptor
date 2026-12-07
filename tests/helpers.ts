@@ -48,3 +48,54 @@ export async function mockDataRoutes(
     );
   }
 }
+
+/** Use the same GitHub issues in dashboard screenshots and accessibility checks. */
+export async function mockDashboardIssues(page: Page): Promise<void> {
+  await page.route('https://api.github.com/repos/**/issues**', async (route) => {
+    const url = new URL(route.request().url());
+    const state = url.searchParams.get('state');
+
+    const payload =
+      state === 'open'
+        ? [
+            {
+              id: 1,
+              number: 1,
+              title: 'Sample open issue',
+              html_url: '#',
+              state: 'open',
+              user: { login: 'alice' },
+              labels: [],
+              created_at: '2026-01-01T00:00:00Z',
+            },
+            {
+              id: 2,
+              number: 2,
+              title: 'Another open issue',
+              html_url: '#',
+              state: 'open',
+              user: { login: 'bob' },
+              labels: [{ id: 1, name: 'bug', color: 'd73a4a' }],
+              created_at: '2026-01-02T00:00:00Z',
+            },
+          ]
+        : [
+            {
+              id: 3,
+              number: 3,
+              title: 'Sample closed issue',
+              html_url: '#',
+              state: 'closed',
+              user: { login: 'alice' },
+              labels: [],
+              created_at: '2025-12-15T00:00:00Z',
+            },
+          ];
+
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(payload),
+    });
+  });
+}

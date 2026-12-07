@@ -99,7 +99,7 @@ export const docsSidebar: DocsGroup[] = [
       { label: '0003 — Centinela verdict tokens', slug: 'decisions/0003-centinela-verdict-tokens' },
       { label: '0004 — Custom /docs route', slug: 'decisions/0004-custom-docs-route' },
       { label: '0005 — Base UI component library', slug: 'decisions/0005-base-ui-component-library' },
-      { label: '0003 — Starlight for the docs site (superseded)', slug: 'decisions/0003-starlight-for-docs' },
+      { label: '0010 — Starlight for the docs site (superseded)', slug: 'decisions/0010-starlight-for-docs' },
     ],
   },
   {

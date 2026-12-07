@@ -66,7 +66,7 @@ Rules:
 - Wrap the machine in `src/components/ui/<name>.tsx` using the same pattern as
   every other component: `cn()` for styling, named exports matching the
   shadcn API shape consumers already expect, tests alongside, and an entry in
-  `/showcase` per the standing quality bar.
+  `/gallery/` per the standing quality bar.
 - Do **not** import from `@ark-ui/react` directly — only the scoped
   `@zag-js/*` machine packages. This keeps exactly one composition/styling
   convention (Base UI's) across the codebase, preserving ADR 0002's "one
