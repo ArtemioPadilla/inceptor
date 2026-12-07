@@ -473,6 +473,11 @@ const { title = '${name}', description = '', lang = '${lang}' } = Astro.props;
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <meta name="theme-color" content="${themeLight}" data-light="${themeLight}" data-dark="${themeDark}" />
     <script is:inline>
       (function () {

@@ -80,4 +80,10 @@ describe('create-inceptor-app production defaults', () => {
     );
     expect(plain('src/components/common/SiteHeader.astro')).toContain('<ThemeToggle lang="en" />');
   });
+
+  it('opts pages into view transitions before external stylesheets load', () => {
+    expect(plain('src/layouts/BaseLayout.astro')).toMatch(
+      /<head>[\s\S]*?<style is:inline>\s*@view-transition\s*\{\s*navigation:\s*auto/,
+    );
+  });
 });
