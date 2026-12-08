@@ -7,11 +7,12 @@ The [budget workspace](/demos/budget/) uses a controlled SliderField, a command 
 
 ## Start with Inceptor lean
 
-Use Node 22 or newer. Clone Inceptor, then run the generator from that checkout:
+Use Node 22 or newer. Install the template dependencies so the generator can use the font files to calculate fallback metrics.
 
 ```bash
 git clone https://github.com/ArtemioPadilla/inceptor.git
 cd inceptor
+npm ci
 node scripts/init.mjs --name 'Budget Demo' --out ../budget-demo --look product --direction expressive --seed inceptor-looks
 cd ../budget-demo
 npm install

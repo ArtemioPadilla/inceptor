@@ -37,6 +37,7 @@ for (const file of htmlFiles(root)) {
     galleryThemes: ['light', 'dark'].filter((theme) =>
       document.querySelector(`[data-demo-example] [data-example-theme="${theme}"] astro-island`),
     ),
+    blockIds: [...document.querySelectorAll('[data-toggle-id][id]')].map((element) => element.id),
   });
   dom.window.close();
 }
@@ -66,13 +67,16 @@ for (const [path, { hrefs }] of pages) {
 // be added to its source manifest and quietly disappear from the public catalogue.
 const demoIndex = pages.get('/demos/');
 const demoPaths = new Set();
+const demoAnchors = new Set();
 for (const href of demoIndex?.demoLinks ?? []) {
   const link = new URL(href, origin + base + '/demos/');
   if (link.origin !== origin || !link.pathname.startsWith(base + '/')) {
     failures.add(`/demos/: catalogue entry must link to a local example: ${href}`);
     continue;
   }
-  demoPaths.add(link.pathname.slice(base.length));
+  const path = link.pathname.slice(base.length);
+  demoPaths.add(path);
+  if (link.hash) demoAnchors.add(path + link.hash);
 }
 if (!demoPaths.size) failures.add('/demos/: no public examples in the catalogue');
 
@@ -85,6 +89,10 @@ for (const [path, page] of pages) {
   }
   if (path.startsWith('/gallery/') && !demoRoots.has(path) && page.galleryThemes.length !== 2) {
     failures.add(`${path}: expected an interactive example in both themes`);
+  }
+  for (const id of page.blockIds) {
+    const link = `${path}#${id}`;
+    if (!demoAnchors.has(link)) failures.add(`${link}: block example is missing from /demos/`);
   }
   for (const { name, command } of page.installItems) {
     if (!demoPaths.has(path))
@@ -122,5 +130,6 @@ for (const name of installed) {
 
 console.log(`Checked ${checked} local links in ${pages.size} HTML pages at ${base || '/'}`);
 console.log(`Checked ${demoPaths.size} catalogue destinations and ${names.size} registry entries`);
+console.log(`Checked ${demoAnchors.size} named example anchors`);
 for (const failure of failures) console.error(failure);
 if (failures.size) process.exitCode = 1;

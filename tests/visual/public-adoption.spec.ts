@@ -10,6 +10,22 @@ test('finds a specific live example through the public demo index', async ({ pag
   ).toBeVisible();
 });
 
+test('opens a specific block and switches from its preview to its source', async ({ page }) => {
+  await page.goto('/demos/');
+  await page.getByText('Page blocks and app patterns', { exact: true }).click();
+  await page.getByRole('link', { name: 'Dual sidebar', exact: true }).click();
+  await expect(page).toHaveURL(/\/blocks\/app-layout\/#block-demo-app-layout-dual$/);
+  const block = page.locator('#block-demo-app-layout-dual');
+  await expect(block.getByRole('tab', { name: 'Preview' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  const code = block.getByRole('tab', { name: 'Code' });
+  await code.click();
+  await expect(code).toHaveAttribute('aria-selected', 'true');
+  await expect(block.locator('[data-view-panel="code"]')).toBeVisible();
+});
+
 test('updates the demo budget and resets it through a command', async ({ page }) => {
   await page.goto('/demos/budget/');
   const island = page.locator('astro-island').filter({
@@ -93,10 +109,9 @@ test('compares directions, exposes the glass fallback and restores selections', 
     'href',
     /\/looks\/glass\/light\.html$/,
   );
-  await expect(compare.getByRole('link', { name: 'Open Material 3 Expressive demo' })).toHaveAttribute(
-    'href',
-    /\/looks\/expressive\/light\.html$/,
-  );
+  await expect(
+    compare.getByRole('link', { name: 'Open Material 3 Expressive demo' }),
+  ).toHaveAttribute('href', /\/looks\/expressive\/light\.html$/);
   const frames = compare.locator('iframe');
   await expect(frames).toHaveCount(2);
   const glass = page.frameLocator('iframe[src*="/glass/"]');

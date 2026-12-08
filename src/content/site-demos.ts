@@ -91,6 +91,23 @@ export const blockDemos = [
   },
 ];
 
+const blockExamples = {
+  marketing: {
+    hero: 'Theme-aware landing hero',
+    headline: 'Highlight headline',
+    cards: 'Paired cards',
+    ladder: 'Level ladder',
+    principles: 'Principles panel',
+    cta: 'Call-to-action band',
+  },
+  login: { login: 'Login form example' },
+  settings: { settings: 'Tabbed settings example' },
+  'app-layout': {
+    'app-layout-icon-collapse': 'Icon-collapse sidebar',
+    'app-layout-dual': 'Dual sidebar',
+  },
+};
+
 interface DemoLink {
   name: string;
   href: string;
@@ -111,6 +128,12 @@ export const demoTopics: { name: string; links: DemoLink[] }[] = [
     name: 'Page blocks and app patterns',
     links: [
       ...blockDemos,
+      ...Object.entries(blockExamples).flatMap(([page, examples]) =>
+        Object.entries(examples).map(([id, name]) => ({
+          name,
+          href: `/blocks/${page}/#block-demo-${id}`,
+        })),
+      ),
       { name: 'App Layout keyboard controls', href: '/showcase/app-layout/#keyboard-heading' },
       { name: 'Mobile App Layout', href: '/showcase/app-layout/#mobile-heading' },
       {
