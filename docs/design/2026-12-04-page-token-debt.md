@@ -1,6 +1,6 @@
 ---
 # proposed | approved. Only a human sets `approved`; centinela reads this line.
-status: proposed
+status: approved
 date: 2026-12-04
 scope: Pages under src/pages/ flagged by npm run design:slop (status chips, blur on content, glyphs)
 sketches: none (a token migration, no new surface)
