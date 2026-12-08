@@ -115,12 +115,12 @@ describe('Android back gesture', () => {
     expect(ask).not.toHaveBeenCalled();
   });
 
-  it('add-tauri-android copies the helpers and adds @tauri-apps/api >= 2.9 once', () => {
+  it('add-tauri-android copies the helpers and adds @tauri-apps/api >= 2.12 once', () => {
     const dir = mkdtempSync(join(tmpdir(), 'tauri-back-'));
     try {
       const pkg = addBackHandling(dir, { name: 'p' });
       expect(pkg.dependencies['@tauri-apps/api']).toBe(BACK_API_VERSION);
-      expect(BACK_API_VERSION).toBe('^2.9.0');
+      expect(BACK_API_VERSION).toBe('^2.12.0');
       for (const f of ['back-stack.ts', 'native-back.ts']) {
         expect(existsSync(join(dir, 'src/lib', f)), f).toBe(true);
       }
@@ -129,7 +129,10 @@ describe('Android back gesture', () => {
       const native = readFileSync(join(dir, 'src/lib/native-back.ts'), 'utf8');
       expect(native).toMatch(/onBackButtonPress/);
       expect(native).toMatch(/'__TAURI_INTERNALS__' in window/); // a no-op in a browser or PWA
-      mkdirSync(join(dir, 'x'), { recursive: true });
+      // A range below 2.12 has no `exit`: it is raised, not kept.
+      const low = addBackHandling(dir, { dependencies: { '@tauri-apps/api': '^2.9.0' } });
+      expect(low.dependencies['@tauri-apps/api']).toBe(BACK_API_VERSION);
+      expect(native).toMatch(/try \{/); // a failing closer must not kill the back button
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -73,8 +73,8 @@ Common gotchas:
 
 ## Back gesture
 
-`add-tauri-android` copies two helpers into `src/lib/` and adds `@tauri-apps/api` (^2.9.0, the
-version that has `onBackButtonPress`; verified against the 2.13 package). Registering a back
+`add-tauri-android` copies two helpers into `src/lib/` and adds `@tauri-apps/api` (^2.12.0, the
+first version that has both `onBackButtonPress` (2.9) and `exit` (2.12); verified against the 2.13 package). Registering a back
 handler replaces Android's default, so the app must decide what back does (playbook `PLAT-4`):
 close the top sheet, dialog or menu first, then go back in history, and only at the root exit.
 

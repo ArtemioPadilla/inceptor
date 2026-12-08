@@ -40,8 +40,8 @@ export function patchAndroidConfig(config, minSdkVersion) {
   return { config: next, warning: null };
 }
 
-/** The only runtime dependency of native-back.ts: `onBackButtonPress` exists from 2.9.0. */
-export const BACK_API_VERSION = '^2.9.0';
+/** The only runtime dependency of native-back.ts: `exit` (app module) exists from 2.12.0; `onBackButtonPress` from 2.9.0. */
+export const BACK_API_VERSION = '^2.12.0';
 
 /** Copies the back-button helpers into the project and adds @tauri-apps/api. */
 export function addBackHandling(cwd, pkg) {
@@ -51,7 +51,12 @@ export function addBackHandling(cwd, pkg) {
     copyFileSync(join(ROOT, 'templates/tauri-android/src/lib', file), dest);
   }
   pkg.dependencies = pkg.dependencies || {};
-  if (!pkg.dependencies['@tauri-apps/api']) pkg.dependencies['@tauri-apps/api'] = BACK_API_VERSION;
+  const current = pkg.dependencies['@tauri-apps/api'];
+  // An existing range below the minimum would resolve to a package without `exit`.
+  const [maj = 0, min = 0] = (current?.match(/\d+/g) ?? []).map(Number);
+  if (!current || maj < 2 || (maj === 2 && min < 12)) {
+    pkg.dependencies['@tauri-apps/api'] = BACK_API_VERSION;
+  }
   return pkg;
 }
 
