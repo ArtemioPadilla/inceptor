@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -71,6 +71,20 @@ describe('SectionComposition block', () => {
     expect(block).toContain('motion-safe:scroll-smooth');
   });
 
+  it('the scroller stacks on phones and scrolls sideways only from sm up (WCAG 1.4.10)', () => {
+    const scroller = block.slice(
+      block.indexOf("kind === 'scroller'"),
+      block.indexOf("kind === 'editorial'"),
+    );
+    expect(scroller).toContain('sm:overflow-x-auto');
+    expect(scroller).not.toMatch(/(^|[\s"])overflow-x-auto/);
+    expect(scroller).toContain('flex-col');
+  });
+
+  it('bento: the last tile fills the row only when the items after the anchor pair up unevenly', () => {
+    expect(block).toContain('(items.length - 1) % 2 === 1');
+  });
+
   it('ships no client script', () => {
     expect(block).not.toMatch(/<script|client:/);
   });
@@ -89,6 +103,17 @@ describe('landing with a composition', () => {
       );
       expect(page, kind).toContain('id="steps"');
       expect(page, kind).not.toContain('<LevelLadder');
+    }
+  });
+
+  it('the region label is the literal, localised steps title, never a stripped variable', () => {
+    for (const kind of kinds) {
+      const es = landing('product', { name: 'Acme', lang: 'es', composition: kind });
+      expect(es, kind).toContain('label={"Cómo funciona"}');
+      expect(es, kind).not.toContain('t.stepsTitle');
+      expect(landing('product', { name: 'Acme', lang: 'en', composition: kind })).toContain(
+        'label={"How it works"}',
+      );
     }
   });
 
@@ -140,5 +165,31 @@ describe('create-inceptor-app with a composition', () => {
     expect(
       JSON.parse(readFileSync(join(dir, 'bento', 'design/dna.json'), 'utf8')).axes.composition,
     ).toBe('bento');
+  });
+});
+
+describe('design/dna.json from before the axis existed', () => {
+  it('design:dna --from-current falls back to stack instead of failing', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'dna-old-'));
+    try {
+      const res = spawnSync(
+        process.execPath,
+        ['scripts/init.mjs', 'old', '--direction', 'product', '--out', join(dir, 'old')],
+        { encoding: 'utf8' },
+      );
+      if (res.status !== 0) throw new Error(res.stderr);
+      const file = join(dir, 'old', 'design/dna.json');
+      const dna = JSON.parse(readFileSync(file, 'utf8'));
+      delete dna.axes.composition;
+      writeFileSync(file, JSON.stringify(dna));
+      const out = spawnSync(
+        process.execPath,
+        ['scripts/design-dna.mjs', '--from-current', '--root', join(dir, 'old')],
+        { encoding: 'utf8' },
+      );
+      expect(out.stderr).not.toMatch(/invalid design\/dna\.json/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

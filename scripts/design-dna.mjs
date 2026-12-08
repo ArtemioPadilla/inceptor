@@ -1532,6 +1532,8 @@ function parseCli(argv) {
 
 function currentDna(root) {
   const dna = JSON.parse(readFileSync(join(root, 'design/dna.json'), 'utf8'));
+  // Projects generated before an axis existed fall back to its neutral value.
+  if (dna?.axes && !Object.hasOwn(dna.axes, 'composition')) dna.axes.composition = 'stack';
   if (
     dna?.version !== 1 ||
     !Object.hasOwn(DIRECTIONS, dna.direction) ||

@@ -127,7 +127,7 @@ tuned on this template, not research cut-offs.
 **Rule.** No page scrolls horizontally at any width from 320 px.
 **Why.** WCAG 1.4.10 Reflow ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)).
 **Check.** `design:review → overflow-x` (error); manual: `--viewports 320x640`.
-**Nuance.** The rule is about the page. A labelled, focusable region that scrolls inside itself (the `scroller` composition) is allowed when every item stays reachable by keyboard and nothing essential lives only off-screen.
+**Nuance.** The `scroller` composition scrolls sideways inside its own labelled, focusable region only from the `sm` breakpoint up; below it the cards stack vertically, so nothing needs sideways scrolling at 320 px (WCAG 1.4.10).
 
 ### VIS-11 · The project's identity, not the scaffold's
 

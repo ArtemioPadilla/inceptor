@@ -293,7 +293,7 @@ export function landing(look, { name, lang, hero = null, seed = 7, composition =
       ladder,
       ladder.replace(
         /<LevelLadder levels=\{levels\} \/>/,
-        `<SectionComposition kind="${composition}" items={steps} label={t.stepsTitle} />`,
+        `<SectionComposition kind="${composition}" items={steps} label={${JSON.stringify(t.stepsTitle)}} />`,
       ),
     );
   }

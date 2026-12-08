@@ -30,7 +30,9 @@ const { kind, items, label = 'Steps' } = Astro.props;
             i === 0
               ? 'bg-primary text-primary-foreground sm:col-span-2 lg:row-span-2'
               : 'bg-card text-card-foreground',
-            i === items.length - 1 && items.length % 2 === 1 && i !== 0 ? 'sm:col-span-2' : '',
+            i === items.length - 1 && i !== 0 && (items.length - 1) % 2 === 1
+              ? 'sm:col-span-2'
+              : '',
           ]}
         >
           <span class="font-display text-3xl font-bold tracking-tight">{item.code}</span>
@@ -57,11 +59,11 @@ const { kind, items, label = 'Steps' } = Astro.props;
       role="region"
       aria-label={label}
       tabindex="0"
-      class="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:scroll-smooth"
+      class="sm:-mx-5 sm:snap-x sm:snap-mandatory sm:overflow-x-auto sm:scroll-px-5 sm:px-5 sm:pb-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:scroll-smooth"
     >
-      <ol role="list" class="flex gap-3">
+      <ol role="list" class="flex flex-col gap-3 sm:w-max sm:flex-row">
         {items.map((item) => (
-          <li class="flex min-h-44 w-[78vw] max-w-80 shrink-0 snap-start flex-col rounded-2xl border border-border bg-card p-5 text-card-foreground">
+          <li class="flex min-h-44 flex-col sm:w-72 sm:shrink-0 sm:snap-start rounded-2xl border border-border bg-card p-5 text-card-foreground">
             <span class="font-display text-3xl font-bold tracking-tight text-primary">
               {item.code}
             </span>
