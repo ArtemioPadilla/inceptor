@@ -1,0 +1,36 @@
+---
+import BudgetDemo from '@/components/islands/BudgetDemo';
+import budgetSource from '@/components/islands/BudgetDemo.tsx?raw';
+import CodeSnippet from '@/components/gallery/CodeSnippet.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/lib/href';
+---
+
+<BaseLayout
+  title="Budget workspace"
+  description="Try a controlled budget field in the collapsible Inceptor app layout."
+>
+  <div id="main-content" tabindex="-1" class="mx-auto max-w-5xl space-y-8 px-4 py-12">
+    <section aria-labelledby="budget-workspace-title" class="space-y-3">
+      <a href={withBase('/demos/')} class="text-sm text-primary underline underline-offset-4"
+        >All demos</a
+      >
+      <h1 id="budget-workspace-title" class="text-3xl font-bold tracking-tight">Budget workspace</h1>
+      <p class="max-w-prose text-muted-foreground">
+        Change the amount, open the budget commands and reset it to 300 USD. Try the sidebar with
+        the keyboard or the mobile navigation button.
+      </p>
+      <a
+        href={withBase('/docs/building/demo-project/')}
+        class="text-primary underline underline-offset-4">Build this screen from scratch</a
+      >
+    </section>
+    <div class="h-[30rem] overflow-hidden rounded-xl border border-border">
+      <BudgetDemo client:visible />
+    </div>
+    <section id="source" aria-labelledby="budget-source">
+      <h2 id="budget-source" class="mb-3 text-xl font-semibold">React source</h2>
+      <CodeSnippet code={budgetSource} lang="tsx" />
+    </section>
+  </div>
+</BaseLayout>

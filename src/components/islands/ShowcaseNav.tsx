@@ -22,22 +22,23 @@ import {
 import { Stepper } from '@/components/ui/stepper';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Kbd } from '@/components/ui/kbd';
 import ErrorBoundary from './ErrorBoundary';
 
 const FRAMEWORKS = ['Astro', 'Next.js', 'SvelteKit', 'Remix', 'Nuxt', 'SolidStart', 'Qwik City'];
 
-export default function ShowcaseNav() {
+export default function ShowcaseNav({ anchorExamples = false, shortcut = true }: { anchorExamples?: boolean; shortcut?: boolean }) {
   return (
     <ErrorBoundary name="ShowcaseNav">
-      <NavInner />
+      <NavInner anchorExamples={anchorExamples} shortcut={shortcut} />
     </ErrorBoundary>
   );
 }
 
-function NavInner() {
+function NavInner({ anchorExamples, shortcut }: { anchorExamples: boolean; shortcut: boolean }) {
   const [framework, setFramework] = React.useState<string | null>('Astro');
   const [cmdOpen, setCmdOpen] = React.useState(false);
+  const [command, setCommand] = React.useState('');
+  const actions = ['Go to Gallery', 'Go to Docs', 'New issue', 'Toggle theme'];
 
   return (
     <div className="grid max-w-xl gap-8">
@@ -48,21 +49,19 @@ function NavInner() {
       </section>
 
       {/* Command palette */}
-      <section className="space-y-2">
+      <section id={anchorExamples ? 'command-palette' : undefined} className="scroll-mt-24 space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Command palette</p>
-        <Button variant="outline" onClick={() => setCmdOpen(true)}>
-          Open command palette <Kbd className="ml-2">⌘K</Kbd>
-        </Button>
+        <Button variant="outline" onClick={() => setCmdOpen(true)}>Open command palette</Button>
         <CommandPalette
           open={cmdOpen}
           onOpenChange={setCmdOpen}
-          items={[
-            { label: 'Go to Gallery', hint: 'g' },
-            { label: 'Go to Docs', hint: 'd' },
-            { label: 'New issue', hint: 'n' },
-            { label: 'Toggle theme', hint: 't' },
-          ]}
+          shortcut={shortcut}
+          suggested={['Go to Docs', 'Toggle theme']}
+          items={actions.map((label) => ({ label, onSelect: () => setCommand(label) }))}
         />
+        <p role="status" className="text-sm text-muted-foreground">
+          {command ? `Selected: ${command}` : 'Search or use the arrow keys to try a sample command.'}
+        </p>
       </section>
 
       {/* Navigation menu */}

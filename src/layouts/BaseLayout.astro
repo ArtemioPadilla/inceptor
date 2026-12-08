@@ -25,6 +25,7 @@ interface Props {
   title?: string;
   description?: string;
   lang?: 'es' | 'en';
+  showFeedback?: boolean;
   /** Hreflang alternates. When provided, emitted as <link rel="alternate">.
    *  Pass at least en + es + x-default for bilingual pages.
    *  Pages that don't pass this prop get no hreflang tags (safe default). */
@@ -42,6 +43,7 @@ const {
   // boilerplate filler (this default is also what /llms.txt leads with).
   description = SITE.description,
   lang = 'en',
+  showFeedback = true,
   alternates,
   jsonLd = [],
 } = Astro.props;
@@ -191,7 +193,7 @@ const canonicalUrl = Astro.site
     <SiteHeader />
     <slot />
     <SiteFooter />
-    <FeedbackFAB lang={lang} />
+    {showFeedback && <FeedbackFAB lang={lang} />}
     <SiteNotices />
   </body>
 </html>

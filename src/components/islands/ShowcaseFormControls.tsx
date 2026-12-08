@@ -18,21 +18,22 @@ import ErrorBoundary from './ErrorBoundary';
 
 // Groups every form control (Select, Checkbox, Radio, Switch, Slider, Textarea)
 // in one island so the whole composition hydrates as a unit on /gallery.
-export default function ShowcaseFormControls() {
+export default function ShowcaseFormControls({ anchorExamples = false }: { anchorExamples?: boolean }) {
   return (
     <ErrorBoundary name="ShowcaseFormControls">
-      <FormControlsInner />
+      <FormControlsInner anchorExamples={anchorExamples} />
     </ErrorBoundary>
   );
 }
 
-function FormControlsInner() {
+function FormControlsInner({ anchorExamples }: { anchorExamples: boolean }) {
   const [plan, setPlan] = React.useState<string | null>('pro');
   const [notify, setNotify] = React.useState(true);
   const [terms, setTerms] = React.useState(false);
   const [tier, setTier] = React.useState('monthly');
   const [budget, setBudget] = React.useState(300);
   const [volume, setVolume] = React.useState(60);
+  const messageId = React.useId();
 
   return (
     <div className="grid max-w-md gap-6">
@@ -91,12 +92,14 @@ function FormControlsInner() {
       </div>
 
       {/* Slider + exact value (INPUT-1): approximate by dragging, precise by typing */}
-      <SliderField label="Budget" unit="USD" min={0} max={1000} step={10} value={budget} onValueChange={setBudget} />
+      <div id={anchorExamples ? 'slider-field' : undefined} className="scroll-mt-24">
+        <SliderField label="Budget" unit="USD" min={0} max={1000} step={10} value={budget} onValueChange={setBudget} />
+      </div>
 
       {/* Textarea */}
       <div className="space-y-2">
-        <Label htmlFor="fc-message">Message</Label>
-        <Textarea id="fc-message" rows={3} placeholder="Tell us what you think…" />
+        <Label htmlFor={messageId}>Message</Label>
+        <Textarea id={messageId} rows={3} placeholder="Tell us what you think…" />
       </div>
     </div>
   );

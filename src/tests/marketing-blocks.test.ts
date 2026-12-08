@@ -67,6 +67,7 @@ describe('blocks/marketing.astro', () => {
   });
 
   it('is linked from the blocks index', () => {
-    expect(readFileSync('src/pages/blocks/index.astro', 'utf8')).toMatch(/\/blocks\/marketing/);
+    expect(blockDemos.map(({ href }) => href)).toContain('/blocks/marketing/');
   });
 });
+import { blockDemos } from '../content/site-demos';

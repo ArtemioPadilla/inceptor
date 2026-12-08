@@ -5,6 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
 //   PREVIEW_PORT=4399 npx playwright test
 // See SETUP.md for docs on the port-busy scenario.
 const PORT = Number(process.env.PREVIEW_PORT ?? 4321);
+const publicEngines = process.env.PLAYWRIGHT_PUBLIC_ENGINES === '1';
 
 export default defineConfig({
   testDir: './tests/visual',
@@ -27,16 +28,29 @@ export default defineConfig({
       animations: 'disabled',
     },
   },
-  projects: [
-    {
-      name: 'chromium-light',
-      use: { ...devices['Desktop Chrome'], colorScheme: 'light' },
-    },
-    {
-      name: 'chromium-dark',
-      use: { ...devices['Desktop Chrome'], colorScheme: 'dark' },
-    },
-  ],
+  projects: publicEngines
+    ? [
+        {
+          name: 'firefox-public',
+          testMatch: 'public-engines.spec.ts',
+          use: devices['Desktop Firefox'],
+        },
+        {
+          name: 'webkit-public',
+          testMatch: 'public-engines.spec.ts',
+          use: devices['Desktop Safari'],
+        },
+      ]
+    : [
+        {
+          name: 'chromium-light',
+          use: { ...devices['Desktop Chrome'], colorScheme: 'light' },
+        },
+        {
+          name: 'chromium-dark',
+          use: { ...devices['Desktop Chrome'], colorScheme: 'dark' },
+        },
+      ],
   webServer: {
     // Playwright requires a built artifact; run `npm run build` before
     // `npm run test:visual` or `npm run test:visual:update`.

@@ -26,7 +26,7 @@ interface Props {
 const { code, lang, id } = Astro.props;
 ---
 
-<div class="block-preview-toggle" data-toggle-id={id}>
+<div id={`block-demo-${id}`} class="block-preview-toggle scroll-mt-24" data-toggle-id={id}>
   <div
     class="mb-4 inline-flex rounded-md border border-border p-1"
     role="tablist"

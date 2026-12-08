@@ -28,8 +28,12 @@ export function markNeedsRefresh(): void {
  */
 let activateAndReload: (() => Promise<void>) | null = null;
 
-export function setUpdateActivator(fn: () => Promise<void>): void {
+export function setUpdateActivator(fn: () => Promise<void>): () => void {
+  const previous = activateAndReload;
   activateAndReload = fn;
+  return () => {
+    if (activateAndReload === fn) activateAndReload = previous;
+  };
 }
 
 export async function activateUpdate(): Promise<void> {

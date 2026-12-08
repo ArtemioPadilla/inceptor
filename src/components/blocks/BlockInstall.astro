@@ -2,13 +2,16 @@
 import { withBase } from '@/lib/href';
 import { registryInstall } from '@/lib/registry-install';
 
-const { item } = Astro.props as { item: string };
+const { item, label = 'Install this block and its dependencies' } = Astro.props as {
+  item: string;
+  label?: string;
+};
 ---
 
 <div class="my-4 space-y-2">
-  <p class="text-sm font-medium">Install this block and its dependencies</p>
+  <p class="text-sm font-medium">{label}</p>
   <p class="overflow-x-auto rounded-md bg-muted px-3 py-2 text-sm">
-    <code>{registryInstall(item, Astro.site ?? Astro.url)}</code>
+    <code data-install-item={item}>{registryInstall(item, Astro.site ?? Astro.url)}</code>
   </p>
   <a
     href={withBase('/docs/building/adding-a-component/#install-from-inceptor')}

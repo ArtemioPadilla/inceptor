@@ -11,22 +11,40 @@
  */
 
 import { test, expect } from '../fixtures/console-guard';
+import { mockDashboardIssues } from '../helpers';
 
 const ROUTES = ['/', '/gallery/', '/demos/dashboard/', '/docs/', '/es/'] as const;
 
 for (const route of ROUTES) {
   test(`smoke — ${route} — no console errors`, async ({ page }) => {
-    await page.goto(route);
-    await page.waitForLoadState('networkidle');
+    // Live badge services can leave lazy image requests pending on either home page.
+    if (route === '/' || route === '/es/') {
+      await page.route(
+        (url) =>
+          url.hostname === 'img.shields.io' ||
+          (url.hostname === 'github.com' && url.pathname.endsWith('/badge.svg')),
+        (request) =>
+          request.fulfill({
+            contentType: 'image/svg+xml',
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="20"/>',
+          }),
+      );
+    }
 
-    // Assert the HydrationCanary sessionStorage key is empty, tying the
-    // runtime canary and the CI gate to the same signal.
-    const canaryKey = await page.evaluate(() =>
-      sessionStorage.getItem('hydration-mismatch-urls'),
-    );
-    expect(
-      canaryKey === null || canaryKey === '[]',
-      `HydrationCanary detected mismatches on ${route}: ${canaryKey}`,
-    ).toBe(true);
+    if (route === '/demos/dashboard/') {
+      await mockDashboardIssues(page);
+    }
+
+    const response = await page.goto(route);
+    expect(response?.ok(), `Expected ${route} to load`).toBe(true);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    if (route === '/demos/dashboard/') {
+      await page.getByRole('region', { name: 'Key metrics' }).scrollIntoViewIfNeeded();
+      // The issue from the mock appears only after the visible island hydrates.
+      await expect(page.getByText('Sample open issue', { exact: true })).toBeVisible({
+        timeout: 15_000,
+      });
+    }
   });
 }

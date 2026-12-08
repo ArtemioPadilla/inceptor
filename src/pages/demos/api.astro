@@ -65,6 +65,26 @@ const methodColor: Record<string, string> = {
       }
     </section>
 
+    <section id="contact-preview" aria-labelledby="contact-preview-title" class="scroll-mt-24 space-y-4 rounded-lg border border-border bg-card p-5">
+      <h2 id="contact-preview-title" class="text-lg font-semibold">Try contact validation</h2>
+      <p class="max-w-prose text-sm text-muted-foreground">
+        This simulation runs the contact schema in your browser. Try an invalid address and then
+        restore <code>alex@example.com</code> to compare the two response shapes.
+      </p>
+      <form data-contact-preview novalidate>
+        <fieldset disabled class="grid max-w-md gap-3">
+          <label class="grid gap-1 text-sm font-medium">
+            Sample email address
+            <input name="email" type="email" value="alex@example.com" class="rounded-md border border-input bg-background px-3 py-2" />
+          </label>
+          <button type="submit" class="min-h-11 justify-self-start rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring">
+            Check sample request
+          </button>
+        </fieldset>
+        <pre data-contact-response role="status" hidden class="mt-4 overflow-auto rounded-md bg-muted p-3 text-sm"></pre>
+      </form>
+    </section>
+
     <section>
       <h2 class="mb-3 text-lg font-semibold text-foreground">Endpoints</h2>
       <ul class="divide-y divide-border rounded-lg border border-border">
@@ -97,3 +117,32 @@ const methodColor: Record<string, string> = {
     </footer>
   </main>
 </BaseLayout>
+
+<script>
+  import { ContactSchema } from '@/schemas/contact';
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-preview]');
+  const fields = form?.querySelector('fieldset');
+  const output = form?.querySelector<HTMLPreElement>('[data-contact-response]');
+  if (form && fields && output) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const { email } = Object.fromEntries(new FormData(form));
+      const result = ContactSchema.safeParse({
+        name: 'Alex Example',
+        email,
+        message: 'Could you send me more information?',
+        website: '',
+      });
+      const response = result.success
+        ? { ok: true, received: 'contact' }
+        : {
+            error: 'validation_failed',
+            errors: result.error.issues.map(({ path, message }) => ({ path: path.join('.'), message })),
+          };
+      output.textContent = `${result.success ? '200 OK' : '422 Unprocessable Entity'}\n${JSON.stringify(response, null, 2)}`;
+      output.hidden = false;
+    });
+    fields.disabled = false;
+  }
+</script>

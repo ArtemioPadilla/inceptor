@@ -121,34 +121,34 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
         </a>
       </div>
       <p class="mt-4 overflow-x-auto rounded-md bg-muted px-3 py-2 text-sm">
-        <code>{registryInstall(entry.slug, Astro.site ?? Astro.url)}</code>
+        <code data-install-item={entry.slug}>{registryInstall(entry.slug, Astro.site ?? Astro.url)}</code>
       </p>
       {entry.slug === 'form-controls' && (
-        <p class="mt-2 text-sm text-muted-foreground">SliderField is included in new Inceptor projects. Install it by itself with <code class="break-all">{registryInstall('slider-field', Astro.site ?? Astro.url)}</code>.</p>
+        <p class="mt-2 text-sm text-muted-foreground">SliderField is included in new Inceptor projects. Install it by itself with <code data-install-item="slider-field" class="break-all">{registryInstall('slider-field', Astro.site ?? Astro.url)}</code>.</p>
       )}
       {entry.slug === 'navigation' && (
-        <p class="mt-2 text-sm text-muted-foreground">CommandPalette is included in new Inceptor projects. Install it by itself with <code class="break-all">{registryInstall('command-palette', Astro.site ?? Astro.url)}</code>.</p>
+        <p class="mt-2 text-sm text-muted-foreground">CommandPalette is included in new Inceptor projects. Install it by itself with <code data-install-item="command-palette" class="break-all">{registryInstall('command-palette', Astro.site ?? Astro.url)}</code>.</p>
       )}
       {entry.slug === 'pwa' && (
         <p class="mt-2 text-sm text-muted-foreground">The installer adds the controls. Follow the <a href={withBase('/docs/building/adding-a-component/#pwa-and-feedback')} class="text-primary underline">PWA integration recipe</a> to connect them to a service worker.</p>
       )}
     </header>
 
-    <section class="space-y-6">
+    <section id="example" data-demo-example class="scroll-mt-24 space-y-6">
       <h2 class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
         Rendered example — light + dark
       </h2>
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div class="light rounded-lg border border-border bg-background p-6 text-foreground dark:border-neutral-400/30 dark:shadow-[0_0_0_6px_rgba(255,255,255,0.04)]">
+        <div data-example-theme="light" class="light rounded-lg border border-border bg-background p-6 text-foreground dark:border-neutral-400/30 dark:shadow-[0_0_0_6px_rgba(255,255,255,0.04)]">
           <p class="mb-4 text-xs uppercase tracking-wide text-muted-foreground">Light</p>
           {entry.island === 'ShowcaseSimples' && <ShowcaseSimples client:visible />}
-          {entry.island === 'ShowcaseFormControls' && <ShowcaseFormControls client:visible />}
+          {entry.island === 'ShowcaseFormControls' && <ShowcaseFormControls anchorExamples client:visible />}
           {entry.island === 'ShowcaseOverlays' && <ShowcaseOverlays client:visible />}
           {entry.island === 'ShowcaseDisclosure' && <ShowcaseDisclosure client:visible />}
-          {entry.island === 'ShowcaseFeedback' && <ShowcaseFeedback client:visible />}
+          {entry.island === 'ShowcaseFeedback' && <ShowcaseFeedback anchorExamples client:visible />}
           {entry.island === 'ShowcaseAdvanced' && <ShowcaseAdvanced client:visible />}
           {entry.island === 'ShowcaseInputPrimitives' && <ShowcaseInputPrimitives client:visible />}
-          {entry.island === 'ShowcaseNav' && <ShowcaseNav client:visible />}
+          {entry.island === 'ShowcaseNav' && <ShowcaseNav anchorExamples shortcut={false} client:visible />}
           {entry.island === 'ShowcaseExtras' && <ShowcaseExtras client:visible />}
           {entry.island === 'ShowcaseDialog' && <ShowcaseDialog client:visible />}
           {entry.island === 'ShowcaseDropdown' && <ShowcaseDropdown client:visible />}
@@ -167,7 +167,7 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
           {entry.island === 'ShowcaseActionBar' && <ShowcaseActionBar client:visible />}
           {entry.island === 'ShowcaseDownloadTrigger' && <ShowcaseDownloadTrigger client:visible />}
         </div>
-        <div class="dark rounded-lg border border-border bg-background p-6 text-foreground">
+        <div data-example-theme="dark" class="dark rounded-lg border border-border bg-background p-6 text-foreground">
           <p class="mb-4 text-xs uppercase tracking-wide text-muted-foreground">Dark</p>
           {entry.island === 'ShowcaseSimples' && <ShowcaseSimples client:visible />}
           {entry.island === 'ShowcaseFormControls' && <ShowcaseFormControls client:visible />}
@@ -176,7 +176,7 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
           {entry.island === 'ShowcaseFeedback' && <ShowcaseFeedback client:visible />}
           {entry.island === 'ShowcaseAdvanced' && <ShowcaseAdvanced client:visible />}
           {entry.island === 'ShowcaseInputPrimitives' && <ShowcaseInputPrimitives client:visible />}
-          {entry.island === 'ShowcaseNav' && <ShowcaseNav client:visible />}
+          {entry.island === 'ShowcaseNav' && <ShowcaseNav shortcut={false} client:visible />}
           {entry.island === 'ShowcaseExtras' && <ShowcaseExtras client:visible />}
           {entry.island === 'ShowcaseDialog' && <ShowcaseDialog client:visible />}
           {entry.island === 'ShowcaseDropdown' && <ShowcaseDropdown client:visible />}
@@ -190,6 +190,7 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
           {entry.island === 'ShowcaseCharts' && <ShowcaseCharts client:visible />}
           {entry.island === 'MotionDemo' && <MotionDemo client:visible />}
           {entry.island === 'ShowcasePWA' && <ShowcasePWA client:visible />}
+          {entry.island === 'ShowcaseAI' && <ShowcaseAI client:visible />}
           {entry.island === 'ShowcaseErrorBoundary' && <ShowcaseErrorBoundary client:visible />}
           {entry.island === 'ShowcaseSplitter' && <ShowcaseSplitter client:visible />}
           {entry.island === 'ShowcaseActionBar' && <ShowcaseActionBar client:visible />}

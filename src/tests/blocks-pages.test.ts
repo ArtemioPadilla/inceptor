@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { blockDemos } from '../content/site-demos';
 
 describe('blocks/index.astro', () => {
-  it('links to all three block pages', async () => {
+  it('renders the shared block links', async () => {
     const source = await import('../pages/blocks/index.astro?raw').then((m) => m.default);
-    expect(source).toMatch(/\/blocks\/login/);
-    expect(source).toMatch(/\/blocks\/settings/);
-    expect(source).toMatch(/\/blocks\/app-layout/);
+    expect(source).toMatch(/blockDemos\.map/);
+    expect(blockDemos.map(({ href }) => href)).toEqual(
+      expect.arrayContaining(['/blocks/login/', '/blocks/settings/', '/blocks/app-layout/']),
+    );
   });
 });
 
