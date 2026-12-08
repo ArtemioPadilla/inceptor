@@ -449,7 +449,7 @@ const nav: { href: string; label: string }[] = [];
     </a>
     <div class="ml-auto flex items-center gap-1 font-mono text-xs sm:text-sm">
       {nav.map((n) => (
-        <a href={withBase(n.href)} class="rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">{n.label}</a>
+        <a href={withBase(n.href)} class="inline-flex min-h-11 items-center rounded-md px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">{n.label}</a>
       ))}
       <span class="ml-1"><ThemeToggle lang="${lang}" /></span>
     </div>

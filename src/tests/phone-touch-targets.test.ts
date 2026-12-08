@@ -19,6 +19,11 @@ describe('phone touch targets (playbook PLAT-2)', () => {
     expect(init).toMatch(/class="inline-flex min-h-11 items-center font-display text-lg/);
   });
 
+  it('the generated header nav links are at least 44 px tall too', () => {
+    const init = readFileSync('scripts/init.mjs', 'utf8');
+    expect(init).toMatch(/class="inline-flex min-h-11 items-center rounded-md px-2 text-muted-foreground/);
+  });
+
   it('the text-colour warning allows the ink of each brand fill', () => {
     expect(DEFAULT_THRESHOLDS.textColorsWarn).toBe(11);
   });
