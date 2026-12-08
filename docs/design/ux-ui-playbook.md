@@ -127,6 +127,7 @@ tuned on this template, not research cut-offs.
 **Rule.** No page scrolls horizontally at any width from 320 px.
 **Why.** WCAG 1.4.10 Reflow ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)).
 **Check.** `design:review → overflow-x` (error); manual: `--viewports 320x640`.
+**Nuance.** The rule is about the page. A labelled, focusable region that scrolls inside itself (the `scroller` composition) is allowed when every item stays reachable by keyboard and nothing essential lives only off-screen.
 
 ### VIS-11 · The project's identity, not the scaffold's
 
@@ -145,6 +146,12 @@ serif and terracotta look its earlier advice helped create
 These rules catch the tells; the escape is the design round (`dedalo`). The
 lists are dated calibration data (December 2026). `SLOP-1` to `SLOP-8` are
 scanned in source; the rest need judgement.
+
+### VIS-12 · Composition changes structure, never content
+
+**Rule.** The arrangement of sections (stack, bento, scroller, editorial, timeline) changes layout only: the same items, in the same reading order, with the same contrast and target sizes.
+**Why.** A composition that hides content or reorders it for the eye alone breaks reading order and keyboard order (WCAG 1.3.2, 2.4.3).
+**Check.** `src/tests/section-composition.test.ts` (every value renders every item, in order, with tokens only); manual: tab through the page.
 
 ### SLOP-1 · Colours come from tokens
 

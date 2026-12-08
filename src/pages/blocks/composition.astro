@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionComposition from '../../components/blocks/SectionComposition.astro';
+import LevelLadder from '../../components/blocks/LevelLadder.astro';
+
+// Design spec: docs/design/2026-12-08-section-composition.md.
+const items = [
+  { code: '1', title: 'Connect your bank', body: 'Read-only, revoke any time.' },
+  { code: '2', title: 'Invoices match payments', body: 'No manual ticking.' },
+  { code: '3', title: 'Chase only what is late', body: 'A polite reminder, in your tone.' },
+  { code: '4', title: 'Close the month', body: 'Reports your accountant can file.' },
+];
+const kinds = [
+  ['stack', 'A single column of full-width bands (the level ladder).'],
+  ['bento', 'Tiles of unequal size: one anchor and supporting facts.'],
+  ['scroller', 'Cards in a snap-scrolling row, a labelled region.'],
+  ['editorial', 'A label column beside a reading column, ruled like a magazine.'],
+  ['timeline', 'A vertical rail with ordered stops.'],
+] as const;
+---
+
+<BaseLayout
+  title="Section composition"
+  description="Five ways to arrange the sections of a landing below the hero, driven by the design DNA's composition axis."
+>
+  <main id="main-content" class="mx-auto max-w-6xl px-5 py-12">
+    <h1 class="font-display text-4xl font-bold tracking-tight sm:text-5xl">Section composition</h1>
+    <p class="mt-4 max-w-prose text-lg text-muted-foreground">
+      How the sections below the hero are arranged: the design DNA's <code>composition</code> axis. It
+      changes structure only, never colour or contrast, and needs no JavaScript. Each design direction
+      allows two or three of these.
+    </p>
+    <div class="mt-10 space-y-12">
+      {
+        kinds.map(([kind, note]) => (
+          <section aria-labelledby={`composition-${kind}`}>
+            <h2 id={`composition-${kind}`} class="font-mono text-sm font-semibold">
+              <code>{kind}</code>{' '}
+              <span class="font-sans font-normal text-muted-foreground">· {note}</span>
+            </h2>
+            <div class="mt-4">
+              {kind === 'stack' ? (
+                <LevelLadder
+                  levels={items.map((i) => ({ code: i.code, name: i.title, detail: i.body }))}
+                />
+              ) : (
+                <SectionComposition kind={kind} items={items} label="How it works" />
+              )}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </main>
+</BaseLayout>

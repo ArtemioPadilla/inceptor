@@ -223,7 +223,7 @@ if (accentHue !== null) {
 if (look !== null) {
   const { display } = LOOKS[look];
   // The DNA's hero (HeroMedia kinds) replaces the look's own hero block.
-  const { blocks, assets, islands } = heroNeeds(look, dna?.axes.hero ?? null);
+  const { blocks, assets, islands } = heroNeeds(look, dna?.axes.hero ?? null, dna?.axes.composition ?? 'stack');
   // The look's display face: its stack and, for a face the template does not
   // ship, fallback faces computed from the font file.
   const faces = display.file
@@ -509,7 +509,7 @@ const { title = '${name}', description = '', lang = '${lang}' } = Astro.props;
 </html>
 `);
 
-write('src/pages/index.astro', look !== null ? landing(look, { name, lang, hero: dna?.axes.hero ?? null, seed: dna ? hash(`${dna.seed}`) % 1000 : 7 }) : `---
+write('src/pages/index.astro', look !== null ? landing(look, { name, lang, hero: dna?.axes.hero ?? null, composition: dna?.axes.composition ?? 'stack', seed: dna ? hash(`${dna.seed}`) % 1000 : 7 }) : `---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="${name}">

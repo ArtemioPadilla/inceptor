@@ -244,11 +244,13 @@ and dispatches **momo** before the PR.
 
 Each generated project gets its own **design DNA** instead of the scaffold's
 look: a direction from `docs/design/directions.md` (19, each with do's and
-don'ts) varied by a seed across ten axes — type pairing (13 self-hosted OFL
+don'ts) varied by a seed across eleven axes — type pairing (13 self-hosted OFL
 pairings), scale, shape, depth, density, motion, neutrals, texture, colour
 harmony and **hero** (the landing's picture, drawn in code: exploded view,
 horizon, orbits, mesh, terrain, device, type poster, or WebGL on demand;
-`HeroMedia` + `Hero3D`, spec `docs/design/2026-12-04-hero-media.md`) — plus the
+`HeroMedia` + `Hero3D`, spec `docs/design/2026-12-04-hero-media.md`) and
+**composition** (the sections below it: stack, bento, scroller, editorial, timeline;
+`SectionComposition`, spec `docs/design/2026-12-08-section-composition.md`) — plus the
 brand hue. Accessibility is not an axis: every combination
 clears 4.5:1 in both themes (`src/tests/design-dna.test.ts`).
 

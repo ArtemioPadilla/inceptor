@@ -262,10 +262,16 @@ ${HERO_ACTIONS}${web}
 }
 
 /** What a landing with this hero needs copied: blocks, assets and islands. */
-export function heroNeeds(look, hero) {
+export function heroNeeds(look, hero, composition = 'stack') {
+  const extra = composition !== 'stack' ? ['SectionComposition'] : [];
   if (!hero)
-    return { blocks: LOOKS[look].blocks, assets: LOOKS[look].assets, islands: [], deps: [] };
-  const blocks = LOOKS[look].blocks.filter((b) => b !== 'HeroGraphic');
+    return {
+      blocks: [...LOOKS[look].blocks, ...extra],
+      assets: LOOKS[look].assets,
+      islands: [],
+      deps: [],
+    };
+  const blocks = [...LOOKS[look].blocks.filter((b) => b !== 'HeroGraphic'), ...extra];
   if (hero === 'lines') blocks.unshift('HeroGraphic');
   else blocks.unshift('HeroMedia');
   return {
@@ -277,9 +283,20 @@ export function heroNeeds(look, hero) {
 }
 
 /** Source of `src/pages/index.astro` for a look. Placeholder copy, marked for the agent. */
-export function landing(look, { name, lang, hero = null, seed = 7 }) {
+export function landing(look, { name, lang, hero = null, seed = 7, composition = 'stack' }) {
   const t = COPY[lang] ?? COPY.en;
   let body = BODY[look](t);
+  if (composition !== 'stack') {
+    // Swap the steps ladder for the DNA's composition of the same items; keep id="steps".
+    const ladder = SECTIONS.ladder(t.stepsTitle);
+    body = body.replace(
+      ladder,
+      ladder.replace(
+        /<LevelLadder levels=\{levels\} \/>/,
+        `<SectionComposition kind="${composition}" items={steps} label={t.stepsTitle} />`,
+      ),
+    );
+  }
   if (hero) {
     // Keep the look's sections; replace only its hero (everything before the first section block).
     const cut = body.search(
@@ -296,6 +313,7 @@ export function landing(look, { name, lang, hero = null, seed = 7 }) {
       'PairedCards',
       'LevelLadder',
       'PrinciplesPanel',
+      'SectionComposition',
       'CtaBand',
     ]
       .filter((block) => new RegExp(`<${block}\\b`).test(body))
@@ -311,7 +329,7 @@ ${imports}
 // below with the product's own, after the design round (docs/design/).
 const name = ${JSON.stringify(name)};
 const t = ${JSON.stringify(data, null, 2)};
-${/cards=\{cards\}/.test(body) ? 'const cards = t.cards as [(typeof t.cards)[number], (typeof t.cards)[number]];\n' : ''}${/levels=\{levels\}/.test(body) ? 'const levels = t.levels;\n' : ''}---
+${/cards=\{cards\}/.test(body) ? 'const cards = t.cards as [(typeof t.cards)[number], (typeof t.cards)[number]];\n' : ''}${/levels=\{levels\}/.test(body) ? 'const levels = t.levels;\n' : ''}${/items=\{steps\}/.test(body) ? 'const steps = t.levels.map((l) => ({ code: l.code, title: l.name, body: l.detail }));\n' : ''}---
 <BaseLayout title={name}>
   <main id="main">
 ${body}

@@ -28,7 +28,8 @@ export type AxisName =
   | 'neutral'
   | 'texture'
   | 'harmony'
-  | 'hero';
+  | 'hero'
+  | 'composition';
 export interface Direction {
   name: string;
   /** Id in the research taxonomy (D1…D22). */

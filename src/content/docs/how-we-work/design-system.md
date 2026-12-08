@@ -14,8 +14,8 @@ a look as data, **build** with tokens only, **check** what was built.
 A **direction** is a coherent region of the design space (there are 19: Swiss,
 editorial, quiet, luxury, product, instrument, terminal, brutalist, poster,
 playful, organic, civic, archival, riso, glass, expressive, workspace,
-friendly, bevel). Inside it, a **seed** varies ten axes: type pairing, scale, shape,
-depth, density, motion, neutrals, texture, colour harmony and **hero** (the
+friendly, bevel). Inside it, a **seed** varies eleven axes: type pairing, scale, shape,
+depth, density, motion, neutrals, texture, colour harmony, **composition** (how the sections below the hero are arranged, see the [composition](/blocks/composition/) page) and **hero** (the
 landing's picture, drawn in code from the tokens: no photo, no third-party
 asset; see the [hero media](/blocks/hero-media/) page), plus the brand hue. Two projects in the same direction still differ; one project always
 regenerates the same.
