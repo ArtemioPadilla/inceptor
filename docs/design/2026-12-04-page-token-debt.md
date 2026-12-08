@@ -8,7 +8,6 @@ sketches: none (a token migration, no new surface)
 
 # Design: page token debt
 
-<!-- Awaiting the owner's approval: change `status` to approved to let centinela pass the page edits. -->
 
 ## Intent
 
@@ -23,7 +22,7 @@ The design DNA reaches only what goes through tokens. A few template pages used 
 
 ## Chosen direction
 
-Proposed: A. Status chips use `success` / `warning` / `destructive` / `primary` tints with `text-foreground` (contrast-tested tokens); bare coloured text uses `text-success` / `text-warning`. Blur is removed from content cards and chips (it stays on chrome); deliberate exceptions carry `design-slop-ignore` with the reason.
+Approved: A. Status chips use `success` / `warning` / `destructive` / `primary` tints with `text-foreground` (contrast-tested tokens); bare coloured text uses `text-success` / `text-warning`. Blur is removed from content cards and chips (it stays on chrome); deliberate exceptions carry `design-slop-ignore` with the reason.
 
 ## Design DNA
 
