@@ -1,6 +1,6 @@
 ---
 # proposed | approved. Only a human sets `approved`; centinela reads this line.
-status: proposed
+status: approved
 date: 2026-12-08
 scope: landing sections below the hero, in every generated project (issue #386, epic #341)
 sketches: docs/design/sketches/section-composition/
