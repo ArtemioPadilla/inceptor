@@ -144,7 +144,7 @@ export function PropertyFilter({
                 type="button"
                 aria-label={`Remove filter ${label} ${OP_LABEL[t.operator]} ${t.value}`}
                 onClick={() => removeToken(i)}
-                className="ml-0.5 rounded-full p-0.5 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="ml-0.5 rounded-full p-0.5 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <XIcon className="h-3 w-3" />
               </button>
@@ -156,7 +156,7 @@ export function PropertyFilter({
             aria-label="Filter property"
             value={prop}
             onChange={(e) => setProp(e.target.value)}
-            className="rounded bg-transparent py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded bg-transparent py-1 text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             {properties.map((p) => (
               <option key={p.key} value={p.key}>
@@ -168,7 +168,7 @@ export function PropertyFilter({
             aria-label="Filter operator"
             value={op}
             onChange={(e) => setOp(e.target.value as Operator)}
-            className="rounded bg-transparent py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded bg-transparent py-1 text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             {ops.map((o) => (
               <option key={o} value={o}>
@@ -204,7 +204,7 @@ export function PropertyFilter({
                   addToken();
                 }
               }}
-              className="min-w-[8rem] flex-1 bg-transparent py-1 text-xs outline-none placeholder:text-muted-foreground"
+              className="min-w-[8rem] flex-1 bg-transparent py-1 text-xs outline-hidden placeholder:text-muted-foreground"
             />
           )}
           <button
@@ -212,7 +212,7 @@ export function PropertyFilter({
             aria-label="Add filter"
             onClick={addToken}
             disabled={value.trim() === ''}
-            className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <PlusIcon className="h-3.5 w-3.5" />
           </button>

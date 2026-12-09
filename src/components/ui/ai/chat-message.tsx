@@ -30,7 +30,7 @@ export function ChatMessage({ from, children, footer, className }: ChatMessagePr
       {!isUser && (
         <div
           aria-hidden="true"
-          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 font-mono text-[0.65rem] font-semibold text-primary"
+          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 font-mono text-[0.6875rem] font-semibold text-primary"
         >
           AI
         </div>
@@ -140,7 +140,7 @@ export function ChatThread({
         <button
           type="button"
           onClick={jumpToBottom}
-          className="sticky bottom-2 z-10 self-center rounded-full border border-border bg-background/95 px-3 py-1.5 text-xs font-medium shadow-md backdrop-blur transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="sticky bottom-2 z-10 self-center rounded-full border border-border bg-background/95 px-3 py-1.5 text-xs font-medium shadow-md backdrop-blur transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           Nuevos mensajes ↓
         </button>

@@ -406,7 +406,9 @@ const NEUTRAL_L = {
   muted: [0.97, 0.269],
   'muted-foreground': [0.49, 0.715],
   border: [0.922, 0.32],
-  input: [0.922, 0.35],
+  // A control's only edge (text field, select, switch track): M3's `outline`, not the
+  // decorative `outline-variant` (--border). WCAG 1.4.11 asks 3:1 against what it sits on.
+  input: [0.6, 0.58],
 };
 const NEUTRAL_TINT = {
   // [hue offset or absolute hue, chroma on surfaces, chroma on text]
@@ -542,7 +544,17 @@ export function glassOpacity(dna) {
 /** Share of the brand colours in the aurora fields (light, dark). */
 const AURORA = { primary: 0.14, 'brand-2': 0.16 };
 
-/** Every text/fill pair of a DNA with its contrast in both themes; `ok` is ≥ 4.5:1. */
+/** Non-text pairs (WCAG 1.4.11): a control's edge and the focus ring need 3:1 against what they sit on. */
+const UI_PAIRS = [
+  ['input', 'background'],
+  ['input', 'card'],
+  ['input', 'muted'],
+  ['ring', 'background'],
+  ['ring', 'card'],
+  ['ring', 'muted'],
+];
+
+/** Every text/fill pair of a DNA with its contrast in both themes; `ok` is ≥ 4.5:1 (3:1 for UI pairs). */
 export function dnaContrastReport(dna) {
   const tokens = dnaColours(dna);
   const rows = PAIRS.flatMap(([fg, bg]) =>
@@ -551,6 +563,12 @@ export function dnaContrastReport(dna) {
       return { pair: `${fg} on ${bg}`, theme, ratio, ok: ratio >= 4.5 };
     }),
   );
+  for (const [fg, bg] of UI_PAIRS) {
+    for (const theme of ['light', 'dark']) {
+      const ratio = contrast(tokens[fg][theme], tokens[bg][theme]);
+      rows.push({ pair: `${fg} on ${bg} (non-text)`, theme, ratio, ok: ratio >= 3 });
+    }
+  }
   for (const theme of ['light', 'dark']) {
     if (dna.axes.depth === 'glass') {
       const a = glassOpacity(dna);

@@ -114,7 +114,7 @@ function CommandPalette({
       <button
         type="button"
         data-command
-        className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent"
+        className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent"
         onClick={() => {
           remember(item.label);
           item.onSelect?.();
@@ -163,7 +163,7 @@ function CommandPalette({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={placeholder}
-              className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-md"
+              className="h-12 w-full bg-transparent text-sm outline-hidden placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-md"
             />
             <Kbd>esc</Kbd>
           </div>
@@ -176,7 +176,7 @@ function CommandPalette({
                 No results for “{query}”.{' '}
                 <button
                   type="button"
-                  className="rounded-md font-medium text-foreground underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="rounded-md font-medium text-foreground underline outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => setQuery('')}
                 >
                   Clear the search

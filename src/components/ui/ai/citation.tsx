@@ -28,7 +28,7 @@ export interface CitationRefProps {
 /** Inline numbered reference, e.g. "...grew 12%[1]." Purely visual — not a live link. */
 export function CitationRef({ index, className }: CitationRefProps) {
   return (
-    <sup className={cn('ml-0.5 font-mono text-[0.65rem] font-semibold text-primary', className)}>
+    <sup className={cn('ml-0.5 font-mono text-[0.6875rem] font-semibold text-primary', className)}>
       [{index}]
     </sup>
   );

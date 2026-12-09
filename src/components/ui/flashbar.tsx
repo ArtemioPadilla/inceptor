@@ -59,7 +59,7 @@ export function Flashbar({ items, onDismiss, className }: FlashbarProps) {
               <button
                 type="button"
                 onClick={item.action.onClick}
-                className="shrink-0 rounded-md px-2 py-0.5 text-xs font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="shrink-0 rounded-md px-2 py-0.5 text-xs font-medium underline underline-offset-2 hover:opacity-80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {item.action.label}
               </button>
@@ -69,7 +69,7 @@ export function Flashbar({ items, onDismiss, className }: FlashbarProps) {
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => onDismiss?.(item.id)}
-                className="shrink-0 rounded-md p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="shrink-0 rounded-md p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <XIcon className="h-4 w-4" />
               </button>

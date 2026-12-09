@@ -30,7 +30,7 @@ export function ShowcaseDetailsSimple() {
             type="button"
             className="rounded-md bg-destructive px-3 py-1.5 text-xs font-medium
                        text-destructive-foreground hover:bg-destructive/90
-                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                       focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             Terminate
           </button>
@@ -107,7 +107,7 @@ export function ShowcaseDetailsTabbed() {
             type="button"
             className="rounded-md border border-border px-3 py-1.5 text-xs font-medium
                        hover:bg-accent hover:text-accent-foreground
-                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                       focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             Redeploy
           </button>

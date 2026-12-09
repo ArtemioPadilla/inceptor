@@ -45,6 +45,8 @@ export const DEFAULT_THRESHOLDS = {
   touchTargetPx: 44,
   phoneMaxWidth: 480,
   bodyTextMinPx: 14,
+  /** Any visible text: Apple's HIG minimum is 11 pt on iOS (10 pt on macOS); smaller is unreadable for many. */
+  textMinPx: 11,
   bodyLeadingMin: 1.3,
   /** Filled primary-colour actions visible in the first viewport. */
   primaryActionsWarn: 3,
@@ -350,6 +352,15 @@ export function lintDesignSample(sample, { thresholds = {} } = {}) {
       'warn',
       `${longLines.length} block(s) of running text exceed ${t.lineLengthWarnCh} characters per line (aim for 45–75).`,
       longLines.map((x) => x.lineLengthCh),
+    );
+  }
+  const tiny = sample.text.filter((x) => x.chars > 0 && x.fontSize > 0 && x.fontSize < t.textMinPx);
+  if (tiny.length) {
+    add(
+      'min-text-size',
+      'error',
+      `${tiny.length} text element(s) under ${t.textMinPx} px (Apple HIG minimum).`,
+      distinct(tiny.map((x) => `${x.tag} ${x.fontSize}px`)).slice(0, 8),
     );
   }
   const smallBody = sample.text.filter((x) => x.chars > 80 && x.fontSize < t.bodyTextMinPx);

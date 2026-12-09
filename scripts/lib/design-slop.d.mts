@@ -11,6 +11,7 @@ export type SlopRule =
   | 'emoji-icon'
   | 'placeholder-copy'
   | 'slop-copy'
+  | 'outline-none'
   | 'arrow-buttons'
   | 'dot-separators'
   | 'sparkle-icon'

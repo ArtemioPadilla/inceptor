@@ -157,3 +157,28 @@ describe('WCAG AA contrast (Epic 12 criterion #5)', () => {
     });
   });
 });
+
+/** WCAG 1.4.11: a control's only edge and the focus ring need 3:1 against what they sit on. */
+const uiPairs: Array<[fg: string, bg: string]> = [
+  ['--input', '--background'],
+  ['--input', '--card'],
+  ['--input', '--muted'],
+  ['--ring', '--background'],
+  ['--ring', '--card'],
+  ['--ring', '--muted'],
+];
+
+describe('WCAG 1.4.11 non-text contrast (control edges, focus ring)', () => {
+  for (const [theme, vars] of [
+    ['light', lightVars],
+    ['dark', darkVars],
+  ] as const) {
+    it.each(uiPairs)(`${theme}: %s on %s ≥ 3:1`, (fgVar, bgVar) => {
+      const fg = oklchToSrgb(vars[fgVar]!);
+      const bg = oklchToSrgb(vars[bgVar]!);
+      expect(fg, `${fgVar} parses as oklch`).not.toBeNull();
+      expect(bg, `${bgVar} parses as oklch`).not.toBeNull();
+      expect(contrast(fg!, bg!)).toBeGreaterThanOrEqual(3);
+    });
+  }
+});

@@ -81,7 +81,7 @@ export function FileUpload({
         }}
         className={cn(
           'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
           dragging ? 'border-primary bg-primary/5' : 'border-input hover:border-primary/50',
         )}
       >
@@ -122,7 +122,7 @@ export function FileUpload({
                 type="button"
                 aria-label={`Remove ${f.name}`}
                 onClick={() => remove(i)}
-                className="shrink-0 rounded-md p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="shrink-0 rounded-md p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <XIcon className="h-3.5 w-3.5" />
               </button>

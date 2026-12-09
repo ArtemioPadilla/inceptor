@@ -75,7 +75,7 @@ function IssuesListInner() {
                 {issue.labels.map((label) => (
                   <li key={label.id}>
                     <span
-                      className="inline-block rounded-full border border-border px-2 py-0.5 text-[10px] font-medium"
+                      className="inline-block rounded-full border border-border px-2 py-0.5 text-[0.6875rem] font-medium"
                       style={{
                         backgroundColor: `#${label.color}20`,
                         borderColor: `#${label.color}40`,
@@ -117,7 +117,7 @@ function IssuesError({ message, onRetry }: { message: string; onRetry: () => voi
       <button
         type="button"
         onClick={onRetry}
-        className="mt-2 inline-flex items-center rounded-md border border-destructive/40 bg-destructive/20 px-3 py-1 text-xs font-medium text-destructive hover:bg-destructive/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+        className="mt-2 inline-flex items-center rounded-md border border-destructive/40 bg-destructive/20 px-3 py-1 text-xs font-medium text-destructive hover:bg-destructive/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-destructive"
       >
         Retry
       </button>

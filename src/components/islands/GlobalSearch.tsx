@@ -230,7 +230,7 @@ function GlobalSearchInner({ launcher }: { launcher?: HTMLElement }) {
         </svg>
         {/* One label: screen-reader-only below sm (icon-only button), visible from sm up. */}
         <span className="sr-only sm:not-sr-only">Search</span>
-        <kbd className="hidden sm:inline-flex h-4 select-none items-center gap-0.5 rounded border border-border bg-muted px-1 text-[0.6rem] font-mono text-muted-foreground">
+        <kbd className="hidden sm:inline-flex h-4 select-none items-center gap-0.5 rounded border border-border bg-muted px-1 text-[0.6875rem] font-mono text-muted-foreground">
           ⌘K
         </kbd>
       </button>}

@@ -27,7 +27,7 @@ const MenubarTrigger = React.forwardRef<
   <Menu.Trigger
     ref={ref}
     className={cn(
-      'inline-flex h-8 cursor-pointer select-none items-center rounded px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      'inline-flex h-8 cursor-pointer select-none items-center rounded px-3 text-sm font-medium outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
       'hover:bg-accent hover:text-accent-foreground data-[popup-open]:bg-accent data-[popup-open]:text-accent-foreground',
       className,
     )}
@@ -45,7 +45,7 @@ const MenubarContent = React.forwardRef<
       <Menu.Popup
         ref={ref}
         className={cn(
-          'min-w-[12rem] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none',
+          'min-w-[12rem] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md outline-hidden',
           'origin-[var(--transform-origin)] transition-[transform,opacity] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
           className,
         )}
@@ -65,7 +65,7 @@ const MenubarItem = React.forwardRef<
   <Menu.Item
     ref={ref}
     className={cn(
-      'relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none',
+      'relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden',
       'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className,

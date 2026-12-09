@@ -127,7 +127,7 @@ function SimpleDetailsError({ message, onRetry }: { message: string; onRetry?: (
           className={cn(
             'rounded-md border border-border px-3 py-1.5 text-xs font-medium',
             'hover:bg-accent hover:text-accent-foreground',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
           )}
         >
           Retry
@@ -205,7 +205,7 @@ function DetailsPageSimpleInner({
                       ? {
                           href: item.href,
                           className:
-                            'font-medium underline underline-offset-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded',
+                            'font-medium underline underline-offset-4 hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded',
                         }
                       : { className: 'font-medium' })}
                   >

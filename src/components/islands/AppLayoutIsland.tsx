@@ -105,7 +105,7 @@ function NavItemButton({
       title={collapsed ? item.label : undefined}
       className={cn(
         'flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         collapsed && 'justify-center px-0',
         item.active
           ? 'bg-accent text-accent-foreground'
@@ -191,7 +191,7 @@ function TopBar({
           onClick={onMenuToggle}
           className={cn(
             'flex size-8 items-center justify-center rounded-md md:hidden',
-            'text-sidebar-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'text-sidebar-foreground hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
           )}
         >
           {/* Hamburger icon (CSS-only, no lucide dependency) */}
@@ -220,7 +220,7 @@ function TopBar({
             onClick={onSplitToggle}
             className={cn(
               'flex size-8 items-center justify-center rounded-md text-xs font-medium',
-              'text-sidebar-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'text-sidebar-foreground hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               isSplitOpen && 'bg-accent text-accent-foreground',
             )}
           >
@@ -371,7 +371,7 @@ function AppLayoutInner({
               className={cn(
                 'mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium',
                 'text-sidebar-foreground hover:bg-accent hover:text-accent-foreground',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                 isSidebarCollapsed && 'justify-center px-0',
               )}
             >
@@ -444,7 +444,7 @@ function AppLayoutInner({
           <main
             id="main-content"
             tabIndex={-1}
-            className="flex-1 min-w-0 overflow-y-auto p-6 focus-visible:outline-none"
+            className="flex-1 min-w-0 overflow-y-auto p-6 focus-visible:outline-hidden"
           >
             {children}
           </main>

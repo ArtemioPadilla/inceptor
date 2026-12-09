@@ -68,6 +68,7 @@ export const DEFAULT_THRESHOLDS: {
   touchTargetPx: number;
   phoneMaxWidth: number;
   bodyTextMinPx: number;
+  textMinPx: number;
   bodyLeadingMin: number;
   primaryActionsWarn: number;
 };

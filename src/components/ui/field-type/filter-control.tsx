@@ -9,7 +9,7 @@ import type { FieldType } from '@/lib/field-type';
 import { cn } from '@/lib/utils';
 
 const filterControlClass = cn(
-  'min-w-[8rem] flex-1 rounded bg-transparent py-1 text-xs outline-none',
+  'min-w-[8rem] flex-1 rounded bg-transparent py-1 text-xs outline-hidden',
   'placeholder:text-muted-foreground',
 );
 
