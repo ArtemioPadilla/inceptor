@@ -215,7 +215,7 @@ function GlobalSearchInner({ launcher }: { launcher?: HTMLElement }) {
         // axe label-content-name-mismatch, #368). The shortcut is declared here.
         aria-keyshortcuts="Meta+K Control+K"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-primary font-mono"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs sm:min-h-9 sm:min-w-0 text-muted-foreground transition-colors hover:text-primary font-mono"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
