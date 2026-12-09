@@ -444,12 +444,12 @@ const nav: { href: string; label: string }[] = [];
 ---
 <header class="glass sticky top-0 z-40 border-b border-border/60 pt-[env(safe-area-inset-top)]">
   <nav class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-2.5">
-    <a href={withBase('/')} class="font-display text-lg font-semibold tracking-tight text-foreground">
+    <a href={withBase('/')} class="inline-flex min-h-11 items-center font-display text-lg font-semibold tracking-tight text-foreground">
       ${name}
     </a>
     <div class="ml-auto flex items-center gap-1 font-mono text-xs sm:text-sm">
       {nav.map((n) => (
-        <a href={withBase(n.href)} class="rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">{n.label}</a>
+        <a href={withBase(n.href)} class="inline-flex min-h-11 items-center rounded-md px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">{n.label}</a>
       ))}
       <span class="ml-1"><ThemeToggle lang="${lang}" /></span>
     </div>

@@ -34,7 +34,8 @@ export const DEFAULT_THRESHOLDS = {
   gridUnitPx: 4,
   radiiWarn: 5,
   shadowsWarn: 5,
-  textColorsWarn: 9,
+  /** Ink of each brand fill (on-primary, on-highlight, on-brand-2, on-brand-3) counts too: 9 was too tight for a landing with colour blocks. */
+  textColorsWarn: 11,
   backgroundColorsWarn: 11,
   /** Characters per line of running text (a paragraph of 120+ chars). */
   lineLengthWarnCh: 85,
