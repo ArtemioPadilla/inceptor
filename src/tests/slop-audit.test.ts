@@ -22,7 +22,7 @@ describe('AI-slop audit of generated projects (#418)', () => {
       expect(canonical('hero'), id).not.toBe('mesh');
       expect(canonical('texture'), id).not.toBe('aurora');
     }
-    expect(DIRECTIONS.glass.axes.hero[0]).toBe('mesh');
+    expect(DIRECTIONS.glass?.axes.hero[0]).toBe('mesh');
   });
 
   it('the painted headline phrase is off by default and on with --highlight', () => {
