@@ -617,6 +617,12 @@ to explore during that round.
   three.js on demand, CSS fallback), two or three heroes per direction, `/blocks/hero-media/`
   showcase; spec `docs/design/2026-12-04-hero-media.md`. Found with `design:matrix`: the 18
   directions shared one skeleton and had no picture.
+- [x] **AI-slop audit and taste rules** *(#416–#418)* — `design:slop` splits measurable rules
+  from **taste** (opinion from shared "AI slop" lists: reported, never failing, switchable per
+  project in `design/slop.json`; playbook `SLOP-14`, `SLOP-15`). Owner's decisions on what the
+  generator hands out by default: Instrument Serif only in `quiet`, the `mesh` glow hero canonical
+  only in `glass`, the painted headline phrase off unless `init --highlight`; spec
+  `docs/design/2026-12-09-slop-audit.md`.
 - [x] **Section composition** *(#386)* — the `composition` axis (`stack`, `bento`, `scroller`,
   `editorial`, `timeline`), two or three per direction, `SectionComposition` block (HTML and CSS
   only, a labelled scroller region), `/blocks/composition/`; spec
