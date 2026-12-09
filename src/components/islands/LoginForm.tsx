@@ -120,7 +120,7 @@ function LoginFormInner({
                 <FormLabel htmlFor="login-password">Password</FormLabel>
                 <a
                   href={forgotPasswordHref}
-                  className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                  className="inline-flex min-h-6 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
                 >
                   Forgot password?
                 </a>

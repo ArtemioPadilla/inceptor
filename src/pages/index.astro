@@ -163,13 +163,13 @@ const jsonLd = [
         </div>
 
         <div class="rise mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-muted-foreground" style="animation-delay:.3s">
-          <a href={withBase('/demos/')} class="transition-colors hover:text-primary">/demos</a>
+          <a href={withBase('/demos/')} class="inline-flex min-h-6 items-center transition-colors hover:text-primary">/demos</a>
           <span class="text-border">·</span>
-          <a href={withBase('/docs/')} class="transition-colors hover:text-primary">/docs</a>
+          <a href={withBase('/docs/')} class="inline-flex min-h-6 items-center transition-colors hover:text-primary">/docs</a>
           <span class="text-border">·</span>
-          <a href={withBase('/blog/')} class="transition-colors hover:text-primary">/blog</a>
+          <a href={withBase('/blog/')} class="inline-flex min-h-6 items-center transition-colors hover:text-primary">/blog</a>
           <span class="text-border">·</span>
-          <a href="https://github.com/ArtemioPadilla/inceptor" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-primary">github ↗</a>
+          <a href="https://github.com/ArtemioPadilla/inceptor" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 items-center transition-colors hover:text-primary">github ↗</a>
           <span class="text-border">·</span>
           {/* Stack is table stakes — mentioned once, quietly, at the end. */}
           <span class="text-muted-foreground/60">Astro 5 · React 19 · Tailwind v4 · Base UI</span>
@@ -297,7 +297,7 @@ const jsonLd = [
           <p class="font-mono text-xs uppercase tracking-[0.2em] text-primary">The kit</p>
           <h2 class="mt-2 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">What's inside</h2>
         </div>
-        <a href={withBase('/gallery/')} class="shrink-0 font-mono text-sm text-muted-foreground transition-colors hover:text-primary">
+        <a href={withBase('/gallery/')} class="inline-flex min-h-6 items-center shrink-0 font-mono text-sm text-muted-foreground transition-colors hover:text-primary">
           browse all {galleryManifest.length} →
         </a>
       </div>
