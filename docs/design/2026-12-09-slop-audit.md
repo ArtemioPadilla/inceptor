@@ -1,6 +1,6 @@
 ---
 # proposed | approved. Only a human sets `approved`; centinela reads this line.
-status: proposed
+status: approved
 date: 2026-12-09
 scope: the landings and design DNA that create-inceptor-app generates (issue #418)
 sketches: none (no new layout; decisions on existing defaults)
