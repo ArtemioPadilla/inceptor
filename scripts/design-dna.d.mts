@@ -111,3 +111,6 @@ export function specimenHtml(
   dnas: Dna[],
   options?: { title?: string; nodeModules?: string; theme?: 'light' | 'dark' },
 ): string;
+export const DESTRUCTIVE_HUE: number;
+export const DESTRUCTIVE_GAP: number;
+export function nearDestructive(hue: number): boolean;
