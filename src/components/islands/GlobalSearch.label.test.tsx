@@ -23,7 +23,8 @@ describe('GlobalSearch trigger', () => {
     render(<GlobalSearch />);
     expect(trigger()).not.toHaveAttribute('aria-label');
     expect(screen.getByRole('button', { name: /^search\b/i })).toBe(trigger());
-    expect(trigger()).toHaveAccessibleName(/^Search\s*⌘K$/);
+    // ⌘K on Apple platforms, Ctrl K elsewhere (HIG Keyboards; jsdom is not a Mac).
+    expect(trigger()).toHaveAccessibleName(/^Search\s*(⌘K|Ctrl K)$/);
   });
 
   it('keeps a name when the visible text is hidden (mobile): one label, sr-only below sm', () => {

@@ -755,6 +755,12 @@ The evidence is guideline consensus; no A/B data on single rules was found.
 **Why.** GOV.UK recommends it ([GOV.UK](https://design-system.service.gov.uk/components/error-message/)).
 **Check.** manual.
 
+### COPY-7 · An ellipsis means "more to fill in"
+
+**Rule.** A menu item or button that opens a dialog asking for more input before it acts ends with an ellipsis ("Rename…", "Export as…"); one that acts at once, or only shows information, does not.
+**Why.** Apple HIG, Menus: "Append an ellipsis to a menu item's label when the action requires more information before it can complete" ([Apple](https://developer.apple.com/design/human-interface-guidelines/menus)).
+**Check.** `momo` (menus and buttons that open dialogs); manual.
+
 ## PERF: perceived performance
 
 ### PERF-1 · The response-time budget
@@ -991,6 +997,7 @@ Android, design systems).
 **Rule.** Respect `prefers-color-scheme`, `prefers-reduced-motion` (`MOTION-*`), `prefers-contrast: more` (the scaffold promotes muted text and firms up borders), `forced-colors` (keep a transparent outline so the focus ring survives), `prefers-reduced-transparency` (`GLASS-4`) and `pointer: coarse` (larger targets).
 **Why.** Support is broad for all but reduced transparency ([MDN: media features](https://developer.mozilla.org/en-US/docs/Web/CSS/@media)). The major systems converge on a 2 px focus ring at 3:1 on `:focus-visible`, with a transparent outline for forced-colours mode.
 **Check.** `npm run ux:check` | `npm run a11y` | manual with each setting.
+**Nuance.** Theme: with no stored choice the page follows the system appearance live, and picking the appearance the system already shows goes back to following it (HIG Dark Mode). Shortcut hints show ⌘ on Apple platforms and Ctrl elsewhere (HIG Keyboards; `src/lib/mod-key.ts`).
 
 ### PLAT-11 · Borrow rules, not faces
 

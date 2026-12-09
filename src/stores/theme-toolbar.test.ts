@@ -42,4 +42,14 @@ describe('theme store and the browser toolbar colour', () => {
       '#10b981',
     );
   });
+
+  it('follows the system after a click lands on the system appearance (HIG Dark Mode)', () => {
+    // jsdom has no matchMedia: the system reads as light. The store may still
+    // hold the previous test's value (nanostores delays unmounting), so start light.
+    $theme.set('light');
+    toggleTheme(); // dark: an explicit choice, stored
+    expect(localStorage.getItem('theme')).toBe('dark');
+    toggleTheme(); // back to light, which is the system's: follow it again
+    expect(localStorage.getItem('theme')).toBeNull();
+  });
 });
