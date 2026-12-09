@@ -277,13 +277,18 @@ export function resolveDna({ direction, seed = null, set = {}, accentHue = null 
       `design-dna: depth=glass does not combine with ${axes.texture === 'grain' ? 'texture=grain' : 'density=compact'}`,
     );
   }
+  // A seeded brand hue keeps clear of the destructive red, so the primary
+  // button never reads as Delete (HIG: one colour, one meaning; owner's
+  // decision, #424). A red brand stays available: pass it as the accent.
+  const seeded = seed === null ? dir.hues : dir.hues.filter((h) => !nearDestructive(h));
+  const hues = seeded.length ? seeded : dir.hues;
   let hue =
-    accentHue !== null ? accentHue : seed === null ? dir.hues[0] : pick(dir.hues, seed, 'hue');
+    accentHue !== null ? accentHue : seed === null ? hues[0] : pick(hues, seed, 'hue');
   // A direction's own hue never lands on a design system's fingerprint: try
   // its other hues in order. An accent the caller chose is kept as given.
   if (accentHue === null && cloneOf({ axes, hue })) {
-    const start = dir.hues.indexOf(hue);
-    const rotated = [...dir.hues.slice(start + 1), ...dir.hues.slice(0, start)];
+    const start = hues.indexOf(hue);
+    const rotated = [...hues.slice(start + 1), ...hues.slice(0, start)];
     hue = rotated.find((h) => !cloneOf({ axes, hue: h })) ?? hue;
   }
   return {
@@ -295,6 +300,15 @@ export function resolveDna({ direction, seed = null, set = {}, accentHue = null 
     look: dir.look,
     axes,
   };
+}
+
+/** The destructive token's hue (global.css, about 22-27 in oklch) and the gap a brand hue keeps from it. */
+export const DESTRUCTIVE_HUE = 25;
+export const DESTRUCTIVE_GAP = 20;
+/** True when a brand hue would read as the destructive red. */
+export function nearDestructive(hue) {
+  const d = Math.abs((((hue - DESTRUCTIVE_HUE) % 360) + 360) % 360);
+  return Math.min(d, 360 - d) <= DESTRUCTIVE_GAP;
 }
 
 /** The design system a DNA would read as a copy of (CLONES), or null. */

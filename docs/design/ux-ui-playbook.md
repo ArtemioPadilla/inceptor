@@ -858,6 +858,7 @@ Baseline: `docs/foundation/accessibility.md`.
 **Rule.** Errors, status, selection and links also carry text, icon or shape.
 **Why.** WCAG 1.4.1; error indicators should be redundant ([NN/g](https://www.nngroup.com/articles/error-message-guidelines/)).
 **Check.** manual: greyscale.
+**Nuance.** One colour, one meaning (HIG Color): a seeded design DNA keeps its brand hue at least 20 degrees from the destructive red, so a primary button never reads as Delete (`src/tests/hig-m3-a11y.test.ts`). A red brand is still a choice: pass it with `--accent`.
 
 ### A11Y-5 · Keyboard and pointer alternatives
 

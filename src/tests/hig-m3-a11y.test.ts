@@ -38,3 +38,21 @@ describe('HIG / M3 objective gaps (#424)', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('brand hue vs the destructive red (HIG: one colour, one meaning)', () => {
+  it('a seeded DNA never picks a brand hue within 20 degrees of the destructive red', async () => {
+    const { DIRECTIONS, nearDestructive, resolveDna } =
+      await import('../../scripts/design-dna.mjs');
+    for (const direction of Object.keys(DIRECTIONS)) {
+      for (let i = 0; i < 40; i++) {
+        const dna = resolveDna({ direction, seed: `project-${i}` });
+        expect(nearDestructive(dna.hue), `${direction} seed ${i}: ${dna.hue}`).toBe(false);
+      }
+    }
+  });
+
+  it('a red brand stays available when asked for explicitly (--accent)', async () => {
+    const { resolveDna } = await import('../../scripts/design-dna.mjs');
+    expect(resolveDna({ direction: 'swiss', seed: 'x', accentHue: 25 }).hue).toBe(25);
+  });
+});
