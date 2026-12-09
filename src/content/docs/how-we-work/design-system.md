@@ -58,9 +58,19 @@ suggested before typing), `EmptyState` (first run, no results), `SliderField`
 
 | Layer                                                      | Command                 | Blocks?                |
 | ---------------------------------------------------------- | ----------------------- | ---------------------- |
-| Source scan: colour literals, stock palette, generic tells | `npm run design:slop`   | errors                 |
+| Source scan: colour literals, stock palette, generic tells | `npm run design:slop`   | errors (taste never)   |
 | Rendered page at 390, 768 and 1440 px, light and dark      | `npm run design:review` | errors with `--strict` |
 | Critic: hierarchy, flows, distinctiveness                  | the `momo` sub-agent    | no, advisory           |
+
+`design:slop` has three levels. Errors and warnings are measurable: colours
+outside the tokens, remote fonts, placeholder copy. **Taste** suggestions are
+opinion, taken from shared "AI slop" lists (arrows on every button, sparkle
+icons, pulsing dots, "10x" stats…): they are reported, never fail a run, and a
+project switches them off or raises them in `design/slop.json`:
+
+```json
+{ "off": ["sparkle-icon"], "warn": ["arrow-buttons"] }
+```
 
 All three run locally, never in CI. The maintainers' own check generates a
 project per direction and runs the first two: `npm run design:matrix`.

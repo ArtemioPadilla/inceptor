@@ -1,3 +1,4 @@
+/* design-slop-ignore-file pulse-dot: a typing indicator, where the pulse means "still writing" */
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 

@@ -28,7 +28,9 @@ and breaks dark mode.
   `motion-safe:` for anything that moves; `prefers-reduced-motion` always wins.
 
 `npm run design:slop` finds what escaped. Errors are blocking; fix warnings
-in the files you touch.
+in the files you touch. Taste suggestions (`SLOP-14`) are opinion: change
+them or keep them on purpose; a project can switch them off in
+`design/slop.json`.
 
 ## Every state, every width, both themes
 
