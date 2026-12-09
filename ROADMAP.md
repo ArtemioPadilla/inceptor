@@ -584,7 +584,7 @@ to explore during that round.
   Pueblo case and the live accent picker shipped. Open: rebuild the home with a
   look (needs its own design round) and screenshots for the case post.
 - [x] **Design DNA** — `scripts/design-dna.mjs`: 19 directions × 13 OFL type pairings ×
-  ten axes (pairing, scale, shape, depth, density, motion, neutral, texture, harmony, hero)
+  eleven axes (pairing, scale, shape, depth, density, motion, neutral, texture, harmony, hero, composition)
   plus hue, seeded per project, contrast-checked for every combination
   (`src/tests/design-dna.test.ts`). `init.mjs --direction/--seed/--set/--avoid/--registry`;
   the design round deals options with `--options N --specimen`. Answers "the looks
@@ -617,17 +617,18 @@ to explore during that round.
   three.js on demand, CSS fallback), two or three heroes per direction, `/blocks/hero-media/`
   showcase; spec `docs/design/2026-12-04-hero-media.md`. Found with `design:matrix`: the 18
   directions shared one skeleton and had no picture.
-- [ ] **Section composition** — below the hero the sections are still the look's (cards, ladder,
-  principles, CTA). Per-direction section rhythm and bento/horizontal layouts are the next round.
+- [x] **Section composition** *(#386)* — the `composition` axis (`stack`, `bento`, `scroller`,
+  `editorial`, `timeline`), two or three per direction, `SectionComposition` block (HTML and CSS
+  only, a labelled scroller region), `/blocks/composition/`; spec
+  `docs/design/2026-12-08-section-composition.md`, playbook `VIS-12`. Applies to the steps section
+  only; cards and principles are a follow-up.
 - [~] **Verification** — Firefox 159 checked by hand (glass blur, `data-glass=off`, reduced
   motion without WebGL; #388) and the visual workflow now runs Firefox and WebKit. A generated
   project passed `check`, `design:slop` and `design:review --strict`, and its findings
   (phone targets, colour count) are fixed in #412 (#390). Open: real Safari and iPhone/PWA
   (#388, #411) and a live dedalo → forja → momo → centinela cycle (#390).
-- [ ] **Template debt the scanner found** — `npm run design:slop src/pages` still reports 62
-  findings (stock-palette status chips, blur on content cards, glyphs) in `how-it-works`,
-  `gallery/[component]`, `demos/api` and the home pages; the token migration is #385, waiting on
-  its design spec.
+- [x] **Template debt the scanner found** — status chips moved to tokens and blur removed from
+  content cards in the pages (#385); `npm run design:slop src/pages` reports no findings.
 - [x] **Glass and platforms** — research on Liquid Glass, Material 3 Expressive and Android,
   Apple HIG, Fluent, Carbon, Polaris, Primer, Atlassian, SLDS 2, Spectrum 2, GOV.UK/USWDS
   (`docs/design/research/glass-and-platforms/`). Shipped: `depth: glass` with a computed

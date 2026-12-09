@@ -209,6 +209,17 @@ export const AXES = {
         'the exploded view in WebGL (three.js, loaded on demand; CSS exploded view as fallback)',
     },
   },
+  /**
+   * How the landing's sections below the hero are arranged
+   * (components/blocks/SectionComposition.astro): structure only, never colour.
+   */
+  composition: {
+    stack: { summary: 'a single column of full-width bands (the scaffold default)' },
+    bento: { summary: 'tiles of unequal size: one anchor and supporting facts' },
+    scroller: { summary: 'cards in a snap-scrolling row, a labelled region' },
+    editorial: { summary: 'a label column beside a reading column, ruled like a magazine' },
+    timeline: { summary: 'a vertical rail with ordered stops' },
+  },
   /** Hues of the highlight and the two supporting fills, relative to the brand hue. */
   harmony: {
     complementary: { summary: 'supporting fills across the wheel (the scaffold default)' },
@@ -1521,6 +1532,8 @@ function parseCli(argv) {
 
 function currentDna(root) {
   const dna = JSON.parse(readFileSync(join(root, 'design/dna.json'), 'utf8'));
+  // Projects generated before an axis existed fall back to its neutral value.
+  if (dna?.axes && !Object.hasOwn(dna.axes, 'composition')) dna.axes.composition = 'stack';
   if (
     dna?.version !== 1 ||
     !Object.hasOwn(DIRECTIONS, dna.direction) ||

@@ -12,10 +12,17 @@ export const HERO_KINDS: string[];
 export function heroNeeds(
   look: string,
   hero: string | null,
+  composition?: string,
 ): { blocks: string[]; assets: string[]; islands: string[]; deps: string[] };
 export function landing(
   look: string,
-  options: { name: string; lang: string; hero?: string | null; seed?: number },
+  options: {
+    name: string;
+    lang: string;
+    hero?: string | null;
+    seed?: number;
+    composition?: string;
+  },
 ): string;
 export interface LookCopy {
   eyebrow: string;

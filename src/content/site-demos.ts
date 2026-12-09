@@ -66,6 +66,12 @@ export const blockDemos = [
     summary: 'Nine graphics driven by design tokens, including an optional WebGL scene.',
   },
   {
+    href: '/blocks/composition/',
+    name: 'Section composition',
+    summary:
+      'Five arrangements of the sections below the hero: stack, bento, scroller, editorial, timeline.',
+  },
+  {
     href: '/blocks/marketing/',
     name: 'Marketing blocks',
     summary:
@@ -164,6 +170,13 @@ export const demoTopics: { name: string; links: DemoLink[] }[] = [
     links: Object.keys(AXES.hero).map((kind) => ({
       name: kind,
       href: `/blocks/hero-media/#hero-${kind}`,
+    })),
+  },
+  {
+    name: 'Section composition variants',
+    links: Object.keys(AXES.composition).map((kind) => ({
+      name: kind,
+      href: `/blocks/composition/#composition-${kind}`,
     })),
   },
   {

@@ -53,11 +53,12 @@ changes structure, never colour, contrast or target size.
 
 ## Layout
 
-- All values render the same content slots (3 to 6 items from the look's
-  `cards`, `levels` and `principles`) so no copy is lost by switching.
-- Phone width: `bento` collapses to one column; `scroller` keeps snap scrolling
-  with a visible peek of the next card and is a focusable `region` with a label;
-  `editorial` stacks label above text; `timeline` keeps the rail.
+- All values render the same items, so no copy is lost by switching. In the
+  first implementation the composition replaces the steps section (the look's
+  `levels`); cards, principles and the call to action keep their bands.
+- Phone width: `bento` collapses to one column; `scroller` stacks vertically
+  below `sm` and scrolls sideways only from `sm` up, as a focusable labelled
+  `region`; `editorial` stacks label above text; `timeline` keeps the rail.
 - Light and dark: tokens only; no colour literals (design:slop).
 
 ## Primary task and acceptance
@@ -78,8 +79,8 @@ sections alone, with the keyboard or a screen reader.
 - `VIS-8` one h1, headings in order inside every value; `VIS-9` targets
   big enough to hit; `MOTION-4` reduced motion always wins.
 - `VIS-10` (no sideways scroll) applies to the page, not to a labelled region:
-  the scroller scrolls inside its own `region`, never the page, and every item
-  stays reachable by keyboard. The rule text gets that clarification when
+  the scroller scrolls inside its own `region` only from `sm` up and stacks
+  vertically below it, so 320 px never needs sideways scrolling. The rule text gets that clarification when
   implemented, plus a new rule `VIS-12`: composition changes structure only,
   never hides essential content.
 
@@ -98,6 +99,14 @@ sections alone, with the keyboard or a screen reader.
 
 - Confirm the per-direction table above.
 - Whether `timeline` needs dated copy, or ordered steps are enough.
+
+## Implementation notes (deviations from the plan, found in review)
+
+- One `SectionComposition` block with a `kind` prop instead of four blocks.
+- Only the steps section is swapped; applying the axis to cards and principles
+  is a follow-up.
+- The structural-distance test is the existing `dnaDistance >= 0.3` check across
+  canonical directions, which now includes this axis.
 
 ## Implementation plan (after approval)
 
