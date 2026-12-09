@@ -97,6 +97,18 @@ describe('design-slop rules', () => {
     expect(rules('a.astro', Array(3).fill(card).join('\n'))).toEqual(['warn:glass-everywhere']);
   });
 
+  it("Tailwind v4's outline-none is an error (forced colours lose the focus ring); outline-hidden is fine", () => {
+    expect(
+      rules('a.tsx', '<button className="focus-visible:outline-none focus-visible:ring-2" />'),
+    ).toEqual(['error:outline-none']);
+    expect(rules('a.tsx', '<div className="has-[:focus-visible]:outline-none" />')).toEqual([
+      'error:outline-none',
+    ]);
+    expect(
+      rules('a.tsx', '<button className="focus-visible:outline-hidden focus-visible:ring-2" />'),
+    ).toEqual([]);
+  });
+
   it('emoji used as icons are flagged outside comments', () => {
     expect(rules('a.tsx', '<span>🚀 Launch</span>')).toEqual(['warn:emoji-icon']);
     expect(rules('a.tsx', '// 🚀 a comment')).toEqual([]);

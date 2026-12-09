@@ -167,7 +167,7 @@ export function SplitterResizeTrigger({
         aria-hidden="true"
         className={cn(
           'flex items-center justify-center rounded-sm border border-border bg-background text-muted-foreground',
-          'group-hover:text-foreground group-focus-visible:outline-none group-focus-visible:ring-2 group-focus-visible:ring-ring',
+          'group-hover:text-foreground group-focus-visible:outline-hidden group-focus-visible:ring-2 group-focus-visible:ring-ring',
           horizontal ? 'h-8 w-3.5' : 'h-3.5 w-8',
         )}
       >

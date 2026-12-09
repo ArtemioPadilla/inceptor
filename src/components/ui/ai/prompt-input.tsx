@@ -69,14 +69,14 @@ export function PromptInput({
         aria-label="Prompt"
         onChange={(e) => onValueChange(e.target.value)}
         onKeyDown={handleKeyDown}
-        className="max-h-[200px] flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-muted-foreground disabled:opacity-50"
+        className="max-h-[200px] flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-hidden placeholder:text-muted-foreground disabled:opacity-50"
       />
       {streaming ? (
         <button
           type="button"
           onClick={onStop}
           aria-label="Stop generating"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <SquareIcon className="h-4 w-4 fill-current" />
         </button>
@@ -86,7 +86,7 @@ export function PromptInput({
           onClick={onSubmit}
           disabled={!canSend}
           aria-label="Send"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <SendIcon className="h-4 w-4" />
         </button>

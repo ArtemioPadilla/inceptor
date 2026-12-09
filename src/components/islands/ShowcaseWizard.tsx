@@ -18,7 +18,7 @@ function AccountStep() {
           placeholder="you@example.com"
           className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm
                      shadow-sm transition-colors placeholder:text-muted-foreground
-                     focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                     focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
         />
       </div>
       <div className="space-y-1.5">
@@ -29,7 +29,7 @@ function AccountStep() {
           placeholder="Ada Lovelace"
           className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm
                      shadow-sm transition-colors placeholder:text-muted-foreground
-                     focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                     focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
         />
       </div>
     </div>
@@ -48,7 +48,7 @@ function PlanStep() {
         placeholder='Type "Block me" to block advance'
         className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm
                    shadow-sm transition-colors placeholder:text-muted-foreground
-                   focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                   focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
       />
       <div className="grid grid-cols-3 gap-3">
         {['Free', 'Pro', 'Team'].map((plan) => (

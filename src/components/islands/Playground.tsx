@@ -160,7 +160,7 @@ export default function Playground({ initialCode, scope, className }: Playground
           spellCheck={false}
           className={cn(
             'h-40 w-full resize-y rounded-md border border-input bg-background p-3 font-mono text-xs',
-            'outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
           )}
         />
       </div>

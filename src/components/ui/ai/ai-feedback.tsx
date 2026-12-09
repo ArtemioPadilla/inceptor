@@ -39,7 +39,7 @@ export function AIFeedback({ onSubmit, className }: AIFeedbackProps) {
           aria-label="Respuesta útil"
           aria-pressed={vote === 'up'}
           onClick={() => choose('up')}
-          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:text-primary"
+          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring aria-pressed:text-primary"
         >
           <ThumbsUpIcon className="h-3.5 w-3.5" />
         </button>
@@ -48,7 +48,7 @@ export function AIFeedback({ onSubmit, className }: AIFeedbackProps) {
           aria-label="Respuesta no útil"
           aria-pressed={vote === 'down'}
           onClick={() => setVote('down')}
-          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:text-destructive"
+          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring aria-pressed:text-destructive"
         >
           <ThumbsDownIcon className="h-3.5 w-3.5" />
         </button>
@@ -67,11 +67,11 @@ export function AIFeedback({ onSubmit, className }: AIFeedbackProps) {
             onChange={(e) => setReason(e.target.value)}
             aria-label="Qué salió mal"
             placeholder="¿Qué salió mal? (opcional)"
-            className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           />
           <button
             type="submit"
-            className="rounded-md bg-muted px-2 py-1 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-md bg-muted px-2 py-1 text-xs font-medium hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             Enviar
           </button>

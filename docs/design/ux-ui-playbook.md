@@ -80,7 +80,7 @@ tuned on this template, not research cut-offs.
 
 **Rule.** Running text sets 45–75 characters per line, at 16 px or more, with line-height 1.5–1.7. Inputs are 16 px or more on phones.
 **Why.** WCAG 1.4.8 caps lines at 80 characters ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html)); 16 px inputs ([Vercel](https://github.com/vercel-labs/web-interface-guidelines)).
-**Check.** `design:review → line-length` (warn above 85ch), `body-size` (warn under 14 px), `body-leading` (warn under 1.3).
+**Check.** `design:review → line-length` (warn above 85ch), `body-size` (warn under 14 px), `body-leading` (warn under 1.3). `design:review → min-text-size` (error under 11 px, the HIG minimum).
 **Nuance.** The lint floors sit below the rule; passing them does not meet it.
 
 ### VIS-4 · Space on the grid
@@ -849,9 +849,9 @@ Baseline: `docs/foundation/accessibility.md`.
 
 ### A11Y-3 · Focus is always visible
 
-**Rule.** A `:focus-visible` indicator of 2 px or more at 3:1 on every interactive element.
-**Why.** A standard review item ([OneRedOak](https://raw.githubusercontent.com/OneRedOak/claude-code-workflows/main/design-review/design-review-agent.md)).
-**Check.** `a11y`; manual: Tab through.
+**Rule.** A `:focus-visible` indicator of 2 px or more at 3:1 on every interactive element, that survives forced colours: hide the outline with `outline-hidden`, never `outline-none`. A control's only edge (text field, select, switch track) is 3:1 too.
+**Why.** A standard review item ([OneRedOak](https://raw.githubusercontent.com/OneRedOak/claude-code-workflows/main/design-review/design-review-agent.md)); WCAG 1.4.11 Non-text Contrast; HIG Color: "Avoid using only color to indicate focus" ([Apple](https://developer.apple.com/design/human-interface-guidelines/color)); M3 separates the control `outline` from the decorative `outline-variant`.
+**Check.** `design:slop → outline-none` (error); `src/tests/ux-contrast.test.ts` and the DNA's non-text pairs (input and ring at 3:1); `a11y`; manual: Tab through, also with forced colours.
 
 ### A11Y-4 · Colour is never the only signal
 

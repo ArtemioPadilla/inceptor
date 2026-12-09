@@ -170,6 +170,11 @@ export const RULES = {
     why: 'Launch-copy clichés ("unlock the power", "seamless", "al siguiente nivel") say nothing about the product.',
     fix: 'Say what it does, for whom, with a concrete noun and a number where there is one.',
   },
+  'outline-none': {
+    severity: 'error',
+    why: "Tailwind v4's outline-none removes the outline outright; in forced-colours mode (Windows High Contrast) the box-shadow focus ring disappears with it.",
+    fix: 'Use outline-hidden: it hides the outline but keeps a transparent one that forced colours paint.',
+  },
   'arrow-buttons': {
     severity: 'taste',
     why: 'An arrow on every button and link is a template tic (shared AI-slop lists, 2026).',
@@ -216,6 +221,9 @@ export const RULES = {
     fix: 'Show content at once; keep one orchestrated moment (MOTION-3).',
   },
 };
+
+/** Tailwind v4 `outline-none` (with any variant): no outline left for forced colours. */
+const OUTLINE_NONE = /(?<![\w-])(?:[\w-]+:|[\w-]+-\[[^\]]*\]:)*outline-none(?![\w-])/;
 
 /** Opinion rules: counted per file where one use is fine and a habit is the tell. */
 const TASTE_LIMIT = 3;
@@ -329,6 +337,8 @@ export function scanSource(file, text) {
           if (pct < GLASS_MIN_OPACITY) add('glass-contrast', i, m[0]);
         }
       }
+      const outline = line.match(OUTLINE_NONE);
+      if (outline && !isComment(line)) add('outline-none', i, outline[0]);
       const emoji = line.match(EMOJI);
       if (emoji && !/^\s*(?:\/\/|\*|\/\*|\{\/\*|<!--)/.test(line)) add('emoji-icon', i, emoji[0]);
       for (const m of line.matchAll(FONT_ARBITRARY)) {

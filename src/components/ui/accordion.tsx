@@ -24,7 +24,7 @@ const AccordionTrigger = React.forwardRef<
       ref={ref}
       className={cn(
         'group flex flex-1 items-center justify-between py-4 text-sm font-medium transition-all',
-        'hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
       {...props}

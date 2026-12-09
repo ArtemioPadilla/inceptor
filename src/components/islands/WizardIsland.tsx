@@ -298,7 +298,7 @@ function WizardInner({
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="text-xl font-semibold focus-visible:outline-none"
+            className="text-xl font-semibold focus-visible:outline-hidden"
           >
             {currentStep.title}
           </h2>
@@ -333,7 +333,7 @@ function WizardInner({
               className={cn(
                 'rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground',
                 'hover:text-foreground hover:bg-accent',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                 'disabled:opacity-50 disabled:cursor-not-allowed',
               )}
             >
@@ -350,7 +350,7 @@ function WizardInner({
             className={cn(
               'rounded-md border border-border px-4 py-1.5 text-sm font-medium',
               'hover:bg-accent hover:text-accent-foreground',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               'disabled:opacity-50 disabled:cursor-not-allowed',
             )}
           >
@@ -364,7 +364,7 @@ function WizardInner({
             className={cn(
               'rounded-md bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground',
               'hover:bg-primary/90',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               'disabled:opacity-50 disabled:cursor-not-allowed',
               'flex items-center gap-2',
             )}

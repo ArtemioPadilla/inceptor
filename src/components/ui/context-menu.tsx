@@ -18,7 +18,7 @@ const ContextMenuContent = React.forwardRef<
       <BaseContextMenu.Popup
         ref={ref}
         className={cn(
-          'min-w-[10rem] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none',
+          'min-w-[10rem] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md outline-hidden',
           'origin-[var(--transform-origin)] transition-[transform,opacity] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
           className,
         )}
@@ -38,7 +38,7 @@ const ContextMenuItem = React.forwardRef<
   <BaseContextMenu.Item
     ref={ref}
     className={cn(
-      'relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none',
+      'relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden',
       'data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       inset && 'pl-8',

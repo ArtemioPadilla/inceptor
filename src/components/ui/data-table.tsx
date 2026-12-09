@@ -244,7 +244,7 @@ function SortIcon({ direction }: { direction: 'asc' | 'desc' | false }) {
 
 const columnFilterInputClass = cn(
   'h-8 w-full rounded-md border border-input bg-background px-2 text-xs',
-  'placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+  'placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
 );
 
 /**
@@ -510,7 +510,7 @@ export function DataTable<TData, TValue>({
             className={cn(
               'inline-flex items-center justify-center rounded-sm p-0.5 text-muted-foreground',
               'hover:bg-accent hover:text-accent-foreground',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             )}
           >
             <ChevronRight
@@ -748,7 +748,7 @@ export function DataTable<TData, TValue>({
             className={cn(
               'ml-auto inline-flex items-center gap-1.5 rounded-md border border-input bg-background',
               'px-3 py-2 text-sm shadow-sm hover:bg-accent hover:text-accent-foreground',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             )}
           >
             Columns
@@ -801,7 +801,7 @@ export function DataTable<TData, TValue>({
               className={cn(
                 'inline-flex items-center justify-center rounded-md border border-input bg-background',
                 'px-3 py-2 text-sm shadow-sm hover:bg-accent hover:text-accent-foreground',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               )}
             >
               Retry
@@ -870,7 +870,7 @@ export function DataTable<TData, TValue>({
                               type="button"
                               className={cn(
                                 'flex min-w-0 items-center cursor-pointer hover:text-foreground',
-                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm',
+                                'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-sm',
                               )}
                               onClick={header.column.getToggleSortingHandler()}
                             >
@@ -897,7 +897,7 @@ export function DataTable<TData, TValue>({
                             className={cn(
                               'inline-flex shrink-0 items-center justify-center rounded-sm p-0.5',
                               'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                               pinnedSide && 'text-primary',
                             )}
                           >

@@ -55,9 +55,7 @@ function ToastList() {
           >
             <div className="grid gap-1">
               {toast.title && (
-                <BaseToast.Title className="text-sm font-semibold">
-                  {toast.title}
-                </BaseToast.Title>
+                <BaseToast.Title className="text-sm font-semibold">{toast.title}</BaseToast.Title>
               )}
               {toast.description && (
                 <BaseToast.Description className="text-sm opacity-90">
@@ -65,7 +63,7 @@ function ToastList() {
                 </BaseToast.Description>
               )}
             </div>
-            <BaseToast.Close className="absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100">
+            <BaseToast.Close className="absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-hidden focus:ring-2 group-hover:opacity-100">
               <XIcon className="h-4 w-4" />
             </BaseToast.Close>
           </BaseToast.Root>
@@ -86,7 +84,7 @@ export function Toaster({ className }: ToasterProps) {
       <BaseToast.Viewport
         className={cn(
           // Fixed bottom-right container; toasts stack absolutely inside it.
-          'fixed bottom-4 right-4 z-[100] w-[calc(100%-2rem)] sm:w-[380px]',
+          'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[100] w-[calc(100%-2rem)] sm:w-[380px]',
           className,
         )}
       >

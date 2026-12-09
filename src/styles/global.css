@@ -77,7 +77,8 @@
     --warning: light-dark(oklch(0.53 0.14 55), oklch(0.8 0.15 75));
     --warning-foreground: light-dark(oklch(0.985 0 0), oklch(0.22 0.04 70));
     --border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 12%));
-    --input: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
+    /* A control's only edge (M3 outline): 3:1 on background, card and muted (WCAG 1.4.11). */
+    --input: light-dark(oklch(0.6 0 0), oklch(0.58 0 0));
     --ring: light-dark(oklch(0.6 0.13 163), oklch(0.78 0.155 164));
     /* Cohesive palette — same hues across light/dark, only lightness shifts. */
     --chart-1: light-dark(oklch(0.6 0.14 163), oklch(0.78 0.16 164));

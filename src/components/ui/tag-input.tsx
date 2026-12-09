@@ -48,7 +48,7 @@ function TagInput({ value, onValueChange, placeholder, className }: TagInputProp
         aria-label="Add item"
         value={draft}
         placeholder={value.length === 0 ? placeholder : undefined}
-        className="flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+        className="flex-1 bg-transparent outline-hidden placeholder:text-muted-foreground"
         onChange={(e) => {
           if (e.target.value.endsWith(',')) add(e.target.value);
           else setDraft(e.target.value);

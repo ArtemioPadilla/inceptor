@@ -16,11 +16,11 @@ const sheetVariants = cva(
     variants: {
       side: {
         right:
-          'inset-y-0 right-0 h-full w-3/4 max-w-sm border-l data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full',
-        left: 'inset-y-0 left-0 h-full w-3/4 max-w-sm border-r data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full',
-        top: 'inset-x-0 top-0 border-b data-[starting-style]:-translate-y-full data-[ending-style]:-translate-y-full',
+          'inset-y-0 right-0 h-full w-3/4 max-w-sm border-l pt-[max(1.5rem,env(safe-area-inset-top))] pr-[max(1.5rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full',
+        left: 'inset-y-0 left-0 h-full w-3/4 max-w-sm border-r pt-[max(1.5rem,env(safe-area-inset-top))] pl-[max(1.5rem,env(safe-area-inset-left))] pb-[max(1.5rem,env(safe-area-inset-bottom))] data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full',
+        top: 'inset-x-0 top-0 border-b pt-[max(1.5rem,env(safe-area-inset-top))] data-[starting-style]:-translate-y-full data-[ending-style]:-translate-y-full',
         bottom:
-          'inset-x-0 bottom-0 border-t data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full',
+          'inset-x-0 bottom-0 max-h-[90dvh] border-t pb-[max(1.5rem,env(safe-area-inset-bottom))] data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full',
       },
     },
     defaultVariants: { side: 'right' },

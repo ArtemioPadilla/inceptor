@@ -77,7 +77,7 @@ function Rating({ value, onValueChange, max = 5, readOnly, className }: RatingPr
             // readOnly stars use -1 so screen-reader users can't tab into them individually.
             tabIndex={readOnly ? -1 : (star === rovingIndex ? 0 : -1)}
             className={cn(
-              'rounded-sm p-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'rounded-sm p-0.5 transition-transform focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               !readOnly && 'cursor-pointer hover:scale-110',
               readOnly && 'cursor-default',
             )}

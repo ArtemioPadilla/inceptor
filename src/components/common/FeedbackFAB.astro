@@ -111,7 +111,7 @@ const tr = {
            bg-popover text-primary ring-1 ring-primary/25
            hover:bg-muted hover:ring-primary/50
            transition-all hover:scale-105 hover:shadow-xl
-           focus:outline-none focus:ring-2 focus:ring-ring"
+           focus:outline-hidden focus:ring-2 focus:ring-ring"
   >
     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round"
@@ -123,7 +123,7 @@ const tr = {
       id="inceptor-report-badge"
       aria-label={tr.badge_errors_label}
       class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full
-             bg-destructive text-destructive-foreground text-[10px] font-bold
+             bg-destructive text-destructive-foreground text-[0.6875rem] font-bold
              flex items-center justify-center
              ring-2 ring-popover pointer-events-none"
     ></span>
@@ -187,7 +187,7 @@ const tr = {
           id="inceptor-report-type"
           class="w-full rounded-lg border border-input
                  bg-background dark:bg-input/30 px-3 py-2 text-sm
-                 focus:outline-none focus:ring-2 focus:ring-ring"
+                 focus:outline-hidden focus:ring-2 focus:ring-ring"
         >
           <option value="bug">{tr.type_bug}</option>
           <option value="feature">{tr.type_feature}</option>
@@ -206,7 +206,7 @@ const tr = {
           placeholder={tr.title_placeholder}
           class="w-full rounded-lg border border-input
                  bg-background dark:bg-input/30 px-3 py-2 text-sm
-                 focus:outline-none focus:ring-2 focus:ring-ring"
+                 focus:outline-hidden focus:ring-2 focus:ring-ring"
         />
       </div>
 
@@ -232,7 +232,7 @@ const tr = {
           placeholder={tr.description_placeholder}
           class="w-full rounded-lg border border-input
                  bg-background dark:bg-input/30 px-3 py-2 text-sm resize-y
-                 focus:outline-none focus:ring-2 focus:ring-ring"
+                 focus:outline-hidden focus:ring-2 focus:ring-ring"
         ></textarea>
       </div>
 
@@ -246,7 +246,7 @@ const tr = {
             placeholder={tr.steps_placeholder}
             class="w-full rounded-lg border border-input
                    bg-background dark:bg-input/30 px-3 py-2 text-sm resize-y
-                   focus:outline-none focus:ring-2 focus:ring-ring"
+                   focus:outline-hidden focus:ring-2 focus:ring-ring"
           ></textarea>
         </div>
         <div>
@@ -257,7 +257,7 @@ const tr = {
             placeholder={tr.expected_placeholder}
             class="w-full rounded-lg border border-input
                    bg-background dark:bg-input/30 px-3 py-2 text-sm resize-y
-                   focus:outline-none focus:ring-2 focus:ring-ring"
+                   focus:outline-hidden focus:ring-2 focus:ring-ring"
           ></textarea>
         </div>
       </div>
@@ -272,7 +272,7 @@ const tr = {
           <span id="inceptor-report-diag-count"
             class="hidden inline-flex items-center justify-center rounded-full
                    bg-destructive text-destructive-foreground
-                   text-[10px] font-bold min-w-[18px] h-[18px] px-1">0</span>
+                   text-[0.6875rem] font-bold min-w-[18px] h-[18px] px-1">0</span>
         </summary>
         <div class="mt-2 space-y-3">
           <div>
@@ -339,7 +339,7 @@ const tr = {
           id="inceptor-report-submit"
           class="min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold
                  bg-primary text-primary-foreground hover:bg-primary/90
-                 focus:outline-none focus:ring-2 focus:ring-ring transition-colors"
+                 focus:outline-hidden focus:ring-2 focus:ring-ring transition-colors"
         >
           {previewOnly ? tr.preview_report : tr.open_on_github}
         </button>
