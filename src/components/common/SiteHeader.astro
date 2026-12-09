@@ -34,7 +34,7 @@ const isActive = (href: string) => here.includes(href);
   <nav aria-label="Main" class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 lg:gap-x-1">
     <a
       href={withBase('/')}
-      class="group flex items-center gap-2 font-display text-lg font-semibold tracking-tight text-foreground"
+      class="group flex min-h-11 min-w-11 items-center gap-2 font-display text-lg font-semibold tracking-tight text-foreground"
       aria-label="Inceptor — home"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="text-primary transition-transform group-hover:rotate-90">
@@ -51,7 +51,7 @@ const isActive = (href: string) => here.includes(href);
             href={withBase(n.href)}
             aria-current={isActive(n.href) ? 'page' : undefined}
             class:list={[
-              'rounded-md px-1 py-1 transition-colors hover:text-primary sm:px-2',
+              'inline-flex min-h-11 items-center rounded-md px-1 py-1 transition-colors hover:text-primary sm:min-h-9 sm:px-2',
               isActive(n.href) ? 'text-primary underline decoration-2 underline-offset-[0.6em]' : 'text-muted-foreground',
             ]}
           >
@@ -66,7 +66,7 @@ const isActive = (href: string) => here.includes(href);
         href="https://github.com/ArtemioPadilla/inceptor"
         target="_blank"
         rel="noopener noreferrer"
-        class="hidden rounded-md px-2 py-1 text-muted-foreground transition-colors hover:text-primary sm:inline"
+        class="inline-flex min-h-6 items-center hidden rounded-md px-2 py-1 text-muted-foreground transition-colors hover:text-primary sm:inline"
       >
         GitHub ↗
       </a>
@@ -77,14 +77,14 @@ const isActive = (href: string) => here.includes(href);
           href={withBase('/')}
           hreflang="en"
           lang="en"
-          class="rounded px-1.5 py-1 text-muted-foreground transition-colors hover:text-primary"
+          class="inline-flex min-h-9 items-center rounded px-1.5 py-1 text-muted-foreground transition-colors hover:text-primary"
         >EN</a>
         <span class="text-border text-[0.6875rem]" aria-hidden="true">/</span>
         <a
           href={withBase('/es/')}
           hreflang="es"
           lang="es"
-          class="rounded px-1.5 py-1 text-muted-foreground transition-colors hover:text-primary"
+          class="inline-flex min-h-9 items-center rounded px-1.5 py-1 text-muted-foreground transition-colors hover:text-primary"
         >ES</a>
       </span>
       <GlobalSearch />

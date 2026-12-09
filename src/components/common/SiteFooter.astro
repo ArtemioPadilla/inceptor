@@ -35,7 +35,7 @@ const year = new Date().getFullYear();
       <div class="flex flex-col gap-3">
         <a
           href={withBase('/')}
-          class="group flex items-center gap-2 font-display text-base font-semibold tracking-tight text-foreground transition-colors hover:text-primary"
+          class="group flex min-h-11 items-center gap-2 font-display text-base font-semibold tracking-tight text-foreground transition-colors hover:text-primary sm:min-h-6"
           aria-label="Inceptor — home"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" class="text-primary">
@@ -57,7 +57,7 @@ const year = new Date().getFullYear();
             <li>
               <a
                 href={withBase(n.href)}
-                class="font-mono text-xs text-muted-foreground transition-colors hover:text-primary"
+                class="inline-flex min-h-11 items-center font-mono text-xs text-muted-foreground transition-colors hover:text-primary sm:min-h-6"
               >
                 {n.label}
               </a>
@@ -72,7 +72,7 @@ const year = new Date().getFullYear();
         <div class="flex items-center gap-1 font-mono text-xs">
           <a
             href={withBase('/')}
-            class="rounded px-2 py-0.5 text-foreground transition-colors hover:text-primary"
+            class="inline-flex min-h-11 items-center rounded px-2 py-0.5 text-foreground transition-colors hover:text-primary sm:min-h-6"
             hreflang="en"
             lang="en"
           >
@@ -81,7 +81,7 @@ const year = new Date().getFullYear();
           <span class="text-border" aria-hidden="true">/</span>
           <a
             href={withBase('/es/')}
-            class="rounded px-2 py-0.5 text-muted-foreground transition-colors hover:text-primary"
+            class="inline-flex min-h-11 items-center rounded px-2 py-0.5 text-muted-foreground transition-colors hover:text-primary sm:min-h-6"
             hreflang="es"
             lang="es"
           >
@@ -102,7 +102,7 @@ const year = new Date().getFullYear();
           href="https://github.com/ArtemioPadilla/inceptor"
           target="_blank"
           rel="noopener noreferrer"
-          class="transition-colors hover:text-primary"
+          class="inline-flex min-h-6 items-center transition-colors hover:text-primary"
         >
           GitHub ↗
         </a>
@@ -112,7 +112,7 @@ const year = new Date().getFullYear();
           href="https://github.com/ArtemioPadilla/inceptor"
           target="_blank"
           rel="noopener noreferrer"
-          class="transition-colors hover:text-primary"
+          class="inline-flex min-h-11 items-center transition-colors hover:text-primary sm:min-h-6"
         >
           Built with <span class="text-primary">Inceptor</span> ↗
         </a>
