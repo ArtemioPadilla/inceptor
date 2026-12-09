@@ -229,7 +229,7 @@ export const DIRECTIONS = {
       neutral: ['warm', 'cool'],
       texture: ['none'],
       harmony: ['monochrome', 'analogous'],
-      hero: ['mesh', 'type'],
+      hero: ['type', 'mesh'],
       composition: ['stack', 'editorial'],
     },
     do: [
@@ -456,7 +456,7 @@ export const DIRECTIONS = {
       neutral: ['tinted', 'warm'],
       texture: ['dots', 'none'],
       harmony: ['complementary', 'analogous'],
-      hero: ['mesh', 'lines'],
+      hero: ['lines', 'mesh'],
       composition: ['scroller', 'bento'],
     },
     do: [
@@ -488,7 +488,7 @@ export const DIRECTIONS = {
       neutral: ['warm', 'tinted'],
       texture: ['grain', 'none'],
       harmony: ['analogous'],
-      hero: ['mesh', 'terrain'],
+      hero: ['terrain', 'mesh'],
       composition: ['timeline', 'scroller'],
     },
     do: [
@@ -656,7 +656,7 @@ export const DIRECTIONS = {
       neutral: ['tinted'],
       texture: ['none', 'dots'],
       harmony: ['analogous', 'complementary'],
-      hero: ['mesh', 'device'],
+      hero: ['device', 'mesh'],
       composition: ['bento', 'scroller'],
     },
     do: [
@@ -682,7 +682,7 @@ export const DIRECTIONS = {
     look: 'product',
     hues: [180, 155, 20, 275],
     axes: {
-      pairing: ['source-superfamily', 'instrument-quiet', 'funnel'],
+      pairing: ['source-superfamily', 'funnel'],
       scale: ['tight', 'balanced'],
       shape: ['crisp', 'soft'],
       depth: ['layered', 'glass'],
