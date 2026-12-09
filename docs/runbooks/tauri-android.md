@@ -84,6 +84,27 @@ Common gotchas:
   rather than embedding a copy — the AAB stays tiny, at the cost of
   needing network connectivity on first load.
 
+## Back gesture
+
+`add-tauri-android` copies two helpers into `src/lib/` and adds `@tauri-apps/api` (^2.12.0, the
+first version that has both `onBackButtonPress` (2.9) and `exit` (2.12); verified against the 2.13 package). Registering a back
+handler replaces Android's default, so the app must decide what back does (playbook `PLAT-4`):
+close the top sheet, dialog or menu first, then go back in history, and only at the root exit.
+
+```ts
+// BaseLayout: start once (a no-op in a browser or PWA).
+import { startNativeBack } from '@/lib/native-back';
+void startNativeBack();
+
+// A sheet or dialog: register while it is open.
+import { registerBackCloser } from '@/lib/back-stack';
+React.useEffect(() => (open ? registerBackCloser(() => { setOpen(false); return true; }) : undefined), [open]);
+```
+
+`back-stack.ts` is pure and unit-tested; `native-back.ts` is the Tauri connection and was not
+run on a device here. Test it on a real device, including with Android's predictive back
+turned on (a setting under developer options on recent Android versions).
+
 ## Production AAB build (local, unsigned)
 
 ```bash
