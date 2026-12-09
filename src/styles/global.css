@@ -240,6 +240,24 @@
   }
 }
 
+/*
+ * Concentric nested corners (playbook VIS-13): a box inside a rounded parent
+ * shares the parent's centre. inner = outer − border − padding, never below
+ * half the outer radius. Set --nest-radius, --nest-pad and --nest-border on
+ * the child (or an ancestor) when they differ from the defaults; once the gap
+ * is wider than the outer radius the child is not nested, so keep its own
+ * radius instead of this utility.
+ */
+@utility rounded-nested {
+  border-radius: max(
+    calc(
+      var(--nest-radius, var(--radius-xl)) - var(--nest-border, 1px) -
+        var(--nest-pad, calc(var(--spacing) * 2))
+    ),
+    calc(var(--nest-radius, var(--radius-xl)) / 2)
+  );
+}
+
 @layer utilities {
   /* Faint engineering grid — sits behind the hero, fades toward edges. */
   .bg-grid {

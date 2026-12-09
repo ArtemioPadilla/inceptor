@@ -25,13 +25,16 @@ export interface DesignSample {
   text: DesignTextSample[];
   spacing: number[];
   radii: number[];
+  /** Rounded boxes near the top-left corner of a rounded ancestor (VIS-13). */
+  nested?: { tag: string; outer: number; inner: number; gap: number }[];
   shadows: string[];
   backgrounds: string[];
   targets: DesignTargetSample[];
   headings: { level: number; text: string }[];
   primaryActions: { tag: string; name: string }[];
 }
-export type DesignSeverity = 'error' | 'warn';
+/** `taste` is opinion: listed in the report, never counted or failing. */
+export type DesignSeverity = 'error' | 'warn' | 'taste';
 export interface DesignFinding {
   rule: string;
   severity: DesignSeverity;
@@ -70,6 +73,7 @@ export const DEFAULT_THRESHOLDS: {
   bodyTextMinPx: number;
   bodyLeadingMin: number;
   primaryActionsWarn: number;
+  nestedRadiusTolerancePx: number;
 };
 export const TEMPLATE_FINGERPRINT: {
   primaryHue: number;
@@ -78,6 +82,7 @@ export const TEMPLATE_FINGERPRINT: {
   fontSans: string;
 };
 export function collectDesignSample(): DesignSample;
+export function concentricRadius(outer: number, gap: number): number | null;
 export function spacingUnitPx(value: string | undefined): number | null;
 export function lintDesignSample(
   sample: DesignSample,

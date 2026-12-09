@@ -48,7 +48,21 @@ export const DEFAULT_THRESHOLDS = {
   bodyLeadingMin: 1.3,
   /** Filled primary-colour actions visible in the first viewport. */
   primaryActionsWarn: 3,
+  /** Concentric corners (playbook VIS-13): tolerance in px before a nested radius reads as off. */
+  nestedRadiusTolerancePx: 2,
 };
+
+/**
+ * The radius a corner nested at `gap` px inside a parent of radius `outer`
+ * should have (playbook VIS-13): share the centre (outer − gap, the gap
+ * counting the parent's border and padding), never below half the outer
+ * radius, and past a gap of one outer radius the child is not nested any
+ * more, so its own radius stands (null).
+ */
+export function concentricRadius(outer, gap) {
+  if (!(outer > 0) || gap >= outer) return null;
+  return Math.max(outer - gap, outer / 2);
+}
 
 /**
  * Runs in the page (serialised by Playwright): no closures over module scope,
@@ -103,6 +117,7 @@ export function collectDesignSample() {
   const text = [];
   const spacing = [];
   const radii = [];
+  const nested = [];
   const shadows = [];
   const backgrounds = [];
   const targets = [];
@@ -156,6 +171,29 @@ export function collectDesignSample() {
     }
     const radius = px(cs.borderTopLeftRadius);
     if (radius > 0 && radius < 999) radii.push(radius);
+    // A rounded box near the top-left corner of a rounded ancestor: concentric corners (VIS-13).
+    if (radius > 0 && radius < 999 && nested.length < 200) {
+      let parent = el.parentElement;
+      while (parent && parent !== document.body) {
+        const pr = px(getComputedStyle(parent).borderTopLeftRadius);
+        if (pr > 0 && pr < 999) break;
+        parent = parent.parentElement;
+      }
+      if (parent && parent !== document.body) {
+        const outer = px(getComputedStyle(parent).borderTopLeftRadius);
+        const a = el.getBoundingClientRect();
+        const b = parent.getBoundingClientRect();
+        const gap = Math.min(a.left - b.left, a.top - b.top);
+        if (gap >= 1 && gap < outer && Math.abs(a.left - b.left - (a.top - b.top)) < outer) {
+          nested.push({
+            tag: el.tagName.toLowerCase(),
+            outer,
+            inner: radius,
+            gap: Math.round(gap * 10) / 10,
+          });
+        }
+      }
+    }
     if (cs.boxShadow && cs.boxShadow !== 'none') shadows.push(cs.boxShadow);
     const bg = cs.backgroundColor;
     if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') backgrounds.push(bg);
@@ -200,6 +238,7 @@ export function collectDesignSample() {
     text,
     spacing,
     radii,
+    nested,
     shadows,
     backgrounds,
     targets,
@@ -316,6 +355,21 @@ export function lintDesignSample(sample, { thresholds = {} } = {}) {
       'warn',
       `${radii.length} corner radii; a shape scale needs three or four.`,
       radii,
+    );
+  }
+  const offCorners = (sample.nested ?? []).filter((n) => {
+    const want = concentricRadius(n.outer, n.gap);
+    return want !== null && Math.abs(n.inner - want) > t.nestedRadiusTolerancePx;
+  });
+  if (offCorners.length) {
+    add(
+      'nested-radius',
+      'taste',
+      `${offCorners.length} nested corner(s) not concentric with their parent (inner = outer − border − padding, never below half the outer).`,
+      offCorners.slice(0, 8).map((n) => ({
+        ...n,
+        expected: Math.round(concentricRadius(n.outer, n.gap) * 10) / 10,
+      })),
     );
   }
   if (shadows.length >= t.shadowsWarn) {
@@ -468,7 +522,7 @@ export function formatDesignReport(results) {
       );
       continue;
     }
-    const warns = r.findings.filter((f) => f.severity === 'warn').length;
+    const warns = r.findings.filter((f) => f.severity === 'warn').length; // taste findings are listed, not counted
     lines.push(
       `| ${r.url} | ${r.viewport.width}×${r.viewport.height} | ${r.theme} | ${r.metrics.fontSizes} | ${r.metrics.fontFamilies} | ${Math.round(r.metrics.offGridShare * 100)}% | ${r.metrics.radii} | ${errors} | ${warns} |`,
     );
