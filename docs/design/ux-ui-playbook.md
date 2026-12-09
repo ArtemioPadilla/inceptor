@@ -150,8 +150,8 @@ Ban-lists only move the centre: Anthropic's skill later had to name the cream,
 serif and terracotta look its earlier advice helped create
 ([frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)).
 These rules catch the tells; the escape is the design round (`dedalo`). The
-lists are dated calibration data (December 2026). `SLOP-1` to `SLOP-8` are
-scanned in source; the rest need judgement. `SLOP-14` and `SLOP-15` are taste:
+lists are dated calibration data (December 2026). `SLOP-1` to `SLOP-8` and
+`SLOP-14` are scanned in source; the rest need judgement. `SLOP-14` and `SLOP-15` are taste:
 opinion from shared "AI slop" lists, reported as suggestions that never fail a
 run, and a project may keep any of them on purpose (`design/slop.json`).
 

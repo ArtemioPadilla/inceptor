@@ -6,7 +6,8 @@ export function parseArgs(argv: string[]): {
   strict: boolean;
   json: boolean;
   config: string;
+  configGiven?: boolean;
   help?: boolean;
 };
-export function readConfig(path: string): SlopConfig;
+export function readConfig(path: string, options?: { required?: boolean }): SlopConfig;
 export function scanPaths(paths: string[], cwd?: string, config?: SlopConfig): SlopFinding[];

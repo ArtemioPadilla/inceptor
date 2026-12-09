@@ -13,7 +13,8 @@
  * --strict. design/slop.json, when present, switches them off or raises them
  * to warnings: { "off": ["sparkle-icon"], "warn": ["arrow-buttons"] }.
  *
- * Exit 1 on any error (or any finding with --strict). Rules and the ignore
+ * Exit 1 on any error, or with --strict on any warning; taste suggestions
+ * never change the exit code. Exit 2 on a bad flag or config. Rules and the ignore
  * comment are documented in scripts/lib/design-slop.mjs and
  * docs/design/ux-ui-playbook.md. Local and advisory: not a CI job.
  */
@@ -56,8 +57,13 @@ export function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--strict') opts.strict = true;
-    else if (arg === '--config') opts.config = argv[++i];
-    else if (arg === '--json') opts.json = true;
+    else if (arg === '--config') {
+      const value = argv[++i];
+      if (!value || value.startsWith('--'))
+        throw new Error('design-slop: --config needs a path, e.g. --config design/slop.json');
+      opts.config = value;
+      opts.configGiven = true;
+    } else if (arg === '--json') opts.json = true;
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg.startsWith('--')) throw new Error(`design-slop: unknown flag ${arg}`);
     else opts.paths.push(arg);
@@ -67,9 +73,16 @@ export function parseArgs(argv) {
 }
 
 /** The project's design/slop.json, or an empty config when there is none. */
-export function readConfig(path) {
-  if (!path || !existsSync(path)) return {};
-  return JSON.parse(readFileSync(path, 'utf8'));
+export function readConfig(path, { required = false } = {}) {
+  if (!path || !existsSync(path)) {
+    if (required) throw new Error(`design-slop: config not found: ${path}`);
+    return {};
+  }
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch (err) {
+    throw new Error(`design-slop: ${path} is not valid JSON (${err.message})`);
+  }
 }
 
 export function scanPaths(paths, cwd = process.cwd(), config = {}) {
@@ -97,9 +110,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   }
   let findings;
   try {
-    findings = scanPaths(opts.paths, process.cwd(), readConfig(opts.config));
+    findings = scanPaths(
+      opts.paths,
+      process.cwd(),
+      readConfig(opts.config, { required: opts.configGiven }),
+    );
   } catch (err) {
-    console.error(err.message);
+    console.error(`${err.message} [config: ${opts.config}]`);
     process.exit(2);
   }
   const { errors, warnings } = summarize(findings);

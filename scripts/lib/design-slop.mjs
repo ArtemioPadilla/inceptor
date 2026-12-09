@@ -219,19 +219,27 @@ export const RULES = {
 
 /** Opinion rules: counted per file where one use is fine and a habit is the tell. */
 const TASTE_LIMIT = 3;
-const ARROW = /<Arrow(?:Right|UpRight)\b|→|&rarr;/;
+/** An arrow that ends a label (`Open →</a>`), an arrow icon, or an arrow alone on a line; flow notation in prose ("a → b") is not a button. */
+const ARROW = /(?:→|&rarr;)\s*<\/(?:a|button|span)>|<Arrow(?:Right|UpRight)\b|^\s*(?:→|&rarr;)\s*$/;
 const DOT_SEPARATOR = /\s·\s/;
 const SPARKLE = /<Sparkles?\b|\bSparkles?Icon\b/;
-/** Visible text between tags: `>…<` on one line. */
-const TEXT_NODE = />([^<>{}]*[A-Za-zÁÉÍÓÚáéíóúñÑ][^<>{}]*)</g;
-const TASTE_WORDS = /\b(?:real|quiet|silencios[oa]s?|de verdad)\b/i;
-const NUMBER_LABEL = />\s*0[1-9]\s*</;
+/** Visible text between tags: `>…<` on one line, not a comparison (`=>`, `x > 1 && y < 2`). */
+const TEXT_NODE = /(?<![=\-\s])>([^<>{}=;()&|]*[A-Za-zÁÉÍÓÚáéíóúñÑ][^<>{}=;()&|]*)</g;
+/** A line of copy on its own between tags (how Prettier wraps long text). */
+const BARE_TEXT = /^\s*([A-Za-zÁÉÍÓÚáéíóúñÑ¿¡][^<>{}=;()`]*)$/;
+const TASTE_WORDS = /\b(?:real|quiet|silencios[oa]s?|de verdad)\b(?!-)/i;
+const NUMBER_LABEL = /(?<!<(?:option|td|th)[^>]*)>\s*0[1-9]\s*</;
 const PULSE_DOT =
   /(?<![\w-])animate-(?:ping|pulse)(?![\w-])[^"'`]*(?<![\w-])rounded-full|(?<![\w-])rounded-full[^"'`]*(?<![\w-])animate-(?:ping|pulse)(?![\w-])/;
 const SMALL = /(?<![\w-])(?:size|h|w)-(?:1|1\.5|2|2\.5|3)(?![\w.-])/;
-const ACCENT_BORDER =
-  /(?<![\w-])border-l-(?:2|4|8)(?![\w-])[^"'`]*(?<![\w-])border-(?:l-)?(?:primary|brand(?:-\d)?|accent|success|warning|destructive|highlight)(?![\w-])|(?<![\w-])border-(?:l-)?(?:primary|brand(?:-\d)?|accent|success|warning|destructive|highlight)(?![\w-])[^"'`]*(?<![\w-])border-l-(?:2|4|8)(?![\w-])/;
-const MADE_UP_STAT = /\b\d{1,3}(?:[.,]\d+)?x\b|\b99(?:\.\d+)?%|\b\d{1,3}(?:,\d{3})+\+|\b\d+k\+/i;
+/** A thick start border in a brand colour (status colours are for alerts, which keep theirs). */
+const ACCENT_WIDTH = /(?<![\w-])border-[ls]-(?:2|4|8|\[\d+px\])(?![\w-])/;
+const ACCENT_COLOR =
+  /(?<![\w-])border-(?:[ls]-)?(?:primary|brand(?:-\d)?|accent|highlight)(?![\w-])/;
+const QUOTE_OR_ALERT = /<blockquote\b|role=["']alert["']|(?<![\w-])alert(?![\w-])/;
+/** Marketing-shaped round numbers: "10x faster", "99.9% uptime", "10,000+ teams". */
+const MADE_UP_STAT =
+  /\b\d{1,3}(?:\.\d+)?x\s+(?:faster|better|more|cheaper|quicker|easier|productiv\w*|más)\b|\b99(?:\.\d+)?%\s+(?:uptime|accura\w+|satisf\w+|of\b)|\b\d{1,3}(?:,\d{3})+\+\s+(?:users|teams|customers|developers|companies|businesses|clientes|equipos|usuarios|empresas)\b|\b\d+k\+\s+(?:users|teams|customers|developers|companies|clientes|equipos|usuarios)\b/i;
 const SCROLL_REVEAL = /\bwhileInView\b|\bdata-aos\b|\banimate-on-scroll\b|\breveal-on-scroll\b/;
 
 const EYEBROW_LIMIT = 3;
@@ -278,6 +286,29 @@ export function scanSource(file, text) {
   const blurs = [];
   const counts = { 'arrow-buttons': [], 'dot-separators': [], 'numbered-sections': [] };
   const isComment = (line) => /^\s*(?:\/\/|\*|\/\*|\{\/\*|<!--)/.test(line);
+  // Lines that are not markup a visitor sees: an .astro frontmatter, and the
+  // inside of block comments (the per-line check above misses their middle).
+  const hidden = new Array(lines.length).fill(false);
+  let inFront = /\.astro$/.test(file) && lines[0]?.trim() === '---';
+  let inBlock = null;
+  lines.forEach((line, i) => {
+    if (inFront) {
+      hidden[i] = true;
+      if (i > 0 && line.trim() === '---') inFront = false;
+      return;
+    }
+    if (inBlock) {
+      hidden[i] = true;
+      if (line.includes(inBlock)) inBlock = null;
+      return;
+    }
+    const open = line.match(/<!--|\/\*/);
+    if (open) {
+      const close = open[0] === '<!--' ? '-->' : '*/';
+      if (!line.slice(open.index + open[0].length).includes(close)) inBlock = close;
+    }
+  });
+  const isMarkup = /\.(astro|tsx|jsx|html|vue|svelte)$/.test(file);
 
   lines.forEach((line, i) => {
     if (isCode) {
@@ -303,22 +334,40 @@ export function scanSource(file, text) {
       for (const m of line.matchAll(FONT_ARBITRARY)) {
         if (isDefaultFont(m[1])) add('default-font', i, m[0]);
       }
-      if (!isComment(line)) {
+      if (!isComment(line) && !hidden[i]) {
         if (ARROW.test(line)) counts['arrow-buttons'].push(i);
         if (NUMBER_LABEL.test(line)) counts['numbered-sections'].push(i);
         const sparkle = line.match(SPARKLE);
         if (sparkle) add('sparkle-icon', i, sparkle[0]);
-        if (PULSE_DOT.test(line) && SMALL.test(line)) add('pulse-dot', i, line);
-        if (ACCENT_BORDER.test(line)) add('accent-border', i, line);
+        // Skeleton placeholders pulse too: they sit on the muted fill.
+        if (
+          PULSE_DOT.test(line) &&
+          SMALL.test(line) &&
+          !/(?<![\w-])bg-muted(?![\w-])|skeleton/i.test(line)
+        )
+          add('pulse-dot', i, line);
+        if (ACCENT_WIDTH.test(line) && ACCENT_COLOR.test(line) && !QUOTE_OR_ALERT.test(line))
+          add('accent-border', i, line);
         const reveal = line.match(SCROLL_REVEAL);
         if (reveal) add('scroll-reveal', i, reveal[0]);
-        for (const m of line.matchAll(TEXT_NODE)) {
-          if (DOT_SEPARATOR.test(m[1])) counts['dot-separators'].push(i);
-          const word = m[1].match(TASTE_WORDS);
+        const texts = [...line.matchAll(TEXT_NODE)].map((m) => m[1]);
+        // Copy Prettier moved onto its own line, between an opening tag and a closing one.
+        const prev = lines
+          .slice(0, i)
+          .reverse()
+          .find((l) => l.trim());
+        const bare = isMarkup && line.match(BARE_TEXT);
+        if (bare && prev && /<[a-zA-Z][^>]*>\s*$/.test(prev) && /\s/.test(bare[1].trim()))
+          texts.push(bare[1]);
+        let dots = false;
+        for (const text of texts) {
+          if (DOT_SEPARATOR.test(text)) dots = true;
+          const word = text.match(TASTE_WORDS);
           if (word) add('taste-words', i, word[0]);
-          const stat = m[1].match(MADE_UP_STAT);
+          const stat = text.match(MADE_UP_STAT);
           if (stat) add('made-up-stats', i, stat[0]);
         }
+        if (dots) counts['dot-separators'].push(i);
       }
     }
     if (isCode || isStyle) {
@@ -401,18 +450,34 @@ export function summarize(findings) {
   };
 }
 
+/** design/slop.json must be { off?: string[], warn?: string[] } and nothing else. */
+export function validateConfig(config) {
+  if (config === null || typeof config !== 'object' || Array.isArray(config))
+    throw new Error('design-slop: the config must be an object like { "off": [], "warn": [] }');
+  for (const key of Object.keys(config)) {
+    if (key !== 'off' && key !== 'warn')
+      throw new Error(`design-slop: unknown key "${key}" in the config (use "off" and "warn")`);
+    const list = config[key];
+    if (!Array.isArray(list) || list.some((r) => typeof r !== 'string'))
+      throw new Error(`design-slop: "${key}" must be an array of rule names`);
+  }
+}
+
 /**
  * A project's own view of the taste rules (design/slop.json): `off` drops a
  * rule's findings, `warn` raises a taste rule to a warning. Only taste rules
  * can be changed: measurable rules keep their level.
  */
 export function applyConfig(findings, config = {}) {
+  validateConfig(config);
   const off = new Set(config.off ?? []);
   const warn = new Set(config.warn ?? []);
   for (const rule of [...off, ...warn]) {
-    if (!RULES[rule]) throw new Error(`design-slop: unknown rule "${rule}" in design/slop.json`);
+    if (!RULES[rule]) throw new Error(`design-slop: unknown rule "${rule}" in the config`);
     if (RULES[rule].severity !== 'taste')
       throw new Error(`design-slop: "${rule}" is measurable; only taste rules can be changed`);
+    if (off.has(rule) && warn.has(rule))
+      throw new Error(`design-slop: "${rule}" is both off and warn in the config`);
   }
   return findings
     .filter((f) => !off.has(f.rule))

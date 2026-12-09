@@ -206,6 +206,42 @@ describe('taste rules (opinion, never fail the run)', () => {
     expect(rules('a.astro', '<p>Pay your team in 40 countries</p>')).toEqual([]);
   });
 
+  it('regressions from the adversarial review stay fixed', () => {
+    // Flow notation in prose, attributes, frontmatter and comment blocks is not a button arrow.
+    const flow = '<p>issue → prometeo → forja</p>';
+    expect(rules('a.astro', three(flow))).toEqual([]);
+    expect(
+      rules(
+        'a.astro',
+        '---\nconst a = "red→green";\nconst b = "a→b";\nconst c = "x→y";\n---\n<p>x</p>',
+      ),
+    ).toEqual([]);
+    expect(rules('a.astro', '<!--\na → b\n<a>x →</a>\n<a>y →</a>\n<a>z →</a>\n-->')).toEqual([]);
+    // Comparisons in code are not text nodes; hyphenated "real-time" is not the word.
+    expect(rules('a.tsx', 'items.filter((x) => x.real < limit);')).toEqual([]);
+    expect(rules('a.tsx', 'if (count > 1 && real < 2) go();')).toEqual([]);
+    expect(rules('a.astro', '<p>Real-time sync</p>')).toEqual([]);
+    // Copy that Prettier moved onto its own line is read.
+    expect(rules('a.astro', '<a href="/x">\n  See a real run\n</a>')).toEqual([
+      'taste:taste-words',
+    ]);
+    // Alerts and quotes keep their start border; status colours are theirs.
+    expect(
+      rules('a.tsx', '<div role="alert" className="border-l-4 border-primary">x</div>'),
+    ).toEqual([]);
+    expect(rules('a.tsx', '<div className="border-l-4 border-destructive">x</div>')).toEqual([]);
+    expect(rules('a.tsx', '<div className="border-s-4 border-primary">x</div>')).toEqual([
+      'taste:accent-border',
+    ]);
+    // Date pickers number their options; technical multipliers are not marketing.
+    expect(rules('a.astro', three('<option>01</option>'))).toEqual([]);
+    expect(rules('a.astro', '<p>2x retina images, 1.5x zoom, 4k+ video</p>')).toEqual([]);
+    // Skeleton circles pulse on the muted fill.
+    expect(
+      rules('a.tsx', '<div className="h-3 w-3 rounded-full bg-muted animate-pulse" />'),
+    ).toEqual([]);
+  });
+
   it('scroll reveals are flagged', () => {
     expect(rules('a.tsx', '<motion.section whileInView={{ opacity: 1 }} />')).toEqual([
       'taste:scroll-reveal',
@@ -230,7 +266,16 @@ describe('taste rules (opinion, never fail the run)', () => {
     });
     expect(() => applyConfig(findings, { off: ['raw-color'] })).toThrow(/measurable/);
     expect(() => applyConfig(findings, { off: ['nope'] })).toThrow(/unknown rule/);
+    expect(() => applyConfig(findings, { off: 'sparkle-icon' } as never)).toThrow(/array/);
+    expect(() => applyConfig(findings, null as never)).toThrow(/object/);
+    expect(() => applyConfig(findings, { of: [] } as never)).toThrow(/unknown key "of"/);
+    expect(() => applyConfig(findings, { off: ['sparkle-icon'], warn: ['sparkle-icon'] })).toThrow(
+      /both off and warn/,
+    );
     expect(readConfig('does/not/exist.json')).toEqual({});
+    expect(() => readConfig('does/not/exist.json', { required: true })).toThrow(/not found/);
+    expect(() => parseArgs(['--config', '--strict'])).toThrow(/needs a path/);
+    expect(() => parseArgs(['--config'])).toThrow(/needs a path/);
   });
 });
 

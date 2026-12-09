@@ -39,6 +39,7 @@ export const DEFAULT_FONTS: string[];
 export const SLOP_PHRASES: string[];
 export const RULES: Record<SlopRule, { severity: SlopSeverity; why: string; fix: string }>;
 export function scanSource(file: string, text: string): SlopFinding[];
+export function validateConfig(config: unknown): void;
 export function applyConfig(findings: SlopFinding[], config?: SlopConfig): SlopFinding[];
 export function summarize(findings: SlopFinding[]): {
   errors: number;
