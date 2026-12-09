@@ -6,7 +6,7 @@
  *     [--repo owner/repo] [--lang en|es] [--site https://example.com] \
  *     [--accent '#d6006f'] [--look editorial|bold|product] \
  *     [--direction swiss|editorial|…] [--seed <s>] [--set axis=value]… \
- *     [--avoid ../other/design/dna.json,…] [--registry ~/dna.jsonl]
+ *     [--avoid ../other/design/dna.json,…] [--registry ~/dna.jsonl] [--highlight]
  *
  * Copia un subconjunto *core* (UI ~18, lib, stores/theme, islas de infra,
  * layout, landing mínima), renombra/de-brandea, y deja `npm run check` verde.
@@ -106,6 +106,8 @@ const { light: themeLight, dark: themeDark } = themeColors(
 // Starting landing built from the marketing blocks (scripts/looks.mjs). Without
 // it the minimal landing is kept; a direction brings its own starting look.
 const look = flag('look', dna?.look ?? null);
+// The headline's painted closing phrase (HighlightHeadline): off unless asked for (SLOP-15).
+const highlight = args.includes('--highlight');
 if (look !== null && !Object.hasOwn(LOOKS, look)) {
   console.error(`✗ --look inválido: ${look} (usa ${Object.keys(LOOKS).join(' | ')})`);
   process.exit(1);
@@ -509,7 +511,7 @@ const { title = '${name}', description = '', lang = '${lang}' } = Astro.props;
 </html>
 `);
 
-write('src/pages/index.astro', look !== null ? landing(look, { name, lang, hero: dna?.axes.hero ?? null, composition: dna?.axes.composition ?? 'stack', seed: dna ? hash(`${dna.seed}`) % 1000 : 7 }) : `---
+write('src/pages/index.astro', look !== null ? landing(look, { name, lang, hero: dna?.axes.hero ?? null, composition: dna?.axes.composition ?? 'stack', highlight, seed: dna ? hash(`${dna.seed}`) % 1000 : 7 }) : `---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="${name}">

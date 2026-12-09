@@ -283,7 +283,10 @@ export function heroNeeds(look, hero, composition = 'stack') {
 }
 
 /** Source of `src/pages/index.astro` for a look. Placeholder copy, marked for the agent. */
-export function landing(look, { name, lang, hero = null, seed = 7, composition = 'stack' }) {
+export function landing(
+  look,
+  { name, lang, hero = null, seed = 7, composition = 'stack', highlight = false },
+) {
   const t = COPY[lang] ?? COPY.en;
   let body = BODY[look](t);
   if (composition !== 'stack') {
@@ -303,6 +306,13 @@ export function landing(look, { name, lang, hero = null, seed = 7, composition =
       /\n {4}<section class="mx-auto max-w-6xl px-5 py-12">|\n {4}<section id="steps"/,
     );
     body = `${heroMarkup(hero, seed)}${body.slice(cut)}`;
+  }
+  if (!highlight) {
+    // The painted closing phrase is a recognisable generated-site tell (SLOP-15): off unless the
+    // project asks for it (init --highlight). The phrase stays, as plain text in the headline.
+    body = body
+      .replace(/text=\{name\} highlight=\{t\.highlight\}/g, 'text={`${name} ${t.highlight}`}')
+      .replace(/title=\{name\} highlight=\{t\.highlight\}/g, 'title={`${name} ${t.highlight}`}');
   }
   // Import only the blocks the page itself renders (HeroGraphic brings its own headline).
   const imports = [

@@ -22,6 +22,7 @@ export function landing(
     hero?: string | null;
     seed?: number;
     composition?: string;
+    highlight?: boolean;
   },
 ): string;
 export interface LookCopy {

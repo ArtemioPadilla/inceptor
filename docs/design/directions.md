@@ -67,7 +67,7 @@ Restraint as the premium signal: large whitespace, a muted palette, few elements
 - **Suits:** premium consumer, hospitality, furniture, architecture, wellness.
 - **Not for:** data-heavy products, discount retail, urgent tasks.
 - **Starting look:** `editorial` · **Hues:** 200°, 140°, 250°, 330°
-- **Axes:** pairing `instrument-quiet`/`source-superfamily` · scale `balanced`/`editorial` · shape `sharp`/`crisp` · depth `flat` · density `airy` · motion `calm` · neutral `warm`/`cool` · texture `none` · hero `mesh`/`type` · composition `stack`/`editorial` · harmony `monochrome`/`analogous`
+- **Axes:** pairing `instrument-quiet`/`source-superfamily` · scale `balanced`/`editorial` · shape `sharp`/`crisp` · depth `flat` · density `airy` · motion `calm` · neutral `warm`/`cool` · texture `none` · hero `type`/`mesh` · composition `stack`/`editorial` · harmony `monochrome`/`analogous`
 - **Do:**
   - Tonal steps between surfaces instead of borders
   - Wide margins, few columns, full-bleed images with natural light
@@ -186,7 +186,7 @@ Rounded type, friendly shapes, bouncy motion and a character of its own.
 - **Suits:** education, family, consumer apps, games, community.
 - **Not for:** legal, finance, enterprise procurement.
 - **Starting look:** `bold` · **Hues:** 285°, 200°, 330°, 25°
-- **Axes:** pairing `fredoka-nunito` · scale `balanced`/`poster` · shape `round` · depth `hard`/`layered` · density `regular`/`airy` · motion `lively` · neutral `tinted`/`warm` · texture `dots`/`none` · hero `mesh`/`lines` · composition `scroller`/`bento` · harmony `complementary`/`analogous`
+- **Axes:** pairing `fredoka-nunito` · scale `balanced`/`poster` · shape `round` · depth `hard`/`layered` · density `regular`/`airy` · motion `lively` · neutral `tinted`/`warm` · texture `dots`/`none` · hero `lines`/`mesh` · composition `scroller`/`bento` · harmony `complementary`/`analogous`
 - **Do:**
   - Illustration or a mascot drawn from the product, not stock 3D blobs
   - Generous radii and targets, springy hover and press states
@@ -203,7 +203,7 @@ Natural materials, soft serif type, warm paper and grain: made by hand.
 - **Suits:** food, farming, wellness, craft, local businesses, sustainability.
 - **Not for:** devtools and dense data.
 - **Starting look:** `editorial` · **Hues:** 140°, 95°, 200°, 330°
-- **Axes:** pairing `young-rethink`/`fraunces-hanken` · scale `balanced`/`editorial` · shape `round`/`soft` · depth `layered`/`flat` · density `airy`/`regular` · motion `calm` · neutral `warm`/`tinted` · texture `grain`/`none` · hero `mesh`/`terrain` · composition `timeline`/`scroller` · harmony `analogous`
+- **Axes:** pairing `young-rethink`/`fraunces-hanken` · scale `balanced`/`editorial` · shape `round`/`soft` · depth `layered`/`flat` · density `airy`/`regular` · motion `calm` · neutral `warm`/`tinted` · texture `grain`/`none` · hero `terrain`/`mesh` · composition `timeline`/`scroller` · harmony `analogous`
 - **Do:**
   - Photography of real places, people and materials; hand-drawn marks from the product
   - Moss, olive, sea and berry tones from the product world
@@ -290,7 +290,7 @@ Bold, rounded and springy: tonal surfaces, emphasized type and shape carry the h
 - **Suits:** consumer and lifestyle apps, mobile-first products, Android companions, community, fitness and learning apps.
 - **Not for:** regulated or institutional services, dense professional tools, luxury and literary brands.
 - **Starting look:** `bold` · **Hues:** 25°, 145°, 210°, 55°
-- **Axes:** pairing `bricolage-hanken`/`young-rethink`/`funnel` · scale `poster`/`editorial` · shape `round` · depth `flat`/`soft` · density `regular` · motion `spring` · neutral `tinted` · texture `none`/`dots` · hero `mesh`/`device` · composition `bento`/`scroller` · harmony `analogous`/`complementary`
+- **Axes:** pairing `bricolage-hanken`/`young-rethink`/`funnel` · scale `poster`/`editorial` · shape `round` · depth `flat`/`soft` · density `regular` · motion `spring` · neutral `tinted` · texture `none`/`dots` · hero `device`/`mesh` · composition `bento`/`scroller` · harmony `analogous`/`complementary`
 - **Do:**
   - Emphasis by size and weight: one heavy display line per screen, the rest calm
   - Tonal surfaces (tinted neutrals, a coloured container for the primary group) instead of shadows
@@ -308,7 +308,7 @@ Quiet surfaces in layers: two-tier corners, key and ambient shadows, nothing com
 - **Suits:** productivity and collaboration tools, documents, inboxes, admin areas used all day, desktop apps packaged with Tauri.
 - **Not for:** launches, campaigns, entertainment and anything that must shout.
 - **Starting look:** `product` · **Hues:** 180°, 155°, 20°, 275°
-- **Axes:** pairing `source-superfamily`/`instrument-quiet`/`funnel` · scale `tight`/`balanced` · shape `crisp`/`soft` · depth `layered`/`glass` · density `regular` · motion `calm` · neutral `cool`/`tinted` · texture `none` · hero `device`/`exploded`/`scene3d` · composition `bento`/`stack` · harmony `analogous`/`monochrome`
+- **Axes:** pairing `source-superfamily`/`funnel` · scale `tight`/`balanced` · shape `crisp`/`soft` · depth `layered`/`glass` · density `regular` · motion `calm` · neutral `cool`/`tinted` · texture `none` · hero `device`/`exploded`/`scene3d` · composition `bento`/`stack` · harmony `analogous`/`monochrome`
 - **Do:**
   - Two radii by role: controls small (`rounded-sm`), overlays and panels larger (`rounded-lg`); none on edges that touch
   - Elevation by role: cards low, menus higher, dialogs highest; shadows are a sharp key plus a soft ambient layer
