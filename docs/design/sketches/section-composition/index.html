@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section composition: sketches (A bento, B scroller, C editorial, D timeline)</title>
+<style>
+  :root { color-scheme: light dark; --bg: light-dark(#fafaf8, #121212); --fg: light-dark(#161616, #f1f1ee);
+    --muted: light-dark(#5b5b57, #a8a8a2); --card: light-dark(#fff, #1c1c1c); --line: light-dark(#dcdcd6, #333);
+    --accent: light-dark(#1f4fd6, #8aa8ff); --r: 14px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  header.page, section.opt { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; } h2 { font-size: 1.15rem; margin: 0 0 4px; }
+  .note { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  .opt { border-top: 1px solid var(--line); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 1.05rem; } .card p { margin: 0; color: var(--muted); }
+  .kicker { font: 600 .75rem/1 ui-monospace, monospace; color: var(--accent); margin-bottom: 8px; display: block; }
+  /* A: bento */
+  .bento { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(120px, auto); }
+  .bento .big { grid-column: span 2; grid-row: span 2; } .bento .wide { grid-column: span 2; }
+  @media (max-width: 720px) { .bento { grid-template-columns: 1fr; } .bento .big, .bento .wide { grid-column: auto; grid-row: auto; } }
+  /* B: scroller */
+  .scroller { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; }
+  .scroller .card { flex: 0 0 min(80%, 320px); scroll-snap-align: start; min-height: 180px; }
+  /* C: editorial */
+  .editorial { display: grid; grid-template-columns: 1fr 2fr; gap: 28px 48px; }
+  .editorial .row { display: contents; } .editorial .label { font: 600 .8rem ui-monospace, monospace; color: var(--accent); padding-top: 4px; border-top: 2px solid var(--fg); }
+  .editorial .text { border-top: 1px solid var(--line); padding-top: 4px; } .editorial .text h3 { margin: 0 0 6px; font-size: 1.3rem; }
+  @media (max-width: 720px) { .editorial { grid-template-columns: 1fr; gap: 8px; } }
+  /* D: timeline */
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 22px; border-left: 2px solid var(--line); display: grid; gap: 22px; }
+  .timeline li { position: relative; } .timeline li::before { content: ""; position: absolute; left: -29px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  .timeline h3 { margin: 0 0 4px; font-size: 1.05rem; } .timeline p { margin: 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Section composition below the hero</h1>
+  <p class="note">The same content (an invoicing product, "Ledgerly") in four compositions. Only structure changes; colour, type and shape come from the project's design DNA. Resize to check phone width.</p>
+</header>
+
+<section class="opt" aria-labelledby="a">
+  <h2 id="a">A · Bento grid (<code>bento</code>)</h2>
+  <p class="note">Tiles of unequal size: one anchor feature, supporting facts around it. Suits product UI and dense feature sets. Cost: needs 4–6 items of uneven weight; weak for a linear story.</p>
+  <div class="bento">
+    <div class="card big"><span class="kicker">01</span><h3>Send an invoice in under a minute</h3><p>Pick a client, add lines, send. Reminders go out on their own until it is paid.</p></div>
+    <div class="card"><span class="kicker">02</span><h3>Paid on time</h3><p>Median 9 days faster.</p></div>
+    <div class="card"><span class="kicker">03</span><h3>40 currencies</h3><p>Rates fixed at send.</p></div>
+    <div class="card wide"><span class="kicker">04</span><h3>Your accountant sees everything</h3><p>One read-only link, no exports.</p></div>
+  </div>
+</section>
+
+<section class="opt" aria-labelledby="b">
+  <h2 id="b">B · Horizontal scroller (<code>scroller</code>)</h2>
+  <p class="note">Cards in a snap-scrolling row, keyboard-focusable, with a visible peek of the next card. Suits steps, case studies, galleries. Cost: content off-screen is easy to miss; needs a scroll cue and no hidden essentials.</p>
+  <div class="scroller" tabindex="0" role="region" aria-label="How it works">
+    <div class="card"><span class="kicker">Step 1</span><h3>Connect your bank</h3><p>Read-only, revoke any time.</p></div>
+    <div class="card"><span class="kicker">Step 2</span><h3>Invoices match payments</h3><p>No manual ticking.</p></div>
+    <div class="card"><span class="kicker">Step 3</span><h3>Chase only what is late</h3><p>A polite reminder, your tone.</p></div>
+    <div class="card"><span class="kicker">Step 4</span><h3>Close the month</h3><p>Reports your accountant can file.</p></div>
+  </div>
+</section>
+
+<section class="opt" aria-labelledby="c">
+  <h2 id="c">C · Editorial columns (<code>editorial</code>)</h2>
+  <p class="note">A narrow label column and a reading column, ruled like a magazine. Suits writing-led, serious or trusted products. Cost: text-heavy; needs real copy, not three-word cards.</p>
+  <div class="editorial">
+    <div class="row"><div class="label">PRINCIPLE 1</div><div class="text"><h3>Money is not a game</h3><p class="note">We never nudge you to spend or upgrade; prices and fees are on the page, in plain words.</p></div></div>
+    <div class="row"><div class="label">PRINCIPLE 2</div><div class="text"><h3>Your data leaves when you do</h3><p class="note">Export everything as CSV in one click; deletion is permanent within 24 hours.</p></div></div>
+    <div class="row"><div class="label">PRINCIPLE 3</div><div class="text"><h3>Support is a person</h3><p class="note">Replies in under four working hours, with a name.</p></div></div>
+  </div>
+</section>
+
+<section class="opt" aria-labelledby="d">
+  <h2 id="d">D · Timeline (<code>timeline</code>)</h2>
+  <p class="note">A vertical rail with dated or ordered stops. Suits processes, roadmaps and history. Cost: reads as a list on phones; the rail adds little unless order matters.</p>
+  <ol class="timeline">
+    <li><h3>Day 0 · Sign up</h3><p>Import clients from a CSV.</p></li>
+    <li><h3>Day 1 · First invoice</h3><p>Sent from the template you picked.</p></li>
+    <li><h3>Day 9 · First payment</h3><p>Matched automatically.</p></li>
+  </ol>
+</section>
+</body>
+</html>
