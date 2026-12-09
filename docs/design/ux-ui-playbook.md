@@ -136,6 +136,12 @@ tuned on this template, not research cut-offs.
 **Check.** `design:review → template-look` (warn at 3 of 4 tokens); `momo`.
 **Nuance.** New tokens are necessary, not sufficient (`SLOP-9` to `SLOP-13`).
 
+### VIS-12 · Composition changes structure, never content
+
+**Rule.** The arrangement of sections (stack, bento, scroller, editorial, timeline) changes layout only: the same items, in the same reading order, with the same contrast and target sizes.
+**Why.** A composition that hides content or reorders it for the eye alone breaks reading order and keyboard order (WCAG 1.3.2, 2.4.3).
+**Check.** `src/tests/section-composition.test.ts` (every value renders every item, in order, with tokens only); manual: tab through the page.
+
 ## SLOP: anti-generic rules
 
 Models sample the most probable choices, so generated sites converge
@@ -144,14 +150,10 @@ Ban-lists only move the centre: Anthropic's skill later had to name the cream,
 serif and terracotta look its earlier advice helped create
 ([frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)).
 These rules catch the tells; the escape is the design round (`dedalo`). The
-lists are dated calibration data (December 2026). `SLOP-1` to `SLOP-8` are
-scanned in source; the rest need judgement.
-
-### VIS-12 · Composition changes structure, never content
-
-**Rule.** The arrangement of sections (stack, bento, scroller, editorial, timeline) changes layout only: the same items, in the same reading order, with the same contrast and target sizes.
-**Why.** A composition that hides content or reorders it for the eye alone breaks reading order and keyboard order (WCAG 1.3.2, 2.4.3).
-**Check.** `src/tests/section-composition.test.ts` (every value renders every item, in order, with tokens only); manual: tab through the page.
+lists are dated calibration data (December 2026). `SLOP-1` to `SLOP-8` and
+`SLOP-14` are scanned in source; the rest need judgement. `SLOP-14` and `SLOP-15` are taste:
+opinion from shared "AI slop" lists, reported as suggestions that never fail a
+run, and a project may keep any of them on purpose (`design/slop.json`).
 
 ### SLOP-1 · Colours come from tokens
 
@@ -234,6 +236,20 @@ scanned in source; the rest need judgement.
 **Why.** Anthropic added these clusters after its own advice created them ([frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)); impeccable adds theme-by-category ([impeccable](https://github.com/pbakaus/impeccable/blob/main/.claude/skills/impeccable/reference/craft-floor.md)).
 **Check.** `momo`.
 **Nuance.** Allowed when the brief's own words call for it. The scaffold's default trio sits near the first and last clusters.
+
+### SLOP-14 · Taste: the scannable signs
+
+**Rule.** Treat these as suggestions, not defects: an arrow on every button, words joined by middle dots, sparkle icons, "real" and "quiet" in page copy, "01 / 02 / 03" section labels, small pulsing dots, coloured left borders on cards, round invented numbers ("10x", "99.9%", "10,000+"), sections that fade in on scroll.
+**Why.** Shared lists of "signs a design is AI slop" (December 2026) name them; they are opinion, and each has legitimate uses (a typing indicator pulses; a real metric has a source).
+**Check.** `design:slop` → `arrow-buttons`, `dot-separators`, `sparkle-icon`, `taste-words`, `numbered-sections`, `pulse-dot`, `accent-border`, `made-up-stats`, `scroll-reveal` (taste: reported, never fail; switch off or raise to warn in `design/slop.json`).
+**Nuance.** Keep one on purpose and say why in the spec; the scanner is there to make it a decision, not a reflex.
+
+### SLOP-15 · Taste: the signs a scan cannot see
+
+**Rule.** Look, as suggestions, for: a cream or off-white page by reflex; one italic or highlighted word in every headline; everything inside a card; three icon cards in a row; a pill above the headline; two-word sentences as rhythm; blurry glows behind the hero; dithering or noise as default texture; Instrument Serif as the default display face.
+**Why.** The same shared lists (December 2026); they overlap with `SLOP-9`, `SLOP-10` and `SLOP-13`.
+**Check.** `momo` (as a suggestion with this ID, never a blocking finding).
+**Nuance.** The design DNA already limits several: glows and aurora are canonical only in `glass`, the highlighted word is off by default, Instrument Serif belongs to `quiet`.
 
 ## HEU: Nielsen's usability heuristics
 
