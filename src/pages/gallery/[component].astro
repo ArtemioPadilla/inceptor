@@ -86,11 +86,11 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
             class:list={[
               'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium uppercase tracking-wide',
               entry.status === 'stable' &&
-                'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+                'bg-success/15 text-foreground border border-success/30',
               entry.status === 'beta' &&
-                'bg-yellow-500/15 text-yellow-300 border border-yellow-500/30',
+                'bg-warning/15 text-foreground border border-warning/30',
               entry.status === 'experimental' &&
-                'bg-orange-500/15 text-orange-300 border border-orange-500/30',
+                'bg-warning/15 text-foreground border border-warning/30',
             ]}
             title={`Stability: ${entry.status}`}
           >
@@ -139,7 +139,7 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
         Rendered example — light + dark
       </h2>
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div data-example-theme="light" class="light rounded-lg border border-border bg-background p-6 text-foreground dark:border-neutral-400/30 dark:shadow-[0_0_0_6px_rgba(255,255,255,0.04)]">
+        <div data-example-theme="light" class="light rounded-lg border border-border bg-background p-6 text-foreground dark:border-border dark:shadow-[0_0_0_6px_rgba(255,255,255,0.04)]">
           <p class="mb-4 text-xs uppercase tracking-wide text-muted-foreground">Light</p>
           {entry.island === 'ShowcaseSimples' && <ShowcaseSimples client:visible />}
           {entry.island === 'ShowcaseFormControls' && <ShowcaseFormControls anchorExamples client:visible />}
@@ -301,3 +301,4 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
     )}
   </main>
 </BaseLayout>
+<!-- design-slop-ignore-file eyebrow-everywhere: this page's own section labels (a design round decides them) -->

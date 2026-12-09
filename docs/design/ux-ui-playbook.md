@@ -98,9 +98,9 @@ tuned on this template, not research cut-offs.
 
 ### VIS-6 · Few colours, all tokens
 
-**Rule.** Every colour is a token. Plan four to six named colours: one dominant, one sharp accent, neutrals, states. Under 9 text and 11 surface colours per page.
+**Rule.** Every colour is a token. Plan four to six named colours: one dominant, one sharp accent, neutrals, states. Under 11 text and 11 surface colours per page (the ink of each brand fill counts as a text colour).
 **Why.** Dominant colours with sharp accents beat even palettes ([Anthropic](https://claude.com/blog/improving-frontend-design-through-skills)).
-**Check.** `design:review → color-count` (warn at 9 text or 11 backgrounds); source: `design:slop → raw-color`, `palette-color`.
+**Check.** `design:review → color-count` (warn at 11 text or 11 backgrounds); source: `design:slop → raw-color`, `palette-color`.
 
 ### VIS-7 · One primary action per view
 

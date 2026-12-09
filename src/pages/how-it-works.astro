@@ -61,7 +61,7 @@ import TimelineStage from '@/components/marketing/TimelineStage.astro';
         <!-- Styled issue-body card -->
         <div class="rounded-lg border border-border bg-muted/40 p-4 font-mono text-xs leading-relaxed text-foreground">
           <div class="mb-3 flex items-center gap-2">
-            <span class="rounded bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-600 dark:text-amber-400">bug report</span>
+            <span class="rounded bg-warning/15 px-2 py-0.5 font-semibold text-foreground">bug report</span>
             <span class="text-muted-foreground">via FeedbackFAB · artemiop.com/inceptor/demos/dashboard/</span>
           </div>
           <p class="mb-2 font-semibold text-foreground">Dashboard charts render empty in production</p>
@@ -107,7 +107,7 @@ import TimelineStage from '@/components/marketing/TimelineStage.astro';
         <div class="rounded-lg border border-border bg-muted/40 divide-y divide-border overflow-hidden font-mono text-xs">
           <div class="px-4 py-3">
             <div class="flex items-start gap-3">
-              <span class="mt-0.5 shrink-0 rounded bg-red-500/15 px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase text-red-600 dark:text-red-400">red</span>
+              <span class="mt-0.5 shrink-0 rounded bg-destructive/15 px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase text-foreground">red</span>
               <div>
                 <p class="text-foreground">test(charts): red for isAnimationActive on all six wrappers (#136)</p>
                 <p class="mt-0.5 text-muted-foreground">SHA: 4a9f1c2 · vitest --run → FAIL (isAnimationActive not set)</p>
@@ -116,7 +116,7 @@ import TimelineStage from '@/components/marketing/TimelineStage.astro';
           </div>
           <div class="px-4 py-3">
             <div class="flex items-start gap-3">
-              <span class="mt-0.5 shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase text-emerald-700 dark:text-emerald-300">green</span>
+              <span class="mt-0.5 shrink-0 rounded bg-success/15 px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase text-foreground">green</span>
               <div>
                 <p class="text-foreground">fix(charts): disable Recharts entry animation in Astro islands (#136)</p>
                 <p class="mt-1 text-muted-foreground">Add isAnimationActive=&#123;false&#125; to bar-chart, donut-chart, area-chart,<br />line-chart, gauge, sparkline. Sparkline already had the flag — no change.<br /><br />Tdd-Red: 4a9f1c2</p>
@@ -125,7 +125,7 @@ import TimelineStage from '@/components/marketing/TimelineStage.astro';
           </div>
           <div class="px-4 py-3">
             <div class="flex items-start gap-3">
-              <span class="mt-0.5 shrink-0 rounded bg-blue-500/15 px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase text-blue-600 dark:text-blue-400">extra</span>
+              <span class="mt-0.5 shrink-0 rounded bg-primary/15 px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase text-foreground">extra</span>
               <div>
                 <p class="text-foreground">fix(dashboard): Skeleton while loading, friendly empty state (#136)</p>
                 <p class="mt-0.5 text-muted-foreground">SHA: 7e3d88a · replaces bare "…" placeholders with Skeleton; no-data state</p>
@@ -144,17 +144,17 @@ import TimelineStage from '@/components/marketing/TimelineStage.astro';
           and the forbidden-import scan. All passed. The green commit carried
           the required <code class="rounded bg-muted px-1 py-0.5 text-[0.75rem]">Tdd-Red:</code> trailer — TDD gate satisfied.
         </p>
-        <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4 font-mono text-xs leading-relaxed">
+        <div class="rounded-lg border border-success/30 bg-success/5 p-4 font-mono text-xs leading-relaxed">
           <div class="flex items-center gap-2 mb-3">
-            <span class="rounded bg-emerald-500 px-2 py-0.5 font-semibold text-white text-[0.68rem] uppercase tracking-wide">APPROVED</span>
+            <span class="rounded bg-success px-2 py-0.5 font-semibold text-success-foreground text-[0.68rem] uppercase tracking-wide">APPROVED</span>
             <span class="text-muted-foreground">centinela · 2026-06-09</span>
           </div>
           <div class="space-y-1 text-muted-foreground">
-            <p><span class="text-emerald-700 dark:text-emerald-300">✓</span> build: 0 errors, 0 warnings</p>
-            <p><span class="text-emerald-700 dark:text-emerald-300">✓</span> check: astro check 0 diagnostics</p>
-            <p><span class="text-emerald-700 dark:text-emerald-300">✓</span> test: 532 passed, 0 failed</p>
-            <p><span class="text-emerald-700 dark:text-emerald-300">✓</span> forbidden imports: none found</p>
-            <p><span class="text-emerald-700 dark:text-emerald-300">✓</span> TDD gate: Tdd-Red: 4a9f1c2 → green commit 7e3d88a</p>
+            <p><span class="text-success">✓</span> build: 0 errors, 0 warnings</p>
+            <p><span class="text-success">✓</span> check: astro check 0 diagnostics</p>
+            <p><span class="text-success">✓</span> test: 532 passed, 0 failed</p>
+            <p><span class="text-success">✓</span> forbidden imports: none found</p>
+            <p><span class="text-success">✓</span> TDD gate: Tdd-Red: 4a9f1c2 → green commit 7e3d88a</p>
           </div>
           <div class="mt-3 border-t border-border pt-3">
             <a
@@ -204,3 +204,4 @@ import TimelineStage from '@/components/marketing/TimelineStage.astro';
 
   </main>
 </BaseLayout>
+<!-- design-slop-ignore-file emoji-icon: a verbatim sample of centinela terminal output -->
