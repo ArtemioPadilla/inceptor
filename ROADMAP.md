@@ -619,11 +619,15 @@ to explore during that round.
   directions shared one skeleton and had no picture.
 - [ ] **Section composition** — below the hero the sections are still the look's (cards, ladder,
   principles, CTA). Per-direction section rhythm and bento/horizontal layouts are the next round.
-- [ ] **Not verified here** — glass in Safari and Firefox (only Chromium available); a live
-  dedalo → forja → momo run on a real project.
-- [ ] **Template debt the scanner found** — 49 stock-palette classes, 10 translucent
-  cards and 6 emoji remain in pages under `src/pages/` (`npm run design:slop src/pages`): migrate
-  them to tokens when those pages get their own design round.
+- [~] **Verification** — Firefox 159 checked by hand (glass blur, `data-glass=off`, reduced
+  motion without WebGL; #388) and the visual workflow now runs Firefox and WebKit. A generated
+  project passed `check`, `design:slop` and `design:review --strict`, and its findings
+  (phone targets, colour count) are fixed in #412 (#390). Open: real Safari and iPhone/PWA
+  (#388, #411) and a live dedalo → forja → momo → centinela cycle (#390).
+- [ ] **Template debt the scanner found** — `npm run design:slop src/pages` still reports 62
+  findings (stock-palette status chips, blur on content cards, glyphs) in `how-it-works`,
+  `gallery/[component]`, `demos/api` and the home pages; the token migration is #385, waiting on
+  its design spec.
 - [x] **Glass and platforms** — research on Liquid Glass, Material 3 Expressive and Android,
   Apple HIG, Fluent, Carbon, Polaris, Primer, Atlassian, SLDS 2, Spectrum 2, GOV.UK/USWDS
   (`docs/design/research/glass-and-platforms/`). Shipped: `depth: glass` with a computed
@@ -636,9 +640,10 @@ to explore during that round.
   for Android.
 - [x] **Tactile bevel** — `depth: bevel` (lit edge: inner highlight, inner lowlight, tight drop) and
   the `bevel` direction (Polaris idea, original values and a clone warning in its don'ts).
-- [ ] **Platform follow-ups, part 2** — need a device or OS to verify: Tauri desktop title
-  bar style and an app menu per OS (`titleBarStyle`, macOS app menu, Windows 32/48 px title
-  bar); Tauri Android predictive back (`onBackButtonPress`) closing sheets before routing back.
+- [~] **Platform follow-ups, part 2** — #384 adds the macOS overlay title bar
+  (`add-tauri --chrome overlay`) and the Android back handler; the generated desktop and Android
+  Tauri configuration was verified in #397. Open: run them on a Mac and an Android device (#389);
+  what native app menu Tauri 2 gives by default is still unchecked.
 - [ ] **Directions that need more than tokens** — the research taxonomy has 22 directions;
   8 (kinetic type, 3D/WebGL, CJK-first, collage…) need components or assets, not tokens.
 
