@@ -14,14 +14,35 @@ export type Theme = 'light' | 'dark';
  *      class state (which the inline script already set).
  *   3. Subsequent reads/writes go through this store; it keeps <html> class
  *      and localStorage in sync automatically.
+ *   4. With no stored choice the page follows the system appearance, live
+ *      (Apple HIG, Dark Mode: people switch Auto while the app runs). Picking
+ *      the theme the system already shows returns to following it, so a click
+ *      never pins the page against the system for good.
  */
 export const $theme = atom<Theme>('light');
+
+/** The system appearance, or light where it cannot be read (tests, old browsers). */
+function systemTheme(): Theme {
+  return typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+
+/** True while no explicit choice is stored: the page follows the system. */
+let followSystem = true;
 
 if (typeof document !== 'undefined') {
   onMount($theme, () => {
     // Initialize from the .dark class the inline head script already applied,
     // so the store's initial value matches what the user actually sees.
     $theme.set(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    try {
+      followSystem = localStorage.getItem('theme') === null;
+    } catch (_) {
+      followSystem = true;
+    }
 
     // Keep <html> class and localStorage in sync whenever the store changes.
     const unsub = $theme.listen((next) => {
@@ -33,7 +54,8 @@ if (typeof document !== 'undefined') {
       const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-dark]');
       if (bar) bar.content = bar.dataset[next] ?? bar.content;
       try {
-        localStorage.setItem('theme', next);
+        if (followSystem) localStorage.removeItem('theme');
+        else localStorage.setItem('theme', next);
       } catch (_) {
         // localStorage unavailable (Safari private mode, etc.) — still toggle
         // the class so the UI responds; persistence just won't survive reload.
@@ -48,14 +70,30 @@ if (typeof document !== 'undefined') {
     };
     window.addEventListener('storage', onStorage);
 
+    // Follow the system appearance live while no explicit choice is stored.
+    const mq =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+    const onSystem = () => {
+      if (followSystem) $theme.set(systemTheme());
+    };
+    mq?.addEventListener('change', onSystem);
+
     return () => {
       unsub();
       window.removeEventListener('storage', onStorage);
+      mq?.removeEventListener('change', onSystem);
     };
   });
 }
 
-/** Flip the current theme. Safe to call from any island or Astro script. */
+/**
+ * Flip the current theme. Safe to call from any island or Astro script.
+ * Landing on the system's own appearance goes back to following the system.
+ */
 export function toggleTheme(): void {
-  $theme.set($theme.get() === 'dark' ? 'light' : 'dark');
+  const next: Theme = $theme.get() === 'dark' ? 'light' : 'dark';
+  followSystem = next === systemTheme();
+  $theme.set(next);
 }

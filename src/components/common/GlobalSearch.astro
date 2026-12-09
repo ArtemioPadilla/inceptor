@@ -20,13 +20,15 @@
   <span class="sr-only sm:not-sr-only">Search</span>
   <kbd
     class="hidden sm:inline-flex h-4 select-none items-center gap-0.5 rounded border border-border bg-muted px-1 text-[0.6875rem] font-mono text-muted-foreground"
-    >⌘K</kbd
+    data-mod-key="K">⌘K</kbd
   >
 </button>
 <div id="global-search-root"></div>
 <span id="global-search-status" class="sr-only" role="status"></span>
 
 <script>
+  import { applyModKeyHints } from '@/lib/mod-key';
+  applyModKeyHints();
   const launcher = document.getElementById('global-search-trigger');
   const host = document.getElementById('global-search-root');
   const status = document.getElementById('global-search-status');

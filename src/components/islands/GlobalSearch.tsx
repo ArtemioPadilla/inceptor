@@ -1,6 +1,8 @@
 import * as React from 'react';
 import type { CommandItem } from '@/components/ui/command-palette';
 import ErrorBoundary from './ErrorBoundary';
+import { shortcutLabel } from '@/lib/mod-key';
+import { useClientPreference } from '@/lib/use-client-preference';
 
 // The palette (dialog, filtering, recents) is only needed once someone opens it:
 // loaded on first open so it stays out of every page's static JS budget.
@@ -58,6 +60,8 @@ const NAV_COMMANDS: CommandItem[] = [
 // ─── Inner implementation ─────────────────────────────────────────────────────
 
 function GlobalSearchInner({ launcher }: { launcher?: HTMLElement }) {
+  // ⌘K on Apple platforms, Ctrl K elsewhere (HIG Keyboards); the server renders ⌘K.
+  const shortcut = useClientPreference(() => shortcutLabel('K'), '⌘K');
   const [open, setOpen] = React.useState(Boolean(launcher));
   const [query, setQuery] = React.useState('');
   const [pagefindItems, setPagefindItems] = React.useState<CommandItem[]>([]);
@@ -229,9 +233,9 @@ function GlobalSearchInner({ launcher }: { launcher?: HTMLElement }) {
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
         {/* One label: screen-reader-only below sm (icon-only button), visible from sm up. */}
-        <span className="sr-only sm:not-sr-only">Search</span>
+        <span className="sr-only sm:not-sr-only">Search</span>{' '}
         <kbd className="hidden sm:inline-flex h-4 select-none items-center gap-0.5 rounded border border-border bg-muted px-1 text-[0.6875rem] font-mono text-muted-foreground">
-          ⌘K
+          {shortcut}
         </kbd>
       </button>}
 
