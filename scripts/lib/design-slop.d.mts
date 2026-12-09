@@ -10,23 +10,40 @@ export type SlopRule =
   | 'glass-everywhere'
   | 'emoji-icon'
   | 'placeholder-copy'
-  | 'slop-copy';
+  | 'slop-copy'
+  | 'arrow-buttons'
+  | 'dot-separators'
+  | 'sparkle-icon'
+  | 'taste-words'
+  | 'numbered-sections'
+  | 'pulse-dot'
+  | 'accent-border'
+  | 'made-up-stats'
+  | 'scroll-reveal';
+export type SlopSeverity = 'error' | 'warn' | 'taste';
 export interface SlopFinding {
   file: string;
   line: number;
   rule: SlopRule;
-  severity: 'error' | 'warn';
+  severity: SlopSeverity;
   message: string;
   match: string;
 }
-export const SEVERITY: { error: 'error'; warn: 'warn' };
+/** A project's design/slop.json: taste rules to switch off or raise to warnings. */
+export interface SlopConfig {
+  off?: string[];
+  warn?: string[];
+}
+export const SEVERITY: { error: 'error'; warn: 'warn'; taste: 'taste' };
 export const DEFAULT_FONTS: string[];
 export const SLOP_PHRASES: string[];
-export const RULES: Record<SlopRule, { severity: 'error' | 'warn'; why: string; fix: string }>;
+export const RULES: Record<SlopRule, { severity: SlopSeverity; why: string; fix: string }>;
 export function scanSource(file: string, text: string): SlopFinding[];
+export function applyConfig(findings: SlopFinding[], config?: SlopConfig): SlopFinding[];
 export function summarize(findings: SlopFinding[]): {
   errors: number;
   warnings: number;
+  taste: number;
   byRule: Partial<Record<SlopRule, number>>;
 };
 export function formatSlopReport(findings: SlopFinding[]): string;

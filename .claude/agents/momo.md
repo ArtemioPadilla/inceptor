@@ -50,7 +50,10 @@ in this order:
    by decoration?
 4. **Distinctiveness** (`SLOP-*`): would this page pass for any similar
    product? Compare with the scaffold's look (the `template-look` metric).
-   Name the generic parts.
+   Name the generic parts. `SLOP-14` and `SLOP-15` are taste: report them
+   only as suggestions (severity `suggestion`), never as findings that
+   should block, and skip any the project switched off in `design/slop.json`
+   or kept on purpose in its spec.
 5. **Accessibility** (`A11Y-*`): contrast that looks low, focus states you
    can see, colour as the only signal, tiny targets. Accessibility findings
    are never traded for a look.

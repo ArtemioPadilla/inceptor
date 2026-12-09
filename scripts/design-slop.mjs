@@ -7,15 +7,20 @@
  *   node scripts/design-slop.mjs src/pages src/components/islands
  *   node scripts/design-slop.mjs --strict        # warnings fail too
  *   node scripts/design-slop.mjs --json          # machine-readable
+ *   node scripts/design-slop.mjs --config design/slop.json
+ *
+ * Taste rules (opinion) are reported but never fail the run, not even with
+ * --strict. design/slop.json, when present, switches them off or raises them
+ * to warnings: { "off": ["sparkle-icon"], "warn": ["arrow-buttons"] }.
  *
  * Exit 1 on any error (or any finding with --strict). Rules and the ignore
  * comment are documented in scripts/lib/design-slop.mjs and
  * docs/design/ux-ui-playbook.md. Local and advisory: not a CI job.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { formatSlopReport, scanSource, summarize } from './lib/design-slop.mjs';
+import { applyConfig, formatSlopReport, scanSource, summarize } from './lib/design-slop.mjs';
 
 const SCANNED = /\.(astro|tsx|jsx|html|vue|svelte|css|scss|md|mdx|ts|js|mjs)$/;
 const SKIPPED_DIRS = new Set(['node_modules', 'dist', '.astro', 'tests', '__tests__', 'coverage']);
@@ -47,9 +52,11 @@ export function listFiles(paths) {
 }
 
 export function parseArgs(argv) {
-  const opts = { paths: [], strict: false, json: false };
-  for (const arg of argv) {
+  const opts = { paths: [], strict: false, json: false, config: 'design/slop.json' };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
     if (arg === '--strict') opts.strict = true;
+    else if (arg === '--config') opts.config = argv[++i];
     else if (arg === '--json') opts.json = true;
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg.startsWith('--')) throw new Error(`design-slop: unknown flag ${arg}`);
@@ -59,9 +66,18 @@ export function parseArgs(argv) {
   return opts;
 }
 
-export function scanPaths(paths, cwd = process.cwd()) {
-  return listFiles(paths).flatMap((file) =>
-    scanSource(relative(cwd, file) || file, readFileSync(file, 'utf8')),
+/** The project's design/slop.json, or an empty config when there is none. */
+export function readConfig(path) {
+  if (!path || !existsSync(path)) return {};
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+export function scanPaths(paths, cwd = process.cwd(), config = {}) {
+  return applyConfig(
+    listFiles(paths).flatMap((file) =>
+      scanSource(relative(cwd, file) || file, readFileSync(file, 'utf8')),
+    ),
+    config,
   );
 }
 
@@ -74,10 +90,18 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(2);
   }
   if (opts.help) {
-    console.log('Usage: node scripts/design-slop.mjs [paths…] [--strict] [--json]');
+    console.log(
+      'Usage: node scripts/design-slop.mjs [paths…] [--strict] [--json] [--config design/slop.json]',
+    );
     process.exit(0);
   }
-  const findings = scanPaths(opts.paths);
+  let findings;
+  try {
+    findings = scanPaths(opts.paths, process.cwd(), readConfig(opts.config));
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
   const { errors, warnings } = summarize(findings);
   console.log(opts.json ? JSON.stringify(findings, null, 2) : formatSlopReport(findings));
   // exitCode, not exit(): a large report piped to another process must flush first.

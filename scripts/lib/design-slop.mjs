@@ -11,12 +11,19 @@
  * lets a design DNA reach every component: colours come from tokens, never
  * from literals or Tailwind's stock palette.
  *
+ * Three levels. `error` and `warn` are measurable (tokens, contrast,
+ * self-hosting, placeholder copy). `taste` is opinion: signs from shared
+ * "AI slop" lists (December 2026) that a project may keep on purpose. Taste
+ * findings are reported as suggestions and never fail a run, not even with
+ * --strict; a project switches them off or raises them to warnings in
+ * design/slop.json ({ "off": [rule…], "warn": [rule…] }).
+ *
  * Silence a finding where it is deliberate, with the reason:
  *   <!-- design-slop-ignore raw-color: GitHub's code theme -->   (this or the next line)
  *   /* design-slop-ignore-file palette-color: status colours *\/   (whole file)
  */
 
-export const SEVERITY = { error: 'error', warn: 'warn' };
+export const SEVERITY = { error: 'error', warn: 'warn', taste: 'taste' };
 
 const CODE = /\.(astro|tsx|jsx|html|vue|svelte)$/;
 const STYLE = /\.(css|scss)$/;
@@ -163,7 +170,69 @@ export const RULES = {
     why: 'Launch-copy clichés ("unlock the power", "seamless", "al siguiente nivel") say nothing about the product.',
     fix: 'Say what it does, for whom, with a concrete noun and a number where there is one.',
   },
+  'arrow-buttons': {
+    severity: 'taste',
+    why: 'An arrow on every button and link is a template tic (shared AI-slop lists, 2026).',
+    fix: 'Keep arrows where they mean "goes somewhere else"; let the label carry the action.',
+  },
+  'dot-separators': {
+    severity: 'taste',
+    why: 'Strings of words joined by middle dots ("Fast · Private · Open") read as filler.',
+    fix: 'Write one sentence, or use a real list.',
+  },
+  'sparkle-icon': {
+    severity: 'taste',
+    why: 'The sparkle icon has become the generic badge for "AI".',
+    fix: 'Name what the feature does; use an icon from its own world, or none.',
+  },
+  'taste-words': {
+    severity: 'taste',
+    why: '"Real" and "quiet" in page copy are words generated copy leans on (shared AI-slop lists, 2026).',
+    fix: 'Say the concrete thing: real what, quiet how.',
+  },
+  'numbered-sections': {
+    severity: 'taste',
+    why: '"01", "02", "03" labels on sections are chrome, not content.',
+    fix: 'Number only what is a sequence the reader follows.',
+  },
+  'pulse-dot': {
+    severity: 'taste',
+    why: 'A small pulsing dot ("live", "online") is a stock status ornament.',
+    fix: 'Show status in text; animate only a state that changes.',
+  },
+  'accent-border': {
+    severity: 'taste',
+    why: 'A coloured left border on cards is a generated-site tell.',
+    fix: 'Group with space or a heading; keep a rule for quotations and alerts.',
+  },
+  'made-up-stats': {
+    severity: 'taste',
+    why: 'Round numbers like "10x", "99.9%" or "10,000+" in copy read as invented unless sourced.',
+    fix: 'Use a measured number with its source, or no number.',
+  },
+  'scroll-reveal': {
+    severity: 'taste',
+    why: 'Sections that fade in on scroll delay content and repeat on every page.',
+    fix: 'Show content at once; keep one orchestrated moment (MOTION-3).',
+  },
 };
+
+/** Opinion rules: counted per file where one use is fine and a habit is the tell. */
+const TASTE_LIMIT = 3;
+const ARROW = /<Arrow(?:Right|UpRight)\b|→|&rarr;/;
+const DOT_SEPARATOR = /\s·\s/;
+const SPARKLE = /<Sparkles?\b|\bSparkles?Icon\b/;
+/** Visible text between tags: `>…<` on one line. */
+const TEXT_NODE = />([^<>{}]*[A-Za-zÁÉÍÓÚáéíóúñÑ][^<>{}]*)</g;
+const TASTE_WORDS = /\b(?:real|quiet|silencios[oa]s?|de verdad)\b/i;
+const NUMBER_LABEL = />\s*0[1-9]\s*</;
+const PULSE_DOT =
+  /(?<![\w-])animate-(?:ping|pulse)(?![\w-])[^"'`]*(?<![\w-])rounded-full|(?<![\w-])rounded-full[^"'`]*(?<![\w-])animate-(?:ping|pulse)(?![\w-])/;
+const SMALL = /(?<![\w-])(?:size|h|w)-(?:1|1\.5|2|2\.5|3)(?![\w.-])/;
+const ACCENT_BORDER =
+  /(?<![\w-])border-l-(?:2|4|8)(?![\w-])[^"'`]*(?<![\w-])border-(?:l-)?(?:primary|brand(?:-\d)?|accent|success|warning|destructive|highlight)(?![\w-])|(?<![\w-])border-(?:l-)?(?:primary|brand(?:-\d)?|accent|success|warning|destructive|highlight)(?![\w-])[^"'`]*(?<![\w-])border-l-(?:2|4|8)(?![\w-])/;
+const MADE_UP_STAT = /\b\d{1,3}(?:[.,]\d+)?x\b|\b99(?:\.\d+)?%|\b\d{1,3}(?:,\d{3})+\+|\b\d+k\+/i;
+const SCROLL_REVEAL = /\bwhileInView\b|\bdata-aos\b|\banimate-on-scroll\b|\breveal-on-scroll\b/;
 
 const EYEBROW_LIMIT = 3;
 /** Backdrop blur, as a Tailwind class or a declaration. */
@@ -207,6 +276,8 @@ export function scanSource(file, text) {
   const isCopy = COPY.test(file);
   const eyebrows = [];
   const blurs = [];
+  const counts = { 'arrow-buttons': [], 'dot-separators': [], 'numbered-sections': [] };
+  const isComment = (line) => /^\s*(?:\/\/|\*|\/\*|\{\/\*|<!--)/.test(line);
 
   lines.forEach((line, i) => {
     if (isCode) {
@@ -231,6 +302,23 @@ export function scanSource(file, text) {
       if (emoji && !/^\s*(?:\/\/|\*|\/\*|\{\/\*|<!--)/.test(line)) add('emoji-icon', i, emoji[0]);
       for (const m of line.matchAll(FONT_ARBITRARY)) {
         if (isDefaultFont(m[1])) add('default-font', i, m[0]);
+      }
+      if (!isComment(line)) {
+        if (ARROW.test(line)) counts['arrow-buttons'].push(i);
+        if (NUMBER_LABEL.test(line)) counts['numbered-sections'].push(i);
+        const sparkle = line.match(SPARKLE);
+        if (sparkle) add('sparkle-icon', i, sparkle[0]);
+        if (PULSE_DOT.test(line) && SMALL.test(line)) add('pulse-dot', i, line);
+        if (ACCENT_BORDER.test(line)) add('accent-border', i, line);
+        const reveal = line.match(SCROLL_REVEAL);
+        if (reveal) add('scroll-reveal', i, reveal[0]);
+        for (const m of line.matchAll(TEXT_NODE)) {
+          if (DOT_SEPARATOR.test(m[1])) counts['dot-separators'].push(i);
+          const word = m[1].match(TASTE_WORDS);
+          if (word) add('taste-words', i, word[0]);
+          const stat = m[1].match(MADE_UP_STAT);
+          if (stat) add('made-up-stats', i, stat[0]);
+        }
       }
     }
     if (isCode || isStyle) {
@@ -260,6 +348,20 @@ export function scanSource(file, text) {
       message: `${glassy.length} blurred surfaces in one file (lines ${glassy.map((i) => i + 1).join(', ')}). ${RULES['glass-everywhere'].why}`,
       match: lines[glassy[0]].trim().slice(0, 80),
     });
+  }
+
+  for (const [rule, at] of Object.entries(counts)) {
+    const hits = [...new Set(at)].filter((i) => !ignored(lines, i, rule));
+    if (hits.length >= TASTE_LIMIT && !fileIgnores.has(rule)) {
+      findings.push({
+        file,
+        line: hits[0] + 1,
+        rule,
+        severity: RULES[rule].severity,
+        message: `${hits.length} in one file (lines ${hits.map((i) => i + 1).join(', ')}). ${RULES[rule].why}`,
+        match: lines[hits[0]].trim().slice(0, 80),
+      });
+    }
   }
 
   const counted = eyebrows.filter((i) => !ignored(lines, i, 'eyebrow-everywhere'));
@@ -294,8 +396,27 @@ export function summarize(findings) {
   return {
     errors: findings.filter((f) => f.severity === 'error').length,
     warnings: findings.filter((f) => f.severity === 'warn').length,
+    taste: findings.filter((f) => f.severity === 'taste').length,
     byRule,
   };
+}
+
+/**
+ * A project's own view of the taste rules (design/slop.json): `off` drops a
+ * rule's findings, `warn` raises a taste rule to a warning. Only taste rules
+ * can be changed: measurable rules keep their level.
+ */
+export function applyConfig(findings, config = {}) {
+  const off = new Set(config.off ?? []);
+  const warn = new Set(config.warn ?? []);
+  for (const rule of [...off, ...warn]) {
+    if (!RULES[rule]) throw new Error(`design-slop: unknown rule "${rule}" in design/slop.json`);
+    if (RULES[rule].severity !== 'taste')
+      throw new Error(`design-slop: "${rule}" is measurable; only taste rules can be changed`);
+  }
+  return findings
+    .filter((f) => !off.has(f.rule))
+    .map((f) => (warn.has(f.rule) ? { ...f, severity: 'warn' } : f));
 }
 
 /** A terminal report: one line per finding, grouped by file, then the fix per rule. */
@@ -309,11 +430,14 @@ export function formatSlopReport(findings) {
       out.push('', file);
     }
     out.push(
-      `  ${String(f.line).padStart(4)}  ${f.severity === 'error' ? 'error' : 'warn '}  ${f.rule.padEnd(18)} ${f.match}`,
+      `  ${String(f.line).padStart(4)}  ${f.severity.padEnd(5)}  ${f.rule.padEnd(18)} ${f.match}`,
     );
   }
-  const { errors, warnings, byRule } = summarize(findings);
-  out.push('', `design-slop: ${errors} error(s), ${warnings} warning(s).`);
+  const { errors, warnings, taste, byRule } = summarize(findings);
+  out.push(
+    '',
+    `design-slop: ${errors} error(s), ${warnings} warning(s)${taste ? `, ${taste} taste suggestion(s) (opinion; never fail the run)` : ''}.`,
+  );
   for (const rule of Object.keys(byRule)) out.push(`  ${rule}: ${RULES[rule].fix}`);
   return out.join('\n').trimStart();
 }

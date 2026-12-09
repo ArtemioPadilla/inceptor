@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { formatSlopReport, scanSource, summarize } from '../../scripts/lib/design-slop.mjs';
-import { listFiles, parseArgs, scanPaths } from '../../scripts/design-slop.mjs';
+import {
+  applyConfig,
+  formatSlopReport,
+  RULES,
+  scanSource,
+  summarize,
+} from '../../scripts/lib/design-slop.mjs';
+import { listFiles, parseArgs, readConfig, scanPaths } from '../../scripts/design-slop.mjs';
 
 /**
  * The source-level slop scanner: colours outside the tokens (a design DNA
@@ -142,9 +148,101 @@ describe('design-slop rules', () => {
   });
 });
 
+describe('taste rules (opinion, never fail the run)', () => {
+  const three = (line: string) => Array(3).fill(line).join('\n');
+
+  it('every taste rule is a taste rule, with a why and a fix', () => {
+    const taste = Object.entries(RULES).filter(([, r]) => r.severity === 'taste');
+    expect(taste.map(([k]) => k).sort()).toEqual([
+      'accent-border',
+      'arrow-buttons',
+      'dot-separators',
+      'made-up-stats',
+      'numbered-sections',
+      'pulse-dot',
+      'scroll-reveal',
+      'sparkle-icon',
+      'taste-words',
+    ]);
+    for (const [, r] of taste) expect(r.why && r.fix).toBeTruthy();
+  });
+
+  it('arrows, dot separators and number labels count only as a habit (3 per file)', () => {
+    const arrow = '<a href="/x">Open <ArrowRight /></a>';
+    expect(rules('a.tsx', Array(2).fill(arrow).join('\n'))).toEqual([]);
+    expect(rules('a.tsx', three(arrow))).toEqual(['taste:arrow-buttons']);
+    expect(rules('a.astro', three('<p>Fast · Private · Open</p>'))).toEqual([
+      'taste:dot-separators',
+    ]);
+    expect(rules('a.astro', three('<span class="font-mono">01</span>'))).toEqual([
+      'taste:numbered-sections',
+    ]);
+  });
+
+  it('sparkles, small pulsing dots and coloured left borders are flagged; skeletons and quotes are not', () => {
+    expect(rules('a.tsx', '<Sparkles className="size-4" />')).toEqual(['taste:sparkle-icon']);
+    expect(
+      rules('a.tsx', '<span className="h-2 w-2 rounded-full bg-primary animate-ping" />'),
+    ).toEqual(['taste:pulse-dot']);
+    expect(
+      rules('a.tsx', '<div className="h-24 w-full rounded-md animate-pulse bg-muted" />'),
+    ).toEqual([]);
+    expect(rules('a.tsx', '<div className="border-l-4 border-primary p-4">x</div>')).toEqual([
+      'taste:accent-border',
+    ]);
+    expect(
+      rules('a.tsx', '<blockquote className="border-l-2 border-border pl-4">x</blockquote>'),
+    ).toEqual([]);
+  });
+
+  it('taste words and made-up stats are read in visible text only, in English and Spanish', () => {
+    expect(rules('a.astro', '<p>Built for real teams</p>')).toEqual(['taste:taste-words']);
+    expect(rules('a.astro', '<p>Una herramienta silenciosa</p>')).toEqual(['taste:taste-words']);
+    expect(rules('a.astro', '<p>Ship 10x faster with 99.9% uptime</p>')).toContain(
+      'taste:made-up-stats',
+    );
+    expect(rules('a.astro', '<p>Trusted by 10,000+ teams</p>')).toEqual(['taste:made-up-stats']);
+    expect(rules('a.tsx', 'const realValue = quietMode ? 1 : 2;')).toEqual([]);
+    expect(rules('a.astro', '<p>Pay your team in 40 countries</p>')).toEqual([]);
+  });
+
+  it('scroll reveals are flagged', () => {
+    expect(rules('a.tsx', '<motion.section whileInView={{ opacity: 1 }} />')).toEqual([
+      'taste:scroll-reveal',
+    ]);
+  });
+
+  it('taste findings are counted apart and never fail, not even under --strict', () => {
+    const findings = scanSource('a.tsx', '<Sparkles />');
+    expect(summarize(findings)).toMatchObject({ errors: 0, warnings: 0, taste: 1 });
+    expect(formatSlopReport(findings)).toMatch(
+      /1 taste suggestion\(s\) \(opinion; never fail the run\)/,
+    );
+  });
+
+  it('design/slop.json switches taste rules off or raises them to warnings, and nothing else', () => {
+    const findings = scanSource('a.tsx', '<Sparkles />\n<div className="bg-[#fff]" />');
+    expect(applyConfig(findings, { off: ['sparkle-icon'] }).map((f) => f.rule)).toEqual([
+      'raw-color',
+    ]);
+    expect(applyConfig(findings, { warn: ['sparkle-icon'] })[0]).toMatchObject({
+      severity: 'warn',
+    });
+    expect(() => applyConfig(findings, { off: ['raw-color'] })).toThrow(/measurable/);
+    expect(() => applyConfig(findings, { off: ['nope'] })).toThrow(/unknown rule/);
+    expect(readConfig('does/not/exist.json')).toEqual({});
+  });
+});
+
 describe('design-slop CLI', () => {
   it('defaults to src/ and parses flags', () => {
-    expect(parseArgs([])).toMatchObject({ paths: ['src'], strict: false, json: false });
+    expect(parseArgs([])).toMatchObject({
+      paths: ['src'],
+      strict: false,
+      json: false,
+      config: 'design/slop.json',
+    });
+    expect(parseArgs(['--config', 'x.json'])).toMatchObject({ config: 'x.json' });
     expect(parseArgs(['src/pages', '--strict', '--json'])).toMatchObject({
       paths: ['src/pages'],
       strict: true,
