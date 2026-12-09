@@ -136,6 +136,13 @@ tuned on this template, not research cut-offs.
 **Check.** `design:review → template-look` (warn at 3 of 4 tokens); `momo`.
 **Nuance.** New tokens are necessary, not sufficient (`SLOP-9` to `SLOP-13`).
 
+### VIS-13 · Nested corners share a centre
+
+**Rule.** A rounded box inside a rounded parent is concentric with it: inner radius = outer radius − border − padding, never below half the outer radius. Once the gap is wider than the outer radius the child is not nested, and its own radius stands. Use the `rounded-nested` utility (`--nest-radius`, `--nest-pad`, `--nest-border`).
+**Why.** Equal radii at different distances from the edge make the gap look pinched at the corner; plain subtraction collapses to a square corner at large paddings, which looks just as wrong (concentric-corner explainer by ariakitjs, 2026).
+**Check.** `design:review → nested-radius` (taste: listed, never fails); `src/tests/design-lint.test.ts`.
+**Nuance.** The lint measures boxes near the parent's top-left corner only; a child flush with the edge (gap under 1 px) is clipped by the parent and ignored.
+
 ## SLOP: anti-generic rules
 
 Models sample the most probable choices, so generated sites converge

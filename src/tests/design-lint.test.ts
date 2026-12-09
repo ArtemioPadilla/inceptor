@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  concentricRadius,
   formatDesignReport,
   lintDesignSample,
   spacingUnitPx,
@@ -175,6 +177,41 @@ describe('design lint', () => {
     expect(md).toMatch(/\| \/ \| 390×844 \| dark \|/);
     expect(md).toMatch(/\*\*error\*\* `overflow-x`/);
     expect(md).toContain('home-390-dark.png');
+  });
+});
+
+describe('concentric nested corners (VIS-13)', () => {
+  it('shares the centre, counts the border and never goes below half the outer radius', () => {
+    expect(concentricRadius(12, 5)).toBe(7); // 12 − 1 border − 4 padding (the video's example)
+    expect(concentricRadius(12, 8)).toBe(6); // the floor: half the outer radius
+    expect(concentricRadius(12, 12)).toBeNull(); // not nested any more: its own radius stands
+    expect(concentricRadius(0, 4)).toBeNull();
+  });
+
+  it('flags nested corners off the rule as taste, never as a warning or error', () => {
+    const off = lintDesignSample(
+      sample({ nested: [{ tag: 'button', outer: 12, inner: 12, gap: 5 }] }),
+    ).findings.find((f) => f.rule === 'nested-radius');
+    expect(off).toMatchObject({ severity: 'taste' });
+    const ok = lintDesignSample(
+      sample({
+        nested: [
+          { tag: 'button', outer: 12, inner: 7, gap: 5 },
+          { tag: 'button', outer: 12, inner: 6, gap: 9 },
+          { tag: 'button', outer: 12, inner: 12, gap: 16 },
+        ],
+      }),
+    ).findings.find((f) => f.rule === 'nested-radius');
+    expect(ok).toBeUndefined();
+  });
+
+  it('the rounded-nested utility encodes the same rule', () => {
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    const util = css.slice(css.indexOf('@utility rounded-nested'));
+    expect(util).toMatch(/max\(/);
+    expect(util).toMatch(/--nest-border/);
+    expect(util).toMatch(/--nest-pad/);
+    expect(util).toMatch(/\/ 2\)/);
   });
 });
 
