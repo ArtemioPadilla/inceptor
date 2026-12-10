@@ -14,7 +14,7 @@ const NavigationMenu = React.forwardRef<
     {children}
     <BaseNavigationMenu.Portal>
       <BaseNavigationMenu.Positioner sideOffset={8} className="z-50">
-        <BaseNavigationMenu.Popup className="origin-[var(--transform-origin)] rounded-md border border-border bg-popover text-popover-foreground shadow-md transition-[transform,opacity] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0">
+        <BaseNavigationMenu.Popup className="origin-[var(--transform-origin)] rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] text-popover-foreground shadow-md transition-[transform,opacity] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0">
           <BaseNavigationMenu.Viewport className="relative h-[var(--popup-height)] w-[var(--popup-width)] overflow-hidden transition-[width,height] duration-200" />
         </BaseNavigationMenu.Popup>
       </BaseNavigationMenu.Positioner>

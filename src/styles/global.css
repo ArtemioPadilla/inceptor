@@ -403,20 +403,41 @@
   }
 }
 @layer components {
-  .glass {
-    background-color: var(--background);
+  /* --glass-base: the solid colour under the glass (the page background, or
+     the popover surface for menus). Solid wherever glass is not translucent. */
+  .glass,
+  .glass-clear {
+    background-color: var(--glass-base, var(--background));
   }
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     :root:not([data-glass='off']) .glass {
-      --muted-foreground: var(--foreground);
-      background-color: color-mix(in oklch, var(--background) var(--glass-opacity), transparent);
+      --muted-foreground: var(--glass-muted, var(--foreground));
+      /* Per-theme opacity: the engine computes the lowest that keeps 4.5:1 over black or white. */
+      background-color: light-dark(
+        color-mix(in oklch, var(--glass-base, var(--background)) var(--glass-opacity-light, var(--glass-opacity)), transparent),
+        color-mix(in oklch, var(--glass-base, var(--background)) var(--glass-opacity-dark, var(--glass-opacity)), transparent)
+      );
       -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
       backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      box-shadow: var(--glass-shadow, none);
+    }
+    /* Clear glass: only over the brand's own hero art, whose colours the
+       engine checked it against (more transparent than .glass). */
+    :root:not([data-glass='off']) .glass-clear {
+      --muted-foreground: var(--glass-muted, var(--foreground));
+      background-color: light-dark(
+        color-mix(in oklch, var(--background) var(--glass-clear-light, var(--glass-opacity)), transparent),
+        color-mix(in oklch, var(--background) var(--glass-clear-dark, var(--glass-opacity)), transparent)
+      );
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+      box-shadow: var(--glass-shadow, none);
     }
   }
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-    :root:not([data-glass='off']) .glass {
-      background-color: var(--background);
+    :root:not([data-glass='off']) .glass,
+    :root:not([data-glass='off']) .glass-clear {
+      background-color: var(--glass-base, var(--background));
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }

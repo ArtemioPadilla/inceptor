@@ -45,7 +45,7 @@ const MenubarContent = React.forwardRef<
       <Menu.Popup
         ref={ref}
         className={cn(
-          'min-w-[12rem] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md outline-hidden',
+          'min-w-[12rem] rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] p-1 text-popover-foreground shadow-md outline-hidden',
           'origin-[var(--transform-origin)] transition-[transform,opacity] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
           className,
         )}
