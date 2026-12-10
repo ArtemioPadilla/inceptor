@@ -36,6 +36,12 @@ scrolling under the glass. This spec records that choice for approval.
   chips) is computed against the art's own colours (background, primary,
   brand fills, highlight, and a grey stand-in), not black or white: about
   33 % light, 51 % dark.
+- **Reading sizes grow with the scale (every direction).** The owner found the
+  text too small and out of proportion: display sizes grew with the scale while
+  body text stayed at 16px. Each scale now has a reading ramp (xs to xl) that
+  keeps phone sizes and grows at desktop: body 16.5-18px, lead 19-21px. The
+  glass bar is as wide as the content it holds, and the hero chips use the
+  small step.
 - **Unchanged:** reduced transparency, increased contrast, forced colours and
   `data-glass="off"` make every glass surface solid; muted text becomes full
   ink only where glass is translucent.

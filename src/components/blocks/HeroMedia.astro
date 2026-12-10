@@ -583,7 +583,8 @@ const uid = `hm-${kind}`;
     /* Background from .glass-clear: solid page colour, or clear glass computed against this art. */
     color: var(--foreground);
     box-shadow: 0 8px 24px color-mix(in oklch, var(--foreground) 18%, transparent);
-    font-size: 0.8rem;
+    /* The project's small text step (it grows with the design DNA's scale). */
+    font-size: var(--text-sm, 0.875rem);
     font-weight: 600;
   }
   .hm-c1 {

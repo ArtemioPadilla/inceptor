@@ -49,6 +49,19 @@ export { CLONES, DIRECTIONS, PAIRINGS };
 // ---------------------------------------------------------------------------
 
 /** Tailwind's default sizes (px) for the steps a type-contrast value rescales. */
+/**
+ * Reading sizes (px at phone, px at 1280px and up) per scale. Display steps
+ * grow with the scale; without this the text stayed at 16px under an 80px
+ * headline and read as tiny and out of proportion. The phone sizes stay at
+ * Tailwind's (16px body, 14px small), so nothing shrinks on a phone.
+ */
+const TEXT_STEPS = {
+  tight: { xs: [12, 12.5], sm: [14, 14.5], base: [16, 16.5], lg: [18, 19], xl: [20, 21] },
+  balanced: { xs: [12, 13], sm: [14, 15], base: [16, 17], lg: [18, 20], xl: [20, 22] },
+  editorial: { xs: [12, 13], sm: [14, 15.5], base: [16, 18], lg: [18, 21], xl: [20, 23] },
+  poster: { xs: [12, 13], sm: [14, 15.5], base: [16, 18], lg: [18, 21], xl: [20, 24] },
+};
+
 const DISPLAY_STEPS = {
   '2xl': 24,
   '3xl': 30,
@@ -733,12 +746,16 @@ function fluid(minPx, maxPx) {
 export function typeSteps(scale) {
   const [phone, desktop] = AXES.scale[scale].exp;
   const size = (px, e) => 16 * (px / 16) ** e;
-  return Object.fromEntries(
-    Object.entries(DISPLAY_STEPS).map(([step, px]) => [
-      step,
-      fluid(size(px, phone), size(px, desktop)),
-    ]),
-  );
+  const text = TEXT_STEPS[scale] ?? TEXT_STEPS.balanced;
+  return {
+    ...Object.fromEntries(Object.entries(text).map(([step, [a, b]]) => [step, fluid(a, b)])),
+    ...Object.fromEntries(
+      Object.entries(DISPLAY_STEPS).map(([step, px]) => [
+        step,
+        fluid(size(px, phone), size(px, desktop)),
+      ]),
+    ),
+  };
 }
 
 const STACK_TAIL = {
@@ -906,7 +923,9 @@ export function dnaBlock(dna, { faces = '' } = {}) {
       ? [
           ":root:not([data-glass='off']) .glass-bar {",
           '  top: 10px;',
-          '  margin: 10px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));',
+          // As wide as the content it holds (max-w-6xl plus its padding), so the bar lines up with the page.
+          '  width: min(calc(100% - 2 * max(12px, env(safe-area-inset-left, 0px))), 74.5rem);',
+          '  margin: 10px auto 0;',
           '  border: 1px solid var(--glass-rim);',
           '  border-radius: 9999px;',
           '  margin-bottom: -76px;',
