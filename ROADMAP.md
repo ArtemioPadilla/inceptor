@@ -617,6 +617,12 @@ to explore during that round.
   three.js on demand, CSS fallback), two or three heroes per direction, `/blocks/hero-media/`
   showcase; spec `docs/design/2026-12-04-hero-media.md`. Found with `design:matrix`: the 18
   directions shared one skeleton and had no picture.
+- [x] **Liquid glass and reading sizes** *(#432)* — glass shows what passes behind it: per-theme
+  opacity at the computed minimum (about 52 % light, 64 % dark; floor 45 %), clear glass over the
+  brand's own hero art computed against its colours, a floating capsule header with a lit rim, and
+  glass menus, popovers, dialogs, sheets and toasts (solid in every other depth). Reading sizes now
+  grow with each scale (body 16.5-18px at desktop) so text keeps proportion with the headlines;
+  spec `docs/design/2026-12-10-liquid-glass.md`.
 - [x] **AI-slop audit and taste rules** *(#416–#418)* — `design:slop` splits measurable rules
   from **taste** (opinion from shared "AI slop" lists: reported, never failing, switchable per
   project in `design/slop.json`; playbook `SLOP-14`, `SLOP-15`). Owner's decisions on what the
