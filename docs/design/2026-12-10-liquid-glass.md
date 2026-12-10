@@ -1,6 +1,6 @@
 ---
 # proposed | approved. Only a human sets `approved`; centinela reads this line.
-status: proposed
+status: approved
 date: 2026-12-10
 scope: the `glass` depth of the design DNA and every floating surface of the template (issue #341)
 sketches: published comparison "Glass: tres opciones" (A today, B liquid chrome, C liquid chrome plus clear glass over brand art)
