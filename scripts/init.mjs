@@ -444,7 +444,7 @@ import ThemeToggle from './ThemeToggle.astro';
 import { withBase } from '@/lib/href';
 const nav: { href: string; label: string }[] = [];
 ---
-<header class="glass sticky top-0 z-40 border-b border-border/60 pt-[env(safe-area-inset-top)]">
+<header class="glass glass-bar sticky top-0 z-40 border-b border-border/60 pt-[env(safe-area-inset-top)]">
   <nav class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-2.5">
     <a href={withBase('/')} class="inline-flex min-h-11 items-center font-display text-lg font-semibold tracking-tight text-foreground">
       ${name}

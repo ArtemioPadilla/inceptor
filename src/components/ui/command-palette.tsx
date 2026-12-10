@@ -150,7 +150,7 @@ function CommandPalette({
           finalFocus={finalFocus}
           onKeyDown={moveFocus}
           className={cn(
-            'fixed left-1/2 top-[20%] z-50 w-full max-w-lg -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl',
+            'fixed left-1/2 top-[20%] z-50 w-full max-w-lg -translate-x-1/2 overflow-hidden rounded-xl border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] text-popover-foreground shadow-2xl',
             'transition-[transform,opacity] data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
           )}
         >

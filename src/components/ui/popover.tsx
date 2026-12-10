@@ -17,7 +17,7 @@ const PopoverContent = React.forwardRef<
       <BasePopover.Popup
         ref={ref}
         className={cn(
-          'w-72 rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md outline-hidden',
+          'w-72 rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] p-4 text-popover-foreground shadow-md outline-hidden',
           'origin-[var(--transform-origin)] transition-[transform,opacity] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:scale-95',
           className,
         )}

@@ -892,16 +892,16 @@ research (linked at the top of this file).
 
 ### GLASS-1 · Glass is chrome, never content
 
-**Rule.** Use `.glass` only on the layer that floats over content: the header, menus, popovers, dialogs, a toolbar over media. Cards, tables, forms and running text sit on solid surfaces. One or two glass surfaces per screen; never glass on glass.
+**Rule.** Use `.glass` only on the layer that floats over content: the header (an inset capsule with a lit rim in the `glass` direction), menus, popovers, dialogs, sheets, toasts, a toolbar over media; `.glass-clear` only for small labels over the brand's own hero art. Cards, tables, forms and running text sit on solid surfaces. One or two glass surfaces per screen; never glass on glass.
 **Why.** Apple's HIG keeps Liquid Glass to the controls and navigation layer: "Don't use Liquid Glass in the content layer", and use it sparingly ([HIG: Materials](https://developer.apple.com/design/human-interface-guidelines/materials)). NN/g judged the 2025 release as putting spectacle before usability ([NN/g, Oct 2025](https://www.nngroup.com/articles/liquid-glass/)).
 **Check.** `design:slop` → `glass-everywhere` | momo.
 
 ### GLASS-2 · The opacity is computed, never eyeballed
 
-**Rule.** Don't hand-write `bg-*/NN backdrop-blur`. Use `.glass`: the design DNA computes its opacity so foreground text clears 4.5:1 over a black and over a white backdrop in both themes, and never lets it drop below 70%.
+**Rule.** Don't hand-write `bg-*/NN backdrop-blur`. Use `.glass`: the design DNA computes its opacity per theme so foreground text clears 4.5:1 over a black and over a white backdrop, plus a small margin, never below 45%. Over the brand's own hero art only, `.glass-clear` is computed against the art's known colours instead, so it can be far more transparent.
 **Why.** A blur keeps what is behind between black and white, so those two are the worst cases. Ink text needs about 47–59% tint; Apple's 35% dimming layer gives white text 2.44:1 over white; a common `bg-white/10` card gives 1.0:1; Infinum measured 1.5:1 on Liquid Glass. Microsoft's Acrylic sits at 0.85 (light) and 0.96 (dark) luminosity ([WinUI source](https://github.com/microsoft/microsoft-ui-xaml)).
 **Check.** `design:slop` → `glass-contrast` | `npm run test` (every DNA × hue × neutral × harmony).
-**Nuance.** The 70% floor is ours, with margin for saturate and tinted backdrops; the computed minimums are arithmetic, not a user study.
+**Nuance.** The floor (45%) and margin (4 points) are ours: glass should show what passes behind it (owner's choice of option C, #341, December 2026). The computed minimums are arithmetic, not a user study.
 
 ### GLASS-3 · Full ink on glass
 

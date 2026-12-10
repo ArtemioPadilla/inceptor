@@ -23,6 +23,8 @@ import {
   dnaFontPackages,
   dtcgTokens,
   glassOpacity,
+  glassAlpha,
+  clearGlassAlpha,
   resolveDna,
   sectionOf,
   specimenHtml,
@@ -287,9 +289,13 @@ describe('glass, aurora and spring', () => {
             set: { neutral, harmony, texture: 'aurora' },
             accentHue: hue,
           });
-          const opacity = glassOpacity(dna);
-          expect(opacity).toBeGreaterThanOrEqual(0.7);
-          expect(opacity).toBeLessThanOrEqual(0.95);
+          // Owner's decision (#341, option C): the floor sits just above the WCAG minimum.
+          for (const a of [...Object.values(glassAlpha(dna)), ...Object.values(clearGlassAlpha(dna))]) {
+            expect(a).toBeGreaterThanOrEqual(0.2);
+            expect(a).toBeLessThanOrEqual(0.95);
+          }
+          expect(glassAlpha(dna).light).toBeGreaterThanOrEqual(0.45);
+          expect(glassAlpha(dna).dark).toBeGreaterThanOrEqual(0.45);
           for (const r of dnaContrastReport(dna)) {
             if (!r.ok)
               failures.push(`${hue}/${neutral}/${harmony}: ${r.pair} ${r.theme} ${r.ratio}`);
@@ -323,23 +329,32 @@ describe('glass, aurora and spring', () => {
 
   it('the block makes .glass translucent for glass DNAs and solid for every other depth', () => {
     const glass = dnaBlock(resolveDna({ direction: 'glass' }));
-    expect(glass).toMatch(/--glass-opacity: (7\d|8\d|9[0-5])%;/);
-    expect(glass).toMatch(/--glass-blur: 20px;/);
+    expect(glass).toMatch(/--glass-opacity-light: (4[5-9]|[5-8]\d|9[0-5])%;/);
+    expect(glass).toMatch(/--glass-opacity-dark: (4[5-9]|[5-8]\d|9[0-5])%;/);
+    expect(glass).toMatch(/--glass-clear-light: \d+%;/);
+    expect(glass).toMatch(/--glass-blur: 14px;/);
+    expect(glass).toMatch(/--glass-muted: var\(--foreground\);/);
+    // Liquid glass floats: the header becomes an inset capsule with a lit rim.
+    expect(glass).toMatch(/\.glass-bar \{[^}]*border-radius: 9999px/);
     expect(glass).toMatch(/background-attachment: fixed/);
     const flat = dnaBlock(resolveDna({ direction: 'civic' }));
     expect(flat).toMatch(/--glass-opacity: 100%;/);
+    expect(flat).toMatch(/--glass-opacity-light: 100%;/);
     expect(flat).toMatch(/--glass-blur: 0px;/);
+    expect(flat).toMatch(/--glass-shadow: none;/);
+    expect(flat).toMatch(/--glass-muted: var\(--muted-foreground\);/);
+    expect(flat).not.toMatch(/\.glass-bar/);
   });
 
   it('the scaffold ships .glass solid by default, with every way back to solid', () => {
     const css = readFileSync('src/styles/global.css', 'utf8');
     const glass = css.slice(css.indexOf('Glass chrome'));
-    expect(glass).toMatch(/\.glass \{\s*background-color: var\(--background\);/);
+    expect(glass).toMatch(/\.glass,\s*\.glass-clear \{\s*background-color: var\(--glass-base, var\(--background\)\);/);
     expect(glass).toMatch(
       /@supports \(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter/,
     );
     expect(glass).toMatch(/:root:not\(\[data-glass='off'\]\) \.glass/);
-    expect(glass).toMatch(/--muted-foreground: var\(--foreground\)/);
+    expect(glass).toMatch(/--muted-foreground: var\(--glass-muted, var\(--foreground\)\)/);
     expect(glass).toMatch(
       /@media \(prefers-reduced-transparency: reduce\), \(prefers-contrast: more\), \(forced-colors: active\)/,
     );

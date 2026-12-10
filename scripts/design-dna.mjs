@@ -532,27 +532,84 @@ export function themeColorMeta(dna) {
   return `<meta name="theme-color" content="${light}" data-light="${light}" data-dark="${dark}" />`;
 }
 
-/** Never more transparent than this (Microsoft's Acrylic: 0.85 light, 0.96 dark). */
-const GLASS_FLOOR = 0.7;
-/** Headroom above the computed minimum: blur, saturate and tinted backdrops are not black or white. */
-const GLASS_MARGIN = 0.08;
+/**
+ * Never more transparent than this. Owner's decision (#341, option C): glass
+ * shows what passes behind it, so the floor sits just above the WCAG minimum
+ * the engine computes, not at Acrylic's 0.85.
+ */
+const GLASS_FLOOR = 0.45;
+/** Headroom above the computed minimum: blur and saturate never reach pure black or white. */
+const GLASS_MARGIN = 0.04;
+/** Clear glass (over the brand's own art) never goes below this. */
+const CLEAR_FLOOR = 0.2;
+
+/** Contrast of `fg` on `surface` at `alpha` over any backdrop colour (sRGB compositing). */
+export function contrastOverColor(fg, surface, alpha, backdrop) {
+  const k = srgb(backdrop);
+  const mixed = srgb(surface).map((c, i) => alpha * c + (1 - alpha) * k[i]);
+  return ratio(srgbLuminance(srgb(fg)), srgbLuminance(mixed));
+}
+
+/** Lowest alpha (0.01 steps) at which `ok(alpha)` holds, or 1. */
+const lowestAlpha = (ok, from = 0.1) => {
+  for (let a = from; a <= 1.0001; a += 0.01) if (ok(a)) return Math.round(a * 100) / 100;
+  return 1;
+};
+const clamp = (a, floor) => Math.min(0.95, Math.max(floor, Math.round((a + GLASS_MARGIN) * 100) / 100));
 
 /**
- * Opacity (0–1) of the `.glass` surface for a DNA: the lowest at which
- * foreground text clears 4.5:1 over a black and over a white backdrop in both
- * themes, plus a margin, never below 0.7. 1 (solid) when depth is not glass.
+ * Opacity of the `.glass` surface per theme: the lowest at which foreground
+ * text clears 4.5:1 on the glass base (page background, or the popover
+ * surface menus use) over a black and over a white backdrop, plus a margin.
+ * `{ light: 1, dark: 1 }` (solid) when depth is not glass.
  */
-export function glassOpacity(dna) {
-  if (dna.axes.depth !== 'glass') return 1;
+export function glassAlpha(dna) {
+  if (dna.axes.depth !== 'glass') return { light: 1, dark: 1 };
   const c = dnaColours(dna);
-  for (let a = 0.4; a <= 1; a += 0.01) {
-    const ok = ['light', 'dark'].every((t) =>
-      ['black', 'white'].every((k) => contrastOver(c.foreground[t], c.background[t], a, k) >= 4.5),
+  const out = {};
+  for (const t of ['light', 'dark']) {
+    const need = lowestAlpha((a) =>
+      ['background', 'popover'].every((base) =>
+        ['black', 'white'].every((k) => contrastOver(c.foreground[t], c[base][t], a, k) >= 4.5),
+      ),
     );
-    if (ok)
-      return Math.min(0.95, Math.max(GLASS_FLOOR, Math.round((a + GLASS_MARGIN) * 100) / 100));
+    out[t] = clamp(need, GLASS_FLOOR);
   }
-  return 1;
+  return out;
+}
+
+/** The more opaque of the two themes' glass alphas (one number for docs and tokens). */
+export function glassOpacity(dna) {
+  const { light, dark } = glassAlpha(dna);
+  return Math.max(light, dark);
+}
+
+/** The colours a DNA's own hero art is painted with: clear glass only ever sits over these. */
+// muted-foreground stands in for the device hero's grey shades (foreground mixed 25-45 % into the page): darker, so stricter.
+const ART_FILLS = ['background', 'primary', 'brand-2', 'brand-3', 'highlight', 'muted-foreground'];
+
+/**
+ * Clear glass (Apple's "clear" variant) per theme: for small surfaces placed
+ * over the brand's own hero art. The art's colours are known, so the alpha is
+ * computed against them (and the page background they fade into) instead of
+ * against black or white: much more transparent, still 4.5:1 for foreground
+ * text. `{ light: 1, dark: 1 }` when depth is not glass.
+ */
+export function clearGlassAlpha(dna) {
+  if (dna.axes.depth !== 'glass') return { light: 1, dark: 1 };
+  const c = dnaColours(dna);
+  const out = {};
+  for (const t of ['light', 'dark']) {
+    const need = lowestAlpha(
+      (a) =>
+        ART_FILLS.every(
+          (fill) => contrastOverColor(c.foreground[t], c.background[t], a, c[fill][t]) >= 4.5,
+        ),
+      0.05,
+    );
+    out[t] = clamp(need, CLEAR_FLOOR);
+  }
+  return out;
 }
 
 /** Share of the brand colours in the aurora fields (light, dark). */
@@ -585,10 +642,17 @@ export function dnaContrastReport(dna) {
   }
   for (const theme of ['light', 'dark']) {
     if (dna.axes.depth === 'glass') {
-      const a = glassOpacity(dna);
-      for (const k of ['black', 'white']) {
-        const r = contrastOver(tokens.foreground[theme], tokens.background[theme], a, k);
-        rows.push({ pair: `foreground on glass (${a}) over ${k}`, theme, ratio: r, ok: r >= 4.5 });
+      const a = glassAlpha(dna)[theme];
+      for (const base of ['background', 'popover']) {
+        for (const k of ['black', 'white']) {
+          const r = contrastOver(tokens.foreground[theme], tokens[base][theme], a, k);
+          rows.push({ pair: `foreground on glass ${base} (${a}) over ${k}`, theme, ratio: r, ok: r >= 4.5 });
+        }
+      }
+      const clear = clearGlassAlpha(dna)[theme];
+      for (const fill of ART_FILLS) {
+        const r = contrastOverColor(tokens.foreground[theme], tokens.background[theme], clear, tokens[fill][theme]);
+        rows.push({ pair: `foreground on clear glass (${clear}) over the ${fill} art`, theme, ratio: r, ok: r >= 4.5 });
       }
     }
     if (dna.axes.texture === 'aurora') {
@@ -757,10 +821,26 @@ export function dnaBlock(dna, { faces = '' } = {}) {
   // The .glass surface (global.css): translucent only for depth glass, at an
   // opacity computed for contrast; every other depth keeps chrome solid.
   const glass = axes.depth === 'glass';
+  const ga = glassAlpha(dna);
+  const ca = clearGlassAlpha(dna);
+  const pct = (a) => `${Math.round(a * 100)}%`;
   root.push(
-    `    --glass-opacity: ${Math.round(glassOpacity(dna) * 100)}%;`,
-    `    --glass-blur: ${glass ? 20 : 0}px;`,
-    `    --glass-saturate: ${glass ? 1.5 : 1};`,
+    `    --glass-opacity: ${pct(glassOpacity(dna))};`,
+    `    --glass-opacity-light: ${pct(ga.light)};`,
+    `    --glass-opacity-dark: ${pct(ga.dark)};`,
+    `    --glass-clear-light: ${pct(ca.light)};`,
+    `    --glass-clear-dark: ${pct(ca.dark)};`,
+    `    --glass-blur: ${glass ? 14 : 0}px;`,
+    `    --glass-saturate: ${glass ? 1.9 : 1};`,
+    // Liquid glass: a lit rim (highlight on top, a shade below) and a soft lift.
+    `    --glass-shadow: ${
+      glass
+        ? 'inset 0 1px 0 light-dark(oklch(1 0 0 / 0.75), oklch(1 0 0 / 0.28)), inset 0 -1px 0 light-dark(oklch(0 0 0 / 0.08), oklch(0 0 0 / 0.35)), 0 10px 30px -10px light-dark(oklch(0 0 0 / 0.28), oklch(0 0 0 / 0.7))'
+        : 'none'
+    };`,
+    `    --glass-rim: ${glass ? 'light-dark(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.2))' : 'var(--border)'};`,
+    // Muted text cannot clear 4.5:1 over an unknown backdrop: full ink on glass, only where glass is translucent.
+    `    --glass-muted: ${glass ? 'var(--foreground)' : 'var(--muted-foreground)'};`,
   );
 
   const texture = {
@@ -819,6 +899,18 @@ export function dnaBlock(dna, { faces = '' } = {}) {
       ? '  .rise,\n  .float-slow,\n  .spin-slow {\n    animation: none;\n  }'
       : '',
     '}',
+    // Liquid glass floats above the content (Apple HIG): the header becomes an
+    // inset capsule with a lit rim. Unlayered, so it wins over the header's utilities.
+    axes.depth === 'glass'
+      ? [
+          ":root:not([data-glass='off']) .glass-bar {",
+          '  top: 10px;',
+          '  margin: 10px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));',
+          '  border: 1px solid var(--glass-rim);',
+          '  border-radius: 9999px;',
+          '}',
+        ].join('\n')
+      : '',
     BLOCK_END,
   ]
     .filter((line) => line !== '')
@@ -1087,7 +1179,15 @@ export function dtcgTokens(dna) {
         : { $type: 'cubicBezier', $value: motion.ease.match(/[-\d.]+/g).map(Number) },
     },
     ...(axes.depth === 'glass'
-      ? { glass: { opacity: { $type: 'number', $value: glassOpacity(dna) } } }
+      ? {
+          glass: {
+            opacity: { $type: 'number', $value: glassOpacity(dna) },
+            'opacity-light': { $type: 'number', $value: glassAlpha(dna).light },
+            'opacity-dark': { $type: 'number', $value: glassAlpha(dna).dark },
+            'clear-light': { $type: 'number', $value: clearGlassAlpha(dna).light },
+            'clear-dark': { $type: 'number', $value: clearGlassAlpha(dna).dark },
+          },
+        }
       : {}),
   };
 }
@@ -1181,7 +1281,7 @@ A shadow is never the only cue that something is interactive.
 ${
   axes.depth === 'glass'
     ? `
-Glass (\`.glass\`, opacity ${Math.round(glassOpacity(dna) * 100)} %, blur 20 px) is for the chrome layer only: the header,
+Glass (\`.glass\`, opacity ${Math.round(glassAlpha(dna).light * 100)} % light / ${Math.round(glassAlpha(dna).dark * 100)} % dark, blur 14 px; clear glass ${Math.round(clearGlassAlpha(dna).light * 100)} % / ${Math.round(clearGlassAlpha(dna).dark * 100)} % over the hero art only) is for the chrome layer only: the header,
 menus, popovers, dialogs, toolbars over media. Never on content: cards, tables, forms and
 running text sit on solid surfaces. One or two glass surfaces per screen. On glass, text is full
 ink (muted text is promoted automatically) and colour goes on the background of the primary

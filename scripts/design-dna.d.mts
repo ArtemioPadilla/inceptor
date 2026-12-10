@@ -114,3 +114,6 @@ export function specimenHtml(
 export const DESTRUCTIVE_HUE: number;
 export const DESTRUCTIVE_GAP: number;
 export function nearDestructive(hue: number): boolean;
+export function glassAlpha(dna: Dna): { light: number; dark: number };
+export function clearGlassAlpha(dna: Dna): { light: number; dark: number };
+export function contrastOverColor(fg: string, surface: string, alpha: number, backdrop: string): number;
