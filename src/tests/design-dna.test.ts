@@ -332,7 +332,10 @@ describe('glass, aurora and spring', () => {
     expect(glass).toMatch(/--glass-opacity-light: (4[5-9]|[5-8]\d|9[0-5])%;/);
     expect(glass).toMatch(/--glass-opacity-dark: (4[5-9]|[5-8]\d|9[0-5])%;/);
     expect(glass).toMatch(/--glass-clear-light: \d+%;/);
-    expect(glass).toMatch(/--glass-blur: 14px;/);
+    expect(glass).toMatch(/--glass-blur: 6px;/);
+    expect(glass).toMatch(/\.glass-bar ~ main > :first-child \{[^}]*padding-top: 76px;/);
+    // The band behind the bar fades out before the first line of text.
+    expect(glass).toMatch(/:first-child::before \{[^}]*height: 104px;[^}]*mask-image: linear-gradient\(180deg, #000 20px, transparent 104px\)/);
     expect(glass).toMatch(/--glass-muted: var\(--foreground\);/);
     // Liquid glass floats: the header becomes an inset capsule with a lit rim.
     expect(glass).toMatch(/\.glass-bar \{[^}]*border-radius: 9999px/);

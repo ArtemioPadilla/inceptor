@@ -830,7 +830,8 @@ export function dnaBlock(dna, { faces = '' } = {}) {
     `    --glass-opacity-dark: ${pct(ga.dark)};`,
     `    --glass-clear-light: ${pct(ca.light)};`,
     `    --glass-clear-dark: ${pct(ca.dark)};`,
-    `    --glass-blur: ${glass ? 14 : 0}px;`,
+    // Light blur: what passes behind stays recognisable (contrast does not depend on it).
+    `    --glass-blur: ${glass ? 6 : 0}px;`,
     `    --glass-saturate: ${glass ? 1.9 : 1};`,
     // Liquid glass: a lit rim (highlight on top, a shade below) and a soft lift.
     `    --glass-shadow: ${
@@ -908,6 +909,26 @@ export function dnaBlock(dna, { faces = '' } = {}) {
           '  margin: 10px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));',
           '  border: 1px solid var(--glass-rim);',
           '  border-radius: 9999px;',
+          '  margin-bottom: -76px;',
+          '}',
+          // The first section runs under the floating bar, so there is something to see through it at rest.
+          ":root:not([data-glass='off']) .glass-bar ~ main > :first-child {",
+          '  position: relative;',
+          '  isolation: isolate;',
+          '  padding-top: 76px;',
+          '}',
+          // A band of the brand's colours behind the bar only: something to see through the glass at
+          // rest. It fades out by 104px, above the first line of text (76px + the hero's own padding).
+          ":root:not([data-glass='off']) .glass-bar ~ main > :first-child::before {",
+          "  content: '';",
+          '  position: absolute;',
+          '  inset: 0 0 auto;',
+          '  height: 104px;',
+          '  z-index: -1;',
+          '  pointer-events: none;',
+          '  background: linear-gradient(90deg, var(--primary), var(--brand-2), var(--highlight));',
+          '  -webkit-mask-image: linear-gradient(180deg, #000 20px, transparent 104px);',
+          '  mask-image: linear-gradient(180deg, #000 20px, transparent 104px);',
           '}',
         ].join('\n')
       : '',
@@ -1281,7 +1302,7 @@ A shadow is never the only cue that something is interactive.
 ${
   axes.depth === 'glass'
     ? `
-Glass (\`.glass\`, opacity ${Math.round(glassAlpha(dna).light * 100)} % light / ${Math.round(glassAlpha(dna).dark * 100)} % dark, blur 14 px; clear glass ${Math.round(clearGlassAlpha(dna).light * 100)} % / ${Math.round(clearGlassAlpha(dna).dark * 100)} % over the hero art only) is for the chrome layer only: the header,
+Glass (\`.glass\`, opacity ${Math.round(glassAlpha(dna).light * 100)} % light / ${Math.round(glassAlpha(dna).dark * 100)} % dark, blur 6 px; clear glass ${Math.round(clearGlassAlpha(dna).light * 100)} % / ${Math.round(clearGlassAlpha(dna).dark * 100)} % over the hero art only) is for the chrome layer only: the header,
 menus, popovers, dialogs, toolbars over media. Never on content: cards, tables, forms and
 running text sit on solid surfaces. One or two glass surfaces per screen. On glass, text is full
 ink (muted text is promoted automatically) and colour goes on the background of the primary

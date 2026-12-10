@@ -26,8 +26,11 @@ scrolling under the glass. This spec records that choice for approval.
   (`.glass-bar`) with a lit rim. Menus, popovers, selects, tooltips, dialogs,
   alert dialogs, sheets, toasts and the command palette use `.glass` with the
   popover or page colour as base; in every other depth they stay solid and
-  look as before.
-- **Liquid look.** 14 px blur, 1.9 saturation, a rim (highlight on top, shade
+  look as before. The first section of the page runs under the capsule, and a
+  band of the brand's colours sits behind the bar only (it fades out by 104px,
+  above the first line of text), so the glass shows colour even at rest; when
+  the page scrolls, headlines and art read through it.
+- **Liquid look.** 6 px blur (what passes behind stays recognisable), 1.9 saturation, a rim (highlight on top, shade
   below) and a soft lift (`--glass-shadow`, `--glass-rim`).
 - **Clear glass over the brand's art.** `.glass-clear` (the hero's floating
   chips) is computed against the art's own colours (background, primary,
