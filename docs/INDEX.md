@@ -26,6 +26,7 @@ How each generated project gets its own look, and the rules and checks that keep
 | Design directions, axes and type pairings (generated)                     | [`docs/design/directions.md`](./design/directions.md)                                 |
 | UX/UI rules with IDs (STAGE, SRCH, INPUT, VIS, SLOP, A11Y…)               | [`docs/design/ux-ui-playbook.md`](./design/ux-ui-playbook.md)                         |
 | Inspiration and evidence sources, and how to use them                     | [`docs/design/references.md`](./design/references.md)                                 |
+| Use a page by hand or by agent (Playwright CLI or MCP) beyond screenshots | [`docs/design/playwright-agents.md`](./design/playwright-agents.md)                   |
 | Design spec template (design round output)                                | [`docs/design/TEMPLATE.md`](./design/TEMPLATE.md)                                     |
 | Skills: design-direction, frontend-craft, ux-patterns, design-review      | [`.claude/skills/`](../.claude/skills/)                                               |
 | The research behind it (2026-12, Spanish report + notes)                  | [`docs/design/research/ux-ui-diversity/`](./design/research/ux-ui-diversity/)         |

@@ -58,9 +58,25 @@ in this order:
 5. **Accessibility** (`A11Y-*`): contrast that looks low, focus states you
    can see, colour as the only signal, tiny targets. Accessibility findings
    are never traded for a look.
+6. **Motion** (`MOTION-*`): read the report's `motion` pass (how each control
+   transitions with motion allowed) and the source (`design:slop` motion
+   rules). Ask: does anything animate that people do often or by keyboard
+   (`MOTION-6`)? Do popups grow from their trigger, from `scale-95`, and does
+   a press answer at once (`MOTION-7`)? Is there more than one authored
+   moment (`MOTION-3`)? Under reduced motion, is anything left hidden
+   (`motion-hidden`, `MOTION-4`)? Order your fixes the way an animator would:
+   delete the animation, then shorten it, then fix the curve, then the
+   origin, then make it interruptible (`MOTION-8`), then move it to cheap
+   properties (`MOTION-5`), then make the exit shorter than the entrance,
+   then polish. The `--states` screenshots (`<page>-focus-N.png`,
+   `<page>-hover.png`) show focus and hover, when the orchestrator ran them.
 
 Weight your judgment roughly: usability 40, hierarchy and craft 30,
-distinctiveness 20, polish 10.
+distinctiveness 20, polish (motion included) 10.
+
+When an earlier review of the same pages exists (the orchestrator passes its
+folder), compare: say which findings were fixed, which remain, and which are
+new. A finding that came back after a fix is worth more than a new one.
 
 ### 4. Make the findings robust
 
@@ -98,7 +114,7 @@ Summary: <two sentences: what works, what matters most to fix>
 | 1   | High     | SRCH-1 | search-390-light.png | Focus shows an empty dropdown | Show recent and popular searches on focus |
 
 Deterministic: <errors> errors, <warnings> warnings (design:review), <n> slop errors.
-Not checked: <pages behind auth, real data, motion, slow network…>
+Not checked: <pages behind auth, real data, slow network, touch devices…>
 ```
 
 Then a fenced JSON block for the orchestrator:

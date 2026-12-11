@@ -623,6 +623,19 @@ to explore during that round.
   glass menus, popovers, dialogs, sheets and toasts (solid in every other depth). Reading sizes now
   grow with each scale (body 16.5-18px at desktop) so text keeps proportion with the headlines;
   spec `docs/design/2026-12-10-liquid-glass.md`.
+- [x] **Motion quality** — motion has rules and tokens, not just a duration. Role tokens in every
+  DNA (`--duration-press`, `-tooltip`, `-menu`, `-dialog`, `-exit`; `--ease-out`, `--ease-in-out`,
+  `--ease-drawer`, `--ease-enter` for overshoot on hover and entrances only), in CSS,
+  `tokens.json` and DESIGN.md. Playbook `MOTION-6` to `MOTION-10` (frequency, grow from the trigger,
+  interruptible, hover only where there is hover, light staggers), after Emil Kowalski's skills
+  (MIT). `design:slop` flags `transition-all` (error), `ease-in`, `scale(0)`, long and layout
+  transitions, ungated hover movement and `transition-[transform]` beside Tailwind v4's `scale-*`;
+  `design:review` adds a motion pass (reduced motion off), a 320 px pass, touch-target spacing, box
+  nesting, text left hidden, and `--states` focus and hover screenshots. Found on the way: every
+  menu, popover and dialog only faded and the sheet never slid (v4's `scale` and `translate` are
+  their own properties); the phone header showed the GitHub link it meant to hide;
+  `/how-it-works/` scrolled sideways at 320 px. Playwright CLI and MCP documented for interactive
+  checks (`docs/design/playwright-agents.md`).
 - [x] **AI-slop audit and taste rules** *(#416–#418)* — `design:slop` splits measurable rules
   from **taste** (opinion from shared "AI slop" lists: reported, never failing, switchable per
   project in `design/slop.json`; playbook `SLOP-14`, `SLOP-15`). Owner's decisions on what the

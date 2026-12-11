@@ -37,7 +37,7 @@ function TagInput({ value, onValueChange, placeholder, className }: TagInputProp
           <button
             type="button"
             aria-label={`Remove ${tag}`}
-            className="text-muted-foreground hover:text-foreground"
+            className="-m-1.5 inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
             onClick={() => onValueChange(value.filter((t) => t !== tag))}
           >
             <XIcon className="h-3 w-3" />
@@ -48,7 +48,7 @@ function TagInput({ value, onValueChange, placeholder, className }: TagInputProp
         aria-label="Add item"
         value={draft}
         placeholder={value.length === 0 ? placeholder : undefined}
-        className="flex-1 bg-transparent outline-hidden placeholder:text-muted-foreground"
+        className="min-h-6 flex-1 bg-transparent outline-hidden placeholder:text-muted-foreground"
         onChange={(e) => {
           if (e.target.value.endsWith(',')) add(e.target.value);
           else setDraft(e.target.value);

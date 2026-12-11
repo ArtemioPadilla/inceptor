@@ -23,7 +23,7 @@ const AccordionTrigger = React.forwardRef<
     <BaseAccordion.Trigger
       ref={ref}
       className={cn(
-        'group flex flex-1 items-center justify-between py-4 text-sm font-medium transition-all',
+        'group flex flex-1 items-center justify-between py-4 text-sm font-medium transition-colors',
         'hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
@@ -45,6 +45,7 @@ const AccordionContent = React.forwardRef<
     ref={ref}
     className={cn(
       'overflow-hidden text-sm text-muted-foreground',
+      // design-slop-ignore layout-transition: Base UI measures the panel; height is the only way to open it without a jump.
       'h-[var(--accordion-panel-height)] transition-[height] duration-200 ease-out',
       'data-[starting-style]:h-0 data-[ending-style]:h-0',
       className,

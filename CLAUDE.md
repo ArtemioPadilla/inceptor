@@ -275,10 +275,16 @@ clears 4.5:1 in both themes (`src/tests/design-dna.test.ts`).
 - `scripts/design-slop.mjs` (`npm run design:slop`) — source scan: colour
   literals and stock palette classes (the DNA cannot reach them; status colours
   are `success` / `warning` / `destructive` tokens), AI-default gradients and
-  faces, eyebrow tics, emoji icons, placeholder and cliché copy.
+  faces, eyebrow tics, emoji icons, placeholder and cliché copy, and motion
+  outside the `MOTION-*` rules (`transition-all`, `ease-in`, `scale(0)`, long
+  or layout transitions). Motion uses the DNA's role tokens
+  (`duration-(--duration-menu)`, `ease-drawer`); in Tailwind v4 `scale-*` and
+  `translate-*` need `transition-[opacity,scale]`, not `transition-[transform]`.
 - `scripts/design-review.mjs` (`npm run design:review`) — screenshots at
-  390/768/1440 in light and dark plus a deterministic lint of the rendered page.
-  Local only, never CI.
+  390/768/1440 in light and dark plus a deterministic lint of the rendered page,
+  a motion pass (reduced motion off), a 320 px overflow pass and, with
+  `--states`, focus and hover screenshots. Local only, never CI. Interactive
+  checks with Playwright CLI or MCP: `docs/design/playwright-agents.md`.
 - Skills in `.claude/skills/`: `design-direction`, `frontend-craft`,
   `ux-patterns`, `design-review`. Rules with IDs: `docs/design/ux-ui-playbook.md`;
   inspiration policy: `docs/design/references.md`; research:

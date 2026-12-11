@@ -34,6 +34,18 @@ it('requires every matrix combination to have a successful review', () => {
   };
   expect(reviewProblems([success, failure], opts)).toEqual([expect.stringContaining('HTTP 404')]);
   expect(reviewProblems([success, { ...success, theme: 'dark' }], opts)).toEqual([]);
+  // The motion and 320 px passes add rows without screenshots; only their errors count.
+  const both = [success, { ...success, theme: 'dark' }];
+  const motion = { url: '/', viewport, theme: 'light', pass: 'motion', findings: [] };
+  expect(reviewProblems([...both, motion], opts)).toEqual([]);
+  const narrow = {
+    ...motion,
+    pass: 'narrow',
+    findings: [{ rule: 'overflow-x', severity: 'error', message: 'x' }],
+  };
+  expect(reviewProblems([...both, narrow], opts)).toEqual([
+    expect.stringContaining('narrow: review errors'),
+  ]);
 });
 
 it('regenerates the resolved DNA with explicit choices and preserves editorial sections', () => {

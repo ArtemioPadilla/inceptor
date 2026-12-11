@@ -23,7 +23,7 @@ const { code, lang } = Astro.props;
 <div class="group relative overflow-hidden rounded-lg border border-border bg-[#0d1117]">
   <button
     type="button"
-    class="copy-snippet absolute right-2 top-2 z-10 rounded-md border border-border/60 bg-background/80 px-2 py-1 text-xs font-medium text-muted-foreground opacity-0 transition hover:text-foreground focus:opacity-100 group-hover:opacity-100"
+    class="copy-snippet absolute right-2 top-2 z-10 rounded-md border border-border/60 bg-background/80 px-2 py-1 text-xs font-medium text-muted-foreground opacity-0 transition-[color,opacity] hover:text-foreground focus:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
     data-code={code}
     aria-label="Copy code to clipboard"
   >

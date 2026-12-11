@@ -4,6 +4,8 @@ import {
   concentricRadius,
   formatDesignReport,
   lintDesignSample,
+  lintMotionSample,
+  type MotionSample,
   spacingUnitPx,
   type DesignSample,
 } from '../../scripts/lib/design-lint.mjs';
@@ -215,6 +217,90 @@ describe('concentric nested corners (VIS-13)', () => {
   });
 });
 
+describe('touch spacing, box nesting and hidden text', () => {
+  const phone = { width: 390, height: 844 };
+  const btn = (name: string, x: number) => ({
+    tag: 'button',
+    name,
+    width: 40,
+    height: 40,
+    x,
+    y: 100,
+    inline: false,
+  });
+
+  it('small targets closer than 8 px at phone width are flagged; spaced or desktop ones are not', () => {
+    const close = [btn('A', 0), btn('B', 44)];
+    expect(rules(sample({ viewport: phone, targets: close }))).toContain('warn:target-spacing');
+    expect(rules(sample({ viewport: phone, targets: [btn('A', 0), btn('B', 52)] }))).not.toContain(
+      'warn:target-spacing',
+    );
+    expect(rules(sample({ targets: close }))).not.toContain('warn:target-spacing');
+    // A link wrapping a button is one target, not two.
+    const nested = [{ ...btn('A', 0), width: 80 }, btn('B', 10)];
+    expect(rules(sample({ viewport: phone, targets: nested }))).not.toContain(
+      'warn:target-spacing',
+    );
+  });
+
+  it('boxes three deep are taste; two are fine', () => {
+    const deepestBox = { tag: 'div', depth: 3, text: 'x' };
+    expect(rules(sample({ boxDepth: 3, deepestBox }))).toContain('taste:box-nesting');
+    expect(rules(sample({ boxDepth: 2 }))).not.toContain('taste:box-nesting');
+  });
+
+  it('text left at opacity 0 under reduced motion is a warning', () => {
+    expect(rules(sample({ hiddenText: [{ tag: 'p', text: 'Hello' }] }))).toContain(
+      'warn:motion-hidden',
+    );
+    expect(rules(sample({ hiddenText: [] }))).not.toContain('warn:motion-hidden');
+  });
+});
+
+describe('motion lint (MOTION-2, MOTION-3, MOTION-5)', () => {
+  const tr = (over: Partial<MotionSample['transitions'][number]> = {}) => ({
+    tag: 'button',
+    name: 'Save',
+    surface: false,
+    properties: ['color', 'background-color'],
+    durationsMs: [150, 150],
+    easings: ['cubic-bezier(0.23, 1, 0.32, 1)'],
+    ...over,
+  });
+  const motion = (transitions: MotionSample['transitions'], animations: MotionSample['animations'] = []) =>
+    lintMotionSample({ url: '/', transitions, animations }).findings.map(
+      (f) => `${f.severity}:${f.rule}`,
+    );
+
+  it('named, short, eased-out transitions pass', () => {
+    expect(motion([tr()])).toEqual([]);
+  });
+
+  it('flags all, ease-in, over 400 ms off dialogs, and layout properties', () => {
+    expect(motion([tr({ properties: ['all'] })])).toEqual(['warn:motion-all']);
+    expect(motion([tr({ easings: ['ease-in'] })])).toEqual(['warn:motion-ease-in']);
+    expect(motion([tr({ easings: ['ease-in-out'] })])).toEqual([]);
+    expect(motion([tr({ durationsMs: [600] })])).toEqual(['warn:motion-duration']);
+    expect(motion([tr({ durationsMs: [600], surface: true })])).toEqual([]);
+    expect(motion([tr({ properties: ['height'], durationsMs: [200] })])).toEqual([
+      'taste:motion-layout',
+    ]);
+  });
+
+  it('three different endless loops on a page are taste; one loop on many elements is not', () => {
+    const loop = (name: string) => ({
+      name,
+      iterations: 'infinite' as const,
+      durationMs: 1000,
+      target: 'div',
+    });
+    expect(motion([], [loop('pulse'), loop('pulse'), loop('pulse'), loop('pulse')])).toEqual([]);
+    expect(motion([], [loop('spin'), loop('float'), loop('ping')])).toEqual([
+      'taste:motion-loops',
+    ]);
+  });
+});
+
 describe('design-review CLI', () => {
   it('parses pages, viewports and themes', () => {
     const o = parseArgs([
@@ -250,6 +336,13 @@ describe('design-review CLI', () => {
   it('rejects a malformed viewport or theme', () => {
     expect(() => parseArgs(['--viewports', 'wide'])).toThrow(/viewport/);
     expect(() => parseArgs(['--themes', 'sepia'])).toThrow(/theme/);
+  });
+
+  it('runs the motion and 320 px passes unless turned off; states on request', () => {
+    const on = parseArgs([]);
+    expect([on.motion, on.narrow, on.states]).toEqual([true, true, false]);
+    const off = parseArgs(['--no-motion', '--no-narrow', '--states']);
+    expect([off.motion, off.narrow, off.states]).toEqual([false, false, true]);
   });
 
   it('names screenshots after the path', () => {

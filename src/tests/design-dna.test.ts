@@ -23,6 +23,8 @@ import {
   dnaFontPackages,
   dtcgTokens,
   glassOpacity,
+  MOTION_ROLES,
+  motionRoles,
   glassAlpha,
   clearGlassAlpha,
   resolveDna,
@@ -377,6 +379,46 @@ describe('glass, aurora and spring', () => {
     expect(more).toBeGreaterThan(-1);
     expect(depth(more)).toBe(0);
     expect(css.slice(more, more + 300)).toMatch(/--muted-foreground: var\(--foreground\)/);
+  });
+
+  it('motion roles stay in their ranges, exits are shorter, and menus never overshoot', () => {
+    const bezier = (ease: string) => (ease.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    for (const key of Object.keys(AXES.motion)) {
+      const r = motionRoles(key);
+      expect(MOTION_ROLES[key]).toBeDefined();
+      expect(r.press).toBeGreaterThanOrEqual(80);
+      expect(r.press).toBeLessThanOrEqual(160);
+      expect(r.tooltip).toBeLessThanOrEqual(200);
+      expect(r.menu).toBeGreaterThanOrEqual(r.tooltip);
+      expect(r.menu).toBeLessThanOrEqual(250);
+      expect(r.dialog).toBeGreaterThan(r.menu);
+      expect(r.dialog).toBeLessThanOrEqual(500);
+      expect(r.exit).toBeLessThan(r.menu);
+      // Overshoot is for hover and entrances only (MOTION-2).
+      expect(r.ease.out).toMatch(/^cubic-bezier\(/);
+      expect(Math.max(...bezier(r.ease.out))).toBeLessThanOrEqual(1);
+      expect(Math.max(...bezier(r.ease.drawer))).toBeLessThanOrEqual(1);
+    }
+    expect(motionRoles('lively').ease.enter).toBe(AXES.motion.lively!.ease);
+  });
+
+  it('the DNA writes the role tokens to CSS, tokens.json and DESIGN.md', () => {
+    const dna = resolveDna({ direction: 'playful', seed: 'motion' });
+    const roles = motionRoles(dna.axes.motion);
+    const css = dnaBlock(dna);
+    for (const r of ['press', 'tooltip', 'menu', 'dialog', 'exit'] as const)
+      expect(css).toContain(`--duration-${r}: ${roles[r]}ms;`);
+    expect(css).toContain(`--ease-out: ${roles.ease.out};`);
+    expect(css).toContain('--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);');
+    expect(css).toMatch(/prefers-reduced-motion[\s\S]*--duration-press: 0\.01ms;/);
+    const tokens = dtcgTokens(dna) as {
+      motion: { easing: { $value: number[] }; role: Record<string, unknown> };
+    };
+    expect(tokens.motion.easing.$value.every((n) => Number.isFinite(n))).toBe(true);
+    expect(Object.keys(tokens.motion.role)).toEqual(['press', 'tooltip', 'menu', 'dialog', 'exit']);
+    const md = designMd(dna, { name: 'Motion' });
+    expect(md).toContain('--duration-menu');
+    expect(md).toMatch(/never from 0/);
   });
 
   it('a spring easing starts at 0, ends at 1, overshoots only when underdamped', () => {

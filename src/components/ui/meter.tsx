@@ -28,7 +28,8 @@ const Meter = React.forwardRef<React.ComponentRef<typeof BaseMeter.Root>, MeterP
         </div>
       )}
       <BaseMeter.Track className="relative h-2 w-full overflow-hidden rounded-full bg-secondary">
-        <BaseMeter.Indicator className="h-full rounded-full bg-primary transition-all" />
+        {/* design-slop-ignore layout-transition: Base UI sets the indicator's width from the value. */}
+        <BaseMeter.Indicator className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out" />
       </BaseMeter.Track>
     </BaseMeter.Root>
   ),

@@ -84,6 +84,20 @@ export function springEasing(spring: { stiffness: number; dampingRatio: number; 
   ease: string;
 };
 
+export interface MotionRoles {
+  press: number;
+  tooltip: number;
+  menu: number;
+  dialog: number;
+  exit: number;
+  ease: { enter: string; out: string; inOut: string; drawer: string };
+}
+export const MOTION_ROLES: Record<
+  string,
+  { press: number; tooltip: number; menu: number; dialog: number }
+>;
+export const MOTION_EASE: { out: string; inOut: string; drawer: string };
+export function motionRoles(key: string): MotionRoles;
 export const BLOCK_START: string;
 export const BLOCK_END: string;
 export function typeSteps(scale: string): Record<string, string>;

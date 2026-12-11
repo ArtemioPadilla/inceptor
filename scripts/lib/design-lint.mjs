@@ -52,6 +52,14 @@ export const DEFAULT_THRESHOLDS = {
   primaryActionsWarn: 3,
   /** Concentric corners (playbook VIS-13): tolerance in px before a nested radius reads as off. */
   nestedRadiusTolerancePx: 2,
+  /** Space between small touch targets at phone width (Material: 8 dp; Apple HIG: room around controls). */
+  targetSpacingPx: 8,
+  /** Boxes (bordered or shadowed surfaces) inside boxes: a card in a card in a card is a third level nobody reads. */
+  boxDepthWarn: 3,
+  /** Motion (playbook MOTION-2): only dialogs, drawers, sheets and toasts run longer. */
+  motionMaxMs: 400,
+  /** Different animations looping forever on one page before it feels restless (MOTION-3). */
+  loopingAnimationsWarn: 3,
 };
 
 /**
@@ -129,7 +137,27 @@ export function collectDesignSample() {
   const TARGET_SEL =
     'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=checkbox], [role=switch], [role=tab], [role=menuitem], [role=radio]';
 
+  const boxEls = new Set();
+  let maxBoxDepth = 0;
+  let deepestBox = null;
+
   const all = [...document.body.querySelectorAll('*')].slice(0, MAX_ELEMENTS);
+  // Text a visitor should read but that sits at opacity 0: an entrance that never ran (MOTION-4).
+  const hiddenText = [];
+  if (typeof Element.prototype.checkVisibility === 'function') {
+    for (const el of all) {
+      if (hiddenText.length >= 20 || el.closest('[aria-hidden="true"], [hidden], svg')) continue;
+      // A control revealed on hover or focus (a copy button) is a deliberate pattern, not a stuck entrance.
+      if (el.closest(TARGET_SEL)) continue;
+      const own = ownText(el);
+      if (own.length < 2) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      if (el.checkVisibility() && !el.checkVisibility({ opacityProperty: true })) {
+        hiddenText.push({ tag: el.tagName.toLowerCase(), text: own.slice(0, 60) });
+      }
+    }
+  }
   for (const el of all) {
     if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
     if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'BR'].includes(el.tagName)) continue;
@@ -196,6 +224,24 @@ export function collectDesignSample() {
         }
       }
     }
+    // A box: a surface with an edge (a border all round, or a shadow) and room inside.
+    const edged =
+      (['Top', 'Right', 'Bottom', 'Left'].every((side) => px(cs[`border${side}Width`]) > 0) ||
+        (cs.boxShadow && cs.boxShadow !== 'none')) &&
+      px(cs.paddingTop) + px(cs.paddingLeft) > 0 &&
+      r.width > 48 &&
+      r.height > 32;
+    if (edged) {
+      let depth = 1;
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        if (boxEls.has(a)) depth++;
+      }
+      boxEls.add(el);
+      if (depth > maxBoxDepth) {
+        maxBoxDepth = depth;
+        deepestBox = { tag, depth, text: (el.textContent || '').trim().slice(0, 60) };
+      }
+    }
     if (cs.boxShadow && cs.boxShadow !== 'none') shadows.push(cs.boxShadow);
     const bg = cs.backgroundColor;
     if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') backgrounds.push(bg);
@@ -207,6 +253,8 @@ export function collectDesignSample() {
         name: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 60),
         width: Math.round(r.width),
         height: Math.round(r.height),
+        x: Math.round(r.left),
+        y: Math.round(r.top + window.scrollY),
         // WCAG 2.5.8 exempts targets inside a sentence (an inline link in a paragraph).
         inline: cs.display === 'inline' && parentText.length > 0,
       });
@@ -246,6 +294,128 @@ export function collectDesignSample() {
     targets,
     headings,
     primaryActions,
+    boxDepth: maxBoxDepth,
+    deepestBox,
+    hiddenText,
+  };
+}
+
+/**
+ * Runs in the page with motion allowed (reduced motion off): how every
+ * interactive control transitions, and what animates on its own. A plain JSON
+ * sample for `lintMotionSample`.
+ */
+export function collectMotionSample() {
+  const SEL =
+    'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=tab], [role=menuitem], [role=switch], [role=checkbox], [data-slot]';
+  const ms = (v) =>
+    v.split(',').map((t) => {
+      const n = parseFloat(t);
+      return Number.isFinite(n) ? (t.trim().endsWith('ms') ? n : n * 1000) : 0;
+    });
+  const transitions = [];
+  const seen = new Set();
+  for (const el of [...document.querySelectorAll(SEL)].slice(0, 600)) {
+    const cs = getComputedStyle(el);
+    const props = cs.transitionProperty.split(',').map((p) => p.trim());
+    const durations = ms(cs.transitionDuration);
+    const easings = cs.transitionTimingFunction.split(/,(?![^(]*\))/).map((e) => e.trim());
+    const longest = Math.max(0, ...durations);
+    if (longest <= 0) continue;
+    const key = `${props.join()}|${cs.transitionDuration}|${cs.transitionTimingFunction}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    transitions.push({
+      tag: el.tagName.toLowerCase(),
+      name: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40),
+      surface: Boolean(
+        el.closest('[role=dialog], [role=alertdialog], [data-slot*=sheet], [data-slot*=dialog], [data-slot*=toast]'),
+      ),
+      properties: props,
+      durationsMs: durations,
+      easings,
+    });
+  }
+  const animations = (document.getAnimations?.() ?? []).slice(0, 100).map((a) => {
+    const timing = a.effect?.getComputedTiming?.() ?? {};
+    const target = a.effect?.target;
+    return {
+      name: a.animationName ?? a.transitionProperty ?? a.constructor.name,
+      iterations: timing.iterations === Infinity ? 'infinite' : (timing.iterations ?? 1),
+      durationMs: typeof timing.duration === 'number' ? Math.round(timing.duration) : 0,
+      target: target ? target.tagName.toLowerCase() : null,
+    };
+  });
+  return { url: location.pathname, transitions, animations };
+}
+
+const LAYOUT_PROPS = /^(?:width|height|top|left|right|bottom|inset|margin|padding|min-|max-)/;
+const EASE_IN = /^(?:ease-in|cubic-bezier\(0\.42, 0, 1, 1\))$/;
+
+/** Motion findings from a `collectMotionSample` (playbook MOTION-2, MOTION-3, MOTION-5). */
+export function lintMotionSample(sample, { thresholds = {} } = {}) {
+  const t = { ...DEFAULT_THRESHOLDS, ...thresholds };
+  const findings = [];
+  const add = (rule, severity, message, evidence) =>
+    findings.push({ rule, severity, message, ...(evidence === undefined ? {} : { evidence }) });
+  const name = (x) => `${x.tag}${x.name ? ` "${x.name}"` : ''}`;
+  const all = sample.transitions.filter((x) => x.properties.includes('all'));
+  if (all.length) {
+    add(
+      'motion-all',
+      'warn',
+      `${all.length} control style(s) transition every property (\`transition: all\`, or a duration with no property).`,
+      all.slice(0, 8).map(name),
+    );
+  }
+  const long = sample.transitions.filter(
+    (x) => !x.surface && Math.max(...x.durationsMs) > t.motionMaxMs,
+  );
+  if (long.length) {
+    add(
+      'motion-duration',
+      'warn',
+      `${long.length} control transition(s) longer than ${t.motionMaxMs} ms outside dialogs, sheets and toasts.`,
+      long.slice(0, 8).map((x) => `${name(x)} ${Math.max(...x.durationsMs)}ms`),
+    );
+  }
+  const easeIn = sample.transitions.filter((x) => x.easings.some((e) => EASE_IN.test(e)));
+  if (easeIn.length) {
+    add(
+      'motion-ease-in',
+      'warn',
+      `${easeIn.length} control transition(s) ease in: the interface will feel late. Ease out.`,
+      easeIn.slice(0, 8).map(name),
+    );
+  }
+  const layout = sample.transitions.filter((x) =>
+    x.properties.some((p, i) => LAYOUT_PROPS.test(p) && (x.durationsMs[i] ?? x.durationsMs[0]) > 0),
+  );
+  if (layout.length) {
+    add(
+      'motion-layout',
+      'taste',
+      `${layout.length} control(s) animate a layout property (size, position or spacing); transform and opacity are cheaper.`,
+      layout.slice(0, 8).map((x) => `${name(x)}: ${x.properties.join(', ')}`),
+    );
+  }
+  // Distinct loops: twenty skeleton rows pulsing together are one loading state, not twenty moments.
+  const loops = [
+    ...new Map(
+      sample.animations.filter((a) => a.iterations === 'infinite').map((a) => [a.name, a]),
+    ).values(),
+  ];
+  if (loops.length >= t.loopingAnimationsWarn) {
+    add(
+      'motion-loops',
+      'taste',
+      `${loops.length} different animations loop forever on this page: one authored moment reads better than many (MOTION-3).`,
+      loops.slice(0, 8).map((a) => `${a.name} on ${a.target}`),
+    );
+  }
+  return {
+    metrics: { transitions: sample.transitions.length, animations: sample.animations.length },
+    findings,
   };
 }
 
@@ -465,6 +635,49 @@ export function lintDesignSample(sample, { thresholds = {} } = {}) {
       );
     }
   }
+  if (phone) {
+    const small = sample.targets.filter(
+      (x) => !x.inline && x.x !== undefined && (x.width < t.touchTargetPx || x.height < t.touchTargetPx),
+    );
+    const close = [];
+    for (const a of small) {
+      for (const b of sample.targets) {
+        if (a === b || b.inline || b.x === undefined) continue;
+        const dx = Math.max(0, b.x - (a.x + a.width), a.x - (b.x + b.width));
+        const dy = Math.max(0, b.y - (a.y + a.height), a.y - (b.y + b.height));
+        // Overlapping or nested targets (a link around a button) are one target.
+        if (dx === 0 && dy === 0) continue;
+        if (Math.max(dx, dy) < t.targetSpacingPx) {
+          close.push(`${a.name || a.tag} ↔ ${b.name || b.tag} (${Math.round(Math.max(dx, dy))}px)`);
+          break;
+        }
+      }
+    }
+    if (close.length) {
+      add(
+        'target-spacing',
+        'warn',
+        `${close.length} small target(s) closer than ${t.targetSpacingPx} px to the next at phone width: a thumb hits both.`,
+        close.slice(0, 10),
+      );
+    }
+  }
+  if ((sample.boxDepth ?? 0) >= t.boxDepthWarn) {
+    add(
+      'box-nesting',
+      'taste',
+      `Boxes nest ${sample.boxDepth} deep (a card in a card in a card): flatten with space or a divider.`,
+      sample.deepestBox,
+    );
+  }
+  if (sample.hiddenText?.length) {
+    add(
+      'motion-hidden',
+      'warn',
+      `${sample.hiddenText.length} text element(s) sit at opacity 0 with reduced motion on: an entrance that never runs must not hide content.`,
+      sample.hiddenText.slice(0, 8),
+    );
+  }
   if (sample.overflowX > 1) {
     add(
       'overflow-x',
@@ -533,6 +746,13 @@ export function formatDesignReport(results) {
       );
       continue;
     }
+    if (r.pass === 'motion' || r.pass === 'narrow') {
+      const w = r.findings.filter((f) => f.severity === 'warn').length;
+      lines.push(
+        `| ${r.url} (${r.pass}) | ${r.viewport.width}×${r.viewport.height} | ${r.theme} | — | — | — | — | ${errors} | ${w} |`,
+      );
+      continue;
+    }
     const warns = r.findings.filter((f) => f.severity === 'warn').length; // taste findings are listed, not counted
     lines.push(
       `| ${r.url} | ${r.viewport.width}×${r.viewport.height} | ${r.theme} | ${r.metrics.fontSizes} | ${r.metrics.fontFamilies} | ${Math.round(r.metrics.offGridShare * 100)}% | ${r.metrics.radii} | ${errors} | ${warns} |`,
@@ -541,7 +761,10 @@ export function formatDesignReport(results) {
   lines.push('');
   for (const r of results) {
     if (!r.findings.length) continue;
-    lines.push(`## ${r.url} · ${r.viewport.width}px · ${r.theme}`, '');
+    lines.push(
+      `## ${r.url} · ${r.viewport.width}px · ${r.theme}${r.pass ? ` · ${r.pass} pass` : ''}`,
+      '',
+    );
     for (const f of r.findings) {
       lines.push(`- **${f.severity}** \`${f.rule}\` — ${f.message}`);
     }

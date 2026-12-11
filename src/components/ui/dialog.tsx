@@ -45,7 +45,8 @@ const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
-        'grid w-full max-w-lg gap-4 glass p-6 shadow-lg duration-200',
+        'grid w-full max-w-lg gap-4 glass p-6 shadow-lg',
+        'transition-[opacity,scale] duration-(--duration-dialog) ease-out data-[ending-style]:duration-(--duration-exit)',
         'rounded-lg border',
         'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
         'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',

@@ -12,8 +12,8 @@ in specs and findings.
 
 ## How rules are checked
 
-1. **`npm run design:slop`** scans source text (`src/` by default), with no browser, for colour literals, stock palette classes, default and remote fonts, eyebrows, emoji icons, and placeholder or cliché copy. It exits 1 on any `error` (with `--strict`, on any finding). A deliberate exception carries the reason on the line or the line above: `<!-- design-slop-ignore raw-color: GitHub's code theme -->`.
-2. **`npm run design:review`** lints rendered pages. Against `npm run build && npm run preview`, Playwright opens each page at 390, 768 and 1440 px, in light and dark, with reduced motion on, and measures what the browser computed. Screenshots, `report.json` and `report.md` go to `design-review/` (gitignored). `--strict` exits 1 when an `error` remains. Thresholds are defaults in `scripts/lib/design-lint.mjs`; the code is the source of truth.
+1. **`npm run design:slop`** scans source text (`src/` by default), with no browser, for colour literals, stock palette classes, default and remote fonts, eyebrows, emoji icons, placeholder or cliché copy, and motion that ignores the `MOTION-*` rules (`transition-all`, `ease-in`, growing from `scale(0)`, long or layout transitions, ungated hover movement). It exits 1 on any `error` (with `--strict`, on any finding). A deliberate exception carries the reason on the line or the line above: `<!-- design-slop-ignore raw-color: GitHub's code theme -->`.
+2. **`npm run design:review`** lints rendered pages. Against `npm run build && npm run preview`, Playwright opens each page at 390, 768 and 1440 px, in light and dark, with reduced motion on, and measures what the browser computed. A second pass with motion allowed reads each control's transitions (`motion-*`), and a 320 px pass checks only for sideways scroll. Screenshots, `report.json` and `report.md` go to `design-review/` (gitignored). `--strict` exits 1 when an `error` remains. Thresholds are defaults in `scripts/lib/design-lint.mjs`; the code is the source of truth.
 3. **`momo`**, the critic, reads the screenshots, the lint report, `DESIGN.md`, the spec and this file, and judges what code cannot: whether the job is obvious, hierarchy, states, copy, distinctiveness. It is advisory.
 
 Accessibility has its own suites: `npm run a11y` (axe-core and screen-reader
@@ -117,9 +117,9 @@ tuned on this template, not research cut-offs.
 
 ### VIS-9 · Targets big enough to hit
 
-**Rule.** Every target is at least 24×24 px (links inside sentences exempt); primary controls and navigation are 44×44 px at phone width.
+**Rule.** Every target is at least 24×24 px (links inside sentences exempt); primary controls and navigation are 44×44 px at phone width. A target smaller than that keeps at least 8 px from the next one, so a thumb does not hit both.
 **Why.** WCAG 2.5.8 and 2.5.5 ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html); [W3C](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)); small targets are slow to hit (Fitts).
-**Check.** `design:review → target-size` (error under 24 px), `touch-target` (warn under 44 px up to 480 px wide).
+**Check.** `design:review → target-size` (error under 24 px), `touch-target` (warn under 44 px up to 480 px wide), `target-spacing` (warn: a small target under 8 px from the next at phone width).
 **Nuance.** 2.5.8 accepts a small target with enough spacing; the lint does not measure spacing.
 
 ### VIS-10 · No sideways scroll
@@ -216,7 +216,7 @@ run, and a project may keep any of them on purpose (`design/slop.json`).
 
 **Rule.** No page built from identical rounded icon cards with one radius and one grey shadow; never cards in cards.
 **Why.** Named in Anthropic's calibration list ([frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)); nested cards are "always wrong" ([impeccable](https://github.com/pbakaus/impeccable/blob/main/.claude/skills/impeccable/reference/craft-floor.md)).
-**Check.** `momo`.
+**Check.** `design:review → box-nesting` (taste: bordered or shadowed boxes three deep); `momo`.
 
 ### SLOP-10 · No template skeleton
 
@@ -812,27 +812,57 @@ The evidence is guideline consensus; no A/B data on single rules was found.
 
 ### MOTION-2 · Short, eased, shorter on exit
 
-**Rule.** About 100 ms for toggles, 150–200 ms for menus, 250–300 ms for dialogs, 400 ms at most. Ease out on entry; exits 20–30% shorter. Use the DNA's tokens.
-**Why.** Most UI animation belongs in 100–400 ms; 500 ms drags ([NN/g](https://www.nngroup.com/articles/animation-duration/)).
-**Check.** manual.
+**Rule.** Use the DNA's role tokens: a press `--duration-press` (100–160 ms), a tooltip `--duration-tooltip` (125–200), a menu or popover `--duration-menu` (150–250), a dialog or sheet `--duration-dialog` (200–500, the only role past 400), exits `--duration-exit`, about three quarters of the entrance. Ease out to enter and leave (`ease-out`), ease in and out to move something already on screen (`ease-in-out`), the drawer curve for sheets (`ease-drawer`); never `ease-in`, which makes the interface feel late. Overshoot (`--ease-enter` in the `lively` and `spring` motions) is for hover and first entrances, never for menus or dialogs.
+**Why.** Most UI animation belongs in 100–400 ms; 500 ms drags ([NN/g](https://www.nngroup.com/articles/animation-duration/)). The role ranges and curves follow Emil Kowalski's animation skills ([emilkowalski/skills](https://github.com/emilkowalski/skills), MIT).
+**Check.** `design:slop` `ease-in`, `long-transition`; `design:review` `motion-ease-in`, `motion-duration`; tokens pinned in `src/tests/design-dna.test.ts`.
 
 ### MOTION-3 · One orchestrated moment
 
 **Rule.** One authored motion moment per page; no fade-up on every section or lift on every card.
 **Why.** The generic default ([frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)).
-**Check.** `momo`.
+**Check.** `design:review → motion-loops` (taste: three or more endless animations); `momo`.
 
 ### MOTION-4 · Reduced motion always wins
 
-**Rule.** Under `prefers-reduced-motion`, fade or nothing (`motion-safe:`, `MotionConfig reducedMotion="user"`). Auto-moving content over 5 s can be paused. Theme switches don't animate.
-**Why.** WCAG 2.3.3 and 2.2.2 ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html); [W3C](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)); no transition on theme switch ([Rauno](https://github.com/raunofreiberg/interfaces)).
-**Check.** `ux:check`.
+**Rule.** Under `prefers-reduced-motion`, remove movement and keep feedback: presses stop shrinking, popups stop growing, sheets stop sliding, but fades and colour changes stay (`motion-safe:`, `motion-reduce:transition-opacity`, `MotionConfig reducedMotion="user"`). Nothing that animates in may stay hidden when its animation is off. Auto-moving content over 5 s can be paused. Theme switches don't animate.
+**Why.** WCAG 2.3.3 and 2.2.2 ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html); [W3C](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)); reduced motion means less movement, not less meaning ([emilkowalski/skills](https://github.com/emilkowalski/skills)); no transition on theme switch ([Rauno](https://github.com/raunofreiberg/interfaces)).
+**Check.** `ux:check`; `design:review` `motion-hidden` (content left at opacity 0 with reduced motion on).
 
 ### MOTION-5 · Animate cheap properties
 
-**Rule.** `transform` and `opacity` only; never `transition: all`.
-**Why.** Compositor-only properties ([Vercel](https://github.com/vercel-labs/web-interface-guidelines)).
-**Check.** manual: grep `transition-all`.
+**Rule.** `transform` (and Tailwind v4's `translate`, `scale`, `rotate`) and `opacity`; never `transition: all`, which also animates what nobody meant to move. Width, height, margins and positions re-lay out the page every frame: animate them only where a component cannot avoid it (a measured accordion panel), with the reason in an ignore comment. Tailwind v4's `scale-*`, `translate-*` and `rotate-*` set their own properties, so `transition-[transform]` does not animate them: name `scale` or `translate`, or use `transition-transform`.
+**Why.** Compositor-only properties ([Vercel](https://github.com/vercel-labs/web-interface-guidelines)); the v4 properties are in [Tailwind's docs](https://tailwindcss.com/docs/scale).
+**Check.** `design:slop` `transition-all`, `layout-transition`, `transform-transition`; `design:review` `motion-all`, `motion-layout`.
+
+### MOTION-6 · Animate by frequency
+
+**Rule.** The more often something happens, the less it moves. Keyboard actions (shortcuts, arrow keys in a list, the command palette's results) and actions done a hundred times a day get no animation or a colour change only; occasional ones (a menu, a dialog) get a short, standard motion; rare ones (the first run, a finished upload) may get the page's one moment (`MOTION-3`).
+**Why.** An animation seen once delights; seen a hundred times it is a delay ([emilkowalski/skills](https://github.com/emilkowalski/skills)); frequent interactions should stay quiet ([NN/g](https://www.nngroup.com/articles/animation-duration/)).
+**Check.** `momo`.
+
+### MOTION-7 · Grow from the trigger, never from nothing
+
+**Rule.** A popup grows from what opened it: `origin-[var(--transform-origin)]` (Base UI sets it on the positioner). Start at `scale-95` with `opacity-0`, never at `scale(0)`. A pressed button scales to 0.97 (`active:scale-[0.97]`) over `--duration-press`. Dialogs, which belong to no trigger, grow from their centre.
+**Why.** Nothing real appears from nothing; a small scale from the right origin reads as the same object opening ([emilkowalski/skills](https://github.com/emilkowalski/skills); [Base UI](https://base-ui.com/react/handbook/animation)).
+**Check.** `design:slop` `scale-from-zero`; `momo`.
+
+### MOTION-8 · Interruptible
+
+**Rule.** UI state changes use CSS transitions (or springs in `motion/react`), which reverse from where they are when the state flips; keyframe animations restart from the beginning. Keep `@keyframes` for loops and one-off moments. An exit must never block the next entrance or input.
+**Why.** Transitions retarget mid-flight; keyframes do not ([emilkowalski/skills](https://github.com/emilkowalski/skills); [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_transitions/Using_CSS_transitions)).
+**Check.** `momo`.
+
+### MOTION-9 · Hover only where there is hover
+
+**Rule.** A hover that moves something is gated to devices that hover (`@media (hover: hover) and (pointer: fine)`; Tailwind v4's `hover:` already is). Move a child (an icon, an arrow), not the target under the pointer, so the hit area does not slide away.
+**Why.** Touch fires `:hover` on tap and leaves it stuck; a moving target makes the pointer flicker on its edge ([emilkowalski/skills](https://github.com/emilkowalski/skills); [Tailwind](https://tailwindcss.com/docs/hover-focus-and-other-states#hover-focus-and-active)).
+**Check.** `design:slop` `ungated-hover-motion`; `momo`.
+
+### MOTION-10 · Stagger lightly, never in the way
+
+**Rule.** A list that enters at once may stagger 30–80 ms per item, capped at about six items; the rest arrive together. Content is usable while it animates, and nothing waits for an animation to finish before taking input.
+**Why.** A short stagger shows order; a long one is a queue ([emilkowalski/skills](https://github.com/emilkowalski/skills); [Material motion](https://m3.material.io/styles/motion/overview)).
+**Check.** `momo`.
 
 ## A11Y: accessibility floor
 
@@ -1021,6 +1051,7 @@ Rules are in our own words; short fragments are quoted and linked.
 - **GOV.UK Design System**: content OGL v3.0 except where otherwise stated, © Crown copyright; code MIT ([govuk-frontend](https://github.com/alphagov/govuk-frontend)). Adapted with the attribution below; no branding or crown (OGL's logo exclusion was not verified).
 - **USWDS**: public domain in the US, CC0 worldwide, fonts excepted (read from mirrors); not used here. **Atlassian, Polaris**: content licence not determined; link only.
 - **W3C**: cited; licence not reviewed.
+- **Emil Kowalski's skills** ([emilkowalski/skills](https://github.com/emilkowalski/skills)) MIT, `MOTION-2` and `MOTION-4`–`MOTION-10`: paraphrased with attribution. **Taste Skill** ([Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)) MIT: ideas only. **Playwright MCP and CLI** Apache 2.0: tools, not text.
 - **Anthropic** skill Apache 2.0, cookbook MIT; **impeccable** Apache 2.0; **Vercel** MIT; **shadcn skill** MIT: paraphrased with attribution. **Rauno Freiberg**: no licence found; paraphrase only.
 - **Splunk, Apple, Maersk, react.dev, web.dev, Chrome, research papers, vendor and opinion posts**: terms not reviewed; link only, figures cited.
 - **Apple HIG, Android Developers, Microsoft Learn, Tauri, MDN, FIRT** (`GLASS-*`, `PLAT-*`): documentation under their sites' terms; paraphrased, linked, values cited. **Google's Compose Material 3 tokens** and **@material/material-color-utilities**: Apache-2.0. **Fluent UI** MIT, **Carbon** Apache-2.0, **Primer** MIT, **Spectrum tokens** Apache-2.0; **Polaris** and **Atlassian** restrict reuse; **SLDS** icons CC BY-ND (see `glass-and-platforms/notes/design_systems.md`).

@@ -14,6 +14,9 @@ export interface DesignTargetSample {
   name: string;
   width: number;
   height: number;
+  /** Page coordinates (target-spacing). */
+  x?: number;
+  y?: number;
   inline: boolean;
 }
 export interface DesignSample {
@@ -32,6 +35,28 @@ export interface DesignSample {
   targets: DesignTargetSample[];
   headings: { level: number; text: string }[];
   primaryActions: { tag: string; name: string }[];
+  /** Deepest nesting of bordered or shadowed boxes (box-nesting). */
+  boxDepth?: number;
+  deepestBox?: { tag: string; depth: number; text: string } | null;
+  /** Text left at opacity 0 (motion-hidden). */
+  hiddenText?: { tag: string; text: string }[];
+}
+export interface MotionSample {
+  url: string;
+  transitions: {
+    tag: string;
+    name: string;
+    surface: boolean;
+    properties: string[];
+    durationsMs: number[];
+    easings: string[];
+  }[];
+  animations: {
+    name: string;
+    iterations: number | 'infinite';
+    durationMs: number;
+    target: string | null;
+  }[];
 }
 /** `taste` is opinion: listed in the report, never counted or failing. */
 export type DesignSeverity = 'error' | 'warn' | 'taste';
@@ -75,6 +100,10 @@ export const DEFAULT_THRESHOLDS: {
   bodyLeadingMin: number;
   primaryActionsWarn: number;
   nestedRadiusTolerancePx: number;
+  targetSpacingPx: number;
+  boxDepthWarn: number;
+  motionMaxMs: number;
+  loopingAnimationsWarn: number;
 };
 export const TEMPLATE_FINGERPRINT: {
   primaryHue: number;
@@ -89,13 +118,24 @@ export function lintDesignSample(
   sample: DesignSample,
   options?: { thresholds?: Partial<DesignThresholds> },
 ): { metrics: DesignMetrics; findings: DesignFinding[] };
+export function collectMotionSample(): MotionSample;
+export function lintMotionSample(
+  sample: MotionSample,
+  options?: { thresholds?: Partial<DesignThresholds> },
+): { metrics: { transitions: number; animations: number }; findings: DesignFinding[] };
 export type DesignResult = {
   url: string;
   viewport: { width: number; height: number };
   theme: string;
+  /** A second pass: `motion` (reduced motion off) or `narrow` (320 px, overflow only). */
+  pass?: 'motion' | 'narrow';
   findings: DesignFinding[];
 } & (
-  | { metrics: DesignMetrics; screenshot?: string; failure?: never }
+  | {
+      metrics: DesignMetrics | { transitions: number; animations: number };
+      screenshot?: string;
+      failure?: never;
+    }
   | { failure: { stage: string; message: string }; screenshot?: never }
 );
 export function formatDesignReport(results: DesignResult[]): string;

@@ -6,6 +6,9 @@ export interface DesignReviewOptions {
   themes: ('light' | 'dark')[];
   touchTarget: number;
   out: string;
+  states: boolean;
+  motion: boolean;
+  narrow: boolean;
   strict: boolean;
 }
 export function parseArgs(argv: string[]): DesignReviewOptions;
