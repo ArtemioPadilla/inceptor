@@ -60,6 +60,14 @@ export function reviewProblems(report, { pages, viewports, themes }) {
   const problems = [];
   for (const row of report) {
     const id = key(row.url, row.viewport, row.theme);
+    // The motion and 320 px passes add rows of their own, with no screenshot.
+    if (row.pass) {
+      if (row.failure)
+        problems.push(`${id} ${row.pass}: ${row.failure.stage}: ${row.failure.message}`);
+      else if (row.findings.some((finding) => finding.severity === 'error'))
+        problems.push(`${id} ${row.pass}: review errors`);
+      continue;
+    }
     const index = remaining.indexOf(id);
     if (index === -1) problems.push(`unexpected review: ${id}`);
     else remaining.splice(index, 1);
