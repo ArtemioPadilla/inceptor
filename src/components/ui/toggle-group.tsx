@@ -89,6 +89,7 @@ const ToggleGroup = React.forwardRef<React.ComponentRef<typeof BaseToggleGroup>,
             <span
               ref={indicatorRef}
               aria-hidden="true"
+              // design-slop-ignore layout-transition: the indicator takes the selected item's size.
               className="pointer-events-none absolute left-0 top-0 rounded-sm bg-background opacity-0 shadow-sm transition-[transform,width,height,opacity] duration-200 ease-out"
             />
           )}

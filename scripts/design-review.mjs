@@ -16,7 +16,16 @@
  *   --out <dir>          output folder (default design-review/, gitignored)
  *   --touch-target <px>  phone-width touch target warning threshold (default 44;
  *                        48 for projects that ship on Android)
+ *   --states             also screenshot keyboard focus (Tab ×3) and the
+ *                        first primary action on hover, at desktop width
+ *   --no-motion          skip the motion pass (reduced motion off, desktop)
+ *   --no-narrow          skip the 320 px pass (sideways scroll only)
  *   --strict             exit 1 when any `error` finding remains
+ *
+ * Besides the screenshots at each width and theme (reduced motion on), a
+ * motion pass reads how every control transitions with motion allowed
+ * (playbook MOTION-2, MOTION-5), and a 320 px pass checks only that nothing
+ * scrolls sideways on the narrowest phones (VIS-10).
  *
  * Needs Playwright's Chromium (`npx playwright install chromium` once, or
  * CHROMIUM_PATH=/path/to/chrome for a browser already on the machine). It
@@ -25,7 +34,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { collectDesignSample, formatDesignReport, lintDesignSample } from './lib/design-lint.mjs';
+import {
+  collectDesignSample,
+  collectMotionSample,
+  formatDesignReport,
+  lintDesignSample,
+  lintMotionSample,
+} from './lib/design-lint.mjs';
 
 export function parseArgs(argv) {
   const flag = (name, fallback) => {
@@ -60,6 +75,9 @@ export function parseArgs(argv) {
     themes,
     out: flag('out', 'design-review'),
     touchTarget,
+    states: argv.includes('--states'),
+    motion: !argv.includes('--no-motion'),
+    narrow: !argv.includes('--no-narrow'),
     strict: argv.includes('--strict'),
   };
 }
@@ -142,6 +160,9 @@ async function main() {
         await context.close();
       }
     }
+    if (opts.motion) results.push(...(await motionPass(browser, opts)));
+    if (opts.narrow) results.push(...(await narrowPass(browser, opts)));
+    if (opts.states) await statesPass(browser, opts, out);
   } finally {
     await browser.close();
   }
@@ -152,6 +173,115 @@ async function main() {
   );
   const errors = results.flatMap((r) => r.findings).filter((f) => f.severity === 'error').length;
   if (results.some((r) => r.failure) || (opts.strict && errors)) process.exitCode = 1;
+}
+
+const urlOf = (opts, path) => `${opts.base}${path.startsWith('/') ? path : `/${path}`}`;
+const DESKTOP = { width: 1440, height: 900 };
+
+/** Motion allowed, desktop, light: how controls transition and what loops (MOTION-2, -3, -5). */
+async function motionPass(browser, opts) {
+  const context = await browser.newContext({
+    viewport: DESKTOP,
+    colorScheme: 'light',
+    reducedMotion: 'no-preference',
+  });
+  const page = await context.newPage();
+  const rows = [];
+  for (const path of opts.pages) {
+    try {
+      const response = await page.goto(urlOf(opts, path), { waitUntil: 'load', timeout: 30_000 });
+      if (!response?.ok()) throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
+      const { metrics, findings } = lintMotionSample(await page.evaluate(collectMotionSample));
+      rows.push({ url: path, viewport: DESKTOP, theme: 'light', pass: 'motion', metrics, findings });
+    } catch (err) {
+      rows.push({
+        url: path,
+        viewport: DESKTOP,
+        theme: 'light',
+        pass: 'motion',
+        failure: { stage: 'motion', message: err.message.split('\n')[0] },
+        findings: [],
+      });
+    }
+  }
+  await context.close();
+  return rows;
+}
+
+/** The narrowest phones (320 px): sideways scroll only (VIS-10). */
+async function narrowPass(browser, opts) {
+  const viewport = { width: 320, height: 640 };
+  const context = await browser.newContext({ viewport, colorScheme: 'light', reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const rows = [];
+  for (const path of opts.pages) {
+    try {
+      const response = await page.goto(urlOf(opts, path), { waitUntil: 'load', timeout: 30_000 });
+      if (!response?.ok()) throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
+      await page.evaluate(() => document.fonts?.ready);
+      const { metrics, findings } = lintDesignSample(await page.evaluate(collectDesignSample));
+      rows.push({
+        url: path,
+        viewport,
+        theme: 'light',
+        pass: 'narrow',
+        metrics,
+        findings: findings.filter((f) => f.rule === 'overflow-x'),
+      });
+    } catch (err) {
+      rows.push({
+        url: path,
+        viewport,
+        theme: 'light',
+        pass: 'narrow',
+        failure: { stage: 'narrow', message: err.message.split('\n')[0] },
+        findings: [],
+      });
+    }
+  }
+  await context.close();
+  return rows;
+}
+
+/** Keyboard focus and hover, screenshotted for the critic (every state designed). */
+async function statesPass(browser, opts, out) {
+  const context = await browser.newContext({ viewport: DESKTOP, colorScheme: 'light' });
+  const page = await context.newPage();
+  for (const path of opts.pages) {
+    try {
+      await page.goto(urlOf(opts, path), { waitUntil: 'load', timeout: 30_000 });
+      for (let i = 1; i <= 3; i++) {
+        await page.keyboard.press('Tab');
+        await page.screenshot({ path: join(out, `${slugForPath(path)}-focus-${i}.png`) });
+      }
+      const primary = await page.evaluateHandle(() => {
+        const bg = getComputedStyle(document.documentElement).getPropertyValue('--primary');
+        const probe = document.createElement('i');
+        probe.style.backgroundColor = bg;
+        document.body.append(probe);
+        const want = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return [...document.querySelectorAll('a[href], button')].find((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            getComputedStyle(el).backgroundColor === want &&
+            r.width > 0 &&
+            r.top >= 0 &&
+            r.bottom <= window.innerHeight &&
+            el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false
+          );
+        });
+      });
+      const el = primary.asElement();
+      if (el) {
+        await el.hover({ timeout: 5_000 });
+        await page.screenshot({ path: join(out, `${slugForPath(path)}-hover.png`) });
+      }
+    } catch (err) {
+      console.warn(`design-review: states for ${path}: ${err.message.split('\n')[0]}`);
+    }
+  }
+  await context.close();
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

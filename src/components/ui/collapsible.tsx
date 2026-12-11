@@ -15,6 +15,7 @@ const CollapsibleContent = React.forwardRef<
     ref={ref}
     className={cn(
       'overflow-hidden',
+      // design-slop-ignore layout-transition: Base UI measures the panel; height is the only way to open it without a jump.
       'h-[var(--collapsible-panel-height)] transition-[height] duration-200 ease-out',
       'data-[starting-style]:h-0 data-[ending-style]:h-0',
       className,

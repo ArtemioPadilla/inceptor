@@ -24,13 +24,53 @@ and breaks dark mode.
   (`text-sm` … `text-7xl`). No `text-[13px]`.
 - Shape and depth: `rounded-*` and `shadow-*` from the theme. No pixel radii.
 - Space: the spacing scale (`p-4`, `gap-6`); it follows `--spacing`.
-- Motion: plain `transition` uses the DNA's duration and easing.
-  `motion-safe:` for anything that moves; `prefers-reduced-motion` always wins.
+- Motion: the role tokens, never a number. A press `duration-(--duration-press)`,
+  a tooltip `--duration-tooltip`, a menu or popover `--duration-menu`, a
+  dialog or sheet `--duration-dialog`, exits
+  `data-[ending-style]:duration-(--duration-exit)`. Curves: `ease-out` to
+  enter and leave, `ease-in-out` to move on screen, `ease-drawer` for
+  sheets; `ease-(--ease-enter)` (the DNA's own curve, which may overshoot)
+  only on hover and first entrances. See "Motion" below.
 
 `npm run design:slop` finds what escaped. Errors are blocking; fix warnings
 in the files you touch. Taste suggestions (`SLOP-14`) are opinion: change
 them or keep them on purpose; a project can switch them off in
 `design/slop.json`.
+
+## Motion
+
+Ask first whether it should move at all (`MOTION-6`): what people do often,
+or by keyboard, does not animate. Then:
+
+- Name the properties: `transition-colors`, `transition-opacity`,
+  `transition-[opacity,scale]`. Never `transition-all` (`MOTION-5`). In
+  Tailwind v4, `scale-*`, `translate-*` and `rotate-*` set the `scale`,
+  `translate` and `rotate` properties: `transition-[transform]` does not
+  animate them; `transition-transform` does.
+- Base UI popups: `origin-[var(--transform-origin)]`, then
+  `data-[starting-style]:opacity-0 data-[starting-style]:scale-95` and the
+  same for `data-[ending-style]`. Never from `scale-0` (`MOTION-7`). Outside
+  Base UI, `@starting-style` does the same for an element that appears.
+- A pressed button scales to `active:scale-[0.97]` over
+  `--duration-press` (the shared `Button` already does).
+- Transitions, not `@keyframes`, for anything a person can reverse midway:
+  a transition turns back from where it is (`MOTION-8`). Keyframes are for
+  loops and one-off moments.
+- Hover that moves something lives in `hover:` (Tailwind v4 gates it to
+  devices that hover) or in `@media (hover: hover) and (pointer: fine)`.
+  Move a child (the arrow), not the target under the pointer (`MOTION-9`).
+- Lists that enter at once: 30–80 ms between items, about six at most, and
+  everything usable while it moves (`MOTION-10`).
+- React islands: `motion/react` with `LazyMotion` and `domAnimation`, the
+  DNA's spring from `DESIGN.md` (never bounce on menus or dialogs), and
+  `MotionConfig reducedMotion="user"`.
+- Reduced motion removes movement, not feedback: keep fades and colour, and
+  nothing that animates in may stay hidden when its animation is off
+  (`MOTION-4`). `motion-safe:` on anything that travels.
+
+`design:slop` flags `transition-all`, `ease-in`, `scale(0)`, transitions
+over 400 ms outside dialogs, sheets and toasts, layout transitions, ungated
+hover movement and `transition-[transform]` beside v4 transform classes.
 
 ## Every state, every width, both themes
 

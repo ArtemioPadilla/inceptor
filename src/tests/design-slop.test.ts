@@ -160,6 +160,96 @@ describe('design-slop rules', () => {
   });
 });
 
+describe('motion rules (MOTION-2, MOTION-5, MOTION-7, MOTION-9)', () => {
+  it('transition-all and `transition: all` are errors; named properties are fine', () => {
+    expect(rules('a.tsx', '<a className="transition-all hover:bg-muted" />')).toEqual([
+      'error:transition-all',
+    ]);
+    expect(rules('a.css', '.a { transition: all 200ms ease-out; }')).toEqual([
+      'error:transition-all',
+    ]);
+    expect(rules('a.tsx', '<a className="transition-colors hover:bg-muted" />')).toEqual([]);
+    expect(rules('a.tsx', '<a className="transition-[transform,opacity]" />')).toEqual([]);
+  });
+
+  it('ease-in is a warning; ease-in-out and ease-out are fine', () => {
+    expect(rules('a.tsx', '<a className="transition-opacity ease-in" />')).toEqual([
+      'warn:ease-in',
+    ]);
+    expect(rules('a.css', '.a { transition: opacity 150ms ease-in; }')).toEqual(['warn:ease-in']);
+    expect(rules('a.tsx', '<a className="transition-opacity ease-in-out" />')).toEqual([]);
+    expect(rules('a.css', '.a { transition: opacity 150ms ease-out; }')).toEqual([]);
+  });
+
+  it('growing from scale(0) is a warning; scale-95 is the start', () => {
+    expect(rules('a.tsx', '<a className="data-[starting-style]:scale-0" />')).toEqual([
+      'warn:scale-from-zero',
+    ]);
+    expect(rules('a.css', '@keyframes pop { from { transform: scale(0); } }')).toEqual([
+      'warn:scale-from-zero',
+    ]);
+    expect(rules('a.tsx', '<a className="data-[starting-style]:scale-95" />')).toEqual([]);
+    expect(rules('a.tsx', '<a className="scale-0.5 scale-x-0" />')).toEqual([]);
+  });
+
+  it('transitions over 400ms are a warning, except on dialogs, drawers, sheets and toasts', () => {
+    expect(rules('a.tsx', '<a className="transition-opacity duration-500" />')).toEqual([
+      'warn:long-transition',
+    ]);
+    expect(rules('a.css', '.a { transition: opacity 0.6s ease-out; }')).toEqual([
+      'warn:long-transition',
+    ]);
+    expect(rules('a.tsx', '<a className="transition-opacity duration-300" />')).toEqual([]);
+    expect(rules('ui/sheet.tsx', '<a className="transition-transform duration-500" />')).toEqual(
+      [],
+    );
+    // Keyframe loops are not transitions.
+    expect(rules('a.css', '.a { animation: spin 6s linear infinite; }')).toEqual([]);
+  });
+
+  it('layout-property transitions are a warning, unless waived with a reason', () => {
+    expect(rules('a.tsx', '<a className="transition-[height] duration-200" />')).toEqual([
+      'warn:layout-transition',
+    ]);
+    expect(rules('a.css', '.a { transition: width 200ms ease-out; }')).toEqual([
+      'warn:layout-transition',
+    ]);
+    expect(
+      rules(
+        'a.tsx',
+        '// design-slop-ignore layout-transition: Base UI measures the panel\n<a className="transition-[height]" />',
+      ),
+    ).toEqual([]);
+  });
+
+  it("transition-[transform] does not animate Tailwind v4's scale and translate classes", () => {
+    expect(
+      rules('a.tsx', '<a className="transition-[transform,opacity] data-[starting-style]:scale-95" />'),
+    ).toEqual(['warn:transform-transition']);
+    expect(
+      rules('a.tsx', '<a className="transition-[opacity,scale] data-[starting-style]:scale-95" />'),
+    ).toEqual([]);
+    expect(rules('a.tsx', '<a className="transition-transform hover:-translate-y-0.5" />')).toEqual(
+      [],
+    );
+    // A transform set from script is still a transform.
+    expect(rules('a.tsx', '<span className="transition-[transform,opacity]" />')).toEqual([]);
+  });
+
+  it('a raw CSS :hover that moves things is gated by (hover: hover)', () => {
+    expect(rules('a.css', '.card:hover {\n  transform: translateY(-2px);\n}')).toEqual([
+      'warn:ungated-hover-motion',
+    ]);
+    expect(
+      rules(
+        'a.css',
+        '@media (hover: hover) and (pointer: fine) {\n  .card:hover {\n    transform: translateY(-2px);\n  }\n}',
+      ),
+    ).toEqual([]);
+    expect(rules('a.css', '.card:hover {\n  color: var(--primary);\n}')).toEqual([]);
+  });
+});
+
 describe('taste rules (opinion, never fail the run)', () => {
   const three = (line: string) => Array(3).fill(line).join('\n');
 

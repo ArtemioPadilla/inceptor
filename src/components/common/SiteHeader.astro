@@ -51,7 +51,7 @@ const isActive = (href: string) => here.includes(href);
             href={withBase(n.href)}
             aria-current={isActive(n.href) ? 'page' : undefined}
             class:list={[
-              'inline-flex min-h-11 items-center rounded-md px-1 py-1 transition-colors hover:text-primary sm:min-h-9 sm:px-2',
+              'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-1 py-1 transition-colors hover:text-primary sm:min-h-9 sm:min-w-0 sm:px-2',
               isActive(n.href) ? 'text-primary underline decoration-2 underline-offset-[0.6em]' : 'text-muted-foreground',
             ]}
           >
@@ -66,7 +66,7 @@ const isActive = (href: string) => here.includes(href);
         href="https://github.com/ArtemioPadilla/inceptor"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex min-h-6 items-center hidden rounded-md px-2 py-1 text-muted-foreground transition-colors hover:text-primary sm:inline"
+        class="hidden min-h-6 items-center rounded-md px-2 py-1 text-muted-foreground transition-colors hover:text-primary sm:inline-flex"
       >
         GitHub ↗
       </a>

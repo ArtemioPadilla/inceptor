@@ -11,7 +11,7 @@ const SheetTrigger = BaseDialog.Trigger;
 const SheetClose = BaseDialog.Close;
 
 const sheetVariants = cva(
-  'fixed z-50 flex flex-col gap-4 glass p-6 shadow-lg transition-[transform,opacity]',
+  'fixed z-50 flex flex-col gap-4 glass p-6 shadow-lg transition-[opacity,translate] duration-(--duration-dialog) ease-drawer data-[ending-style]:duration-(--duration-exit) motion-reduce:transition-opacity motion-reduce:data-[starting-style]:opacity-0 motion-reduce:data-[ending-style]:opacity-0',
   {
     variants: {
       side: {

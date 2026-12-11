@@ -802,11 +802,51 @@ const PRIMARY_SCALE = {
   700: [0.508, 0.118],
 };
 
+/**
+ * Motion by role (playbook MOTION-2; durations after Emil Kowalski's
+ * animation guidance, MIT): a press is felt (100-160 ms), a tooltip shows
+ * (125-200), a menu opens (150-250), a dialog or drawer is followed
+ * (200-500). Exits run at about three quarters of the menu's entrance. The
+ * motion axis moves every role together; `still` stays at the bottom of each
+ * range.
+ */
+export const MOTION_ROLES = {
+  still: { press: 80, tooltip: 100, menu: 120, dialog: 160 },
+  calm: { press: 120, tooltip: 150, menu: 180, dialog: 240 },
+  lively: { press: 140, tooltip: 175, menu: 220, dialog: 300 },
+  spring: { press: 140, tooltip: 175, menu: 220, dialog: 320 },
+};
+/** Curves by role: overshoot belongs to hover and entrances, never to menus or dialogs. */
+export const MOTION_EASE = {
+  out: 'cubic-bezier(0.23, 1, 0.32, 1)',
+  inOut: 'cubic-bezier(0.77, 0, 0.175, 1)',
+  drawer: 'cubic-bezier(0.32, 0.72, 0, 1)',
+};
+
+/** The role durations and curves of a motion axis. */
+export function motionRoles(key) {
+  const roles = MOTION_ROLES[key];
+  const motion = AXES.motion[key];
+  const overshoots =
+    Boolean(motion.spring) || (motion.ease.match(/-?\d*\.?\d+/g) ?? []).map(Number).some((n) => n > 1);
+  return {
+    ...roles,
+    exit: Math.round(roles.menu * 0.75),
+    ease: {
+      enter: motion.ease,
+      out: overshoots ? MOTION_EASE.out : motion.ease,
+      inOut: MOTION_EASE.inOut,
+      drawer: MOTION_EASE.drawer,
+    },
+  };
+}
+
 export function dnaBlock(dna, { faces = '' } = {}) {
   const { axes, hue } = dna;
   const p = PAIRINGS[axes.pairing];
   const shape = AXES.shape[axes.shape];
   const motion = AXES.motion[axes.motion];
+  const roles = motionRoles(axes.motion);
   const theme = [
     `  --font-display: ${fontStack(p.display)};`,
     `  --font-sans: ${fontStack(p.text)};`,
@@ -818,7 +858,10 @@ export function dnaBlock(dna, { faces = '' } = {}) {
     ...Object.entries(typeSteps(axes.scale)).map(([s, v]) => `  --text-${s}: ${v};`),
     `  --default-transition-duration: ${motion.duration}ms;`,
     `  --default-transition-timing-function: ${motion.ease};`,
-    `  --ease-out: ${motion.ease};`,
+    `  --ease-out: ${roles.ease.out};`,
+    `  --ease-enter: ${roles.ease.enter};`,
+    `  --ease-in-out: ${roles.ease.inOut};`,
+    `  --ease-drawer: ${roles.ease.drawer};`,
     ...Object.entries(PRIMARY_SCALE).map(
       ([step, [l, c]]) => `  --color-primary-${step}: ${oklch(l, c, hue)};`,
     ),
@@ -826,7 +869,12 @@ export function dnaBlock(dna, { faces = '' } = {}) {
   const shadows = shadowScale(axes.depth, hue);
   if (shadows) theme.push(...SHADOW_STEPS.map((s) => `  --shadow-${s}: ${shadows[s]};`));
 
-  const root = [`    --radius: ${rem(shape.radius)};`];
+  const root = [
+    `    --radius: ${rem(shape.radius)};`,
+    ...['press', 'tooltip', 'menu', 'dialog', 'exit'].map(
+      (r) => `    --duration-${r}: ${roles[r]}ms;`,
+    ),
+  ];
   const colour = {
     ...primaryTokens(hue),
     ...neutralTokens(axes.neutral, hue),
@@ -911,6 +959,7 @@ export function dnaBlock(dna, { faces = '' } = {}) {
     '  @media (prefers-reduced-motion: reduce) {',
     '    :root {',
     '      --default-transition-duration: 0.01ms;',
+    '      --duration-press: 0.01ms;',
     '    }',
     '  }',
     axes.motion === 'still'
@@ -1142,7 +1191,19 @@ export function designTokens(dna) {
       xl: rem(unit * 10),
       section: rem(unit * 24),
     },
-    motion: { standard: { duration: `${motion.duration}ms`, timingFunction: motion.ease } },
+    motion: {
+      standard: { duration: `${motion.duration}ms`, timingFunction: motion.ease },
+      ...Object.fromEntries(
+        ['press', 'tooltip', 'menu', 'dialog', 'exit'].map((r) => [
+          r,
+          {
+            duration: `${motionRoles(axes.motion)[r]}ms`,
+            timingFunction:
+              r === 'dialog' ? motionRoles(axes.motion).ease.drawer : motionRoles(axes.motion).ease.out,
+          },
+        ]),
+      ),
+    },
     components: {
       'button-primary': {
         backgroundColor: '{colors.primary}',
@@ -1216,7 +1277,19 @@ export function dtcgTokens(dna) {
             $value: [0.2, 0, 0, 1],
             $description: `Approximates a spring (${motion.spring.stiffness}/${motion.spring.dampingRatio}); the CSS uses linear().`,
           }
-        : { $type: 'cubicBezier', $value: motion.ease.match(/[-\d.]+/g).map(Number) },
+        : { $type: 'cubicBezier', $value: motion.ease.match(/-?\d*\.?\d+/g).map(Number) },
+      role: Object.fromEntries(
+        ['press', 'tooltip', 'menu', 'dialog', 'exit'].map((r) => [
+          r,
+          { $type: 'duration', $value: { value: motionRoles(axes.motion)[r], unit: 'ms' } },
+        ]),
+      ),
+      curve: Object.fromEntries(
+        Object.entries(MOTION_EASE).map(([k, v]) => [
+          k,
+          { $type: 'cubicBezier', $value: v.match(/-?\d*\.?\d+/g).map(Number) },
+        ]),
+      ),
     },
     ...(axes.depth === 'glass'
       ? {
@@ -1342,7 +1415,17 @@ derived from the DNA) and \`rounded-full\` for pills and avatars. Focus rings fo
 
 Motion \`${axes.motion}\`: ${AXES.motion[axes.motion].summary} (${AXES.motion[axes.motion].duration} ms by
 default). Motion explains a change (where something came from, what it became); it never decorates
-silence. \`prefers-reduced-motion\` turns transitions off.${
+silence. \`prefers-reduced-motion\` removes movement (presses, scale, slides) and keeps fades and colour.
+
+Durations by role, as CSS variables: press \`--duration-press\` (${motionRoles(axes.motion).press} ms), tooltip
+\`--duration-tooltip\` (${motionRoles(axes.motion).tooltip} ms), menu and popover \`--duration-menu\` (${motionRoles(axes.motion).menu} ms), dialog and
+sheet \`--duration-dialog\` (${motionRoles(axes.motion).dialog} ms), exits \`--duration-exit\` (${motionRoles(axes.motion).exit} ms). Write them as
+\`duration-(--duration-menu)\`. Curves: \`ease-out\` to enter and leave, \`ease-in-out\` to move on screen,
+\`ease-drawer\` for sheets, \`ease-(--ease-enter)\` (the axis's own curve${
+    motionRoles(axes.motion).ease.enter !== motionRoles(axes.motion).ease.out ? ', with overshoot' : ''
+  }) only for hover and first entrances, never for menus or dialogs. Never \`ease-in\` or \`transition-all\`;
+popups grow from their trigger (\`origin-[var(--transform-origin)]\`) from \`scale-95\`, never from 0; a
+pressed button scales to 0.97. Do not animate keyboard actions or what people do a hundred times a day.${
     AXES.motion[axes.motion].spring
       ? `
 In React islands (\`motion/react\`) use the same family of springs: \`{ type: 'spring', stiffness: ${AXES.motion[axes.motion].spring.stiffness}, damping: ${

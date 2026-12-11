@@ -869,7 +869,7 @@ export function DataTable<TData, TValue>({
                             <button
                               type="button"
                               className={cn(
-                                'flex min-w-0 items-center cursor-pointer hover:text-foreground',
+                                'flex min-h-6 min-w-0 items-center cursor-pointer hover:text-foreground',
                                 'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-sm',
                               )}
                               onClick={header.column.getToggleSortingHandler()}
@@ -895,7 +895,7 @@ export function DataTable<TData, TValue>({
                                 : `Pin ${headerLabel} column left`
                             }
                             className={cn(
-                              'inline-flex shrink-0 items-center justify-center rounded-sm p-0.5',
+                              '-my-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm',
                               'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                               'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                               pinnedSide && 'text-primary',

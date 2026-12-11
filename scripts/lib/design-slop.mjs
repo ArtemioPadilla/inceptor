@@ -175,6 +175,41 @@ export const RULES = {
     why: "Tailwind v4's outline-none removes the outline outright; in forced-colours mode (Windows High Contrast) the box-shadow focus ring disappears with it.",
     fix: 'Use outline-hidden: it hides the outline but keeps a transparent one that forced colours paint.',
   },
+  'transition-all': {
+    severity: 'error',
+    why: '`transition: all` animates every property that changes, layout included: janky, and it animates things nobody meant to move (MOTION-5).',
+    fix: 'Name the properties: transition-colors, transition-opacity, transition-transform, or transition-[transform,opacity].',
+  },
+  'ease-in': {
+    severity: 'warn',
+    why: 'ease-in starts slow, so UI feels late to respond; entering and exiting UI eases out (MOTION-2).',
+    fix: 'Use ease-out to enter or leave, ease-in-out to move on screen, linear only for constant motion.',
+  },
+  'scale-from-zero': {
+    severity: 'warn',
+    why: 'Nothing real appears from nothing: growing from scale(0) reads as a pop (MOTION-7).',
+    fix: 'Start at scale(0.95) with opacity 0, from the trigger (Base UI sets --transform-origin).',
+  },
+  'long-transition': {
+    severity: 'warn',
+    why: 'Interface transitions over 400ms make the product feel slow; only dialogs, drawers, sheets and toasts get longer (MOTION-2).',
+    fix: "Use the DNA's role tokens (--duration-press, --duration-menu, --duration-dialog) or 100-300ms.",
+  },
+  'layout-transition': {
+    severity: 'warn',
+    why: 'Animating width, height, top, left, margin or padding re-lays out the page every frame (MOTION-5).',
+    fix: 'Animate transform and opacity instead; keep size animations to components that cannot avoid them, with a reason.',
+  },
+  'transform-transition': {
+    severity: 'warn',
+    why: "Tailwind v4's scale-*, translate-* and rotate-* set the scale, translate and rotate properties, not transform, so transition-[transform] leaves them unanimated.",
+    fix: 'List the property the class sets: transition-[opacity,scale], transition-[translate], or transition-transform (it covers all four).',
+  },
+  'ungated-hover-motion': {
+    severity: 'warn',
+    why: 'A touch screen fires :hover on tap and leaves it stuck, so a hover that moves things jumps on phones (MOTION-9).',
+    fix: 'Wrap the rule in @media (hover: hover) and (pointer: fine), or use Tailwind hover: (v4 gates it already).',
+  },
   'arrow-buttons': {
     severity: 'taste',
     why: 'An arrow on every button and link is a template tic (shared AI-slop lists, 2026).',
@@ -224,6 +259,20 @@ export const RULES = {
 
 /** Tailwind v4 `outline-none` (with any variant): no outline left for forced colours. */
 const OUTLINE_NONE = /(?<![\w-])(?:[\w-]+:|[\w-]+-\[[^\]]*\]:)*outline-none(?![\w-])/;
+
+/** Motion (MOTION-2, MOTION-5, MOTION-7). */
+const TRANSITION_ALL = /(?<![\w-])(?:[\w-]+:)*transition-all(?![\w-])|transition(?:-property)?\s*:\s*all\b/;
+const EASE_IN = /(?<![\w-])(?:[\w-]+:)*ease-in(?![\w-])|(?:transition|animation)(?:-timing-function)?\s*:[^;]*\bease-in\b(?!-)|cubic-bezier\(\s*0?\.42?\s*,\s*0\s*,\s*1\s*,\s*1\s*\)/;
+const SCALE_ZERO = /(?<![\w-])(?:[\w-]+:)*scale-0(?![\w.-])|scale\(\s*0\s*\)/;
+const TW_DURATION = /(?<![\w-])(?:[\w-]+:)*duration-(\d{3,4})(?![\w-])/g;
+const CSS_TRANSITION_TIME = /transition(?:-duration)?\s*:[^;]*?(\d*\.?\d+)(ms|s)\b/g;
+const LAYOUT_TRANSITION =
+  /transition-\[[^\]]*(?:width|height|top|left|right|bottom|margin|padding|inset)[^\]]*\]|transition(?:-property)?\s*:[^;]*\b(?:width|height|top|left|right|bottom|margin|padding|inset)\b/;
+/** Long motion belongs to these surfaces only. */
+const LONG_OK = /(?:dialog|drawer|sheet|toast|alert)/i;
+const LONG_MS = 400;
+const TRANSFORM_LIST = /transition-\[([^\]]*\btransform\b[^\]]*)\]/;
+const V4_TRANSFORM = /(?<![\w-])(?:[\w-]+:)*-?(?:scale|translate|rotate)-(?:[xyz]-)?[\w./[\]-]+/;
 
 /** Opinion rules: counted per file where one use is fine and a habit is the tell. */
 const TASTE_LIMIT = 3;
@@ -319,6 +368,29 @@ export function scanSource(file, text) {
   const isMarkup = /\.(astro|tsx|jsx|html|vue|svelte)$/.test(file);
 
   lines.forEach((line, i) => {
+    if ((isCode || isStyle) && !isComment(line) && !hidden[i]) {
+      const all = line.match(TRANSITION_ALL);
+      if (all) add('transition-all', i, all[0]);
+      const easeIn = line.match(EASE_IN);
+      if (easeIn) add('ease-in', i, easeIn[0]);
+      const zero = line.match(SCALE_ZERO);
+      if (zero) add('scale-from-zero', i, zero[0]);
+      if (!LONG_OK.test(file)) {
+        for (const m of line.matchAll(TW_DURATION))
+          if (Number(m[1]) > LONG_MS) add('long-transition', i, m[0]);
+        for (const m of line.matchAll(CSS_TRANSITION_TIME)) {
+          const ms = Number(m[1]) * (m[2] === 's' ? 1000 : 1);
+          if (ms > LONG_MS) add('long-transition', i, m[0]);
+        }
+      }
+      const list = line.match(TRANSFORM_LIST);
+      if (list && isCode && !/\b(?:scale|translate|rotate)\b/.test(list[1])) {
+        const near = lines.slice(Math.max(0, i - 3), i + 4).join(' ');
+        if (V4_TRANSFORM.test(near)) add('transform-transition', i, list[0]);
+      }
+      const layout = line.match(LAYOUT_TRANSITION);
+      if (layout) add('layout-transition', i, layout[0]);
+    }
     if (isCode) {
       for (const m of line.matchAll(ARBITRARY_COLOR)) add('raw-color', i, m[0]);
       for (const m of line.matchAll(STYLE_COLOR)) add('raw-color', i, m[0]);
@@ -396,6 +468,28 @@ export function scanSource(file, text) {
       if (slop) add('slop-copy', i, slop[0]);
     }
   });
+
+  // Raw CSS :hover rules that move things, outside an @media (hover: hover) block.
+  if (isStyle || /\.astro$/.test(file)) {
+    const stack = [];
+    let rule = null;
+    lines.forEach((line, i) => {
+      if (isComment(line)) return;
+      for (const ch of line.matchAll(/[{}]/g)) {
+        if (ch[0] === '{') {
+          const head = line.slice(0, ch.index);
+          stack.push(/@media[^{]*hover\s*:\s*hover/.test(head) ? 'hover' : 'block');
+          if (/:hover\b/.test(head) && !stack.includes('hover')) rule = i;
+        } else {
+          stack.pop();
+          if (rule !== null && !stack.length) rule = null;
+        }
+      }
+      if (rule !== null && /\b(?:transform|translate|scale|rotate)\s*:/.test(line))
+        add('ungated-hover-motion', i, line.trim());
+      if (rule !== null && /}/.test(line)) rule = null;
+    });
+  }
 
   const glassy = blurs.filter((i) => !ignored(lines, i, 'glass-everywhere'));
   if (glassy.length > GLASS_LIMIT && !fileIgnores.has('glass-everywhere')) {

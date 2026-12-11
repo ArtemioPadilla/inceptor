@@ -18,7 +18,7 @@ const HoverCardContent = React.forwardRef<
         ref={ref}
         className={cn(
           'w-64 rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] p-4 text-popover-foreground shadow-md outline-hidden',
-          'origin-[var(--transform-origin)] transition-[transform,opacity] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:scale-95',
+          'origin-[var(--transform-origin)] transition-[opacity,scale] duration-(--duration-tooltip) ease-out data-[ending-style]:duration-(--duration-exit) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[starting-style]:scale-95',
           className,
         )}
         {...props}

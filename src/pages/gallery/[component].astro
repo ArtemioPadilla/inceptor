@@ -65,7 +65,7 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
 <BaseLayout title={`${entry.name} — Gallery`} description={entry.summary}>
   <main id="main-content" class="mx-auto max-w-6xl px-4 py-12">
     <nav aria-label="Breadcrumb" class="mb-6 text-sm">
-      <a href={withBase('/gallery/')} class="text-muted-foreground hover:text-foreground">← Gallery</a>
+      <a href={withBase('/gallery/')} class="inline-flex min-h-6 items-center text-muted-foreground hover:text-foreground">← Gallery</a>
     </nav>
 
     <header class="mb-8 border-b border-border pb-6">
@@ -116,7 +116,7 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
             {entry.source}
           </a>
         </span>
-        <a href={withBase('/docs/building/adding-a-component/#install-from-inceptor')} class="text-primary underline underline-offset-4">
+        <a href={withBase('/docs/building/adding-a-component/#install-from-inceptor')} class="inline-flex min-h-6 items-center text-primary underline underline-offset-4">
           Setup for Inceptor and Astro
         </a>
       </div>

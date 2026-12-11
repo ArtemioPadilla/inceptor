@@ -48,6 +48,14 @@
   }
 
   :root {
+    /* Motion durations by role (playbook MOTION-2): a press is felt, a menu is
+       seen, a dialog is followed. Exits run at about three quarters of the
+       entrance. The design DNA restates these per motion axis. */
+    --duration-press: 120ms;
+    --duration-tooltip: 150ms;
+    --duration-menu: 180ms;
+    --duration-dialog: 240ms;
+    --duration-exit: 135ms;
     --background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
     --foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
     --card: light-dark(oklch(1 0 0), oklch(0.205 0 0));
@@ -174,6 +182,13 @@
     'Fraunces Variable', 'Fraunces Fallback', 'Fraunces Fallback Noto', 'Fraunces Fallback DejaVu',
     Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Motion curves by role (playbook MOTION-2): ease-out to enter and leave,
+     ease-in-out to move on screen, the drawer curve for sheets. Never ease-in.
+     The design DNA (scripts/design-dna.mjs) restates these per motion axis. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Metric-matched local fallbacks: text first paints in a local face resized
@@ -357,6 +372,11 @@
 .spin-slow { animation: inceptor-spin-slow 40s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   .rise, .float-slow, .spin-slow { animation: none; }
+  /* MOTION-4: reduced motion removes movement, not feedback. Presses stop
+     shrinking and popups stop growing; their fades and colour changes stay. */
+  :root { --duration-press: 0.01ms; }
+  [data-starting-style],
+  [data-ending-style] { scale: none !important; }
 }
 
 /* Shimmer sweep — subtle gradient-band animation for AI "thinking"/loading

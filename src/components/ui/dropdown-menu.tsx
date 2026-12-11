@@ -84,7 +84,7 @@ const DropdownMenuContent = React.forwardRef<
           'z-50 min-w-[8rem] overflow-hidden rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] p-1 text-popover-foreground shadow-md',
           'data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
           'data-[starting-style]:opacity-0 data-[starting-style]:scale-95',
-          'transition-[opacity,transform]',
+          'origin-[var(--transform-origin)] transition-[opacity,scale] duration-(--duration-menu) ease-out data-[ending-style]:duration-(--duration-exit)',
           className,
         )}
         {...props}
