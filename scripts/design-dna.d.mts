@@ -98,6 +98,19 @@ export const MOTION_ROLES: Record<
 >;
 export const MOTION_EASE: { out: string; inOut: string; drawer: string };
 export function motionRoles(key: string): MotionRoles;
+export const SURFACE_TIERS: string[];
+export const STATE_LAYERS: Record<string, number>;
+export interface TypeRole {
+  fontFamily: string;
+  fontSize: string;
+  step: string;
+  lineHeight: number;
+  letterSpacing: string;
+  fontWeight: number;
+}
+export function typeRoles(
+  dna: Dna,
+): Record<'display' | 'headline' | 'title' | 'body' | 'label', TypeRole>;
 export const BLOCK_START: string;
 export const BLOCK_END: string;
 export function typeSteps(scale: string): Record<string, string>;

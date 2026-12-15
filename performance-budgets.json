@@ -2,7 +2,7 @@
   "//": "Page-size budgets, a HARD gate: scripts/check-budgets.mjs reads dist/ at the end of `npm run check` (so on every PR) and fails when a page's STATICALLY loaded gzipped JS exceeds its budget. Statically loaded = the chunks a page's HTML names (astro-island component-url/renderer-url, <script src>) plus their static imports; dynamic import() chunks are excluded and reported separately as '+lazy JS'. Units: kB = 1024 bytes, gzip level 6. POLICY: never raise a budget to absorb a regression; fix the regression. A budget is set from a measurement with about 5% headroom. An `overrides` entry (pattern -> kB, first match wins) may only be LOWER than or equal to its group budget. A new page that no group covers fails the gate: measure it (`npm run check:budgets -- --report`) and add it. See docs/building/performance-budgets.md.",
   "groups": {
     "site": {
-      "//": "Content pages with static chrome and on-demand search. After the layout change, SiteNotices is the largest static chunk and these routes measure 5.0 kB gz. The 6 kB cap rounds up to a whole kilobyte.",
+      "//": "Content pages with static chrome and on-demand search. Since the three-way theme switcher (#427), the ThemeToggle script (the theme store with system, light and dark modes) is the largest static chunk, and these routes measure 5.9 kB gz. The 6 kB cap rounds up to a whole kilobyte; there is little headroom left, so the next addition to the shared chrome must pay for itself.",
       "pages": [
         "/",
         "/404",
@@ -12,7 +12,7 @@
         "/how-it-works"
       ],
       "maxStaticJsGzKb": 6,
-      "dominantChunk": "SiteNotices"
+      "dominantChunk": "ThemeToggle"
     },
     "forms": {
       "//": "/login and /contact: the layout islands plus react-hook-form and zod (schemas.*.js). React's client runtime (client.*.js, 56.3 kB gz) dominates. Measured on main 2026-11-29: /login 148.4 kB, /contact 149.5 kB. +5% => 157.",

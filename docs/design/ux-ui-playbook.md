@@ -66,7 +66,7 @@ tuned on this template, not research cut-offs.
 
 ### VIS-1 · Follow a type scale
 
-**Rule.** Six to eight font sizes per page, all from the theme scale (`text-sm` … `text-7xl`); no `text-[13px]`. Each heading level is clearly larger than the next.
+**Rule.** Six to eight font sizes per page, all from the theme scale (`text-sm` … `text-7xl`); no `text-[13px]`. Each heading level is clearly larger than the next. Prefer a type role (`type-display`, `type-headline`, `type-title`, `type-body`, `type-label`: size, leading, tracking and weight in one class, after M3's type scale and Apple's text styles) to a hand-picked size and weight.
 **Why.** Near-identical sizes make no hierarchy; Anthropic asks for decisive size jumps ([Anthropic](https://claude.com/blog/improving-frontend-design-through-skills)).
 **Check.** `design:review → type-scale` (warn at 9 sizes, error at 13).
 
@@ -92,7 +92,7 @@ tuned on this template, not research cut-offs.
 
 ### VIS-5 · Small radius and elevation scales
 
-**Rule.** Three or four radii from `--radius`, a child's no larger than its parent's. Three or four theme shadows, lit from one direction and tinted toward the surface.
+**Rule.** Three or four radii from `--radius`, a child's no larger than its parent's. Three or four theme shadows, lit from one direction and tinted toward the surface. Surfaces step forward in tiers (`bg-surface-container-lowest` … `-highest`, M3's surface containers): cards on the low tier, menus, popovers and dialogs on the high one, so a menu over a card separates in dark without a heavier shadow.
 **Why.** One radius token ([shadcn](https://ui.shadcn.com/docs/theming)); concentric radii, layered tinted shadows ([Vercel](https://github.com/vercel-labs/web-interface-guidelines); [Comeau](https://www.joshwcomeau.com/css/designing-shadows/)).
 **Check.** `design:review → radius-scale`, `elevation-scale` (warn at 5 of either).
 
@@ -812,9 +812,9 @@ The evidence is guideline consensus; no A/B data on single rules was found.
 
 ### MOTION-2 · Short, eased, shorter on exit
 
-**Rule.** Use the DNA's role tokens: a press `--duration-press` (100–160 ms), a tooltip `--duration-tooltip` (125–200), a menu or popover `--duration-menu` (150–250), a dialog or sheet `--duration-dialog` (200–500, the only role past 400), exits `--duration-exit`, about three quarters of the entrance. Ease out to enter and leave (`ease-out`), ease in and out to move something already on screen (`ease-in-out`), the drawer curve for sheets (`ease-drawer`); never `ease-in`, which makes the interface feel late. Overshoot (`--ease-enter` in the `lively` and `spring` motions) is for hover and first entrances, never for menus or dialogs.
+**Rule.** Use the DNA's role tokens (M3's names map onto them: `--duration-short` press, `--duration-medium` menu, `--duration-long` dialog; `--ease-standard`, `--ease-enter`, `--ease-exit`): a press `--duration-press` (100–160 ms), a tooltip `--duration-tooltip` (125–200), a menu or popover `--duration-menu` (150–250), a dialog or sheet `--duration-dialog` (200–500, the only role past 400), exits `--duration-exit`, about three quarters of the entrance. Ease out to enter and leave (`ease-out`), ease in and out to move something already on screen (`ease-in-out`), the drawer curve for sheets (`ease-drawer`); never `ease-in`, which makes the interface feel late. Overshoot (`--ease-enter` in the `lively` and `spring` motions) is for hover and first entrances, never for menus or dialogs.
 **Why.** Most UI animation belongs in 100–400 ms; 500 ms drags ([NN/g](https://www.nngroup.com/articles/animation-duration/)). The role ranges and curves follow Emil Kowalski's animation skills ([emilkowalski/skills](https://github.com/emilkowalski/skills), MIT).
-**Check.** `design:slop` `ease-in`, `long-transition`; `design:review` `motion-ease-in`, `motion-duration`; tokens pinned in `src/tests/design-dna.test.ts`.
+**Check.** `design:slop` `ease-in`, `long-transition`, `raw-duration` (a number of milliseconds instead of a role token), `raw-easing` (a curve written in place); `design:review` `motion-ease-in`, `motion-duration`; tokens pinned in `src/tests/design-dna.test.ts`.
 
 ### MOTION-3 · One orchestrated moment
 
@@ -993,7 +993,7 @@ Android, design systems).
 
 ### PLAT-5 · Navigation by window size
 
-**Rule.** Compact width (under 600 px) → a bottom navigation bar with 3–5 labelled destinations. Medium (600–840) → a navigation rail. Expanded (840 and up) → a rail or a sidebar. Keep text labels on every destination.
+**Rule.** Compact width (under 600 px) → a bottom navigation bar with 3–5 labelled destinations. Medium (600–840) → a navigation rail. Expanded (840 and up) → a rail or a sidebar. Keep text labels on every destination. The size classes are variants: `medium:` (600), `expanded:` (840), `large:` (1200), `extra-large:` (1600), beside Tailwind's `sm:` … `2xl:`, which keep their values.
 **Why.** Android's window size classes (600 / 840 / 1200 / 1600 dp) and Google's default of a bottom bar when width or height is compact, a rail otherwise ([Android: window size classes](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes)). Google's own Material 3 Expressive studies found that removing labels hurt usability. Apple: a tab bar on iPhone, a sidebar on iPad and Mac.
 **Check.** momo at 390, 768 and 1440.
 
@@ -1037,7 +1037,7 @@ Android, design systems).
 
 ### PLAT-12 · "Material" means Material's numbers on our components
 
-**Rule.** When a spec asks for a Material feel, apply Material's values on the scaffold's Base UI components and the DNA's tokens: state layers (hover 8 %, focus 10 %, pressed 10 %, dragged 16 %, disabled content 38 %), the shape scale (0, 4, 8, 12, 16, 20, 28, 32, 48 dp, full), spring motion (`motion: spring`). Don't install Material Web or a second component library.
+**Rule.** Every control shows hover, focus and press with the `state-layer` utility (a veil of the content colour: `--state-hover` 8 %, `--state-focus` 10 %, `--state-pressed` 10 %, `--state-dragged` 16 %), never by changing its fill; disabled controls fade to `--state-disabled`. Apple: always include a press state for a custom button. When a spec asks for a Material feel, apply Material's values on the scaffold's Base UI components and the DNA's tokens: state layers (the values above; disabled content 38 % and container 12 % via `--state-disabled-content` and `--state-disabled-container`), the shape scale (0, 4, 8, 12, 16, 20, 28, 32, 48 dp, full), spring motion (`motion: spring`). Don't install Material Web or a second component library.
 **Why.** The values come from Google's Compose Material 3 token files (Apache-2.0). Material Web has been in maintenance mode since June 2024, with no Expressive components.
 **Check.** momo.
 **Nuance.** `@material/material-color-utilities` 0.4.0 fails to import in plain Node (extensionless ESM imports): generate schemes at build time through a bundler, or keep the DNA's own colour engine.

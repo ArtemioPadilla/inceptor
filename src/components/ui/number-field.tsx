@@ -55,7 +55,7 @@ const NumberField = React.forwardRef<
   ) => (
     <BaseNumberField.Root ref={ref} id={id} className={cn('inline-flex', className)} {...props}>
       <BaseNumberField.Group className="inline-flex h-10 items-center rounded-md border border-input bg-background">
-        <BaseNumberField.Decrement className="grid h-full w-9 place-items-center rounded-l-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50">
+        <BaseNumberField.Decrement className="grid h-full w-9 place-items-center rounded-l-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-(--state-disabled)">
           <MinusIcon className="h-4 w-4" />
         </BaseNumberField.Decrement>
         <BaseNumberField.Input
@@ -65,7 +65,7 @@ const NumberField = React.forwardRef<
           aria-labelledby={ariaLabelledby}
           className="h-full w-16 border-x border-input bg-transparent text-center text-sm tabular-nums focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <BaseNumberField.Increment className="grid h-full w-9 place-items-center rounded-r-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50">
+        <BaseNumberField.Increment className="grid h-full w-9 place-items-center rounded-r-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-(--state-disabled)">
           <PlusIcon className="h-4 w-4" />
         </BaseNumberField.Increment>
       </BaseNumberField.Group>

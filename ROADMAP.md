@@ -623,6 +623,18 @@ to explore during that round.
   glass menus, popovers, dialogs, sheets and toasts (solid in every other depth). Reading sizes now
   grow with each scale (body 16.5-18px at desktop) so text keeps proportion with the headlines;
   spec `docs/design/2026-12-10-liquid-glass.md`.
+- [x] **M3 and HIG tokens and behaviours** *(#425, #426, #427)* — state layers: the `state-layer`
+  utility (hover 8 %, focus 10 %, pressed 10 %, dragged 16 %, a veil of the content colour) on
+  buttons, toggles, tabs and menu items instead of hover fills, and one disabled opacity
+  (`--state-disabled`); M3's motion names (`--duration-short|medium|long`, `--ease-standard|exit`)
+  over the role tokens; `design:slop` `raw-duration` and `raw-easing`. Type roles
+  (`type-display` … `type-label`: size, leading, tracking and weight) in CSS, DESIGN.md and
+  `tokens.json`; surface tiers (`bg-surface-container-lowest` … `-highest`, text 4.5:1 on each),
+  with popovers on the high tier in dark so a menu separates from a card; window size classes
+  (`medium:`, `expanded:`, `large:`, `extra-large:`) beside Tailwind's breakpoints. Appearance
+  follows the system by default with a three-way switcher (system, light, dark); `<Kbd
+  keys={['mod','K']}>` shows ⌘ or Ctrl by platform; bottom sheets have a grabber (drag down to
+  close, tap or Enter as the alternative).
 - [x] **Motion quality** — motion has rules and tokens, not just a duration. Role tokens in every
   DNA (`--duration-press`, `-tooltip`, `-menu`, `-dialog`, `-exit`; `--ease-out`, `--ease-in-out`,
   `--ease-drawer`, `--ease-enter` for overshoot on hover and entrances only), in CSS,

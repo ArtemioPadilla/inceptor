@@ -47,7 +47,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
           '[&>button]:bg-primary [&>button]:text-primary-foreground [&>button]:hover:bg-primary [&>button]:hover:text-primary-foreground',
         today: '[&>button]:bg-accent [&>button]:text-accent-foreground',
         outside: 'text-muted-foreground opacity-50 aria-selected:opacity-30',
-        disabled: 'text-muted-foreground opacity-50',
+        disabled: 'text-muted-foreground opacity-(--state-disabled)',
         hidden: 'invisible',
         ...classNames,
       }}

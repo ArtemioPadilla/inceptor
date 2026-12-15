@@ -426,7 +426,8 @@ const NEUTRAL_L = {
   foreground: [0.145, 0.985],
   card: [1, 0.205],
   'card-foreground': [0.145, 0.985],
-  popover: [1, 0.205],
+  // Menus, popovers and dialogs sit on the high tier in dark, so they separate from a card.
+  popover: [1, 0.25],
   'popover-foreground': [0.145, 0.985],
   secondary: [0.97, 0.269],
   'secondary-foreground': [0.205, 0.985],
@@ -436,7 +437,22 @@ const NEUTRAL_L = {
   // A control's only edge (text field, select, switch track): M3's `outline`, not the
   // decorative `outline-variant` (--border). WCAG 1.4.11 asks 3:1 against what it sits on.
   input: [0.6, 0.58],
+  // Surface tiers (M3 surface containers; HIG base and elevated backgrounds): each step
+  // sits a little further forward. Cards are the low tier, menus and dialogs the high one.
+  'surface-container-lowest': [1, 0.12],
+  'surface-container-low': [0.985, 0.205],
+  'surface-container': [0.97, 0.225],
+  'surface-container-high': [0.955, 0.25],
+  'surface-container-highest': [0.94, 0.275],
 };
+/** The surface tiers, lowest to highest. */
+export const SURFACE_TIERS = [
+  'surface-container-lowest',
+  'surface-container-low',
+  'surface-container',
+  'surface-container-high',
+  'surface-container-highest',
+];
 const NEUTRAL_TINT = {
   // [hue offset or absolute hue, chroma on surfaces, chroma on text]
   tinted: (h) => ({ hue: h, surface: 0.007, text: 0.018 }),
@@ -513,6 +529,10 @@ const PAIRS = [
   ['highlight-foreground', 'highlight'],
   ['brand-2-foreground', 'brand-2'],
   ['brand-3-foreground', 'brand-3'],
+  ...SURFACE_TIERS.flatMap((tier) => [
+    ['foreground', tier],
+    ['muted-foreground', tier],
+  ]),
 ];
 const TEMPLATE_NEUTRALS = Object.fromEntries(
   Object.entries(NEUTRAL_L).map(([t, [l, d]]) => [
@@ -758,6 +778,41 @@ export function typeSteps(scale) {
   };
 }
 
+/** Steps of the type scale each role reads, with its leading and tracking. */
+const ROLE_STEPS = {
+  display: { step: '5xl', family: 'display', leading: 1.05, tracking: '-0.02em' },
+  headline: { step: '3xl', family: 'display', leading: 1.15, tracking: '-0.01em' },
+  title: { step: 'xl', family: 'sans', leading: 1.3, tracking: '0em' },
+  body: { step: 'base', family: 'sans', leading: 1.6, tracking: '0em' },
+  label: { step: 'sm', family: 'sans', leading: 1.4, tracking: '0.01em' },
+};
+
+/**
+ * Type roles (M3's type scale; Apple's text styles): display, headline,
+ * title, body and label, each a size from the DNA's scale with its own
+ * leading, tracking and weight. A display face drawn in one weight stays
+ * at 400; others carry the hierarchy with weight.
+ */
+export function typeRoles(dna) {
+  const p = PAIRINGS[dna.axes.pairing];
+  const steps = typeSteps(dna.axes.scale);
+  const single = p.display.cssFamily === p.display.family;
+  const weight = { display: single ? 400 : 700, headline: single ? 400 : 600, title: 600, body: 400, label: 600 };
+  return Object.fromEntries(
+    Object.entries(ROLE_STEPS).map(([role, r]) => [
+      role,
+      {
+        fontFamily: (r.family === 'display' ? p.display : p.text).family,
+        fontSize: steps[r.step],
+        step: r.step,
+        lineHeight: r.leading,
+        letterSpacing: r.tracking,
+        fontWeight: weight[role],
+      },
+    ]),
+  );
+}
+
 const STACK_TAIL = {
   sans: 'ui-sans-serif, system-ui, sans-serif',
   serif: "Georgia, 'Times New Roman', serif",
@@ -823,6 +878,17 @@ export const MOTION_EASE = {
   drawer: 'cubic-bezier(0.32, 0.72, 0, 1)',
 };
 
+/** State-layer opacities (the same values as global.css). */
+export const STATE_LAYERS = {
+  hover: 0.08,
+  focus: 0.1,
+  pressed: 0.1,
+  dragged: 0.16,
+  disabled: 0.5,
+  'disabled-content': 0.38,
+  'disabled-container': 0.12,
+};
+
 /** The role durations and curves of a motion axis. */
 export function motionRoles(key) {
   const roles = MOTION_ROLES[key];
@@ -869,8 +935,11 @@ export function dnaBlock(dna, { faces = '' } = {}) {
   const shadows = shadowScale(axes.depth, hue);
   if (shadows) theme.push(...SHADOW_STEPS.map((s) => `  --shadow-${s}: ${shadows[s]};`));
 
+  const type = typeRoles(dna);
   const root = [
     `    --radius: ${rem(shape.radius)};`,
+    `    --type-display-weight: ${type.display.fontWeight};`,
+    `    --type-headline-weight: ${type.headline.fontWeight};`,
     ...['press', 'tooltip', 'menu', 'dialog', 'exit'].map(
       (r) => `    --duration-${r}: ${roles[r]}ms;`,
     ),
@@ -1147,31 +1216,29 @@ export function designTokens(dna) {
     ['brand-2-foreground', 'on-secondary'],
     ['brand-3', 'tertiary'],
     ['brand-3-foreground', 'on-tertiary'],
+    ...SURFACE_TIERS.map((tier) => [tier, tier]),
   ]) {
     colors[name] = colour[token].light;
     colors[`${name}-dark`] = colour[token].dark;
   }
-  const steps = typeSteps(axes.scale);
   const shape = AXES.shape[axes.shape];
   const motion = AXES.motion[axes.motion];
   const unit = AXES.density[axes.density].spacing;
   return {
     colors,
     typography: {
-      display: {
-        fontFamily: p.display.family,
-        fontSize: steps['5xl'],
-        fontWeight: p.display.cssFamily === p.display.family ? 400 : 700,
-        lineHeight: 1.05,
-      },
-      headline: {
-        fontFamily: p.display.family,
-        fontSize: steps['3xl'],
-        fontWeight: p.display.cssFamily === p.display.family ? 400 : 600,
-        lineHeight: 1.15,
-      },
-      body: { fontFamily: p.text.family, fontSize: '1rem', fontWeight: 400, lineHeight: 1.6 },
-      label: { fontFamily: p.text.family, fontSize: '0.875rem', fontWeight: 600, lineHeight: 1.4 },
+      ...Object.fromEntries(
+        Object.entries(typeRoles(dna)).map(([role, r]) => [
+          role,
+          {
+            fontFamily: r.fontFamily,
+            fontSize: r.fontSize,
+            fontWeight: r.fontWeight,
+            lineHeight: r.lineHeight,
+            letterSpacing: r.letterSpacing,
+          },
+        ]),
+      ),
       code: { fontFamily: p.mono.family, fontSize: '0.875rem', fontWeight: 400, lineHeight: 1.5 },
     },
     rounded: {
@@ -1269,6 +1336,27 @@ export function dtcgTokens(dna) {
     },
     radius: Object.fromEntries(steps.map((s, i) => [s, dim(shape.scale[i])])),
     spacing: { base: dim(AXES.density[axes.density].spacing) },
+    // Type roles: DTCG wants a fixed size, so it carries the desktop size; the
+    // fluid clamp() the CSS uses is in the description.
+    typography: Object.fromEntries(
+      Object.entries(typeRoles(dna)).map(([role, r]) => {
+        const max = Number(/(-?[\d.]+)rem\)$/.exec(r.fontSize)?.[1] ?? 1);
+        return [
+          role,
+          {
+            $type: 'typography',
+            $value: {
+              fontFamily: [r.fontFamily],
+              fontSize: { value: max, unit: 'rem' },
+              fontWeight: r.fontWeight,
+              letterSpacing: { value: parseFloat(r.letterSpacing), unit: 'em' },
+              lineHeight: r.lineHeight,
+            },
+            $description: `${r.fontSize} (the --text-${r.step} step)`,
+          },
+        ];
+      }),
+    ),
     motion: {
       duration: { $type: 'duration', $value: { value: motion.duration, unit: 'ms' } },
       easing: motion.spring
@@ -1290,7 +1378,15 @@ export function dtcgTokens(dna) {
           { $type: 'cubicBezier', $value: v.match(/-?\d*\.?\d+/g).map(Number) },
         ]),
       ),
+      // M3's names for the same values.
+      short: { $type: 'duration', $value: '{motion.role.press}' },
+      medium: { $type: 'duration', $value: '{motion.role.menu}' },
+      long: { $type: 'duration', $value: '{motion.role.dialog}' },
     },
+    // State layers (M3 Compose state tokens; playbook PLAT-12).
+    state: Object.fromEntries(
+      Object.entries(STATE_LAYERS).map(([k, v]) => [k, { $type: 'number', $value: v }]),
+    ),
     ...(axes.depth === 'glass'
       ? {
           glass: {
@@ -1376,6 +1472,9 @@ TODO(agent): run the design round and record the idea here.
   (\`clamp()\`) between phone and desktop; use the Tailwind steps (\`text-2xl\` … \`text-7xl\`), never pixels.
 - Running text: 16 px minimum, line-height 1.5–1.7, 45–75 characters per line (\`max-w-prose\`).
 - Two or three weights carry the hierarchy; size and space do the rest.
+- Type roles set face, size, leading, tracking and weight in one class: \`type-display\`,
+  \`type-headline\`, \`type-title\`, \`type-body\`, \`type-label\` (the \`typography\` tokens above).
+  Prefer a role to a hand-picked size and weight.
 
 ## Layout
 
@@ -1383,6 +1482,9 @@ TODO(agent): run the design round and record the idea here.
   Every padding, gap and control height scales with it, so use the spacing scale, not arbitrary values.
 - Design at 320 px first; nothing scrolls sideways. Targets are at least 24 × 24 px, 44 px on
   touch-first screens.
+- Window size classes for layout that follows the device (bottom bar → rail → sidebar):
+  \`medium:\` (600 px), \`expanded:\` (840), \`large:\` (1200), \`extra-large:\` (1600). Tailwind's
+  \`sm:\` … \`2xl:\` keep their values.
 - Texture \`${axes.texture}\`: ${AXES.texture[axes.texture].summary}.
 - The starting landing composition is the \`${dna.look}\` look (scripts/looks.mjs): a starting point to
   rewrite around the product's own idea, not a template to fill.
@@ -1391,6 +1493,10 @@ TODO(agent): run the design round and record the idea here.
 
 Depth \`${axes.depth}\`: ${AXES.depth[axes.depth].summary}. Shadows come from the \`shadow-*\` scale only.
 A shadow is never the only cue that something is interactive.
+
+Surfaces step forward in tiers: \`bg-surface-container-lowest\`, \`-low\`, \`bg-surface-container\`,
+\`-high\`, \`-highest\`. Cards sit on the low tier, menus, popovers and dialogs on the high one, so
+a menu over a card still separates in dark. Text and muted text clear 4.5:1 on every tier.
 ${
   axes.depth === 'glass'
     ? `

@@ -26,7 +26,7 @@ const ToolbarButton = React.forwardRef<
     className={cn(
       'inline-flex h-8 items-center justify-center gap-1.5 rounded px-2.5 text-sm font-medium text-foreground transition-colors',
       'hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-      'disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4',
+      'disabled:pointer-events-none disabled:opacity-(--state-disabled) [&_svg]:size-4',
       className,
     )}
     {...props}

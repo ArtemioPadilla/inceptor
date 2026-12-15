@@ -28,12 +28,9 @@ import { ErrorState } from '@/components/ui/error-state';
 import { DescriptionList, DescriptionItem } from '@/components/ui/description-list';
 import { Button } from '@/components/ui/button';
 import ErrorBoundary from './ErrorBoundary';
-import { modKeyLabel } from '@/lib/mod-key';
-import { useClientPreference } from '@/lib/use-client-preference';
 
 export default function ShowcaseFeedback({ anchorExamples = false }: { anchorExamples?: boolean }) {
   const [page, setPage] = React.useState(2);
-  const mod = useClientPreference(() => modKeyLabel(), '⌘');
   return (
     <ErrorBoundary name="ShowcaseFeedback">
       <div className="grid max-w-xl gap-8">
@@ -94,7 +91,7 @@ export default function ShowcaseFeedback({ anchorExamples = false }: { anchorExa
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Kbd</p>
             <p className="text-sm text-muted-foreground">
-              Press <Kbd>{mod}</Kbd> <Kbd>K</Kbd> to search
+              Press <Kbd keys={['mod', 'K']} /> to search
             </p>
           </div>
         </section>

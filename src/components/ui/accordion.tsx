@@ -31,7 +31,7 @@ const AccordionTrigger = React.forwardRef<
     >
       {children}
       {/* data-panel-open is set on the Trigger by Base UI; group-data-[panel-open] reads it */}
-      <ChevronDownIcon className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[panel-open]:rotate-180" />
+      <ChevronDownIcon className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-menu) group-data-[panel-open]:rotate-180" />
     </BaseAccordion.Trigger>
   </BaseAccordion.Header>
 ));
@@ -46,7 +46,7 @@ const AccordionContent = React.forwardRef<
     className={cn(
       'overflow-hidden text-sm text-muted-foreground',
       // design-slop-ignore layout-transition: Base UI measures the panel; height is the only way to open it without a jump.
-      'h-[var(--accordion-panel-height)] transition-[height] duration-200 ease-out',
+      'h-[var(--accordion-panel-height)] transition-[height] duration-(--duration-menu) ease-out',
       'data-[starting-style]:h-0 data-[ending-style]:h-0',
       className,
     )}
