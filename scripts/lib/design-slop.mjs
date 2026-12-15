@@ -200,6 +200,16 @@ export const RULES = {
     why: 'Animating width, height, top, left, margin or padding re-lays out the page every frame (MOTION-5).',
     fix: 'Animate transform and opacity instead; keep size animations to components that cannot avoid them, with a reason.',
   },
+  'raw-duration': {
+    severity: 'warn',
+    why: "A number of milliseconds escapes the design DNA: the motion axis cannot reach it, and it drifts from the project's roles (MOTION-2).",
+    fix: 'Use a role token: duration-(--duration-press), -(--duration-menu), -(--duration-dialog), -(--duration-exit), or the M3 names -(--duration-short|medium|long).',
+  },
+  'raw-easing': {
+    severity: 'warn',
+    why: "A hand-written curve escapes the design DNA's easing roles (MOTION-2).",
+    fix: 'Use ease-out, ease-in-out, ease-drawer or ease-(--ease-enter); define a new curve once, as a custom property.',
+  },
   'transform-transition': {
     severity: 'warn',
     why: "Tailwind v4's scale-*, translate-* and rotate-* set the scale, translate and rotate properties, not transform, so transition-[transform] leaves them unanimated.",
@@ -271,6 +281,9 @@ const LAYOUT_TRANSITION =
 /** Long motion belongs to these surfaces only. */
 const LONG_OK = /(?:dialog|drawer|sheet|toast|alert)/i;
 const LONG_MS = 400;
+const RAW_DURATION = /(?<![\w-])(?:[\w-]+:)*duration-\d{2,4}(?![\w-])/;
+// A curve written in place, not where a custom property is defined.
+const RAW_EASING = /ease-\[cubic-bezier|(?<!--[\w-]+:\s*)cubic-bezier\(/;
 const TRANSFORM_LIST = /transition-\[([^\]]*\btransform\b[^\]]*)\]/;
 const V4_TRANSFORM = /(?<![\w-])(?:[\w-]+:)*-?(?:scale|translate|rotate)-(?:[xyz]-)?[\w./[\]-]+/;
 
@@ -383,6 +396,9 @@ export function scanSource(file, text) {
           if (ms > LONG_MS) add('long-transition', i, m[0]);
         }
       }
+      const rawDuration = line.match(RAW_DURATION);
+      if (rawDuration) add('raw-duration', i, rawDuration[0]);
+      if (RAW_EASING.test(line) && !/^\s*--[\w-]+\s*:/.test(line)) add('raw-easing', i, line.trim());
       const list = line.match(TRANSFORM_LIST);
       if (list && isCode && !/\b(?:scale|translate|rotate)\b/.test(list[1])) {
         const near = lines.slice(Math.max(0, i - 3), i + 4).join(' ');

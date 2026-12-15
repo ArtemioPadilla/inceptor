@@ -29,7 +29,7 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
       >
         <div
           // design-slop-ignore layout-transition: the bar is rounded, so scaleX would squash its ends.
-          className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
+          className="h-full rounded-full bg-primary transition-[width] duration-(--duration-long) ease-out"
           style={{ width: `${clamped}%` }}
         />
       </div>

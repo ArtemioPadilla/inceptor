@@ -158,7 +158,7 @@ export function SplitterResizeTrigger({
       className={cn(
         'group relative flex shrink-0 items-center justify-center bg-border transition-colors',
         'hover:bg-primary/40 data-[focus]:bg-primary/50 data-[dragging]:bg-primary/60',
-        'data-[disabled]:pointer-events-none data-[disabled]:opacity-40',
+        'data-[disabled]:pointer-events-none data-[disabled]:opacity-(--state-disabled)',
         horizontal ? 'w-1.5 cursor-col-resize' : 'h-1.5 cursor-row-resize',
         className,
       )}

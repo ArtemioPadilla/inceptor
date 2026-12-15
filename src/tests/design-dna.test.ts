@@ -24,6 +24,9 @@ import {
   dtcgTokens,
   glassOpacity,
   MOTION_ROLES,
+  SURFACE_TIERS,
+  STATE_LAYERS,
+  typeRoles,
   motionRoles,
   glassAlpha,
   clearGlassAlpha,
@@ -379,6 +382,80 @@ describe('glass, aurora and spring', () => {
     expect(more).toBeGreaterThan(-1);
     expect(depth(more)).toBe(0);
     expect(css.slice(more, more + 300)).toMatch(/--muted-foreground: var\(--foreground\)/);
+  });
+
+  it('surface tiers step forward in order, and text clears 4.5:1 on each, in every direction', () => {
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    const lightness = (tier: string, theme: 0 | 1) =>
+      Number(
+        new RegExp(`--${tier}: light-dark\\(oklch\\(([\\d.]+) 0 0\\), oklch\\(([\\d.]+) 0 0\\)\\)`).exec(css)![
+          theme + 1
+        ],
+      );
+    const light = SURFACE_TIERS.map((t) => lightness(t, 0));
+    const dark = SURFACE_TIERS.map((t) => lightness(t, 1));
+    // Forward is darker in light, lighter in dark.
+    expect([...light].sort((a, b) => b - a)).toEqual(light);
+    expect([...dark].sort((a, b) => a - b)).toEqual(dark);
+    // Menus and dialogs sit above cards in dark.
+    expect(css).toMatch(/--popover: light-dark\(oklch\(1 0 0\), oklch\(0\.25 0 0\)\)/);
+    for (const direction of Object.keys(DIRECTIONS)) {
+      const rows = dnaContrastReport(resolveDna({ direction, seed: 'tiers' })).filter((r) =>
+        r.pair.includes('surface-container'),
+      );
+      expect(rows.length).toBe(SURFACE_TIERS.length * 2 * 2);
+      expect(rows.filter((r) => !r.ok)).toEqual([]);
+    }
+  });
+
+  it('type roles: five roles from the scale, in CSS, DESIGN.md and tokens.json', () => {
+    const dna = resolveDna({ direction: 'swiss', seed: 'roles' });
+    const roles = typeRoles(dna);
+    expect(Object.keys(roles)).toEqual(['display', 'headline', 'title', 'body', 'label']);
+    expect(roles.display.lineHeight).toBeLessThan(roles.body.lineHeight);
+    expect(roles.body.fontWeight).toBe(400);
+    // The base CSS defines the same leading and tracking, and a utility per role.
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    for (const [role, r] of Object.entries(roles)) {
+      expect(css).toContain(`@utility type-${role} {`);
+      expect(css).toContain(`--type-${role}-leading: ${r.lineHeight};`);
+      expect(css).toContain(`--type-${role}-tracking: ${r.letterSpacing};`);
+      expect(css).toContain(`--type-${role}-size: var(--text-${r.step});`);
+    }
+    expect(dnaBlock(dna)).toContain(`--type-display-weight: ${roles.display.fontWeight};`);
+    const tokens = dtcgTokens(dna) as { typography: Record<string, { $type: string }> };
+    expect(Object.values(tokens.typography).every((t) => t.$type === 'typography')).toBe(true);
+    expect(designMd(dna, { name: 'Roles' })).toContain('type-headline');
+  });
+
+  it('state layers: one set of opacities in CSS and tokens.json, on the shared controls', () => {
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    for (const [k, v] of Object.entries(STATE_LAYERS)) expect(css).toContain(`--state-${k}: ${v};`);
+    expect(css).toContain('@utility state-layer {');
+    // Hover only where there is hover (MOTION-9).
+    expect(css).toMatch(/@media \(hover: hover\) and \(pointer: fine\) \{\s*&:hover::after/);
+    const tokens = dtcgTokens(resolveDna({ direction: 'swiss', seed: 's' })) as {
+      state: Record<string, { $value: number }>;
+      motion: Record<string, { $value: unknown }>;
+    };
+    expect(tokens.state.hover!.$value).toBe(0.08);
+    expect(tokens.motion.medium!.$value).toBe('{motion.role.menu}');
+    for (const file of ['button', 'toggle', 'tabs', 'dropdown-menu', 'context-menu', 'menubar']) {
+      const src = readFileSync(`src/components/ui/${file}.tsx`, 'utf8');
+      expect(src, file).toContain('state-layer');
+      expect(src, file).not.toMatch(/disabled:opacity-(?:40|50|70)\b/);
+    }
+    // The fill no longer changes on hover: the layer does it.
+    expect(readFileSync('src/components/ui/button.tsx', 'utf8')).not.toMatch(/hover:bg-/);
+  });
+
+  it('window size classes sit beside Tailwind breakpoints without changing them', () => {
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    expect(css).toContain('--breakpoint-medium: 37.5rem;');
+    expect(css).toContain('--breakpoint-expanded: 52.5rem;');
+    expect(css).toContain('--breakpoint-large: 75rem;');
+    expect(css).toContain('--breakpoint-extra-large: 100rem;');
+    expect(css).not.toMatch(/--breakpoint-(?:sm|md|lg|xl|2xl):/);
   });
 
   it('motion roles stay in their ranges, exits are shorter, and menus never overshoot', () => {

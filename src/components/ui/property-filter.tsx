@@ -212,7 +212,7 @@ export function PropertyFilter({
             aria-label="Add filter"
             onClick={addToken}
             disabled={value.trim() === ''}
-            className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-(--state-disabled) focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <PlusIcon className="h-3.5 w-3.5" />
           </button>

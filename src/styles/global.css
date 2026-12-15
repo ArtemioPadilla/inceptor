@@ -56,12 +56,64 @@
     --duration-menu: 180ms;
     --duration-dialog: 240ms;
     --duration-exit: 135ms;
+    /* M3 names for the same durations and curves (short, medium, long;
+       standard, enter, exit). Our exits ease out too (playbook MOTION-2). */
+    --duration-short: var(--duration-press);
+    --duration-medium: var(--duration-menu);
+    --duration-long: var(--duration-dialog);
+    --ease-standard: var(--ease-in-out);
+    --ease-exit: var(--ease-out);
+    /* State layers (M3 Compose state tokens; playbook PLAT-12): a veil of the
+       content colour over the fill. Hover 8 %, focus 10 %, pressed 10 %,
+       dragged 16 %. Disabled controls fade to --state-disabled as a whole;
+       M3's split values (content 38 %, container 12 %) are here for a spec
+       that asks for Material. */
+    --state-hover: 0.08;
+    --state-focus: 0.1;
+    --state-pressed: 0.1;
+    --state-dragged: 0.16;
+    --state-disabled: 0.5;
+    --state-disabled-content: 0.38;
+    --state-disabled-container: 0.12;
+    /* Type roles: sizes from the scale (the DNA rewrites --text-*), then
+       leading, tracking and weight per role (scripts/design-dna.mjs typeRoles). */
+    --type-display-size: var(--text-5xl);
+    --type-display-leading: 1.05;
+    --type-display-tracking: -0.02em;
+    --type-display-weight: 700;
+    --type-headline-size: var(--text-3xl);
+    --type-headline-leading: 1.15;
+    --type-headline-tracking: -0.01em;
+    --type-headline-weight: 600;
+    --type-title-size: var(--text-xl);
+    --type-title-leading: 1.3;
+    --type-title-tracking: 0em;
+    --type-title-weight: 600;
+    --type-body-size: var(--text-base);
+    --type-body-leading: 1.6;
+    --type-body-tracking: 0em;
+    --type-body-weight: 400;
+    --type-label-size: var(--text-sm);
+    --type-label-leading: 1.4;
+    --type-label-tracking: 0.01em;
+    --type-label-weight: 600;
     --background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
     --foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
     --card: light-dark(oklch(1 0 0), oklch(0.205 0 0));
     --card-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
-    --popover: light-dark(oklch(1 0 0), oklch(0.205 0 0));
+    /* Popovers, menus and dialogs sit on the high surface tier in dark, so a
+       menu over a card still separates from it. */
+    --popover: light-dark(oklch(1 0 0), oklch(0.25 0 0));
     --popover-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+    /* Surface tiers (M3 surface containers; Apple's base and elevated
+       backgrounds), lowest to highest: each sits a little further forward.
+       Cards are the low tier, menus and dialogs the high one. Foreground and
+       muted text clear 4.5:1 on every tier (src/tests/design-dna.test.ts). */
+    --surface-container-lowest: light-dark(oklch(1 0 0), oklch(0.12 0 0));
+    --surface-container-low: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
+    --surface-container: light-dark(oklch(0.97 0 0), oklch(0.225 0 0));
+    --surface-container-high: light-dark(oklch(0.955 0 0), oklch(0.25 0 0));
+    --surface-container-highest: light-dark(oklch(0.94 0 0), oklch(0.275 0 0));
     /* Brand: emerald is the primary action color (deep enough for white text
        to clear WCAG AA 4.5:1 — see src/tests/ux-contrast.test.ts). Bright
        emerald in dark mode reads as luminous on the near-black canvas; dark
@@ -123,6 +175,11 @@
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -189,6 +246,94 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Window size classes (Android and M3: compact under 600, medium 600-840,
+     expanded 840-1200, large 1200-1600, extra-large 1600 and up), beside
+     Tailwind's sm/md/lg/xl/2xl, which keep their values. Use them for layout
+     that follows the device class, such as a bottom bar becoming a rail
+     (playbook PLAT-5): `medium:`, `expanded:`, `large:`, `extra-large:`. */
+  --breakpoint-medium: 37.5rem;
+  --breakpoint-expanded: 52.5rem;
+  --breakpoint-large: 75rem;
+  --breakpoint-extra-large: 100rem;
+}
+
+/* State layer: the content colour at the state's opacity, between the fill
+   and the content, so hover, focus and press read the same on every fill and
+   in both themes. Hover only where there is hover (MOTION-9). */
+@utility state-layer {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-press) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover::after {
+      opacity: var(--state-hover);
+    }
+  }
+  &:focus-visible::after {
+    opacity: var(--state-focus);
+  }
+  &:active::after {
+    opacity: var(--state-pressed);
+  }
+  &[data-dragging]::after {
+    opacity: var(--state-dragged);
+  }
+  &:disabled::after,
+  &[data-disabled]::after {
+    opacity: 0;
+  }
+}
+
+/* Type roles (M3's type scale; Apple's text styles): one class sets the face,
+   size, leading, tracking and weight of a role. Sizes read the DNA's scale;
+   the DNA sets the display and headline weights for its face. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-leading);
+  letter-spacing: var(--type-display-tracking);
+  font-weight: var(--type-display-weight);
+  text-wrap: balance;
+}
+@utility type-headline {
+  font-family: var(--font-display);
+  font-size: var(--type-headline-size);
+  line-height: var(--type-headline-leading);
+  letter-spacing: var(--type-headline-tracking);
+  font-weight: var(--type-headline-weight);
+  text-wrap: balance;
+}
+@utility type-title {
+  font-family: var(--font-sans);
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-leading);
+  letter-spacing: var(--type-title-tracking);
+  font-weight: var(--type-title-weight);
+}
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  letter-spacing: var(--type-body-tracking);
+  font-weight: var(--type-body-weight);
+}
+@utility type-label {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-leading);
+  letter-spacing: var(--type-label-tracking);
+  font-weight: var(--type-label-weight);
 }
 
 /* Metric-matched local fallbacks: text first paints in a local face resized
@@ -332,8 +477,8 @@
       translateY(calc(var(--toast-swipe-movement-y) + var(--toast-index) * -18px))
       scale(calc(1 - 0.04 * var(--toast-index)));
     transition:
-      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.3s ease;
+      transform calc(var(--duration-dialog) * 1.8) var(--ease-out),
+      opacity var(--duration-dialog) var(--ease-out);
   }
   .bui-toast[data-expanded] {
     transform:
@@ -366,7 +511,7 @@
   to { transform: rotate(360deg); }
 }
 .rise {
-  animation: inceptor-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: inceptor-rise 0.7s var(--ease-out) both;
 }
 .float-slow { animation: inceptor-float 7s ease-in-out infinite; }
 .spin-slow { animation: inceptor-spin-slow 40s linear infinite; }

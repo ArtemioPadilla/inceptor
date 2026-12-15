@@ -2,37 +2,38 @@ import { describe, expect, it } from 'vitest';
 import source from './ThemeToggle.astro?raw';
 
 describe('ThemeToggle.astro', () => {
-  it('declares the toggle button with correct id', () => {
+  it('declares the switcher button with correct id', () => {
     expect(source).toMatch(/id=["']theme-toggle["']/);
   });
 
-  // WAI-ARIA APG toggle-button pattern: the accessible name stays constant and
-  // aria-pressed carries the state. Changing the name as well ("Switch to light
-  // theme") makes screen readers announce "Switch to light theme, pressed",
-  // which contradicts itself. https://www.w3.org/WAI/ARIA/apg/patterns/button/
-  it('uses a constant accessible name with aria-pressed for state', () => {
-    expect(source).toMatch(/aria-pressed/);
-    expect(source).toMatch(/aria-label=\{label\}/);
-    expect(source).not.toMatch(/setAttribute\(\s*['"]aria-label['"]/);
+  // Three states (system, light, dark), so not a toggle button: no
+  // aria-pressed. The name says the current mode and what a press does, and a
+  // polite live region announces the new mode after a press.
+  it('names the mode and the next one, with no aria-pressed', () => {
+    expect(source).not.toMatch(/aria-pressed=/);
+    expect(source).toMatch(
+      /aria-label=\{`\$\{t\.system\}\. \$\{t\.next\} \$\{t\.names\.light\}\.`\}/,
+    );
+    expect(source).toMatch(/setAttribute\('aria-label'/);
+    expect(source).toMatch(/role="status" aria-live="polite"/);
   });
 
-  it('localizes the name (en default, es supported)', () => {
-    expect(source).toMatch(/en:\s*['"]Dark theme['"]/);
-    expect(source).toMatch(/es:\s*['"]Tema oscuro['"]/);
-    expect(source).toMatch(/lang\s*=\s*['"]en['"]/);
+  it('localizes the three modes (en default, es supported)', () => {
+    expect(source).toMatch(/system: 'Theme: match the system'/);
+    expect(source).toMatch(/dark: 'Tema: oscuro'/);
+    expect(source).toMatch(/lang = 'en'/);
   });
 
-  // Since #19 (Nano Stores migration), localStorage and classList side-effects
-  // live in src/stores/theme.ts, not here. These two tests verify the new
-  // architecture: the toggle delegates to the store rather than manipulating
-  // the DOM directly.
-
-  it('delegates toggle action to the Nano Store (toggleTheme import)', () => {
-    expect(source).toMatch(/toggleTheme/);
-    expect(source).toMatch(/from ['"]@\/stores\/theme['"]/);
+  it('shows one icon per mode', () => {
+    for (const mode of ['system', 'light', 'dark']) {
+      expect(source).toContain(`group-data-[mode=${mode}]:block`);
+    }
   });
 
-  it('subscribes to $theme for aria-pressed sync', () => {
-    expect(source).toMatch(/\$theme\.subscribe/);
+  // localStorage and classList side effects live in src/stores/theme.ts.
+  it('delegates to the store and follows its mode', () => {
+    expect(source).toMatch(/cycleThemeMode/);
+    expect(source).toMatch(/from '@\/stores\/theme'/);
+    expect(source).toMatch(/\$themeMode\.subscribe/);
   });
 });

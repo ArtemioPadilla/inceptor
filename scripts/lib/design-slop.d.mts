@@ -19,6 +19,8 @@ export type SlopRule =
   | 'layout-transition'
   | 'ungated-hover-motion'
   | 'transform-transition'
+  | 'raw-duration'
+  | 'raw-easing'
   | 'arrow-buttons'
   | 'dot-separators'
   | 'sparkle-icon'

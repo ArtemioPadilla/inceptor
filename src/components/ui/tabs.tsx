@@ -43,9 +43,9 @@ const TabsTrigger = React.forwardRef<
       'inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 pointer-coarse:min-h-11 text-sm font-medium',
       'ring-offset-background transition-[color,background-color,box-shadow]',
       'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-      'disabled:pointer-events-none disabled:opacity-50',
-      // Hover highlight for the non-selected tabs (selected keeps its solid bg).
-      'not-data-[selected]:hover:bg-background/60 not-data-[selected]:hover:text-foreground',
+      'state-layer disabled:pointer-events-none disabled:opacity-(--state-disabled)',
+      // A state layer for hover, focus and press; the selected tab keeps its solid fill.
+      'not-data-[selected]:hover:text-foreground',
       'data-[selected]:bg-background data-[selected]:text-foreground data-[selected]:shadow-sm',
       className,
     )}

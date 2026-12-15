@@ -1,6 +1,9 @@
 import { atom, onMount } from 'nanostores';
 
 export type Theme = 'light' | 'dark';
+/** What the person chose: follow the system (the default), or pin light or dark. */
+export type ThemeMode = 'system' | Theme;
+export const THEME_MODES: readonly ThemeMode[] = ['system', 'light', 'dark'];
 
 /**
  * Cross-island theme store. The inline <script is:inline> in BaseLayout.astro
@@ -21,6 +24,19 @@ export type Theme = 'light' | 'dark';
  */
 export const $theme = atom<Theme>('light');
 
+/** The chosen mode (Apple HIG, Dark Mode: follow the system unless asked not to). */
+export const $themeMode = atom<ThemeMode>('system');
+
+/** The stored choice, or `system` when there is none (or storage is blocked). */
+function storedMode(): ThemeMode {
+  try {
+    const v = localStorage.getItem('theme');
+    return v === 'light' || v === 'dark' ? v : 'system';
+  } catch (_) {
+    return 'system';
+  }
+}
+
 /** The system appearance, or light where it cannot be read (tests, old browsers). */
 function systemTheme(): Theme {
   return typeof window !== 'undefined' &&
@@ -38,11 +54,8 @@ if (typeof document !== 'undefined') {
     // Initialize from the .dark class the inline head script already applied,
     // so the store's initial value matches what the user actually sees.
     $theme.set(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-    try {
-      followSystem = localStorage.getItem('theme') === null;
-    } catch (_) {
-      followSystem = true;
-    }
+    $themeMode.set(storedMode());
+    followSystem = $themeMode.get() === 'system';
 
     // Keep <html> class and localStorage in sync whenever the store changes.
     const unsub = $theme.listen((next) => {
@@ -64,8 +77,15 @@ if (typeof document !== 'undefined') {
 
     // Cross-tab sync: if the user toggles theme in another tab, mirror it here.
     const onStorage = (e: StorageEvent) => {
-      if (e.key === 'theme' && (e.newValue === 'dark' || e.newValue === 'light')) {
+      if (e.key !== 'theme') return;
+      if (e.newValue === 'dark' || e.newValue === 'light') {
+        followSystem = false;
+        $themeMode.set(e.newValue);
         $theme.set(e.newValue);
+      } else if (e.newValue === null) {
+        followSystem = true;
+        $themeMode.set('system');
+        $theme.set(systemTheme());
       }
     };
     window.addEventListener('storage', onStorage);
@@ -88,12 +108,44 @@ if (typeof document !== 'undefined') {
   });
 }
 
+// Reading the mode needs the theme's initialisation (stored choice, system
+// listener): subscribing to the mode mounts the theme.
+if (typeof document !== 'undefined') {
+  onMount($themeMode, () => $theme.subscribe(() => {}));
+}
+
+/**
+ * Choose a mode: `system` follows the system appearance live; `light` and
+ * `dark` pin it. Stored as before (no key means system), so the zero-flash
+ * script in BaseLayout reads it unchanged.
+ */
+export function setThemeMode(mode: ThemeMode): void {
+  followSystem = mode === 'system';
+  $themeMode.set(mode);
+  try {
+    if (followSystem) localStorage.removeItem('theme');
+    else localStorage.setItem('theme', mode);
+  } catch (_) {
+    // Storage blocked: the choice holds for this page only.
+  }
+  $theme.set(mode === 'system' ? systemTheme() : mode);
+}
+
+/** The next mode in the switcher's order: system → light → dark → system. */
+export function nextThemeMode(mode: ThemeMode): ThemeMode {
+  return THEME_MODES[(THEME_MODES.indexOf(mode) + 1) % THEME_MODES.length]!;
+}
+
+/** Step the switcher to its next mode. */
+export function cycleThemeMode(): void {
+  setThemeMode(nextThemeMode($themeMode.get()));
+}
+
 /**
  * Flip the current theme. Safe to call from any island or Astro script.
  * Landing on the system's own appearance goes back to following the system.
  */
 export function toggleTheme(): void {
   const next: Theme = $theme.get() === 'dark' ? 'light' : 'dark';
-  followSystem = next === systemTheme();
-  $theme.set(next);
+  setThemeMode(next === systemTheme() ? 'system' : next);
 }

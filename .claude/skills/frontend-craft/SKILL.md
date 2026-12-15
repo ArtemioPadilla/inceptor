@@ -21,8 +21,16 @@ and breaks dark mode.
   (each with its `-foreground`). Never `bg-[#…]`, `text-[oklch(…)]`, inline
   `style` colours, or Tailwind's stock palette (`bg-blue-500`, `text-gray-600`).
 - Type: `font-display`, `font-sans`, `font-mono`; sizes from the scale
-  (`text-sm` … `text-7xl`). No `text-[13px]`.
+  (`text-sm` … `text-7xl`). No `text-[13px]`. Prefer the roles:
+  `type-display`, `type-headline`, `type-title`, `type-body`, `type-label`.
 - Shape and depth: `rounded-*` and `shadow-*` from the theme. No pixel radii.
+  Surfaces by tier: `bg-surface-container-low` for cards and panels,
+  `-high` for what floats over them (`bg-popover` is already there).
+- States: `state-layer` on anything pressable (hover, focus and press as a
+  veil of the content colour), never `hover:bg-primary/90`; disabled is
+  `disabled:opacity-(--state-disabled)`.
+- Layout by device class: `medium:`, `expanded:`, `large:`, `extra-large:`
+  (600 / 840 / 1200 / 1600 px) beside Tailwind's `sm:` … `2xl:`.
 - Space: the spacing scale (`p-4`, `gap-6`); it follows `--spacing`.
 - Motion: the role tokens, never a number. A press `duration-(--duration-press)`,
   a tooltip `--duration-tooltip`, a menu or popover `--duration-menu`, a

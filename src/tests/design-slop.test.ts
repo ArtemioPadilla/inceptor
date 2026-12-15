@@ -195,22 +195,25 @@ describe('motion rules (MOTION-2, MOTION-5, MOTION-7, MOTION-9)', () => {
   it('transitions over 400ms are a warning, except on dialogs, drawers, sheets and toasts', () => {
     expect(rules('a.tsx', '<a className="transition-opacity duration-500" />')).toEqual([
       'warn:long-transition',
+      'warn:raw-duration',
     ]);
     expect(rules('a.css', '.a { transition: opacity 0.6s ease-out; }')).toEqual([
       'warn:long-transition',
     ]);
-    expect(rules('a.tsx', '<a className="transition-opacity duration-300" />')).toEqual([]);
-    expect(rules('ui/sheet.tsx', '<a className="transition-transform duration-500" />')).toEqual(
+    expect(rules('a.tsx', '<a className="transition-opacity duration-(--duration-long)" />')).toEqual(
       [],
     );
+    expect(rules('ui/sheet.tsx', '<a className="transition-transform duration-500" />')).toEqual([
+      'warn:raw-duration',
+    ]);
     // Keyframe loops are not transitions.
     expect(rules('a.css', '.a { animation: spin 6s linear infinite; }')).toEqual([]);
   });
 
   it('layout-property transitions are a warning, unless waived with a reason', () => {
-    expect(rules('a.tsx', '<a className="transition-[height] duration-200" />')).toEqual([
-      'warn:layout-transition',
-    ]);
+    expect(rules('a.tsx', '<a className="transition-[height] duration-(--duration-menu)" />')).toEqual(
+      ['warn:layout-transition'],
+    );
     expect(rules('a.css', '.a { transition: width 200ms ease-out; }')).toEqual([
       'warn:layout-transition',
     ]);
@@ -220,6 +223,23 @@ describe('motion rules (MOTION-2, MOTION-5, MOTION-7, MOTION-9)', () => {
         '// design-slop-ignore layout-transition: Base UI measures the panel\n<a className="transition-[height]" />',
       ),
     ).toEqual([]);
+  });
+
+  it('numeric durations and hand-written curves are warnings; tokens and definitions are fine', () => {
+    expect(rules('a.tsx', '<a className="transition-opacity duration-200" />')).toEqual([
+      'warn:raw-duration',
+    ]);
+    expect(rules('a.tsx', '<a className="transition-opacity duration-(--duration-menu)" />')).toEqual(
+      [],
+    );
+    expect(rules('a.tsx', '<a className="motion-duration-300" />')).toEqual([]);
+    expect(rules('a.css', '.a { transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1); }')).toEqual([
+      'warn:raw-easing',
+    ]);
+    expect(rules('a.tsx', '<a className="ease-[cubic-bezier(0.2,0,0,1)]" />')).toEqual([
+      'warn:raw-easing',
+    ]);
+    expect(rules('a.css', '  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);')).toEqual([]);
   });
 
   it("transition-[transform] does not animate Tailwind v4's scale and translate classes", () => {
