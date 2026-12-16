@@ -208,7 +208,11 @@ describe('design DNA', () => {
 });
 
 describe('design DNA CSS', () => {
-  const template = readFileSync('src/styles/global.css', 'utf8');
+  // The scaffold's own site carries a DNA (#340): the template is the CSS
+  // without that managed block, which is what init replaces per project.
+  const css = readFileSync('src/styles/global.css', 'utf8');
+  const start = css.indexOf(BLOCK_START);
+  const template = start === -1 ? css : `${css.slice(0, start).trimEnd()}\n`;
 
   it('the managed block is appended once and replaced on regeneration', () => {
     const a = applyDnaBlock(template, dnaBlock(resolveDna({ direction: 'swiss' })));

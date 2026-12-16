@@ -101,6 +101,19 @@ export const MOTION_ROLES: Record<
 export const MOTION_EASE: { out: string; inOut: string; drawer: string };
 export function motionRoles(key: string): MotionRoles;
 export const SURFACE_TIERS: string[];
+export function tileTokens(dna: Dna): {
+  background: string;
+  foreground: string;
+  muted: string;
+  border: string;
+  primary: string;
+  primaryForeground: string;
+  radius: string;
+  shadow: string;
+  display: string;
+  text: string;
+  displayPackage: string;
+};
 export const STATE_LAYERS: Record<string, number>;
 export interface TypeRole {
   fontFamily: string;

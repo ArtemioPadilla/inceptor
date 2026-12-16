@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "direction": "swiss",
+  "seed": "inceptor-home",
+  "hue": 230,
+  "hueSource": "direction",
+  "look": "product",
+  "axes": {
+    "pairing": "plex",
+    "scale": "balanced",
+    "shape": "sharp",
+    "depth": "flat",
+    "density": "compact",
+    "motion": "still",
+    "neutral": "pure",
+    "texture": "none",
+    "hero": "horizon",
+    "composition": "stack",
+    "harmony": "complementary"
+  }
+}

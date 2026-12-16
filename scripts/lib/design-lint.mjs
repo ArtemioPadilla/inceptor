@@ -161,6 +161,9 @@ export function collectDesignSample() {
   for (const el of all) {
     if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
     if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'BR'].includes(el.tagName)) continue;
+    // A specimen (other directions' type and shapes shown on purpose, as on the
+    // home's looks wall) is not the page's own scale or families.
+    if (el.closest('[data-design-specimen]')) continue;
     const cs = getComputedStyle(el);
     if (!visible(el, cs)) continue;
     const r = el.getBoundingClientRect();

@@ -3,16 +3,13 @@ import { withBase } from '@/lib/href';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { galleryManifest, categoryOrder, categoryLabels, getByCategory } from '../../content/gallery';
 import StatusBadgeStrip from '@/components/marketing/StatusBadgeStrip.astro';
-import { SITE } from '@/lib/site-meta';
+import LookTiles from '@/components/marketing/LookTiles.astro';
+import { SITE, REPO_URL } from '@/lib/site-meta';
+import { AXES, AXIS_NAMES, DIRECTIONS, PAIRINGS } from '../../../scripts/design-dna.mjs';
 import { t } from '../../i18n';
 
-// ── Build-time stats (mirrors src/pages/index.astro) ──────────────────────
-// Same globs as the EN home so both pages show the same honest numbers.
-const pageFiles = import.meta.glob('../**/*.{astro,md,mdx}');
-const pageCount = Object.keys(pageFiles).length;
-
-const testFiles = import.meta.glob('../../**/*.test.{ts,tsx,js,jsx}');
-const testFileCount = Object.keys(testFiles).length;
+// Home en español, gemela de src/pages/index.astro (ronda de diseño #340,
+// docs/design/2026-12-16-inceptor-home.md, aprobada). Sin JS ni movimiento.
 
 // Same derivation as the EN home: every component file under src/components/ui/.
 const componentFiles = import.meta.glob([
@@ -20,12 +17,17 @@ const componentFiles = import.meta.glob([
   '!../../components/ui/**/*.test.tsx',
 ]);
 const componentCount = Object.keys(componentFiles).length;
+const directionCount = Object.keys(DIRECTIONS).length;
+// Each axis with how many values it holds and the first few, so the section
+// shows what varies, not only its name.
+const axes = AXIS_NAMES.map((name) => {
+  const values = Object.keys(name === 'pairing' ? PAIRINGS : AXES[name as keyof typeof AXES]);
+  return { name, count: values.length, sample: values.slice(0, 3).join(' · ') };
+});
 
 const stats = [
-  { value: String(pageCount), label: t('es', 'home.statPages') },
-  { value: String(testFileCount), label: t('es', 'home.statTests') },
-  { value: String(componentCount), label: t('es', 'home.statComponents') },
   { value: '0 KB', label: t('es', 'home.statJs') },
+  { value: String(componentCount), label: t('es', 'home.statComponents') },
 ];
 
 // Category grid — same logic as EN home
@@ -36,22 +38,22 @@ const hiddenCategoryCount = populatedCategories.length - visibleCategories.lengt
 
 // Loop steps — translated. Inline <code> markup stays in the template so the
 // translator only sees plain strings in the dictionary.
+const CODE = 'rounded-sm bg-muted px-1.5 py-0.5 font-mono';
 const flow = [
   {
     title: t('es', 'home.loopStep1Title'),
-    body: `${t('es', 'home.loopStep1Body').replace('new-issue', '<code class="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.7rem]">npm run new-issue</code>')}`,
+    body: t('es', 'home.loopStep1Body').replace('new-issue', `<code class="${CODE}">npm run new-issue</code>`),
   },
   {
-    title: `${t('es', 'home.loopStep2Title').replace('Claude Code', '<code class="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.7rem]">Claude Code</code>')}`,
+    title: t('es', 'home.loopStep2Title').replace('Claude Code', `<code class="${CODE}">Claude Code</code>`),
     body: t('es', 'home.loopStep2Body'),
   },
-  {
-    title: t('es', 'home.loopStep3Title'),
-    body: t('es', 'home.loopStep3Body'),
-  },
+  { title: t('es', 'home.loopStep3Title'), body: t('es', 'home.loopStep3Body') },
   {
     title: t('es', 'home.loopStep4Title'),
-    body: `${t('es', 'home.loopStep4Body').replace('/gallery', '<span class="font-mono text-[0.8em]">/gallery</span>').replace('/demos', '<span class="font-mono text-[0.8em]">/demos</span>')}`,
+    body: t('es', 'home.loopStep4Body')
+      .replace('/gallery', '<span class="font-mono">/gallery</span>')
+      .replace('/demos', '<span class="font-mono">/demos</span>'),
   },
 ];
 
@@ -82,204 +84,142 @@ const jsonLd = [
   alternates={alternates}
   jsonLd={jsonLd}
 >
-  <!-- ───────────────────────── HERO ───────────────────────── -->
-  <section class="relative overflow-hidden grain">
-    <!-- atmosphere -->
-    <div class="pointer-events-none absolute inset-0 bg-grid mask-fade-b"></div>
-    <div class="pointer-events-none absolute inset-x-0 top-0 h-[600px] glow-emerald"></div>
-
-    <div class="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 pb-20 pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-6 lg:pb-28 lg:pt-20">
-      <!-- copy -->
-      <div>
-        <div class="rise inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-primary" style="animation-delay:.02s">
-          <span class="relative flex h-2 w-2">
-            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60"></span>
-            <span class="relative inline-flex h-2 w-2 rounded-full bg-primary"></span>
-          </span>
-          <span class="font-mono">inceptor</span>
-          <span class="text-muted-foreground">· {t('es', 'home.kicker')}</span>
-        </div>
-
-        <h1
-          class="rise mt-6 font-display text-5xl font-semibold leading-[0.98] tracking-tight text-foreground sm:text-6xl lg:text-7xl"
-          style="view-transition-name: page-title; animation-delay:.08s"
-        >
-          {t('es', 'home.title')}<br />
-          <span class="italic text-primary">{t('es', 'home.titleEmphasis')}</span>
+  <section class="border-b-2 border-foreground">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-5 pb-12 pt-12 lg:grid-cols-[7fr_5fr] lg:items-center lg:gap-12 lg:pb-16 lg:pt-16">
+      <div class="min-w-0">
+        <h1 class="type-display text-foreground" style="view-transition-name: page-title">
+          {t('es', 'home.title')}
         </h1>
-
-        <p class="rise mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg" style="animation-delay:.16s">
+        <p class="type-body mt-6 max-w-prose text-pretty text-muted-foreground">
           {t('es', 'home.tagline')}
         </p>
-
-        <div class="rise mt-5" style="animation-delay:.20s">
-          <code class="inline-block rounded-lg border border-border bg-muted px-4 py-2.5 font-mono text-sm text-foreground select-all">
+        <p class="mt-6">
+          <code class="inline-block select-all border border-border bg-surface-container-low px-4 py-2.5 font-mono text-sm text-foreground">
             npm create inceptor-app
           </code>
-        </div>
-
-        <div class="rise mt-8 flex flex-wrap items-center gap-3" style="animation-delay:.24s">
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
           <a
             href={withBase('/docs/start-here/quick-start/')}
-            class="group inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-[translate,box-shadow] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            class="state-layer inline-flex min-h-11 items-center bg-primary px-6 text-sm font-semibold text-primary-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t('es', 'home.ctaPrimary')}
-            <span class="transition-transform group-hover:translate-x-0.5">→</span>
+          </a>
+          <a
+            href={withBase('/looks/')}
+            class="state-layer inline-flex min-h-11 items-center border border-foreground px-6 text-sm font-semibold text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t('es', 'home.ctaLooks')}
           </a>
           <a
             href={withBase('/gallery/')}
-            class="inline-flex items-center gap-2 rounded-xl border border-border bg-card/60 px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-accent/50"
+            class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-foreground underline underline-offset-4 hover:text-primary"
           >
             {t('es', 'home.ctaSecondary')}
           </a>
         </div>
-
-        <div class="rise mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-muted-foreground" style="animation-delay:.3s">
-          <a href={withBase('/demos/')} class="transition-colors hover:text-primary">/demos</a>
-          <span class="text-border">·</span>
-          <a href={withBase('/docs/')} class="transition-colors hover:text-primary">/docs</a>
-          <span class="text-border">·</span>
-          <a href={withBase('/blog/')} class="transition-colors hover:text-primary">/blog</a>
-          <span class="text-border">·</span>
-          <a href="https://github.com/ArtemioPadilla/inceptor" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-primary">github ↗</a>
-          <span class="text-border">·</span>
-          <span class="text-muted-foreground/60">Astro 5 · React 19 · Tailwind v4 · Base UI</span>
-        </div>
+        <p class="mt-6 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-muted-foreground">
+          <a href={withBase('/demos/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center hover:text-primary">/demos</a>
+          <a href={withBase('/docs/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center hover:text-primary">/docs</a>
+          <a href={withBase('/blog/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center hover:text-primary">/blog</a>
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center hover:text-primary">github ↗</a>
+          <span class="inline-flex min-h-6 items-center">Astro 5 · React 19 · Tailwind v4 · Base UI</span>
+        </p>
       </div>
 
-      <!-- the loop graphic — same SVG as EN home, labels translated -->
-      <div class="rise relative mx-auto hidden aspect-square w-full max-w-md place-items-center lg:grid" style="animation-delay:.2s">
-        <div class="absolute inset-8 rounded-full glow-emerald opacity-70 blur-2xl"></div>
-        <svg viewBox="0 0 400 400" class="float-slow relative h-full w-full" role="img" aria-label="El bucle de Inceptor: issue, build, revisión, merge — y vuelta a empezar.">
-          <defs>
-            <linearGradient id="ig-es" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="var(--color-primary-400)" />
-              <stop offset="100%" stop-color="var(--color-primary-600)" />
-            </linearGradient>
-            <radialGradient id="core-es" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="var(--color-primary-400)" />
-              <stop offset="100%" stop-color="var(--color-primary-700)" />
-            </radialGradient>
-          </defs>
-          <g class="spin-slow" style="transform-origin:200px 200px">
-            <circle cx="200" cy="200" r="150" fill="none" stroke="url(#ig-es)" stroke-width="1.5" stroke-dasharray="4 10" opacity="0.55" />
-            <circle cx="200" cy="50" r="9" fill="url(#ig-es)" />
-            <circle cx="330" cy="275" r="9" fill="url(#ig-es)" />
-            <circle cx="70" cy="275" r="9" fill="url(#ig-es)" />
-          </g>
-          <g fill="none" stroke="url(#ig-es)" stroke-width="2.5" stroke-linecap="round" opacity="0.9">
-            <path d="M200 80 A 120 120 0 0 1 304 260" />
-            <path d="M304 260 A 120 120 0 0 1 96 260" />
-            <path d="M96 260 A 120 120 0 0 1 200 80" />
-          </g>
-          <circle cx="200" cy="200" r="34" fill="url(#core-es)" />
-          <circle cx="200" cy="200" r="34" fill="none" stroke="var(--color-primary-400)" stroke-width="1" opacity="0.5" />
-          <path d="M200 184 v32 M184 200 h32" stroke="var(--primary-foreground)" stroke-width="3" stroke-linecap="round" opacity="0.85" />
-        </svg>
-        <!-- stage labels in Spanish -->
-        <span class="absolute left-1/2 top-1 -translate-x-1/2 rounded-md border border-border bg-card/80 px-2 py-0.5 font-mono text-[0.6875rem] text-muted-foreground">issue</span>
-        <span class="absolute bottom-12 right-0 rounded-md border border-border bg-card/80 px-2 py-0.5 font-mono text-[0.6875rem] text-muted-foreground">merge</span>
-        <span class="absolute bottom-12 left-0 rounded-md border border-border bg-card/80 px-2 py-0.5 font-mono text-[0.6875rem] text-muted-foreground">revisión</span>
-      </div>
-    </div>
-
-    <!-- stat strip -->
-    <div class="relative mx-auto max-w-6xl px-5">
-      <dl class="rise grid grid-cols-2 divide-border rounded-2xl border border-border bg-card/40 sm:grid-cols-4 sm:divide-x" style="animation-delay:.36s">
-        {stats.map((s) => (
-          <div class="px-6 py-5">
-            <dt class="font-display text-3xl font-semibold text-foreground">{s.value}</dt>
-            <dd class="mt-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">{s.label}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div class="rise mt-4 flex justify-center" style="animation-delay:.42s">
-        <StatusBadgeStrip />
+      <div class="min-w-0">
+        <LookTiles lang="es" />
+        <a
+          href={withBase('/looks/')}
+          class="mt-2 inline-flex min-h-6 items-center text-sm font-semibold text-primary underline underline-offset-4"
+        >
+          {t('es', 'home.allDirections').replace('{n}', String(directionCount))} →
+        </a>
       </div>
     </div>
   </section>
 
+  {/* id="main-content" targets the skip-to-content link in BaseLayout */}
   <main id="main-content" class="mx-auto max-w-6xl px-5">
-
-    <!-- ─────────────── EL BUCLE ─────────────── -->
-    <section class="py-20 lg:py-24">
-      <div class="relative overflow-hidden rounded-3xl border border-border bg-card p-8 sm:p-12">
-        <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 glow-emerald opacity-50 blur-2xl"></div>
-        <div class="relative">
-          <p class="font-mono text-xs uppercase tracking-[0.2em] text-primary">{t('es', 'home.loopKicker')}</p>
-          <h2 class="mt-2 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            {t('es', 'home.loopHeading')}
-          </h2>
-          <ol class="mt-10 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2">
-            {flow.map((step, i) => (
-              <li class="flex gap-4">
-                <span class="select-none font-display text-4xl font-semibold leading-none text-primary">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <div>
-                  <h3 class="font-semibold text-foreground" set:html={step.title} />
-                  <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground" set:html={step.body} />
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div class="mt-10 flex flex-wrap gap-4">
-            <a href={withBase('/docs/start-here/inceptor-tour/')} class="inline-flex items-center gap-1.5 font-semibold text-primary transition-colors hover:text-primary/80">
-              {t('es', 'home.loopCta1')} →
-            </a>
-            <a
-              href={withBase('/how-it-works/')}
-              class="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-4 py-2 font-semibold text-primary transition-colors hover:border-primary/50 hover:bg-primary/10"
-            >
-              {t('es', 'home.loopCta2')} →
-            </a>
-            <a href={withBase('/docs/how-we-work/inceptor/')} class="text-muted-foreground transition-colors hover:text-foreground">
-              {t('es', 'home.loopCta3')}
-            </a>
+    <section aria-labelledby="numbers-heading" class="border-b border-border py-10">
+      <h2 id="numbers-heading" class="sr-only">{t('es', 'home.numbersHeading')}</h2>
+      <dl class="grid grid-cols-2 gap-6 sm:max-w-xl">
+        {stats.map((s) => (
+          <div>
+            <dt class="font-mono text-3xl font-semibold text-foreground">{s.value}</dt>
+            <dd class="mt-1 text-sm text-muted-foreground">{s.label}</dd>
           </div>
-        </div>
-      </div>
+        ))}
+      </dl>
+    </section>
 
-      <p class="mt-10 text-center text-sm text-muted-foreground">
-        {t('es', 'home.loopFeedback').split(t('es', 'home.loopFeedbackHighlight'))[0]}
-        <span class="font-medium text-primary">{t('es', 'home.loopFeedbackHighlight')}</span>
-        {t('es', 'home.loopFeedback').split(t('es', 'home.loopFeedbackHighlight'))[1]}
+    <section aria-labelledby="loop-heading" class="border-b border-border py-14">
+      <h2 id="loop-heading" class="type-headline text-foreground">{t('es', 'home.loopHeading')}</h2>
+      <ol class="mt-8 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2">
+        {flow.map((step, i) => (
+          <li class="flex gap-4">
+            <span class="type-title select-none font-mono text-primary" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div>
+              <h3 class="type-title text-foreground" set:html={step.title} />
+              <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground" set:html={step.body} />
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a href={withBase('/how-it-works/')} class="inline-flex min-h-11 items-center border border-foreground px-4 font-semibold text-foreground hover:text-primary">
+          {t('es', 'home.loopCta2')} →
+        </a>
+        <a href={withBase('/docs/start-here/inceptor-tour/')} class="inline-flex min-h-6 items-center font-semibold text-primary underline underline-offset-4">
+          {t('es', 'home.loopCta1')} →
+        </a>
+        <a href={withBase('/docs/how-we-work/inceptor/')} class="inline-flex min-h-6 items-center text-muted-foreground underline underline-offset-4 hover:text-foreground">
+          {t('es', 'home.loopCta3')}
+        </a>
+      </div>
+      <p class="mt-8 text-sm text-muted-foreground">
+        {t('es', 'home.loopFeedback').split(t('es', 'home.loopFeedbackHighlight'))[0]}<span class="font-medium text-foreground">{t('es', 'home.loopFeedbackHighlight')}</span>{t('es', 'home.loopFeedback').split(t('es', 'home.loopFeedbackHighlight'))[1]}
       </p>
     </section>
 
-    <!-- ─────────────── QUÉ INCLUYE ─────────────── -->
-    <section class="pb-20 lg:pb-24">
-      <div class="mb-10 flex items-end justify-between gap-4">
-        <div>
-          <p class="font-mono text-xs uppercase tracking-[0.2em] text-primary">{t('es', 'home.kitKicker')}</p>
-          <h2 class="mt-2 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{t('es', 'home.kitHeading')}</h2>
-        </div>
-        <a href={withBase('/gallery/')} class="shrink-0 font-mono text-sm text-muted-foreground transition-colors hover:text-primary">
+    <section aria-labelledby="axes-heading" class="border-b border-border py-14">
+      <h2 id="axes-heading" class="type-headline text-foreground">{t('es', 'home.axesHeading')}</h2>
+      <p class="mt-3 max-w-prose text-muted-foreground">
+        {t('es', 'home.axesBody')}
+      </p>
+      <dl class="mt-6 grid grid-cols-1 border-l border-t border-border sm:grid-cols-2 lg:grid-cols-3">
+        {axes.map((axis) => (
+          <div class="border-b border-r border-border px-4 py-3">
+            <dt class="font-mono text-sm font-semibold text-foreground">
+              {axis.name} <span class="font-normal text-muted-foreground">({axis.count})</span>
+            </dt>
+            <dd class="mt-1 font-mono text-sm text-muted-foreground">{axis.sample} …</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section aria-labelledby="kit-heading" class="py-14">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <h2 id="kit-heading" class="type-headline text-foreground">{t('es', 'home.kitHeading')}</h2>
+        <a href={withBase('/gallery/')} class="inline-flex min-h-6 items-center font-mono text-sm text-muted-foreground hover:text-primary">
           {t('es', 'home.kitBrowseAll')} {galleryManifest.length} →
         </a>
       </div>
-
-      <ul class="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
         {
           visibleCategories.map((cat) => {
             const entries = getByCategory(cat);
             const first = entries[0];
-            // Guard: noUncheckedIndexedAccess — empty categories never reach here.
+            // Categories with zero entries never reach the grid; noUncheckedIndexedAccess can't know.
             if (!first) return null;
             return (
-              <li class="bg-card">
-                <a
-                  href={withBase(`/gallery/${first.slug}/`)}
-                  class="group relative flex h-full flex-col p-6 transition-colors hover:bg-accent/40"
-                >
-                  <span class="absolute inset-x-0 top-0 h-px scale-x-0 bg-primary transition-transform duration-(--duration-long) group-hover:scale-x-100"></span>
-                  <p class="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-primary">
-                    {categoryLabels[cat]}
-                  </p>
-                  <h3 class="mt-2 text-lg font-semibold text-foreground">
-                    {first.name}
-                  </h3>
+              <li class="bg-background">
+                <a href={withBase(`/gallery/${first.slug}/`)} class="state-layer flex h-full flex-col p-6">
+                  <h3 class="type-title text-foreground">{categoryLabels[cat]}</h3>
+                  {first.name !== categoryLabels[cat] && <p class="mt-1 text-sm text-muted-foreground">{first.name}</p>}
                   <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{first.summary}</p>
                   <span class="mt-auto pt-4 font-mono text-xs text-muted-foreground">
                     {entries.length > 1 ? `+${entries.length - 1} ${t('es', 'home.kitMore')} →` : `${t('es', 'home.kitView')} →`}
@@ -290,15 +230,15 @@ const jsonLd = [
           })
         }
       </ul>
-
       {hiddenCategoryCount > 0 && (
-        <p class="mt-5 font-mono text-xs text-muted-foreground">
+        <p class="mt-5 text-sm text-muted-foreground">
           + {hiddenCategoryCount} {hiddenCategoryCount === 1 ? t('es', 'home.kitMoreCategory') : t('es', 'home.kitMoreCategories')}
-          <a href={withBase('/gallery/')} class="text-primary underline underline-offset-2 transition-colors hover:text-primary/80"> {t('es', 'home.kitGallery')} →</a>
+          <a href={withBase('/gallery/')} class="text-primary underline underline-offset-2"> {t('es', 'home.kitGallery')} →</a>
         </p>
       )}
     </section>
-
+    <div class="flex justify-start border-t border-border py-6">
+      <StatusBadgeStrip />
+    </div>
   </main>
 </BaseLayout>
-<!-- design-slop-ignore-file eyebrow-everywhere: this page's own section labels (a design round decides them) -->

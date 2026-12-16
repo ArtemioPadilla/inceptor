@@ -15,28 +15,21 @@ export const es: typeof en = {
     switchLanguage: 'English',
   },
   home: {
-    // Hero
-    kicker: 'scaffold de desarrollo guiado por issues',
-    title: 'Cada build comienza',
-    titleEmphasis: 'a máxima velocidad.',
-    tagline:
-      'Un método gobernado y orquestado por agentes: cada feature recorre el mismo bucle — issue → Claude triaga → PR → merge. La calidad y la ética las impone el repositorio, no la disciplina individual.',
+    title: 'Un andamio. Cada producto con su propia cara.',
+    tagline: 'Cada proyecto hecho con Inceptor recibe su propio ADN de diseño y llega a producción por un mismo bucle gobernado: issue → Claude triaga → PR → merge. La calidad y la ética las impone el repositorio, no la disciplina individual.',
     ctaPrimary: 'Inicio rápido',
+    ctaLooks: 'Ver los looks',
     ctaSecondary: 'Explorar la galería',
-    // Stats strip labels
-    statPages: 'páginas generadas',
-    statTests: 'archivos de test',
-    statComponents: 'componentes',
-    statJs: 'JS por defecto',
-    // Loop section
-    loopKicker: 'El bucle',
+    allDirections: 'Las {n} direcciones',
+    numbersHeading: 'En números',
+    statJs: 'JavaScript por defecto',
+    statComponents: 'componentes, contados al compilar',
     loopHeading: 'Cómo llega una feature a producción',
     loopCta1: 'Leer el tour de 60 segundos',
     loopCta2: 'Ver una ejecución real',
     loopCta3: 'Documentación completa del flujo',
-    loopFeedback: '¿Ves un bug? Pulsa la burbuja de chat abajo a la derecha — crea un issue de GitHub con los diagnósticos ya rellenados.',
+    loopFeedback: '¿Ves un bug? Pulsa la burbuja de chat abajo a la derecha: crea un issue de GitHub con los diagnósticos ya rellenados.',
     loopFeedbackHighlight: 'burbuja de chat',
-    // Loop steps
     loopStep1Title: 'Crea el issue',
     loopStep1Body: 'Usa una plantilla o ejecuta el comando new-issue. Los diagnósticos se rellenan automáticamente desde el FeedbackFAB.',
     loopStep2Title: 'Delégalo a Claude Code',
@@ -45,8 +38,8 @@ export const es: typeof en = {
     loopStep3Body: 'Incluye la referencia al issue, los informes de los sub-agentes y el checklist de ética de 8 puntos. CI vuelve a validar en cada push.',
     loopStep4Title: 'Merge',
     loopStep4Body: 'El issue se cierra solo. Las instantáneas de regresión visual cubren /gallery y /demos.',
-    // Kit section
-    kitKicker: 'El kit',
+    axesHeading: 'Once ejes hacen que dos proyectos se distingan',
+    axesBody: 'Una dirección fija el carácter; una semilla lo varía en cada eje. La accesibilidad no es un eje: toda combinación supera 4.5:1 en ambos temas.',
     kitHeading: 'Qué incluye',
     kitBrowseAll: 'ver todos',
     kitMoreCategories: 'categorías más en la',
