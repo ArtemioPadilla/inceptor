@@ -271,6 +271,52 @@ export function collectDesignSample() {
     if (level) headings.push({ level, text: (el.textContent || '').trim().slice(0, 80) });
   }
 
+  // What sticks out when the page scrolls sideways: the outermost elements
+  // past the right edge, with a selector to find them (VIS-10).
+  const overflowers = [];
+  const vw = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth - window.innerWidth > 1) {
+    const describe = (el) => {
+      const id = el.id ? `#${el.id}` : '';
+      const cls =
+        typeof el.className === 'string' && el.className.trim()
+          ? `.${el.className.trim().split(/\s+/).slice(0, 3).join('.')}`
+          : '';
+      return `${el.tagName.toLowerCase()}${id}${cls}`;
+    };
+    for (const el of all) {
+      if (overflowers.length >= 5) break;
+      const r = el.getBoundingClientRect();
+      if (r.right <= vw + 1 || r.width < 1) continue;
+      // Skip children of an element already reported, and content a scroller clips.
+      if (overflowers.some((o) => o.el.contains(el))) continue;
+      let scroller = el.parentElement;
+      while (scroller && scroller !== document.body) {
+        const ox = getComputedStyle(scroller).overflowX;
+        if (ox === 'auto' || ox === 'scroll' || ox === 'hidden' || ox === 'clip') break;
+        scroller = scroller.parentElement;
+      }
+      const cs = getComputedStyle(el);
+      let clipped = Boolean(scroller && scroller !== document.body);
+      if (clipped && (cs.position === 'absolute' || cs.position === 'fixed')) {
+        // An absolute box escapes a scroller that is not its containing block
+        // (an sr-only label in a table cell inside an unpositioned scroller).
+        let cb = el.parentElement;
+        while (cb && cb !== document.body && getComputedStyle(cb).position === 'static')
+          cb = cb.parentElement;
+        clipped = cs.position !== 'fixed' && Boolean(cb) && scroller.contains(cb);
+      }
+      if (clipped) continue;
+      overflowers.push({
+        el,
+        selector: describe(el),
+        width: Math.round(r.width),
+        right: Math.round(r.right),
+        ...(cs.position === 'absolute' ? { hint: 'absolute: give the scroller `relative`' } : {}),
+      });
+    }
+  }
+
   const rootCs = getComputedStyle(document.documentElement);
   const token = (name) => rootCs.getPropertyValue(name).trim();
   return {
@@ -278,6 +324,12 @@ export function collectDesignSample() {
     viewport: { width: window.innerWidth, height: window.innerHeight },
     theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
     overflowX: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
+    overflowers: overflowers.map(({ selector, width, right, hint }) => ({
+      selector,
+      width,
+      right,
+      ...(hint ? { hint } : {}),
+    })),
     tokens: {
       primary: token('--primary'),
       radius: token('--radius'),
@@ -329,7 +381,9 @@ export function collectMotionSample() {
       tag: el.tagName.toLowerCase(),
       name: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40),
       surface: Boolean(
-        el.closest('[role=dialog], [role=alertdialog], [data-slot*=sheet], [data-slot*=dialog], [data-slot*=toast]'),
+        el.closest(
+          '[role=dialog], [role=alertdialog], [data-slot*=sheet], [data-slot*=dialog], [data-slot*=toast]',
+        ),
       ),
       properties: props,
       durationsMs: durations,
@@ -637,7 +691,8 @@ export function lintDesignSample(sample, { thresholds = {} } = {}) {
   }
   if (phone) {
     const small = sample.targets.filter(
-      (x) => !x.inline && x.x !== undefined && (x.width < t.touchTargetPx || x.height < t.touchTargetPx),
+      (x) =>
+        !x.inline && x.x !== undefined && (x.width < t.touchTargetPx || x.height < t.touchTargetPx),
     );
     const close = [];
     for (const a of small) {
@@ -683,6 +738,7 @@ export function lintDesignSample(sample, { thresholds = {} } = {}) {
       'overflow-x',
       'error',
       `The page scrolls sideways by ${sample.overflowX} px at ${sample.viewport.width} px wide.`,
+      sample.overflowers?.length ? sample.overflowers : undefined,
     );
   }
 

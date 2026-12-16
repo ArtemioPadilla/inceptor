@@ -623,6 +623,15 @@ to explore during that round.
   glass menus, popovers, dialogs, sheets and toasts (solid in every other depth). Reading sizes now
   grow with each scale (body 16.5-18px at desktop) so text keeps proportion with the headlines;
   spec `docs/design/2026-12-10-liquid-glass.md`.
+- [x] **The design loop, run end to end** *(#390)* — a generated project taken through dedalo,
+  forja, `design:review`, centinela and momo: the gate refused the unapproved redesign and the
+  review caught a sideways scroll no agent saw. Fixes from the run: `overflow-x` names the
+  element that sticks out; `--accent` and `--set` hold for every dealt option; `design:dna
+  --help`; `design:review` reviews sketches from disk; dedalo reads budgets and language and
+  decides identity before composition; forja and centinela work in a generated project. Report:
+  `docs/design/research/design-loop-2026-12-16.md`.
+- [x] **Base UI stable** *(#381)* — `@base-ui/react` 1.9 replaces the rc package; the axe and
+  screen-reader allowlists for its rc bugs are gone, and both specs pass.
 - [x] **M3 and HIG tokens and behaviours** *(#425, #426, #427)* — state layers: the `state-layer`
   utility (hover 8 %, focus 10 %, pressed 10 %, dragged 16 %, a veil of the content colour) on
   buttons, toggles, tabs and menu items instead of hover fills, and one disabled opacity

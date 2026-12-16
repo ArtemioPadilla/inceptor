@@ -9,7 +9,9 @@
  *   npm run design:review -- --pages /,/about/
  *
  * Options:
- *   --base <url>         site origin + base path (default http://localhost:4321)
+ *   --base <url>         site origin + base path (default http://localhost:4321);
+ *                        a file:// folder reviews design sketches from disk:
+ *                        --base file://$PWD/docs/design/sketches/landing --pages /a-mapa.html
  *   --pages <a,b>        paths to review (default /)
  *   --viewports <list>   WxH list (default 390x844,768x1024,1440x900)
  *   --themes <list>      light,dark (default both)
@@ -132,7 +134,7 @@ async function main() {
               waitUntil: 'load',
               timeout: 30_000,
             });
-            if (!response?.ok())
+            if (!response?.ok() && !url.startsWith('file:'))
               throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
             stage = 'capture';
             await page.evaluate(() => document.fonts?.ready);
@@ -189,8 +191,9 @@ async function motionPass(browser, opts) {
   const rows = [];
   for (const path of opts.pages) {
     try {
-      const response = await page.goto(urlOf(opts, path), { waitUntil: 'load', timeout: 30_000 });
-      if (!response?.ok()) throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
+      const url = urlOf(opts, path);
+      const response = await page.goto(url, { waitUntil: 'load', timeout: 30_000 });
+      if (!response?.ok() && !url.startsWith('file:')) throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
       const { metrics, findings } = lintMotionSample(await page.evaluate(collectMotionSample));
       rows.push({ url: path, viewport: DESKTOP, theme: 'light', pass: 'motion', metrics, findings });
     } catch (err) {
@@ -216,8 +219,9 @@ async function narrowPass(browser, opts) {
   const rows = [];
   for (const path of opts.pages) {
     try {
-      const response = await page.goto(urlOf(opts, path), { waitUntil: 'load', timeout: 30_000 });
-      if (!response?.ok()) throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
+      const url = urlOf(opts, path);
+      const response = await page.goto(url, { waitUntil: 'load', timeout: 30_000 });
+      if (!response?.ok() && !url.startsWith('file:')) throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
       await page.evaluate(() => document.fonts?.ready);
       const { metrics, findings } = lintDesignSample(await page.evaluate(collectDesignSample));
       rows.push({

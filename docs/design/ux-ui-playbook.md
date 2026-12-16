@@ -124,7 +124,7 @@ tuned on this template, not research cut-offs.
 
 ### VIS-10 · No sideways scroll
 
-**Rule.** No page scrolls horizontally at any width from 320 px.
+**Rule.** No page scrolls horizontally at any width from 320 px. A scroller that holds `sr-only` text (a label in a table cell) is `relative`, or the hidden text escapes it and the page scrolls sideways; `overflow-x` names the element that sticks out.
 **Why.** WCAG 1.4.10 Reflow ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)).
 **Check.** `design:review → overflow-x` (error); manual: `--viewports 320x640`.
 **Nuance.** The `scroller` composition scrolls sideways inside its own labelled, focusable region only from the `sm` breakpoint up; below it the cards stack vertically, so nothing needs sideways scrolling at 320 px (WCAG 1.4.10).
@@ -1012,7 +1012,7 @@ Android, design systems).
 
 ### PLAT-8 · Packaged desktop windows look at home
 
-**Rule.** In Tauri desktop builds keep the system title bar unless the spec needs an overlay. With an overlay: on macOS keep the traffic lights (`titleBarStyle: Overlay`, room on the left); on Windows a 32 px title bar (48 px with search or an account picture); always an empty area to drag. Give macOS a real app menu (the first submenu becomes the app menu) and Cmd shortcuts; Ctrl on Windows and Linux; on GNOME, header-bar actions at the start, title in the centre, menus at the end. Window effects (vibrancy, Mica, Acrylic, Liquid Glass on macOS 26+) go behind chrome only, and do nothing on Linux.
+**Rule.** In Tauri desktop builds keep the system title bar unless the spec needs an overlay. With an overlay: on macOS keep the traffic lights (`titleBarStyle: Overlay`, room on the left); on Windows a 32 px title bar (48 px with search or an account picture); always an empty area to drag. Give macOS a real app menu (the first submenu becomes the app menu; Tauri's default one is enough until the product has commands, see `docs/runbooks/tauri-desktop.md`) and Cmd shortcuts; Ctrl on Windows and Linux; on GNOME, header-bar actions at the start, title in the centre, menus at the end. Window effects (vibrancy, Mica, Acrylic, Liquid Glass on macOS 26+) go behind chrome only, and do nothing on Linux.
 **Why.** Tauri v2 window configuration ([Tauri](https://v2.tauri.app/reference/config/)); Windows title bar guidance ([Microsoft](https://learn.microsoft.com/en-us/windows/apps/design/basics/titlebar-design)); GNOME HIG.
 **Check.** manual on each OS.
 

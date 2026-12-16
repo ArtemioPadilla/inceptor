@@ -217,6 +217,17 @@ describe('concentric nested corners (VIS-13)', () => {
   });
 });
 
+describe('sideways scroll names its cause', () => {
+  it('overflow-x carries the elements past the edge as evidence', () => {
+    const overflowers = [{ selector: 'span.sr-only', width: 1, right: 556, hint: 'absolute' }];
+    const f = lintDesignSample(sample({ overflowX: 166, overflowers })).findings.find(
+      (x) => x.rule === 'overflow-x',
+    );
+    expect(f?.severity).toBe('error');
+    expect(f?.evidence).toEqual(overflowers);
+  });
+});
+
 describe('touch spacing, box nesting and hidden text', () => {
   const phone = { width: 390, height: 844 };
   const btn = (name: string, x: number) => ({

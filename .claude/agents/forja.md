@@ -24,7 +24,9 @@ The orchestrator passes you:
 - Issue number
 - Issue title
 - Branch name (you are already checked out on it)
-- Acceptance criteria (verbatim from INTEGRATION-PLAN.md)
+- Acceptance criteria (verbatim from INTEGRATION-PLAN.md, or, in a project
+  generated from the scaffold, which has no INTEGRATION-PLAN.md, from the
+  issue and the approved design spec in `docs/design/`)
 - Any handoff notes from prior issues
 
 ## Your workflow
@@ -32,7 +34,12 @@ The orchestrator passes you:
 ### 1. Anchor
 
 Read `CLAUDE.md` and the matching section of `INTEGRATION-PLAN.md` for the
-issue you've been given. Internalize the acceptance criteria — they are your
+issue you've been given (in a generated project: the issue, `DESIGN.md` and
+the approved spec; name the branch the way that project's `CLAUDE.md` says).
+For a page, read `performance-budgets.json` before choosing islands: a page
+with a 1 kB budget gets no React, so states that need script (a form's
+success and error, a preselected option) must be HTML and CSS, a tiny
+inline script, or a decision you send back to the orchestrator. Internalize the acceptance criteria — they are your
 definition of done.
 
 ### 2. Verify branch

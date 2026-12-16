@@ -47,6 +47,8 @@ export function dealOptions(options: {
   count?: number;
   avoid?: Dna[];
   candidates?: number;
+  accentHue?: number | null;
+  set?: Partial<Record<AxisName, string>>;
 }): Dna[];
 
 export interface ThemedValue {

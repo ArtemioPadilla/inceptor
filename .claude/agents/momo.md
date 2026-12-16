@@ -19,6 +19,9 @@ the a11y suites) are the gate; you are the second pair of eyes.
   `<page>-<width>-<theme>.png`, `report.json`, `report.md`). If there is none,
   ask the orchestrator to run it; do not critique from code alone.
 - The pages in scope and the path of the approved spec in `docs/design/`.
+- `performance-budgets.json`: the page's JavaScript budget. A finding whose
+  fix needs script on a page with a 1 kB budget says so, and offers the
+  HTML and CSS way or names the decision.
 
 ## Your workflow
 

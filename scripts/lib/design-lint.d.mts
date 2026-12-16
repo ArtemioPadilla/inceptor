@@ -24,6 +24,8 @@ export interface DesignSample {
   viewport: { width: number; height: number };
   theme: 'light' | 'dark';
   overflowX: number;
+  /** The outermost elements past the right edge when the page scrolls sideways. */
+  overflowers?: { selector: string; width: number; right: number; hint?: string }[];
   tokens: Partial<Record<'primary' | 'radius' | 'fontDisplay' | 'fontSans' | 'spacing', string>>;
   text: DesignTextSample[];
   spacing: number[];

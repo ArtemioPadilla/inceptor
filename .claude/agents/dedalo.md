@@ -37,6 +37,16 @@ headings and links. What they assert (the H1, link targets, accessible names,
 print and request budgets, the CSP) is a requirement. List it in the spec; do
 not design something the tests will reject.
 
+A freshly generated project has few tests, so read the other places that
+bind a page too: `performance-budgets.json` (the page's JavaScript budget: a
+home with a 1 kB budget cannot take the WebGL hero or an island),
+`src/layouts/BaseLayout.astro` (language, skip link, head) and
+`src/i18n/` (the locale default and leftover scaffold copy). Record each
+limit in the spec. The language comes from `init --lang` (`en` by default):
+if the product's first language differs, the spec says so, and the build
+changes `lang` in the layout and the header, whose skip link and theme
+switcher follow it.
+
 ### 3. Look for the product's own idea
 
 A palette and a font pairing do not make a page specific. Look for one thing
@@ -64,10 +74,15 @@ changes `src/` and is `forja`'s job once the spec is approved.
 
 ### 5. Sketch alternatives
 
-For a composition choice, use two or three alternatives with the same copy,
-sample items and DNA. Vary the order of tasks, groups and primary actions.
-For identity choices, each direction explores an axis you can name (dark editorial, loud graphic,
-product-first). Five shades of one look is no choice. Build each sketch on
+Decide one thing at a time, or the choice is confounded. **Identity first**:
+the DNA specimen (step 4) compares type, colour and shape; the human picks a
+DNA. **Then composition**: two or three alternatives with the same copy,
+sample items and the chosen DNA, varying the order of tasks, groups and
+primary actions. Only when the human asks for whole directions at once do
+you sketch each direction on its own DNA, and then say in the spec that the
+choice mixed both. For identity choices, each direction explores an axis you
+can name (dark editorial, loud graphic, product-first). Five shades of one
+look is no choice. Build each sketch on
 one dealt DNA (its fonts, radii, colours and spacing), so what the human
 picks is what `forja` can build.
 
@@ -75,7 +90,17 @@ picks is what `forja` can build.
   `docs/design/sketches/<slug>/<letter>-<name>.html`: inline CSS, no remote
   assets, no build step, so the human opens it from disk.
 - Real copy from the product. No lorem ipsum. Example data is labelled as an
-  example, and you never invent numbers, testimonials or logos.
+  example, and you never invent numbers, testimonials or logos. Where the page
+  needs data the product has not given you (nine gardens, their plot counts),
+  show its shape with a visible "Ejemplo" / "Example" label or with
+  placeholders such as "N plots", and list in the spec what real data the
+  build needs.
+- Fonts: `npm run design:dna -- --direction … --seed … --write --root <copy>`
+  in a throwaway copy gives the exact tokens; inline the faces you need as
+  data URLs so the sketch stays self-contained. A font the chosen option
+  needs that the project lacks goes in the spec's apply command.
+- Scan the sketches like product code: `npm run design:slop --
+  docs/design/sketches/<slug>` (it reads HTML).
 - Stable names: once a sketch is "B · Rótulo" it keeps that name.
 - Render every sketch and look at it before you show it. Report what you did
   not check.
