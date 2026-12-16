@@ -623,6 +623,11 @@ to explore during that round.
   glass menus, popovers, dialogs, sheets and toasts (solid in every other depth). Reading sizes now
   grow with each scale (body 16.5-18px at desktop) so text keeps proportion with the headlines;
   spec `docs/design/2026-12-10-liquid-glass.md`.
+- [x] **Phone review that matches a phone** — `design:review` emulates touch at phone widths
+  (so `pointer-coarse:` 44 px targets are measured as a phone renders them) and leaves fixed
+  first-visit notices (`data-transient-notice`) out of the screenshots. The site's remaining small
+  targets on phones were fixed (home and footer links, the gallery's search and filter, the
+  feedback button, which measured 43 px under the compact density).
 - [x] **The site wears its own DNA** *(#340)* — the home rebuilt from the approved round
   (`docs/design/2026-12-16-inceptor-home.md`): direction A, the specimen wall, on the `swiss` DNA
   applied site-wide. The H1 says the product ("One scaffold. Every product looks like itself."), four

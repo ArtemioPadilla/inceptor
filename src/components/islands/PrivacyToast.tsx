@@ -56,6 +56,7 @@ function PrivacyToastInner() {
     <div
       role="status"
       aria-live="polite"
+      data-transient-notice=""
       className="fixed bottom-4 left-4 z-50 max-w-xs rounded-lg border border-border bg-card text-card-foreground px-4 py-3 shadow-lg backdrop-blur-sm motion-preset-slide-up-md motion-duration-300 motion-reduce:motion-none"
     >
       <p className="text-sm text-foreground">

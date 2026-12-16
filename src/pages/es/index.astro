@@ -119,10 +119,10 @@ const jsonLd = [
           </a>
         </div>
         <p class="mt-6 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-muted-foreground">
-          <a href={withBase('/demos/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center hover:text-primary">/demos</a>
-          <a href={withBase('/docs/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center hover:text-primary">/docs</a>
-          <a href={withBase('/blog/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center hover:text-primary">/blog</a>
-          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center hover:text-primary">github ↗</a>
+          <a href={withBase('/demos/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 pointer-coarse:min-w-11 items-center justify-center hover:text-primary">/demos</a>
+          <a href={withBase('/docs/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 pointer-coarse:min-w-11 items-center justify-center hover:text-primary">/docs</a>
+          <a href={withBase('/blog/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 pointer-coarse:min-w-11 items-center justify-center hover:text-primary">/blog</a>
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 pointer-coarse:min-h-11 pointer-coarse:min-w-11 items-center justify-center hover:text-primary">github ↗</a>
           <span class="inline-flex min-h-6 items-center">Astro 5 · React 19 · Tailwind v4 · Base UI</span>
         </p>
       </div>
@@ -131,7 +131,7 @@ const jsonLd = [
         <LookTiles lang="es" />
         <a
           href={withBase('/looks/')}
-          class="mt-2 inline-flex min-h-6 items-center text-sm font-semibold text-primary underline underline-offset-4"
+          class="mt-2 inline-flex min-h-6 pointer-coarse:min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
         >
           {t('es', 'home.allDirections').replace('{n}', String(directionCount))} →
         </a>
@@ -172,10 +172,10 @@ const jsonLd = [
         <a href={withBase('/how-it-works/')} class="inline-flex min-h-11 items-center border border-foreground px-4 font-semibold text-foreground hover:text-primary">
           {t('es', 'home.loopCta2')} →
         </a>
-        <a href={withBase('/docs/start-here/inceptor-tour/')} class="inline-flex min-h-6 items-center font-semibold text-primary underline underline-offset-4">
+        <a href={withBase('/docs/start-here/inceptor-tour/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center font-semibold text-primary underline underline-offset-4">
           {t('es', 'home.loopCta1')} →
         </a>
-        <a href={withBase('/docs/how-we-work/inceptor/')} class="inline-flex min-h-6 items-center text-muted-foreground underline underline-offset-4 hover:text-foreground">
+        <a href={withBase('/docs/how-we-work/inceptor/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center text-muted-foreground underline underline-offset-4 hover:text-foreground">
           {t('es', 'home.loopCta3')}
         </a>
       </div>
@@ -204,7 +204,7 @@ const jsonLd = [
     <section aria-labelledby="kit-heading" class="py-14">
       <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
         <h2 id="kit-heading" class="type-headline text-foreground">{t('es', 'home.kitHeading')}</h2>
-        <a href={withBase('/gallery/')} class="inline-flex min-h-6 items-center font-mono text-sm text-muted-foreground hover:text-primary">
+        <a href={withBase('/gallery/')} class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center font-mono text-sm text-muted-foreground hover:text-primary">
           {t('es', 'home.kitBrowseAll')} {galleryManifest.length} →
         </a>
       </div>

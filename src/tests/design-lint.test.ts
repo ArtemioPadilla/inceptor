@@ -361,3 +361,19 @@ describe('design-review CLI', () => {
     expect(slugForPath('/docs/intro/')).toBe('docs-intro');
   });
 });
+
+describe('design-review leaves first-visit notices out of the screenshots', () => {
+  it('every fixed notice carries data-transient-notice, and the review hides it', () => {
+    const review = readFileSync('scripts/design-review.mjs', 'utf8');
+    expect(review).toContain("'[data-transient-notice]{display:none!important}'");
+    expect(review).toMatch(/hasTouch: phone/);
+    for (const file of [
+      'src/components/common/SiteNotices.astro',
+      'src/components/islands/PrivacyToast.tsx',
+      'src/components/islands/UpdateToast.tsx',
+      'src/components/islands/InstallButton.tsx',
+    ]) {
+      expect(readFileSync(file, 'utf8'), file).toContain('data-transient-notice');
+    }
+  });
+});
