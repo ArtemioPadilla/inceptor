@@ -112,10 +112,15 @@ async function main() {
   try {
     for (const theme of opts.themes) {
       for (const viewport of opts.viewports) {
+        // Phone widths are touch screens: emulate touch so `pointer: coarse`
+        // rules (44 px targets) apply as they do on a real phone.
+        const phone = viewport.width <= 480;
         const context = await browser.newContext({
           viewport,
           colorScheme: theme,
           reducedMotion: 'reduce',
+          hasTouch: phone,
+          isMobile: phone,
         });
         // The layout's no-flash script reads localStorage first: pin the theme.
         await context.addInitScript((t) => {
@@ -138,6 +143,7 @@ async function main() {
               throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
             stage = 'capture';
             await page.evaluate(() => document.fonts?.ready);
+            await page.addStyleTag({ content: HIDE_TRANSIENT });
             const name = `${slugForPath(path)}-${viewport.width}-${theme}.png`;
             let shot = name;
             for (let index = 2; screenshots.has(shot); index++) shot = `${index}-${name}`;
@@ -176,6 +182,13 @@ async function main() {
   const errors = results.flatMap((r) => r.findings).filter((f) => f.severity === 'error').length;
   if (results.some((r) => r.failure) || (opts.strict && errors)) process.exitCode = 1;
 }
+
+/**
+ * First-visit notices (a privacy note, an install prompt) are fixed over the
+ * content: a screenshot would show them on top of whatever they cover. Mark
+ * them `data-transient-notice` and the review leaves them out.
+ */
+const HIDE_TRANSIENT = '[data-transient-notice]{display:none!important}';
 
 const urlOf = (opts, path) => `${opts.base}${path.startsWith('/') ? path : `/${path}`}`;
 const DESKTOP = { width: 1440, height: 900 };
