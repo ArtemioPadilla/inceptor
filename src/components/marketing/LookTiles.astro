@@ -1,0 +1,127 @@
+---
+/**
+ * The home's looks wall (#340, spec docs/design/2026-12-16-inceptor-home.md):
+ * the same sample card drawn under four directions' real tokens, computed at
+ * build time from the DNA engine. Static HTML and CSS, no JS. The other
+ * directions live at /looks/.
+ */
+// Each tile's display face, self-hosted (only the latin file downloads, and
+// only on a page that shows the tiles). src/tests/home-looks.test.ts keeps
+// these in step with the directions below.
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/archivo';
+import '@fontsource/young-serif';
+import '@fontsource-variable/martian-mono';
+import { DIRECTIONS, resolveDna, tileTokens } from '../../../scripts/design-dna.mjs';
+
+export const HOME_DIRECTIONS = ['editorial', 'brutalist', 'organic', 'terminal'] as const;
+
+interface Props {
+  lang?: 'en' | 'es';
+}
+const { lang = 'en' } = Astro.props;
+const COPY = {
+  en: {
+    label: 'Four of the directions, drawing the same card',
+    order: 'Order #1042',
+    status: 'Ready to ship',
+    action: 'Track order',
+    example: 'Example content',
+  },
+  es: {
+    label: 'Cuatro de las direcciones, dibujando la misma tarjeta',
+    order: 'Pedido #1042',
+    status: 'Listo para enviar',
+    action: 'Ver pedido',
+    example: 'Contenido de ejemplo',
+  },
+} as const;
+const t = COPY[lang];
+
+const tiles = HOME_DIRECTIONS.map((id) => {
+  const k = tileTokens(resolveDna({ direction: id }));
+  return {
+    id,
+    name: DIRECTIONS[id]!.name,
+    style: [
+      `--background:${k.background}`,
+      `--foreground:${k.foreground}`,
+      `--t-muted:${k.muted}`,
+      `--t-border:${k.border}`,
+      `--t-primary:${k.primary}`,
+      `--t-on-primary:${k.primaryForeground}`,
+      `--t-radius:${k.radius}`,
+      `--t-shadow:${k.shadow}`,
+      `--t-display:${k.display}`,
+      `--t-text:${k.text}`,
+    ].join(';'),
+  };
+});
+---
+
+<ul class="look-tiles grid grid-cols-2 gap-3 sm:gap-4" aria-label={t.label} data-design-specimen>
+  {
+    tiles.map((tile) => (
+      <li class="look-tile" data-direction={tile.id} style={tile.style}>
+        <p class="look-tile-name">{tile.name}</p>
+        <div class="look-tile-card">
+          <p class="look-tile-order">{t.order}</p>
+          <p class="look-tile-status">{t.status}</p>
+          <span class="look-tile-action" aria-hidden="true">
+            {t.action}
+          </span>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+<p class="mt-3 text-sm text-muted-foreground">{t.example}.</p>
+
+<style>
+  .look-tile {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--t-text);
+    border: 1px solid var(--t-border);
+    border-radius: var(--t-radius);
+    padding: 0.75rem;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+  .look-tile-name {
+    font-family: var(--t-display);
+    font-size: 1.25rem;
+    line-height: 1.1;
+    font-weight: 600;
+  }
+  .look-tile-card {
+    border: 1px solid var(--t-border);
+    border-radius: var(--t-radius);
+    box-shadow: var(--t-shadow);
+    background: var(--background);
+    padding: 0.75rem;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .look-tile-order {
+    font-family: var(--t-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .look-tile-status {
+    color: var(--t-muted);
+    font-size: 0.875rem;
+  }
+  .look-tile-action {
+    justify-self: start;
+    margin-top: 0.375rem;
+    background: var(--t-primary);
+    color: var(--t-on-primary);
+    border-radius: var(--t-radius);
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+</style>

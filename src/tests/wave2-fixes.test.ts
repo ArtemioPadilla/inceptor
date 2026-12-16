@@ -135,10 +135,11 @@ describe('audit wave 2 — trust & polish', () => {
       expect(page).not.toContain('value: "60"');
     });
 
-    it('computes pageCount via import.meta.glob at build time', () => {
+    it('keeps one build-time count beside "0 KB JS" (#340: the strip was cut to two)', () => {
       const page = read('src/pages/index.astro');
       expect(page).toContain('import.meta.glob');
-      expect(page).toContain('pageCount');
+      expect(page).toContain("value: '0 KB'");
+      expect(page).toContain('value: String(componentCount)');
     });
 
     it.each(['src/pages/index.astro', 'src/pages/es/index.astro'])(
@@ -150,10 +151,6 @@ describe('audit wave 2 — trust & polish', () => {
       },
     );
 
-    it('computes testFileCount via import.meta.glob at build time', () => {
-      const page = read('src/pages/index.astro');
-      expect(page).toContain('testFileCount');
-    });
 
     it('passes alternates prop to BaseLayout for hreflang', () => {
       const page = read('src/pages/index.astro');
@@ -210,13 +207,13 @@ describe('audit wave 2 — trust & polish', () => {
       expect(page).toContain('alternates={alternates}');
     });
 
-    it('is a full-parity page with hero, stats strip, loop section, and kit grid', () => {
+    it('is a full-parity page with hero, numbers strip, loop section, and kit grid', () => {
       const page = read('src/pages/es/index.astro');
       // Hero section markers
       expect(page).toContain('home.ctaPrimary');
       expect(page).toContain('home.ctaSecondary');
       // Stats strip
-      expect(page).toContain('home.statPages');
+      expect(page).toContain('home.statJs');
       expect(page).toContain('StatusBadgeStrip');
       // Loop section
       expect(page).toContain('home.loopHeading');

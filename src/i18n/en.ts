@@ -17,28 +17,21 @@ export const en = {
     switchLanguage: 'Español',
   },
   home: {
-    // Hero
-    kicker: 'issue-driven web scaffold',
-    title: 'Start every build',
-    titleEmphasis: 'at full speed.',
-    tagline:
-      'A governed, agent-orchestrated way of working: every feature travels the same loop — issue → Claude triages → PR → merge. Quality and ethics are enforced by the repo, not by discipline.',
+    title: 'One scaffold. Every product looks like itself.',
+    tagline: 'Each project built from Inceptor gets its own design DNA, then ships through one governed loop: issue → Claude triages → PR → merge. Quality and ethics are enforced by the repo, not by discipline.',
     ctaPrimary: 'Quick start',
+    ctaLooks: 'See the looks',
     ctaSecondary: 'Explore the gallery',
-    // Stats strip labels
-    statPages: 'pages built',
-    statTests: 'test files',
-    statComponents: 'components',
-    statJs: 'JS by default',
-    // Loop section
-    loopKicker: 'The loop',
+    allDirections: 'All {n} directions',
+    numbersHeading: 'In numbers',
+    statJs: 'JavaScript by default',
+    statComponents: 'components, counted at build',
     loopHeading: 'How a feature ships',
     loopCta1: 'Read the 60-second tour',
     loopCta2: 'See a real run',
     loopCta3: 'Full workflow doc',
-    loopFeedback: 'See a bug? Hit the chat bubble bottom-right — it files a GitHub issue with diagnostics pre-filled.',
+    loopFeedback: 'See a bug? Hit the chat bubble bottom-right: it files a GitHub issue with diagnostics pre-filled.',
     loopFeedbackHighlight: 'chat bubble',
-    // Loop steps — plain strings only; inline code rendered in the template
     loopStep1Title: 'File the issue',
     loopStep1Body: 'Use a template or run the new-issue command. Diagnostics pre-fill from the FeedbackFAB.',
     loopStep2Title: 'Hand it to Claude Code',
@@ -47,8 +40,8 @@ export const en = {
     loopStep3Body: 'Carries the issue reference, sub-agent reports and the 8-item ethics checklist. CI re-validates on every push.',
     loopStep4Title: 'Merge',
     loopStep4Body: 'The issue closes itself. Visual regression snapshots both /gallery and /demos.',
-    // Kit section
-    kitKicker: 'The kit',
+    axesHeading: 'Eleven axes make two projects differ',
+    axesBody: 'A direction sets the character; a seed varies it along every axis. Accessibility is not an axis: every combination clears 4.5:1 in both themes.',
     kitHeading: "What's inside",
     kitBrowseAll: 'browse all',
     kitMoreCategories: 'more categories in the',

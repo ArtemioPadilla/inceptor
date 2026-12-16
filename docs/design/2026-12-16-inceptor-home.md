@@ -1,6 +1,7 @@
 ---
 # proposed | approved. Only a human sets `approved`; centinela reads this line.
-status: proposed
+status: approved
+approved: 2026-12-16 by the owner in chat ("Go")
 date: 2026-12-16
 scope: Inceptor home page, EN `src/pages/index.astro` and ES twin `src/pages/es/index.astro` (issue #340, remaining item)
 sketches: docs/design/sketches/inceptor-home
@@ -37,7 +38,18 @@ Rendered at 1280 and 390 px in light only (see Open items). In the screenshots t
 
 ## Chosen direction
 
-Not chosen. The owner decides. Recommendation: **A · Specimen wall**, with one borrow from B (the copyable command block as the secondary hero element). Reason: the product's claim is that projects differ from the template; A puts eight directions on the first scroll and spends no JS, no motion and no new assets, so it fits the 5.9 of 6 kB budget and stays easy to translate. C is the bolder fallback if the owner wants the site itself to be a showpiece. B is the weakest fit: it is the look a thousand devtool pages already have.
+**A · Specimen wall**, with B's copyable command block, chosen by the owner on 2026-12-16.
+Decisions:
+
+1. Direction: A (swiss DNA, `stack`), plus the `npm create inceptor-app` block from B.
+2. H1: "One scaffold. Every product looks like itself." / ES "Un andamio. Cada producto con su propia cara."
+3. DNA scope: **site-wide** (the site becomes a project built from the scaffold). The scaffold's
+   base tokens in `global.css` stay as they are for generated projects; the DNA lives in the
+   managed block, which `init` replaces with each project's own.
+4. Looks wall: **four tiles on the home**, the rest at `/looks`.
+5. Numbers strip: **cut to "0 KB JS by default" and one count**.
+
+Recommendation at the time of the round: **A · Specimen wall**, with one borrow from B (the copyable command block as the secondary hero element). Reason: the product's claim is that projects differ from the template; A puts eight directions on the first scroll and spends no JS, no motion and no new assets, so it fits the 5.9 of 6 kB budget and stays easy to translate. C is the bolder fallback if the owner wants the site itself to be a showpiece. B is the weakest fit: it is the look a thousand devtool pages already have.
 
 ## Design DNA
 

@@ -2,9 +2,8 @@
 // Self-hosted fonts (#327): no request to a third party, so no visitor IP
 // leaves for Google Fonts and a strict CSP needs no extra host. Variable
 // files: one request per family, fetched per unicode-range.
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/hanken-grotesk';
-import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/ibm-plex-sans';
+import '@fontsource/ibm-plex-mono';
 import '../styles/global.css';
 import FeedbackFAB from '../components/common/FeedbackFAB.astro';
 import SiteHeader from '../components/common/SiteHeader.astro';
@@ -158,7 +157,7 @@ const canonicalUrl = Astro.site
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon.ico')} />
     <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')} />
-    <meta name="theme-color" content="#10b981" />
+    <meta name="theme-color" content="#ffffff" data-light="#ffffff" data-dark="#0a0a0a" />
     {/* Open Graph + Twitter Card — base-aware absolute URL to the OG image */}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />

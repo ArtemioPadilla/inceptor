@@ -74,7 +74,7 @@ tuned on this template, not research cut-offs.
 
 **Rule.** At most three families, through `font-display`, `font-sans` and `font-mono`, clearly different in structure. Two or three weights, in large steps (400 and 700, not 400 and 500).
 **Why.** "Clearly distinct" faces ([frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)) and weight extremes ([Anthropic](https://claude.com/blog/improving-frontend-design-through-skills)); faces too alike read as a mistake ([TypeTogether](https://www.typetogether.com/typographic-matchmaking)).
-**Check.** `design:review → type-families` (error at 4), `type-weights` (warn at 5).
+**Check.** `design:review → type-families` (error at 4), `type-weights` (warn at 5). A specimen that shows other directions on purpose (the home's looks wall) carries `data-design-specimen` and is left out of the count.
 
 ### VIS-3 · Readable text
 

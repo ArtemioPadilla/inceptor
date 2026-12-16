@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fallbackFaces, readMetrics } from '../../scripts/font-fallbacks.mjs';
+import { dnaFontPackages } from '../../scripts/design-dna.mjs';
 
 /**
  * #327: the layout loaded Fraunces, Hanken Grotesk and JetBrains Mono from
@@ -26,10 +27,14 @@ const PACKAGES = [
 ];
 
 describe('self-hosted fonts', () => {
-  it('the template layout makes no request to Google Fonts and imports the packages', () => {
+  it("the layout makes no request to Google Fonts and imports the site DNA's packages", () => {
     const layout = read('src/layouts/BaseLayout.astro');
     expect(layout).not.toMatch(GOOGLE);
-    for (const pkg of PACKAGES) expect(layout).toContain(`import '${pkg}`);
+    // The site wears its own DNA (#340); the template's faces stay installed for init.
+    const dna = JSON.parse(read('design/dna.json'));
+    for (const pkg of dnaFontPackages(dna)) expect(layout).toContain(`import '${pkg}`);
+    const pkg = JSON.parse(read('package.json'));
+    for (const name of PACKAGES) expect(pkg.dependencies).toHaveProperty(name);
   });
 
   it('the stacks put the webfont first and its metric-matched fallbacks right after', () => {

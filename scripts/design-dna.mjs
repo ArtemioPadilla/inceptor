@@ -1100,6 +1100,31 @@ export function pairingFaces(dna, nodeModules) {
   return { faces: out.join('\n'), missing: false };
 }
 
+/**
+ * The few tokens a specimen tile needs to wear a DNA without its stylesheet:
+ * light-dark() colours, the radius, the `md` shadow and the font stacks. Used
+ * by the Inceptor home's looks wall (#340), drawn at build time, no JS.
+ */
+export function tileTokens(dna) {
+  const c = dnaColours(dna);
+  const ld = (token) => `light-dark(${c[token].light}, ${c[token].dark})`;
+  const p = PAIRINGS[dna.axes.pairing];
+  const shadows = shadowScale(dna.axes.depth, dna.hue);
+  return {
+    background: ld('background'),
+    foreground: ld('foreground'),
+    muted: ld('muted-foreground'),
+    border: ld('border'),
+    primary: ld('primary'),
+    primaryForeground: ld('primary-foreground'),
+    radius: rem(AXES.shape[dna.axes.shape].radius),
+    shadow: shadows ? shadows.md : '0 1px 3px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.08)',
+    display: fontStack(p.display),
+    text: fontStack(p.text),
+    displayPackage: p.display.pkg,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Dealing: diversity across projects and across the options of a design round
 // ---------------------------------------------------------------------------
@@ -1644,7 +1669,9 @@ export function writeDna({ root, dna, name, nodeModules = join(root, 'node_modul
   }
   const pkgJsonPath = join(root, 'package.json');
   const deps = existsSync(pkgJsonPath)
-    ? (JSON.parse(readFileSync(pkgJsonPath, 'utf8')).dependencies ?? {})
+    ? (({ dependencies = {}, devDependencies = {} }) => ({ ...devDependencies, ...dependencies }))(
+        JSON.parse(readFileSync(pkgJsonPath, 'utf8')),
+      )
     : {};
   return { fonts: pkgs, toInstall: pkgs.filter((pkg) => !deps[pkg]), missingFaces: missing };
 }

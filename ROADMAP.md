@@ -623,6 +623,14 @@ to explore during that round.
   glass menus, popovers, dialogs, sheets and toasts (solid in every other depth). Reading sizes now
   grow with each scale (body 16.5-18px at desktop) so text keeps proportion with the headlines;
   spec `docs/design/2026-12-10-liquid-glass.md`.
+- [x] **The site wears its own DNA** *(#340)* — the home rebuilt from the approved round
+  (`docs/design/2026-12-16-inceptor-home.md`): direction A, the specimen wall, on the `swiss` DNA
+  applied site-wide. The H1 says the product ("One scaffold. Every product looks like itself."), four
+  look tiles draw the same card from four directions' real tokens at build time (static, no JS),
+  the eleven axes show their values, the numbers strip keeps "0 KB JS" and one count. Found on the
+  way: under a `compact` density `min-h-6` and `min-h-11` measured 21.6 and 39.6 px; target sizes
+  are now fixed, whatever the density. `data-design-specimen` keeps a deliberate specimen out of
+  the page's type lint.
 - [x] **The design loop, run end to end** *(#390)* — a generated project taken through dedalo,
   forja, `design:review`, centinela and momo: the gate refused the unapproved redesign and the
   review caught a sideways scroll no agent saw. Fixes from the run: `overflow-x` names the
