@@ -1134,10 +1134,20 @@ export function dealDna({
  * fit, best first), each as far as possible from the ones already dealt and
  * from `avoid`. The first is the safe option, the last the hottest.
  */
-export function dealOptions({ directions, seed = 'round', count = 3, avoid = [], candidates = 8 }) {
+export function dealOptions({
+  directions,
+  seed = 'round',
+  count = 3,
+  avoid = [],
+  candidates = 8,
+  accentHue = null,
+  set = {},
+}) {
+  // An accent (`--accent`) or pinned axes (`--set`) hold for every option: the
+  // round then varies only what is left open.
   const pool = directions.flatMap((direction) =>
     Array.from({ length: candidates }, (_, i) =>
-      resolveDna({ direction, seed: i === 0 ? seed : `${seed}#${i}` }),
+      resolveDna({ direction, seed: i === 0 ? seed : `${seed}#${i}`, accentHue, set }),
     ),
   );
   const dealt = [pool[0]];
@@ -1874,6 +1884,7 @@ function parseCli(argv) {
       : [];
   return {
     list: argv.includes('--list'),
+    help: argv.includes('--help') || argv.includes('-h'),
     docs: argv.includes('--docs'),
     write: argv.includes('--write'),
     fromCurrent: argv.includes('--from-current'),
@@ -1890,6 +1901,28 @@ function parseCli(argv) {
     set,
   };
 }
+
+const HELP = `design-dna: deal, preview and apply a project's design DNA.
+
+  --options N --directions a,b,c   deal N options for a design round (best fit first)
+  --direction <id>                 resolve one DNA (see --list)
+  --seed <text>                    vary the DNA reproducibly (any text)
+  --accent <colour>                pin the brand hue (#hex, oklch(), or a CSS name);
+                                   holds for every option with --options too
+  --set axis=value[,axis=value]    pin axes; values per axis are listed in
+                                   docs/design/directions.md ("Axes") and by --list
+  --avoid a.json,b.json            deal away from earlier DNAs
+  --registry <file.jsonl>          avoid every DNA in a registry (DESIGN_DNA_REGISTRY)
+  --specimen <file.html>           write a self-contained specimen of the DNA(s)
+  --write                          apply: global.css block, design/dna.json,
+                                   tokens.json, DESIGN.md, font imports
+  --from-current                   rewrite the files from the saved design/dna.json
+  --root <dir>                     project root (default: the current directory)
+  --list                           list the directions
+  --docs                           print docs/design/directions.md
+  --help                           this help
+
+Without --write it prints the DNA as JSON: a dry run.`;
 
 function currentDna(root) {
   const dna = JSON.parse(readFileSync(join(root, 'design/dna.json'), 'utf8'));
@@ -1937,14 +1970,25 @@ async function main() {
     return;
   }
   const avoid = readDnas([...opts.avoid, ...(opts.registry ? [opts.registry] : [])]);
+  if (opts.help) {
+    console.log(HELP);
+    return;
+  }
   if (opts.options !== null) {
     if (!opts.directions.length)
       throw new Error('--options needs --directions a,b,c (best fit first)');
+    let optionsAccent = null;
+    if (opts.accent) {
+      const { parseAccent } = await import('./accent.mjs');
+      optionsAccent = parseAccent(opts.accent).h;
+    }
     const dealt = dealOptions({
       directions: opts.directions,
       seed: opts.seed ?? 'round',
       count: opts.options,
       avoid,
+      accentHue: optionsAccent,
+      set: opts.set,
     });
     dealt.forEach((dna, i) =>
       console.log(`${String.fromCharCode(65 + i)}  ${JSON.stringify(dna)}`),

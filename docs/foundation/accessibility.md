@@ -98,7 +98,7 @@ Tests live in `src/tests/ux-motion.test.ts`.
 An accessible dialog with focus trap and return focus:
 
 ```tsx
-import { Dialog, DialogBackdrop, DialogPanel } from '@base-ui-components/react/dialog';
+import { Dialog, DialogBackdrop, DialogPanel } from '@base-ui/react/dialog';
 
 export function ConfirmDialog({ open, onClose, onConfirm }: Props) {
   return (

@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { Menubar as BaseMenubar } from '@base-ui-components/react/menubar';
-import { Menu } from '@base-ui-components/react/menu';
+import { Menubar as BaseMenubar } from '@base-ui/react/menubar';
+import { Menu } from '@base-ui/react/menu';
 
 import { cn } from '@/lib/utils';
 
@@ -21,7 +21,7 @@ Menubar.displayName = 'Menubar';
 const MenubarMenu = Menu.Root;
 
 const MenubarTrigger = React.forwardRef<
-  React.ComponentRef<typeof Menu.Trigger>,
+  HTMLButtonElement,
   React.ComponentPropsWithoutRef<typeof Menu.Trigger>
 >(({ className, ...props }, ref) => (
   <Menu.Trigger

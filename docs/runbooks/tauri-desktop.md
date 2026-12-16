@@ -111,6 +111,29 @@ on one before you rely on it. Two things are yours to do in the page:
    example a class set from `navigator.userAgent`), and keep interactive controls out of the
    drag region.
 
+## The app menu (what Tauri gives you by default)
+
+Answered from Tauri's documentation and source (issue #389), not yet seen on a Mac,
+a Windows or a Linux machine:
+
+- **macOS:** Tauri's builder installs a default menu bar unless you set your own
+  or turn it off (`tauri::Builder::enable_macos_default_menu(false)`, added in
+  Tauri 1.0.3 and kept in 2). It is `Menu::default`: an app-name submenu that
+  ends with Quit, an Edit submenu (Undo, Redo, Cut, Copy, Paste, Select All) so
+  text fields get their shortcuts, and Window and Help submenus.
+- **Windows and Linux:** no menu by default. `Menu::default` exists on both and
+  puts Quit in a File-style submenu, but nothing attaches it for you.
+- **What to do (playbook PLAT-8):** keep the macOS default until the product
+  has commands of its own; then build one with `MenuBuilder` /
+  `SubmenuBuilder` and set it with `app.set_menu`, keeping the Edit submenu
+  (without it, ⌘C and ⌘V stop working in text fields). On Windows and Linux
+  add a menu only for real commands; the window's own controls are enough
+  otherwise.
+
+Sources: [Tauri 2, Window Menu](https://v2.tauri.app/learn/window-menu/);
+[`Menu::default` in tauri 2.9](https://docs.rs/crate/tauri/2.9.2/source/src/menu/menu.rs);
+[Tauri 1.0.3 release notes](https://v2.tauri.app/fr/release/tauri/v1.0.3/).
+
 ## Capabilities
 
 `src-tauri/capabilities/default.json` grants only `core:default` — no

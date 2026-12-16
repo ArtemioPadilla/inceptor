@@ -62,20 +62,20 @@ Use this for: `dialog`, `dropdown-menu`, `tabs`, `toast`, `form`, and any other
 component that requires a focus trap, portal, controlled open/close state, or
 keyboard navigation primitive.
 
-**Why Base UI instead of Radix?** We chose Base UI (`@base-ui-components/react`)
+**Why Base UI instead of Radix?** We chose Base UI (`@base-ui/react`)
 as our primitive layer. Mixing Radix and Base UI primitives in a single component
 is forbidden (see Section 8). Base UI exposes the same accessibility primitives
 as Radix but with an actively maintained codebase.
 
 **How to write a Base UI wrapper:**
 
-1. Import the primitive from `@base-ui-components/react/<primitive>`.
+1. Import the primitive from `@base-ui/react/<primitive>`.
 2. Map the Base UI sub-components to the shadcn API names consumers expect.
 3. Apply `cn()` with the same Tailwind classes that the shadcn registry would use.
 4. Export named exports matching the shadcn API.
 
 `src/components/ui/dialog.tsx` is the canonical example. It wraps
-`@base-ui-components/react/dialog` and exports `Dialog`, `DialogTrigger`,
+`@base-ui/react/dialog` and exports `Dialog`, `DialogTrigger`,
 `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription`,
 `DialogClose`, `DialogOverlay`, and `DialogPortal` — the same surface as the
 shadcn/Radix version, so pages don't need to learn a new API.
@@ -709,7 +709,7 @@ will reject any PR that violates them.
 
 | Import | Why forbidden | Correct alternative |
 |---|---|---|
-| `@radix-ui/*` | We are on Base UI. Mixing Radix and Base UI in a single component breaks accessibility and state management. Never @radix-ui imports anywhere in `src/`. | `@base-ui-components/react/<primitive>` |
+| `@radix-ui/*` | We are on Base UI. Mixing Radix and Base UI in a single component breaks accessibility and state management. Never @radix-ui imports anywhere in `src/`. | `@base-ui/react/<primitive>` |
 | `framer-motion` | Framer Motion merged with Motion One into the `motion` package in December 2024. The old package is no longer maintained. | `motion/react` — see Section 9 for the LazyMotion pattern. |
 | `@tremor/react` | Tremor Raw is copy-paste only — you own the source in `src/components/ui/`. The `@tremor/react` npm package is a bundled distribution you cannot customize or tree-shake properly. | Copy-paste from [raw.tremor.so](https://raw.tremor.so) into `src/components/ui/` |
 | `@astrojs/tailwind` | This integration is deprecated for Tailwind v4. It does not exist. | `@tailwindcss/vite` registered as a Vite plugin in `astro.config.mjs` |

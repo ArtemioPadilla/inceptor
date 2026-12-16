@@ -30,13 +30,13 @@ registry is Radix-based. If you see a Radix import, discard the file and use Pat
 Use this for: `dialog`, `dropdown-menu`, `tabs`, `toast`, `form`, and any component
 that requires a focus trap, portal, controlled open/close, or keyboard navigation primitive.
 
-**Why Base UI instead of Radix?** We chose `@base-ui-components/react` as our
+**Why Base UI instead of Radix?** We chose `@base-ui/react` as our
 primitive layer. Mixing Radix and Base UI in a single component is forbidden
 ([ADR 0002](/docs/decisions/0002-base-ui-over-radix/)).
 
 ### How to write a Base UI wrapper
 
-1. Import the primitive from `@base-ui-components/react/<primitive>`.
+1. Import the primitive from `@base-ui/react/<primitive>`.
 2. Map Base UI sub-components to the shadcn API names consumers expect.
 3. Apply `cn()` with the same Tailwind classes the shadcn registry uses.
 4. Export named exports matching the shadcn API.

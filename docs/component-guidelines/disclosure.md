@@ -11,7 +11,7 @@ Accordion only.**
 Source: [`src/components/ui/accordion.tsx`](../../src/components/ui/accordion.tsx)
 
 **Purpose**: Expand/collapse panels, built on
-`@base-ui-components/react/accordion`.
+`@base-ui/react/accordion`.
 
 **When to use**: Progressive disclosure of grouped content the user opens on
 demand (FAQs, settings sections). For a single expand/collapse toggle with

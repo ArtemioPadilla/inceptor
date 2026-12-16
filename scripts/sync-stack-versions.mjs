@@ -36,14 +36,18 @@ export const ROLES = {
   // dependencies
   '@astrojs/mdx': 'MDX support for docs and blog content',
   '@astrojs/react': 'React 19 integration for interactive islands',
-  '@base-ui-components/react': 'Shadcn primitives (NOT Radix)',
+  '@base-ui/react': 'Shadcn primitives (NOT Radix); stable successor of @base-ui-components/react',
   '@fontsource-variable/albert-sans': 'Self-hosted sans serif used by the design catalogue',
   '@fontsource-variable/archivo': 'Self-hosted display sans serif used by the design catalogue',
-  '@fontsource-variable/atkinson-hyperlegible-next': 'Self-hosted high-legibility sans serif used by the design catalogue',
-  '@fontsource-variable/bodoni-moda': 'Self-hosted high-contrast display serif used by the design catalogue',
+  '@fontsource-variable/atkinson-hyperlegible-next':
+    'Self-hosted high-legibility sans serif used by the design catalogue',
+  '@fontsource-variable/bodoni-moda':
+    'Self-hosted high-contrast display serif used by the design catalogue',
   '@fontsource-variable/fraunces': 'Self-hosted display webfont (no request to Google Fonts)',
-  '@fontsource-variable/fredoka': 'Self-hosted rounded display sans serif used by the design catalogue',
-  '@fontsource-variable/funnel-display': 'Self-hosted display sans serif used by the design catalogue',
+  '@fontsource-variable/fredoka':
+    'Self-hosted rounded display sans serif used by the design catalogue',
+  '@fontsource-variable/funnel-display':
+    'Self-hosted display sans serif used by the design catalogue',
   '@fontsource-variable/funnel-sans': 'Self-hosted sans serif used by the design catalogue',
   '@fontsource-variable/hanken-grotesk': 'Self-hosted body webfont',
   '@fontsource-variable/ibm-plex-sans': 'Self-hosted body sans serif used by the design catalogue',

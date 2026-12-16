@@ -14,7 +14,7 @@
  *   CLAUDE.md → "shadcn/ui + Astro: the compound-component gotcha"
  */
 import * as React from 'react';
-import { Field } from '@base-ui-components/react/field';
+import { Field } from '@base-ui/react/field';
 import {
   type ControllerProps,
   type FieldPath,

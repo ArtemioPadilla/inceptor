@@ -28,13 +28,24 @@ The orchestrator passes you:
 ### 1. Anchor
 
 Read `CLAUDE.md` for the quality bar and `INTEGRATION-PLAN.md` for the issue's
-**Validation** section.
+**Validation** section. A project generated from the scaffold has no
+`INTEGRATION-PLAN.md`: there the issue's acceptance criteria and the approved
+spec in `docs/design/` are the validation.
+
+The base branch is the repository's default, not always `main`:
+
+```bash
+BASE=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/##')
+BASE=${BASE:-$(git rev-parse --verify --quiet main >/dev/null && echo main || echo master)}
+```
+
+Use `$BASE` wherever this file says `main`.
 
 ### 2. Confirm forja's report matches reality
 
 ```bash
 git log --oneline -10
-git diff --stat main...HEAD
+git diff --stat "$BASE"...HEAD
 ```
 
 If the actual changes don't match forja's report (files claimed but missing,
@@ -52,6 +63,11 @@ npm run ux:check    # tier-1+ PRs only — contrast + reduced-motion guards
 
 `npm run check` is the umbrella that runs Astro check, `tsc --noEmit`, Vitest,
 and the production build. If it passes, all four gates pass.
+
+A script this file names may not exist in a generated project (`ux:check`,
+`lint`, `a11y`, `check:pragmas`): list it under "Not run (no such script)"
+in your verdict and go on. A missing script is never a pass and never a
+failure on its own.
 
 `npm run ux:check` is the *mechanical* portion of the UX/ethics gate (Epic 12):
 runs contrast + reduced-motion guards on `global.css` and the island tree.
@@ -72,7 +88,7 @@ one failure is a REJECTED verdict.
 
 If the issue carries `tdd-tier:strict` (default for `type:feat` and `type:fix`):
 
-1. Inspect `git log --oneline main..HEAD --grep='^test('` — there MUST be a
+1. Inspect `git log --oneline "$BASE"..HEAD --grep='^test('` — there MUST be a
    `test(...)` commit on the branch
 2. Inspect the most recent `feat(` or `fix(` commit's message body — it MUST
    contain a `Tdd-Red: <sha>` trailer (or `Tdd-Red-Verified: inline`)

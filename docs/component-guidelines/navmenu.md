@@ -11,7 +11,7 @@ Navigation menu, Menubar, Stepper, all under `src/components/ui/`.
 Source: [`src/components/ui/combobox.tsx`](../../src/components/ui/combobox.tsx)
 
 **Purpose**: A typeahead single-select with built-in text filtering, built on
-`@base-ui-components/react/combobox` (not Radix). This is the **high-level**
+`@base-ui/react/combobox` (not Radix). This is the **high-level**
 wrapper — it takes a flat `string[]`, not a render-prop-driven item API.
 
 **When to use**: Choosing one value out of a list large/open enough that the
@@ -35,7 +35,7 @@ interface ComboboxProps {
 
 - **`items` is `string[]` only** — this wrapper does not support
   `{ label, value }` object items or async/remote filtering. If you need
-  either, you'll need to drop down to `@base-ui-components/react/combobox`
+  either, you'll need to drop down to `@base-ui/react/combobox`
   directly (Base UI's own `Combobox.Root` accepts arbitrary item shapes and
   `itemToStringLabel`) rather than extending this wrapper's narrow surface in
   place — check with a human before widening a shared primitive like this.
@@ -57,7 +57,7 @@ interface ComboboxProps {
 
 ### Keyboard
 
-Inherited unmodified from `@base-ui-components/react/combobox`'s root +
+Inherited unmodified from `@base-ui/react/combobox`'s root +
 input parts (verified against the installed package's source — not the
 Radix combobox pattern, which this repo doesn't use). ROADMAP Epic 18
 keyboard-navigation contract table format.

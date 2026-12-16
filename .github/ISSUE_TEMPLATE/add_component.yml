@@ -41,7 +41,7 @@ body:
       label: Primitive source
       description: Where does the interactive behavior come from? (CLAUDE.md forbids `@radix-ui` and `framer-motion`.)
       options:
-        - "@base-ui-components/react"
+        - "@base-ui/react"
         - "No external primitive (CSS / native HTML only)"
         - "Other (describe in acceptance criteria)"
     validations:

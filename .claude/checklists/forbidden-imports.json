@@ -7,12 +7,12 @@
     {
       "pattern": "@radix-ui/",
       "reason": "Base UI is the chosen primitive layer; never mix Radix with Base UI.",
-      "allowedAlternative": "@base-ui-components/react"
+      "allowedAlternative": "@base-ui/react"
     },
     {
       "pattern": "radix-ui",
       "reason": "The consolidated, unscoped `radix-ui` package (successor to the individual `@radix-ui/*` packages) is still Radix — Base UI is the chosen primitive layer and this bare specifier isn't caught by the `@radix-ui/` scope-prefix pattern above.",
-      "allowedAlternative": "@base-ui-components/react"
+      "allowedAlternative": "@base-ui/react"
     },
     {
       "pattern": "@tremor/react",

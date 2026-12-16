@@ -86,8 +86,12 @@ npm i <fonts it prints, if any>   # then run the same --write again for metric-m
 - In the spec (`docs/design/…`), fill `## Design DNA` with the direction,
   seed, the axis values and why; list the options that lost.
 - Contrast is checked by the engine (every text/fill pair ≥ 4.5:1 in both
-  themes); `npm run test` re-checks it. Do not hand-edit the managed block:
-  rerun the command.
+  themes) when it deals and when it writes; in the scaffold repo
+  `npm run test` re-checks every direction too. Do not hand-edit the
+  managed block: rerun the command.
+- To keep the product's colour family (a garden reads green), deal with
+  `--accent <colour>`: it holds for every option. Pin any axis with
+  `--set axis=value`; `npm run design:dna -- --help` lists the flags.
 
 ## Rules
 

@@ -37,16 +37,6 @@ const routes = [
   '/gallery/toast/',
 ];
 
-// Known upstream issue, NOT ours, mirroring the allowlist in a11y.spec.ts:
-// @base-ui-components/react 1.0.0-rc.0's NumberField generates its own input id,
-// so <FormLabel htmlFor> inside <FormControl> (the money field of the
-// /gallery/ field-type demo) names nothing. Remove when Base UI leaves rc.
-const isUpstreamBaseUi = (route: string, line: string) =>
-  route === '/gallery/' &&
-  /^\[named-controls\] textbox has no accessible name \(main > article > group > textbox\)$/.test(
-    line,
-  );
-
 /** Every announcement of every document in the context, tagged with its URL. */
 async function watchAnnouncements(context: BrowserContext) {
   const entries: (Announcement & { url: string })[] = [];
@@ -76,7 +66,7 @@ for (const route of routes) {
     if (route === '/demos/dashboard/') await mockDashboardIssues(page);
     await settle(page, route);
 
-    const tree = (await ariaTreeViolations(page)).filter((line) => !isUpstreamBaseUi(route, line));
+    const tree = await ariaTreeViolations(page);
     expect(tree, `${route}: accessibility-tree invariants`).toEqual([]);
 
     const announced = classifyAnnouncements(entries).map((v) => v.message);

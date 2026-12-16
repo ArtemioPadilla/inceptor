@@ -110,7 +110,7 @@
         }
       ],
       "dependencies": [
-        "@base-ui-components/react",
+        "@base-ui/react",
         "lucide-react",
         "react"
       ],
@@ -184,7 +184,7 @@
         }
       ],
       "dependencies": [
-        "@base-ui-components/react",
+        "@base-ui/react",
         "class-variance-authority",
         "lucide-react",
         "react"
@@ -308,7 +308,7 @@
         }
       ],
       "dependencies": [
-        "@base-ui-components/react",
+        "@base-ui/react",
         "react"
       ],
       "registryDependencies": [],
@@ -333,7 +333,7 @@
         }
       ],
       "dependencies": [
-        "@base-ui-components/react",
+        "@base-ui/react",
         "lucide-react",
         "react"
       ],
@@ -365,7 +365,7 @@
         }
       ],
       "dependencies": [
-        "@base-ui-components/react",
+        "@base-ui/react",
         "react"
       ],
       "registryDependencies": [],
@@ -398,7 +398,7 @@
         }
       ],
       "dependencies": [
-        "@base-ui-components/react",
+        "@base-ui/react",
         "class-variance-authority",
         "lucide-react",
         "react"
@@ -429,7 +429,7 @@
         }
       ],
       "dependencies": [
-        "@base-ui-components/react",
+        "@base-ui/react",
         "react",
         "react-hook-form"
       ],
@@ -475,7 +475,7 @@
         }
       ],
       "dependencies": [
-        "@base-ui-components/react",
+        "@base-ui/react",
         "lucide-react",
         "react"
       ],
@@ -541,7 +541,7 @@
         }
       ],
       "dependencies": [
-        "@base-ui-components/react",
+        "@base-ui/react",
         "react"
       ],
       "registryDependencies": [],
@@ -598,7 +598,7 @@
         }
       ],
       "dependencies": [
-        "@base-ui-components/react",
+        "@base-ui/react",
         "lucide-react",
         "react"
       ],
@@ -662,7 +662,7 @@
         }
       ],
       "dependencies": [
-        "@base-ui-components/react",
+        "@base-ui/react",
         "class-variance-authority",
         "lucide-react",
         "react"

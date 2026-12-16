@@ -11,8 +11,8 @@ describe('dialog', () => {
   it('exports DialogTitle', () => {
     expect(source).toMatch(/export\s+\{[^}]*\bDialogTitle\b/);
   });
-  it('imports from @base-ui-components/react/dialog', () => {
-    expect(source).toMatch(/from ['"]@base-ui-components\/react\/dialog['"]/);
+  it('imports from @base-ui/react/dialog', () => {
+    expect(source).toMatch(/from ['"]@base-ui\/react\/dialog['"]/);
   });
   it('does not import from radix-ui', () => {
     expect(source).not.toMatch(/from .{1,2}@radix/);

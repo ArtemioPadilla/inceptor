@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { NumberField as BaseNumberField } from '@base-ui-components/react/number-field';
+import { NumberField as BaseNumberField } from '@base-ui/react/number-field';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 // `id` is passed to `Root` ONLY, never re-passed to `Input` — Root already
 // forwards it to the real `<input>` correctly on its own, via its internal
 // `NumberFieldRootContext` (the same `id` value `Decrement`/`Increment` read
-// for their `aria-controls`, per `node_modules/@base-ui-components/react/
+// for their `aria-controls`, per `node_modules/@base-ui/react/
 // number-field/{root,input}/*.js`). Explicitly re-setting `id` on `Input`
 // was tried first and made things worse: `Input`'s own resolved `id` (used
 // for `aria-controls`, computed inside Root's `useLabelableId` /

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Toast as BaseToast } from '@base-ui-components/react/toast';
+import { Toast as BaseToast } from '@base-ui/react/toast';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { XIcon } from 'lucide-react';
 

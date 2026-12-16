@@ -127,3 +127,5 @@ None. Extends ADR 0002 without modifying its decision.
 - npm registry — `@base-ui-components/react` (`1.0.0-rc.0` since 2025-12,
   patch-only since), `@ark-ui/react` (v5.38.x, releasing every 2–5 weeks
   since 2022) — pulled 2026-08-10 as part of the ecosystem-comparison study
+
+> **Update (2026-12):** Base UI left release candidate under a new package name. `@base-ui-components/react` 1.0.0-rc.0 was replaced by `@base-ui/react` 1.x (#381); the decision above is unchanged.

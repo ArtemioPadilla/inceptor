@@ -384,6 +384,18 @@ describe('glass, aurora and spring', () => {
     expect(css.slice(more, more + 300)).toMatch(/--muted-foreground: var\(--foreground\)/);
   });
 
+  it('an accent and pinned axes hold for every dealt option (#390)', () => {
+    const dealt = dealOptions({
+      directions: ['organic', 'civic'],
+      seed: 'garden',
+      count: 3,
+      accentHue: 142,
+      set: { hero: 'terrain' },
+    });
+    expect(dealt.map((d) => d.hue)).toEqual([142, 142, 142]);
+    expect(dealt.every((d) => d.axes.hero === 'terrain')).toBe(true);
+  });
+
   it('surface tiers step forward in order, and text clears 4.5:1 on each, in every direction', () => {
     const css = readFileSync('src/styles/global.css', 'utf8');
     const lightness = (tier: string, theme: 0 | 1) =>

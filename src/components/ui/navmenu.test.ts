@@ -6,10 +6,10 @@ import menubar from './menubar.tsx?raw';
 import stepper from './stepper.tsx?raw';
 
 const baseUi: Array<[string, string, RegExp]> = [
-  ['combobox', combobox, /@base-ui-components\/react\/combobox/],
-  ['navigation-menu', navMenu, /@base-ui-components\/react\/navigation-menu/],
-  ['menubar', menubar, /@base-ui-components\/react\/menubar/],
-  ['command-palette', command, /@base-ui-components\/react\/dialog/],
+  ['combobox', combobox, /@base-ui\/react\/combobox/],
+  ['navigation-menu', navMenu, /@base-ui\/react\/navigation-menu/],
+  ['menubar', menubar, /@base-ui\/react\/menubar/],
+  ['command-palette', command, /@base-ui\/react\/dialog/],
 ];
 
 describe('navigation & menus', () => {
@@ -31,6 +31,6 @@ describe('navigation & menus', () => {
 
   it('stepper is dependency-free markup', () => {
     expect(stepper).toMatch(/<ol/);
-    expect(stepper).not.toMatch(/@base-ui-components/);
+    expect(stepper).not.toMatch(/@base-ui(?:-components)?\//);
   });
 });

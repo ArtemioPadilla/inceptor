@@ -11,8 +11,8 @@ describe('dropdown-menu', () => {
   it('exports DropdownMenuItem', () => {
     expect(source).toMatch(/export\s+\{[^}]*\bDropdownMenuItem\b/);
   });
-  it('imports from @base-ui-components/react/menu', () => {
-    expect(source).toMatch(/from ['"]@base-ui-components\/react\/menu['"]/);
+  it('imports from @base-ui/react/menu', () => {
+    expect(source).toMatch(/from ['"]@base-ui\/react\/menu['"]/);
   });
   it('does not import from radix-ui', () => {
     expect(source).not.toMatch(/from .{1,2}@radix/);
