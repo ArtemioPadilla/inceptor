@@ -20,8 +20,8 @@ describe('form', () => {
   it('exports FormMessage', () => {
     expect(source).toMatch(/export\s+\{[^}]*\bFormMessage\b/);
   });
-  it('imports from @base-ui-components/react/field', () => {
-    expect(source).toMatch(/from ['"]@base-ui-components\/react\/field['"]/);
+  it('imports from @base-ui/react/field', () => {
+    expect(source).toMatch(/from ['"]@base-ui\/react\/field['"]/);
   });
   it('uses react-hook-form', () => {
     expect(source).toMatch(/from ['"]react-hook-form['"]/);

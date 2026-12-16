@@ -14,8 +14,8 @@ describe('tabs', () => {
   it('exports TabsContent', () => {
     expect(source).toMatch(/export\s+\{[^}]*\bTabsContent\b/);
   });
-  it('imports from @base-ui-components/react/tabs', () => {
-    expect(source).toMatch(/from ['"]@base-ui-components\/react\/tabs['"]/);
+  it('imports from @base-ui/react/tabs', () => {
+    expect(source).toMatch(/from ['"]@base-ui\/react\/tabs['"]/);
   });
   it('does not import from radix-ui', () => {
     expect(source).not.toMatch(/from .{1,2}@radix/);

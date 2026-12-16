@@ -8,11 +8,11 @@ import skeleton from './skeleton.tsx?raw';
 import aspectRatio from './aspect-ratio.tsx?raw';
 
 const baseUi: Array<[string, string, RegExp]> = [
-  ['accordion', accordion, /@base-ui-components\/react\/accordion/],
-  ['collapsible', collapsible, /@base-ui-components\/react\/collapsible/],
-  ['avatar', avatar, /@base-ui-components\/react\/avatar/],
-  ['scroll-area', scrollArea, /@base-ui-components\/react\/scroll-area/],
-  ['separator', separator, /@base-ui-components\/react\/separator/],
+  ['accordion', accordion, /@base-ui\/react\/accordion/],
+  ['collapsible', collapsible, /@base-ui\/react\/collapsible/],
+  ['avatar', avatar, /@base-ui\/react\/avatar/],
+  ['scroll-area', scrollArea, /@base-ui\/react\/scroll-area/],
+  ['separator', separator, /@base-ui\/react\/separator/],
 ];
 
 describe('disclosure & layout primitives', () => {

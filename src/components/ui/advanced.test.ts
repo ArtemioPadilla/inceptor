@@ -9,11 +9,11 @@ import tagInput from './tag-input.tsx?raw';
 import inputOtp from './input-otp.tsx?raw';
 
 const baseUi: Array<[string, string, RegExp]> = [
-  ['toggle', toggle, /@base-ui-components\/react\/toggle/],
-  ['toggle-group', toggleGroup, /@base-ui-components\/react\/toggle-group/],
-  ['number-field', numberField, /@base-ui-components\/react\/number-field/],
-  ['toolbar', toolbar, /@base-ui-components\/react\/toolbar/],
-  ['sheet', sheet, /@base-ui-components\/react\/dialog/],
+  ['toggle', toggle, /@base-ui\/react\/toggle/],
+  ['toggle-group', toggleGroup, /@base-ui\/react\/toggle-group/],
+  ['number-field', numberField, /@base-ui\/react\/number-field/],
+  ['toolbar', toolbar, /@base-ui\/react\/toolbar/],
+  ['sheet', sheet, /@base-ui\/react\/dialog/],
 ];
 
 const composed: Array<[string, string]> = [

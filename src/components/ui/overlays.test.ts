@@ -6,11 +6,11 @@ import hoverCard from './hover-card.tsx?raw';
 import contextMenu from './context-menu.tsx?raw';
 
 const overlays: Array<[string, string, RegExp]> = [
-  ['tooltip', tooltip, /@base-ui-components\/react\/tooltip/],
-  ['popover', popover, /@base-ui-components\/react\/popover/],
-  ['alert-dialog', alertDialog, /@base-ui-components\/react\/alert-dialog/],
-  ['hover-card', hoverCard, /@base-ui-components\/react\/preview-card/],
-  ['context-menu', contextMenu, /@base-ui-components\/react\/context-menu/],
+  ['tooltip', tooltip, /@base-ui\/react\/tooltip/],
+  ['popover', popover, /@base-ui\/react\/popover/],
+  ['alert-dialog', alertDialog, /@base-ui\/react\/alert-dialog/],
+  ['hover-card', hoverCard, /@base-ui\/react\/preview-card/],
+  ['context-menu', contextMenu, /@base-ui\/react\/context-menu/],
 ];
 
 describe('overlay primitives', () => {

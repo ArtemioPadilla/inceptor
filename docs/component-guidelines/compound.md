@@ -8,7 +8,7 @@ across its sub-parts and **must be wrapped in a single React file under
 "compound-component gotcha" — read that section in full before touching any
 component below; it is not repeated per-component here beyond a pointer).
 
-All five are built on `@base-ui-components/react`, never `@radix-ui/*` — see
+All five are built on `@base-ui/react`, never `@radix-ui/*` — see
 CLAUDE.md rule #4. If you're translating shadcn/Radix examples from the
 public docs, expect two systematic API differences everywhere below:
 
@@ -145,7 +145,7 @@ const form = useForm<Schema>({ resolver: zodResolver(schema) });
 Source: [`src/components/ui/dropdown-menu.tsx`](../../src/components/ui/dropdown-menu.tsx)
 
 **Purpose**: Anchored, portal-rendered menu with items, checkbox items, radio
-items, submenus, and separators — built on `@base-ui-components/react/menu`.
+items, submenus, and separators — built on `@base-ui/react/menu`.
 
 **When to use**: A list of actions or a small set of mutually-exclusive/
 independent toggles anchored to a trigger (a "⋮" button, a column-visibility
@@ -201,7 +201,7 @@ toggle — see `DataTable`'s own "Columns" menu in
 
 Source: [`src/components/ui/tabs.tsx`](../../src/components/ui/tabs.tsx)
 
-**Purpose**: Tabbed panel switcher on `@base-ui-components/react/tabs`.
+**Purpose**: Tabbed panel switcher on `@base-ui/react/tabs`.
 
 **When to use**: Switching between mutually-exclusive views of *related*
 content that's cheap to keep mounted (all panels render; only the active
@@ -241,7 +241,7 @@ unless you've verified it).
 Source: [`src/components/ui/toast.tsx`](../../src/components/ui/toast.tsx)
 
 **Purpose**: Transient, auto-expiring notification, driven **imperatively**
-(not by rendering JSX per-toast) via `@base-ui-components/react/toast`'s
+(not by rendering JSX per-toast) via `@base-ui/react/toast`'s
 `createToastManager()`.
 
 **When to use**: Fire-and-forget confirmation of an action ("Saved",

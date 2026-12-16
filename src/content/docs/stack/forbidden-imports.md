@@ -10,7 +10,7 @@ why.
 | Import | Why forbidden | Use instead |
 |---|---|---|
 | `from '@astrojs/tailwind'` | Deprecated for Tailwind v4 | `@tailwindcss/vite` (Vite plugin, not Astro integration) |
-| `from '@radix-ui/*'` | Slowed dev since WorkOS acquisition; we picked Base UI as the primitive layer | `@base-ui-components/react` |
+| `from '@radix-ui/*'` | Slowed dev since WorkOS acquisition; we picked Base UI as the primitive layer | `@base-ui/react` |
 | `from 'framer-motion'` | Merged into the `motion` package in Dec 2024 | `motion/react` (with `LazyMotion` + `domAnimation`) |
 | `from '@tremor/react'` | Bundles too much, hard to tree-shake, hard to customize | Copy-paste Tremor Raw components into `src/components/ui/` |
 | `React.createContext` for cross-island state | Astro's partial hydration breaks Context across islands | Nano Stores (`nanostores` + `@nanostores/react`) |

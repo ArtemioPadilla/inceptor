@@ -2,7 +2,7 @@
 
 `gallery.ts` category: `overlays` — Tooltip, Popover, Alert dialog,
 Hover card, Context menu, all anchored/portal popups on
-`@base-ui-components/react`. **Coverage in this file: Tooltip only.**
+`@base-ui/react`. **Coverage in this file: Tooltip only.**
 
 ---
 
@@ -11,7 +11,7 @@ Hover card, Context menu, all anchored/portal popups on
 Source: [`src/components/ui/tooltip.tsx`](../../src/components/ui/tooltip.tsx)
 
 **Purpose**: A hover/focus-triggered label anchored to a trigger element,
-built on `@base-ui-components/react/tooltip`.
+built on `@base-ui/react/tooltip`.
 
 **When to use**: A short supplementary label for an element whose meaning
 isn't already obvious from its own text (e.g. an icon-only button). Not for

@@ -83,7 +83,7 @@ Single source of truth: [`.claude/checklists/forbidden-imports.json`](../.claude
 `docs/PRINCIPLES.md` §7. Never use:
 
 - `@astrojs/tailwind` (Tailwind v4 uses `@tailwindcss/vite`)
-- `@radix-ui/*` (use `@base-ui-components/react`)
+- `@radix-ui/*` (use `@base-ui/react`)
 - `framer-motion` (use `motion/react`)
 - `@tremor/react` (use the copy-pasted Tremor Raw components)
 - `React.createContext` for state shared between islands (use Nano Stores)

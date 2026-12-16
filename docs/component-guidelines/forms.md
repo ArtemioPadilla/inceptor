@@ -16,7 +16,7 @@ compound component, not a bare input.
 
 Source: [`src/components/ui/select.tsx`](../../src/components/ui/select.tsx)
 
-**Purpose**: A dropdown single-select built on `@base-ui-components/react/select`
+**Purpose**: A dropdown single-select built on `@base-ui/react/select`
 (not Radix) — shadcn-API-compatible so it composes with `<Form>` the same way
 the upstream shadcn Select does.
 

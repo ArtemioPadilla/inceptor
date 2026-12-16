@@ -72,3 +72,5 @@ None.
 - PR #16 — `feat: install base component set` (captures conversion patterns)
 - PR #17 — `feat: /showcase page` (surfaces and fixes Form/Field.Control SSR
   incompatibility)
+
+> **Update (2026-12):** Base UI left release candidate under a new package name. `@base-ui-components/react` 1.0.0-rc.0 was replaced by `@base-ui/react` 1.x (#381); the decision above is unchanged.

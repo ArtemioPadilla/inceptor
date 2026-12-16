@@ -31,7 +31,7 @@ describe('navigation & feedback primitives', () => {
   });
 
   it('meter is built on the Base UI primitive', () => {
-    expect(meter).toMatch(/@base-ui-components\/react\/meter/);
+    expect(meter).toMatch(/@base-ui\/react\/meter/);
   });
 
   it('semantic roots are used', () => {

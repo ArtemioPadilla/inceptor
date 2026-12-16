@@ -389,7 +389,7 @@ write('package.json', JSON.stringify({
   // project can never drift from what this repo actually builds and tests
   // with (drift once paired TS 5 with ignoreDeprecations: '6.0' → TS5103).
   dependencies: pick([
-    '@astrojs/check', '@astrojs/react', '@astrojs/sitemap', '@base-ui-components/react',
+    '@astrojs/check', '@astrojs/react', '@astrojs/sitemap', '@base-ui/react',
     ...FONT_PACKAGES,
     '@hookform/resolvers', '@nanostores/react', '@tailwindcss/vite',
     '@tanstack/query-persist-client-core', '@tanstack/react-query',

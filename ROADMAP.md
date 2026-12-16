@@ -48,7 +48,7 @@ Timeline so far (≈100 merged PRs):
   an image that matches the installed Playwright (see Epic 1; needs Docker running)
 - GitHub API token, `ANTHROPIC_API_KEY`, custom-domain DNS — user secrets
 - Real (non-algorithmic) brand artwork — needs a designer
-- `@base-ui-components/react` stable + Astro 6 — upstream-gated
+- Astro 6 — upstream-gated (Base UI went stable as `@base-ui/react`, adopted in #381)
 - Nightly `vibe-test` cron — the harness itself is built and manually
   invokable today (`npm run vibe-test`, `docs/vibe-test.md`); wiring it into
   a scheduled GitHub Actions workflow is a recurring Anthropic API cost
@@ -102,7 +102,7 @@ every PR (see Epic 31).
 - [x] GitHub Actions bumped to current majors (#81)
 - [x] Retire `document.execCommand('copy')` — gallery `CodeSnippet` + FAB use `navigator.clipboard` (#64, #100)
 - [x] Astro-6 dependabot `ignore` so the peer-capped bump stops recurring (#101)
-- [ ] Re-pin `@base-ui-components/react` `1.0.0-rc.0` → stable *(upstream-gated — confirmed via the 2026-08 ecosystem study: this is the pre-rename package for MUI's own `@base-ui/react`, still at `1.0.0-rc.0` as of Aug 2026 with no GA cut since Dec 2025; check migration notes before bumping)*
+- [x] Re-pin `@base-ui-components/react` `1.0.0-rc.0` → stable: moved to `@base-ui/react` 1.9 (#381), the rc-era axe and screen-reader allowlists removed *(was upstream-gated — confirmed via the 2026-08 ecosystem study: this is the pre-rename package for MUI's own `@base-ui/react`, still at `1.0.0-rc.0` as of Aug 2026 with no GA cut since Dec 2025; check migration notes before bumping)*
 - [ ] Astro 5 → 6 *(blocked: `@vite-pwa/astro` peer-caps at ^5)*
 - [ ] Track `tailwindcss-motion` peerDep compat with Tailwind v4 minors *(PR #47)*
 - [ ] Resolve Recharts `Cell` deprecation in `donut-chart.tsx` *(astro-check hint, non-blocking)*

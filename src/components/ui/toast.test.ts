@@ -11,8 +11,8 @@ describe('toast', () => {
   it('exports toastManager', () => {
     expect(source).toMatch(/export const toastManager/);
   });
-  it('imports from @base-ui-components/react/toast', () => {
-    expect(source).toMatch(/from ['"]@base-ui-components\/react\/toast['"]/);
+  it('imports from @base-ui/react/toast', () => {
+    expect(source).toMatch(/from ['"]@base-ui\/react\/toast['"]/);
   });
   it('does not import from radix-ui', () => {
     expect(source).not.toMatch(/from .{1,2}@radix/);

@@ -16,7 +16,7 @@ describe('docs/COMPONENTS.md', () => {
   });
 
   it('mentions Base UI as the primitive layer', () => {
-    expect(source).toMatch(/Base UI|@base-ui-components/);
+    expect(source).toMatch(/Base UI|@base-ui\/react|@base-ui-components/);
   });
 
   it('forbids @radix-ui imports', () => {

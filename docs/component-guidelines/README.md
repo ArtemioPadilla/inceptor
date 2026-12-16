@@ -31,7 +31,7 @@ a documented Keyboard subsection: `DataTable`, `Combobox`, `Command
 palette`, `Tree view`, `Menubar`. Every prop name below was read directly
 from the current `src/components/ui/*.tsx` / `src/components/ui/ai/*.tsx`
 source, not guessed from the summary in `gallery.ts`; every Keyboard table
-was verified against the installed `@base-ui-components/react` primitive
+was verified against the installed `@base-ui/react` primitive
 source (or the component's own hand-rolled event handlers) rather than
 assumed from the general WAI-ARIA pattern. **Do not treat an uncovered
 component as unsupported** — check `docs/COMPONENTS.md` and

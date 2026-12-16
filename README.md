@@ -19,7 +19,7 @@ Inceptor is a production-grade web template built around **Issue-Driven Developm
 | **Astro 5** | Islands architecture, ships zero JS by default |
 | **React 19** (`@astrojs/react`) | Only for interactive islands |
 | **Tailwind v4** (`@tailwindcss/vite`) | Styling — no `@astrojs/tailwind` |
-| **Base UI** (`@base-ui-components/react`) | shadcn-compatible primitives (not Radix) |
+| **Base UI** (`@base-ui/react`) | shadcn-compatible primitives (not Radix) |
 | **TanStack Table + Query + Virtual** | DataTable, per-island data, virtualization |
 | **Tremor Raw** (copy-paste) | KPIs, trackers, charts — you own the source |
 | **Motion** (`motion/react`) | Lazy React animations |

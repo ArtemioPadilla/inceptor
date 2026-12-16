@@ -39,7 +39,7 @@ Planned work is organized by Epic. Completed items are checked.
 
 - [x] TypeScript 6, vitest, zod 4, lucide 1 and GitHub Actions bumped to majors (current versions: [Stack overview](/docs/stack/overview/))
 - [x] Astro-6 dependabot `ignore` (peer-capped by `@vite-pwa/astro`)
-- [ ] Re-pin `@base-ui-components/react` to stable (blocked: rc.0 is latest)
+- [x] Re-pin `@base-ui-components/react` to stable: moved to `@base-ui/react` 1.9 (#381)
 - [ ] Astro 5 → 6 (blocked: `@vite-pwa/astro` peer-caps at ^5)
 - [ ] Resolve Recharts `Cell` deprecation in `donut-chart.tsx`
 
@@ -75,6 +75,6 @@ identified 10 top findings. Waves 1–3 shipped same-day (#136–#148).
 - Refresh visual baselines in Linux Docker
 - GitHub API token, `ANTHROPIC_API_KEY`, custom-domain DNS — user secrets
 - Real brand artwork — needs a designer
-- `@base-ui-components/react` stable release — upstream-gated
+- `@base-ui-components/react` stable release — done: renamed `@base-ui/react`, adopted in #381
 
 Full canonical roadmap → [`ROADMAP.md`](https://github.com/ArtemioPadilla/inceptor/blob/main/ROADMAP.md)

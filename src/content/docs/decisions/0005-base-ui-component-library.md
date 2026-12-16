@@ -85,3 +85,5 @@ the whole library.
 - ADR [0002](/docs/decisions/0002-base-ui-over-radix/) — Base UI over Radix for primitives
 - `ROADMAP.md` Epic 16 — Gallery + Demo surface
 - [Base UI](https://base-ui.com) · [shadcn/ui](https://ui.shadcn.com)
+
+> **Update (2026-12):** Base UI left release candidate under a new package name. `@base-ui-components/react` 1.0.0-rc.0 was replaced by `@base-ui/react` 1.x (#381); the decision above is unchanged.
