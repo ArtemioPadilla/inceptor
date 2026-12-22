@@ -139,6 +139,20 @@ describe('Hero3D (three.js) cost and lifecycle', () => {
   });
 });
 
+describe('one picture at a time (spec 2026-12-04: the CSS view shows until WebGL loads)', () => {
+  it('Hero3D marks its hero only after a frame is drawn, and unmarks it when WebGL goes', () => {
+    const drawn = hero3d.indexOf('renderer.render(scene, camera);');
+    expect(drawn).toBeGreaterThan(0);
+    expect(hero3d.indexOf("dataset.webgl = 'on'", drawn)).toBeGreaterThan(drawn);
+    expect(hero3d).toMatch(/webglcontextlost/);
+    expect(hero3d).toMatch(/delete \w+\.dataset\.webgl/);
+  });
+
+  it('HeroMedia hides the CSS exploded view while the mark is on', () => {
+    expect(media).toMatch(/\.hm\[data-webgl='on'\] \.hm-scene\s*\{\s*visibility: hidden;/);
+  });
+});
+
 describe('create-inceptor-app with a hero', () => {
   let dir: string;
   const gen = (name: string, hero: string) =>
