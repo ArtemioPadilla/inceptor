@@ -1,0 +1,25 @@
+{
+  "purpose": "What each guarded sub-agent may write. Read by .claude/hooks/guard-paths.mjs, which .claude/settings.json runs before every Write, Edit and Bash call; it acts only on the agents listed here. Paths are relative to the project root; a trailing /** means everything inside. The system's temporary folder is always allowed. `allow` and `deny` are regular expressions over one shell command, checked before the general rules. forja is not listed: writing code is its job.",
+  "agents": {
+    "dedalo": {
+      "write": ["docs/design/**", ".inceptor/design-companion/**", "design-review/**"],
+      "allow": [],
+      "deny": []
+    },
+    "prometeo": {
+      "write": [],
+      "allow": [],
+      "deny": ["^(npm|npx)\\b"]
+    },
+    "momo": {
+      "write": [],
+      "allow": [],
+      "deny": []
+    },
+    "centinela": {
+      "write": [],
+      "allow": ["^npm run format$", "^git checkout ([0-9a-f]{7,40}|HEAD|-) -- src tests$"],
+      "deny": []
+    }
+  }
+}

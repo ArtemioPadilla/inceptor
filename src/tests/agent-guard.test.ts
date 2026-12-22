@@ -6,14 +6,15 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * The write guard of the sub-agents: `.claude/hooks/guard-paths.mjs`, wired in
- * each guarded agent's frontmatter, reads `.claude/ownership.json`. It runs as
+ * `.claude/settings.json`, reads `.claude/ownership.json`. It runs as
  * Claude Code runs it (a process, JSON on stdin, exit 2 blocks), because the
  * exit code is the contract: any other non-zero code lets the action through.
  */
 const HOOK = '.claude/hooks/guard-paths.mjs';
 const run = (agent: string | null, input: unknown, env: Record<string, string> = {}) => {
-  const res = spawnSync('node', [HOOK, ...(agent === null ? [] : [agent])], {
-    input: typeof input === 'string' ? input : JSON.stringify(input),
+  const call = typeof input === 'string' ? input : { ...(input as object), agent_type: agent };
+  const res = spawnSync('node', [HOOK], {
+    input: typeof call === 'string' ? call : JSON.stringify(call),
     encoding: 'utf8',
     env: { ...process.env, CLAUDE_PROJECT_DIR: process.cwd(), ...env },
   });
@@ -35,14 +36,23 @@ describe('who is guarded', () => {
     expect(guarded.sort()).toEqual(names.filter((n) => n !== 'forja').sort());
   });
 
-  it.each(guarded)('%s runs the guard before Write, Edit and Bash, and fails closed', (name) => {
-    const fm = readFileSync(`.claude/agents/${name}.md`, 'utf8').split('\n---\n')[0] ?? '';
-    expect(fm).toContain('PreToolUse:');
-    for (const tool of ['Write', 'Edit', 'Bash']) {
-      expect(fm.match(/matcher: "([^"]+)"/)?.[1]?.split('|')).toContain(tool);
-    }
-    expect(fm).toContain(`args: ["\${CLAUDE_PROJECT_DIR}/${HOOK}", "${name}"]`);
-    expect(fm).toContain('onFailure: block');
+  it('project settings run the guard before Write, Edit and Bash', () => {
+    const settings = JSON.parse(readFileSync('.claude/settings.json', 'utf8')) as {
+      hooks: { PreToolUse: { matcher: string; hooks: { command: string }[] }[] };
+    };
+    const entry = settings.hooks.PreToolUse.find((h) =>
+      h.hooks.some((c) => c.command.includes('guard-paths.mjs')),
+    );
+    expect(entry?.matcher.split('|')).toEqual(
+      expect.arrayContaining(['Write', 'Edit', 'NotebookEdit', 'Bash']),
+    );
+  });
+
+  it('leaves the main session, forja and other agents alone', () => {
+    const call = { tool_name: 'Write', tool_input: { file_path: 'src/a.ts' } };
+    for (const agent of [null, 'forja', 'Explore']) expect(run(agent, call).code).toBe(0);
+    // Even with no rules at all, the main session is never wedged.
+    expect(run(null, call, { CLAUDE_PROJECT_DIR: tmpdir() }).code).toBe(0);
   });
 });
 
@@ -163,11 +173,9 @@ describe('Bash', () => {
 });
 
 describe('when something is wrong, the answer is no', () => {
-  it('unknown agent, no agent, broken input, missing rules', () => {
+  it('broken input, missing rules', () => {
     const ok = { tool_name: 'Bash', tool_input: { command: 'ls' } };
     expect(run('dedalo', ok).code).toBe(0);
-    expect(run('zeus', ok).code).toBe(2);
-    expect(run(null, ok).code).toBe(2);
     expect(run('dedalo', '{not json').code).toBe(2);
     expect(run('dedalo', { tool_name: 'Write', tool_input: {} }).code).toBe(2);
     expect(run('dedalo', ok, { CLAUDE_PROJECT_DIR: tmpdir() }).code).toBe(2);
@@ -186,5 +194,6 @@ describe('generated projects', () => {
     const init = readFileSync('scripts/init.mjs', 'utf8');
     expect(init).toContain("'.claude/hooks/guard-paths.mjs'");
     expect(init).toContain("'.claude/ownership.json'");
+    expect(init).toContain("'.claude/settings.json'");
   });
 });

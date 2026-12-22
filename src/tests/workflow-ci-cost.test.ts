@@ -187,7 +187,11 @@ describe('docs and agent wiring', () => {
   it('ships an example settings.json wiring the hook (opt-in)', () => {
     const s = JSON.parse(read('.claude/settings.example.json'));
     expect(JSON.stringify(s)).toContain('ci-push-guard.mjs');
-    expect(existsSync(resolve(process.cwd(), '.claude/settings.json'))).toBe(false);
+    // Opt-in: the committed settings must not make every session answer prompts.
+    // They hold only the sub-agents' write guard, which never asks (#447)…
+    expect(read('.claude/settings.json')).not.toContain('ci-push-guard');
+    // …and turning the push guard on by copying the example keeps it.
+    expect(JSON.stringify(s)).toContain('guard-paths.mjs');
   });
 });
 

@@ -85,6 +85,16 @@ else
   fail "src/env.d.ts missing — add '/// <reference types=\"astro/client\" />'"
 fi
 
+# Sub-agent write guard: a guard that does not block is worse than none, because
+# everyone thinks it works. This fires a forbidden write and expects a "no".
+if [ -f .claude/hooks/guard-paths.mjs ]; then
+  if guard="$(node .claude/hooks/guard-paths.mjs --self-test 2>&1)"; then
+    ok "$guard"
+  else
+    fail "$guard — check .claude/hooks/guard-paths.mjs and .claude/ownership.json"
+  fi
+fi
+
 # ANTHROPIC_API_KEY (optional but helpful for the Claude triage workflow)
 if [ -n "${ANTHROPIC_API_KEY:-}" ]; then
   ok "ANTHROPIC_API_KEY is set"
