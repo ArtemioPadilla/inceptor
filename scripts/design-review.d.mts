@@ -9,6 +9,8 @@ export interface DesignReviewOptions {
   states: boolean;
   motion: boolean;
   narrow: boolean;
+  runtime: boolean;
+  allowHosts: string[];
   strict: boolean;
 }
 export function parseArgs(argv: string[]): DesignReviewOptions;

@@ -805,7 +805,7 @@ export function formatDesignReport(results) {
       );
       continue;
     }
-    if (r.pass === 'motion' || r.pass === 'narrow') {
+    if (r.pass) {
       const w = r.findings.filter((f) => f.severity === 'warn').length;
       lines.push(
         `| ${r.url} (${r.pass}) | ${r.viewport.width}×${r.viewport.height} | ${r.theme} | — | — | — | — | ${errors} | ${w} |`,
@@ -819,7 +819,8 @@ export function formatDesignReport(results) {
   }
   lines.push('');
   for (const r of results) {
-    if (!r.findings.length) continue;
+    // A moving scene is worth looking at even when nothing measurable is wrong.
+    if (!r.findings.length && !r.screenshots?.length) continue;
     lines.push(
       `## ${r.url} · ${r.viewport.width}px · ${r.theme}${r.pass ? ` · ${r.pass} pass` : ''}`,
       '',
@@ -828,6 +829,8 @@ export function formatDesignReport(results) {
       lines.push(`- **${f.severity}** \`${f.rule}\` — ${f.message}`);
     }
     if (r.screenshot) lines.push('', `Screenshot: \`${r.screenshot}\``);
+    if (r.screenshots?.length)
+      lines.push('', `Moving: ${r.screenshots.map((s) => `\`${s}\``).join(', ')}`);
     lines.push('');
   }
   for (const r of results.filter((row) => row.failure)) {

@@ -30,9 +30,16 @@ npm run design:review -- --pages /,/the-page/ --out design-review --strict
   passes follow: one with motion allowed, which reads how each control
   transitions (`motion-all`, `motion-duration`, `motion-ease-in`,
   `motion-layout`, `motion-loops`; `MOTION-*`), and one at 320 px that only
-  checks for sideways scroll. Errors block: with
+  checks for sideways scroll. A runtime pass then scrolls each page with
+  motion allowed, in both themes: it photographs every WebGL scene as
+  `<page>-moving-<theme>.png`, fails when one never draws (`canvas-missing`,
+  `canvas-blank`), and reports `console-error`, `request-failed`,
+  `broken-image` and `third-party` hosts (`--allow-hosts a.com,b.com` for the
+  ones you call on purpose). Errors block: with
   `--strict` the command exits 1 while any error remains (without it, it
   reports findings without blocking).
+- `stamp.json` holds the commit under review. Rebuild and re-run after a fix:
+  a critique of an older commit is not a critique of this one.
 - Confirm the report contains every requested route, viewport and theme.
   Execution failures exit nonzero in every mode. Run the spec's primary task
   with keyboard and verify that its empty and recovery states work.
@@ -52,7 +59,7 @@ Nit), the rule ID each breaks, the screenshot it saw it in, and a fix.
   Medium unless a human confirms it.
 - "No high findings" is a valid result. Do not invent work.
 - On a second round, pass momo the first round's folder too (`--out
-  design-review-2` for the new run) so it reports what was fixed, what
+design-review-2` for the new run) so it reports what was fixed, what
   remains and what is new.
 
 ## 3. Fix rounds
