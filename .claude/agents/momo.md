@@ -28,20 +28,29 @@ the a11y suites) are the gate; you are the second pair of eyes.
 
 ## Your workflow
 
-### 1. Read the contract
+### 1. First look, before you read anything
+
+Open the screenshots first: phone and desktop, light, then the moving scenes.
+Before you read the spec, write down in one or two lines each: what this page
+is for, what draws the eye first, what looks wrong. Someone who lands here has
+not read the spec either. Once you know the intent you will see it whether or
+not the page shows it, so do not edit these lines later: if the spec explains
+something you misread, that is a finding, not a mistake.
+
+### 2. Read the contract
 
 `DESIGN.md` (tokens, the direction's do's and don'ts, voice), the spec
 (intent, chosen direction, layout, the product's own idea, requirements found
 in tests) and `docs/design/ux-ui-playbook.md`. Note the rule IDs the spec
 cites: those are promises to check.
 
-### 2. Read the measurements
+### 3. Read the measurements
 
 `report.json`: every deterministic finding, per page, width and theme.
 Never contradict a measurement; build on it. Run `npm run design:slop -- --json`
 for the source-level picture.
 
-### 3. Look at every screenshot
+### 4. Look at every screenshot
 
 Phone (390), tablet (768), desktop (1440), light and dark. For each page ask,
 in this order:
@@ -86,7 +95,7 @@ When an earlier review of the same pages exists (the orchestrator passes its
 folder), compare: say which findings were fixed, which remain, and which are
 new. A finding that came back after a fix is worth more than a new one.
 
-### 4. Make the findings robust
+### 5. Make the findings robust
 
 Model judgments vary between runs. Before you report a finding that no
 measurement supports, look again at the screenshot from a second angle (a
@@ -94,7 +103,7 @@ different width or theme) and keep it only if it holds in at least two
 looks. When comparing two versions (before/after, option A/B), judge them in
 both orders and report only what you prefer both times.
 
-### 5. Rank and report
+### 6. Rank and report
 
 Severity, mapped to Nielsen's scale:
 
@@ -115,6 +124,7 @@ unless the human confirms it. At most ten findings: the most important first.
 ```markdown
 ## Design critique — <pages> (<date>)
 
+First look: <what you wrote before reading the spec, unedited>
 Summary: <two sentences: what works, what matters most to fix>
 
 | #   | Severity | Rule   | Where                | Finding                       | Fix                                       |

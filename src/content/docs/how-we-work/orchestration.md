@@ -5,17 +5,22 @@ description: How the main Claude Code session drives the Inceptor sub-agents.
 
 There is no special command to start an Inceptor run. The main Claude Code
 session is the orchestrator: you point it at an issue in a normal conversation,
-and it dispatches the three project sub-agents to plan, implement, and validate
-the work.
+and it dispatches the five project sub-agents to design, plan, implement,
+critique and validate the work.
 
 ## The loop
 
-1. **prometeo** reads the issue (and `INTEGRATION-PLAN.md` / `ROADMAP.md`) and
-   returns an ordered, dependency-aware plan. You approve it.
-2. **forja** implements one issue on a feature branch with atomic commits.
-3. **centinela** validates the build, types, tests, ethics checklist, and
+1. **dedalo** (only when the work changes what a page looks like) sketches
+   directions and writes a spec. You pick one and approve the spec.
+2. **prometeo** reads the issue (and `INTEGRATION-PLAN.md` / `ROADMAP.md`) and
+   returns an ordered, dependency-aware plan, with the hash of the approved
+   spec. You approve it.
+3. **forja** implements one issue on a feature branch with atomic commits.
+4. **momo** (pages only) looks at the screenshots of `npm run design:review`
+   and returns ranked findings. It advises; it does not block.
+5. **centinela** validates the build, types, tests, ethics checklist, spec and
    forbidden-import scan, then returns APPROVED or REJECTED.
-4. On REJECTED, centinela emits a routing token (`RETRY_FORJA`, `NEEDS_HUMAN`,
+6. On REJECTED, centinela emits a routing token (`RETRY_FORJA`, `NEEDS_HUMAN`,
    or `BLOCKED_UPSTREAM`) that the session uses to re-dispatch forja, escalate to
    you, or stop. On APPROVED, it pushes the branch and opens a PR that closes the
    issue.
@@ -27,6 +32,6 @@ against `main`, centinela APPROVED, branch named per the plan."
 
 - [The 60-second tour](/docs/start-here/inceptor-tour/) — the same loop, walked
   end to end
-- [Sub-agents](/docs/how-we-work/sub-agents/) — prometeo, forja, centinela
+- [Sub-agents](/docs/how-we-work/sub-agents/) — dedalo, prometeo, forja, centinela, momo
 - [`CLAUDE.md` § Workflow](https://github.com/ArtemioPadilla/inceptor/blob/main/CLAUDE.md)
   — the canonical, in-repo reference

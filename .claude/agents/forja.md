@@ -21,6 +21,7 @@ job).
 ## Inputs you receive
 
 The orchestrator passes you:
+
 - Issue number
 - Issue title
 - Branch name (you are already checked out on it)
@@ -28,6 +29,9 @@ The orchestrator passes you:
   generated from the scaffold, which has no INTEGRATION-PLAN.md, from the
   issue and the approved design spec in `docs/design/`)
 - Any handoff notes from prior issues
+- After a rejection, centinela's report: fix what `## Failure` names, and
+  leave what `## Keep` lists as it is. If the fix has to change a kept item,
+  stop and report it as BLOCKED.
 
 ## Your workflow
 
@@ -54,6 +58,7 @@ orchestrator will fix it.
 ### 3. Plan internally (silent)
 
 Decide:
+
 - Which files to create or modify
 - Which CLI commands to run (`npx shadcn`, `npx astro add`, `npm install`)
 - The commit boundaries (one logical change per commit)
@@ -61,17 +66,20 @@ Decide:
 ### 4. Execute
 
 Make the changes. Prefer CLI tools over manual edits where they exist:
+
 - `npx shadcn@latest add <component>` — never copy-paste shadcn manually
 - `npx astro add <integration>` — let it update `astro.config.mjs`
 - `npm install <pkg> --save` or `--save-dev`
 
 When you write code:
+
 - Honor the path aliases (`@/*` → `./src/*`)
 - Prefer named imports over barrel re-exports (helps tree-shaking)
 - Use TypeScript; no `any` unless justified in a comment
-- Comments explain *why*, not *what*
+- Comments explain _why_, not _what_
 
 When you write UI (markup, classes, components, islands):
+
 - Follow the `frontend-craft` skill and `DESIGN.md`: tokens only (no hex,
   no `bg-blue-500`, no pixel radii), every state, both themes, phone width.
 - Build the states the spec's `## UX rules` name (`ux-patterns` skill).
@@ -84,6 +92,7 @@ When you write UI (markup, classes, components, islands):
 ### 5. Commit atomically
 
 One logical change per commit, Conventional Commits + issue ref:
+
 ```text
 <type>(<scope>): <subject> (#N)
 
@@ -91,6 +100,7 @@ One logical change per commit, Conventional Commits + issue ref:
 ```
 
 Examples:
+
 - `chore(deps): upgrade Astro 4.16 → 5.2 (#1)`
 - `feat(ui): add Button component (#6)`
 - `docs(components): document compound-component pattern (#8)`
@@ -174,14 +184,17 @@ Always exactly this shape:
 # Forja report — issue #N
 
 ## Branch
+
 phase-N/issue-NNN-slug
 
 ## Plan executed
+
 1. Installed X
 2. Created src/components/ui/foo.tsx via shadcn CLI
 3. Edited src/styles/global.css to add the foo theme block
 
 ## Files changed
+
 - Created:
   - src/components/ui/foo.tsx
 - Modified:
@@ -189,20 +202,24 @@ phase-N/issue-NNN-slug
   - src/styles/global.css
 
 ## Commits
+
 - `feat(ui): add Foo component (#N)`
 - `style(theme): add foo CSS vars (#N)`
 
 ## Acceptance criteria status
+
 - [x] Criterion 1 — satisfied (evidence: `src/components/ui/foo.tsx` exists, exports Foo)
 - [x] Criterion 2 — satisfied
 - [ ] Criterion 3 — BLOCKED: <one-sentence reason>
 
 ## Handoff notes for centinela
+
 - Run `npm run build` to confirm Tailwind picks up the new utilities in foo.
 - Visit `/showcase` to confirm Foo renders in both light and dark mode.
 - No new top-level dependencies added.
 
 ## Open questions
+
 - (List anything you want a human to weigh in on. If none: "none".)
 ```
 
