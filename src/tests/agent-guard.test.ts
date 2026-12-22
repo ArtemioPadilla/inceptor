@@ -3,12 +3,15 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { check } from '../../.claude/hooks/guard-paths.mjs';
 
 /**
  * The write guard of the sub-agents: `.claude/hooks/guard-paths.mjs`, wired in
- * `.claude/settings.json`, reads `.claude/ownership.json`. It runs as
- * Claude Code runs it (a process, JSON on stdin, exit 2 blocks), because the
- * exit code is the contract: any other non-zero code lets the action through.
+ * `.claude/settings.json`, reads `.claude/ownership.json`. `run` starts it as
+ * Claude Code does (a process, JSON on stdin, exit 2 blocks), because the exit
+ * code is the contract: any other non-zero code lets the action through. The
+ * long lists of paths and commands ask the same decision in this process:
+ * a process for each took over 5 s on a CI machine and timed out.
  */
 const HOOK = '.claude/hooks/guard-paths.mjs';
 const run = (agent: string | null, input: unknown, env: Record<string, string> = {}) => {
@@ -20,10 +23,11 @@ const run = (agent: string | null, input: unknown, env: Record<string, string> =
   });
   return { code: res.status, message: res.stderr };
 };
-const write = (agent: string, file_path: string) =>
-  run(agent, { tool_name: 'Write', cwd: process.cwd(), tool_input: { file_path } }).code;
-const bash = (agent: string, command: string) =>
-  run(agent, { tool_name: 'Bash', cwd: process.cwd(), tool_input: { command } }).code;
+/** The exit code the process would give: 2 with a reason to block, else 0. */
+const decide = (agent: string, tool_name: string, tool_input: object) =>
+  check({ tool_name, tool_input, agent_type: agent, cwd: process.cwd() }, process.cwd()) ? 2 : 0;
+const write = (agent: string, file_path: string) => decide(agent, 'Write', { file_path });
+const bash = (agent: string, command: string) => decide(agent, 'Bash', { command });
 
 const ownership = JSON.parse(readFileSync('.claude/ownership.json', 'utf8')) as {
   agents: Record<string, { write: string[] }>;
@@ -86,11 +90,12 @@ describe('Write', () => {
     }
   });
 
-  it('says what the agent may write', () => {
-    const { message } = run('dedalo', {
+  it('blocks with exit code 2 and says what the agent may write', () => {
+    const { code, message } = run('dedalo', {
       tool_name: 'Write',
       tool_input: { file_path: 'src/a.ts' },
     });
+    expect(code).toBe(2);
     expect(message).toContain('src/a.ts');
     expect(message).toContain('docs/design/**');
   });
