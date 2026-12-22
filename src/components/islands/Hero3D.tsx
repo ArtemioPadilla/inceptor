@@ -10,8 +10,9 @@ import ErrorBoundary from './ErrorBoundary';
  * Cost control, because three.js is the heaviest thing a landing can load:
  *  - hydrated `client:visible`, and `three` is a dynamic import inside the
  *    effect, so it is never in a page's static JS (scripts/check-budgets.mjs);
- *  - nothing loads for people who ask for reduced motion, or without WebGL:
- *    the CSS exploded view underneath stays as the picture;
+ *  - nothing loads for people who ask for reduced motion, without WebGL, or
+ *    when the CPU would draw it (17 fps at best, measured; 8 on a dense
+ *    screen): the CSS exploded view underneath stays as the picture;
  *  - once a frame is drawn, the hero section gets `data-webgl="on"` and
  *    HeroMedia hides that CSS view, so there is one picture at a time;
  *  - the loop pauses when the hero scrolls out of view or the tab is hidden;
@@ -44,6 +45,22 @@ function tokenToHex(host: HTMLElement, token: string, fallback: number): number 
   return a ? ((r ?? 0) << 16) | ((g ?? 0) << 8) | (b ?? 0) : fallback;
 }
 
+/**
+ * Is there no GPU behind WebGL? "Has WebGL" does not mean "moves it well": a
+ * remote desktop or a machine without drivers draws every frame on the CPU.
+ * A browser that hides the name gets the scene, as before.
+ * `window.__forceWebgl` draws anyway: the review and CI browsers have no GPU.
+ */
+function drawnBySoftware(): boolean {
+  if ((window as Window & { __forceWebgl?: boolean }).__forceWebgl) return false;
+  const gl = document.createElement('canvas').getContext('webgl2');
+  if (!gl) return true;
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension('WEBGL_lose_context')?.loseContext(); // browsers allow only a few at a time
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
 function Hero3DInner() {
   const host = React.useRef<HTMLDivElement>(null);
 
@@ -51,6 +68,7 @@ function Hero3DInner() {
     const el = host.current;
     if (!el) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (drawnBySoftware()) return;
     const d = createDisposer();
     let cancelled = false;
     d.add(() => {

@@ -10,6 +10,7 @@ export interface DesignReviewOptions {
   motion: boolean;
   narrow: boolean;
   runtime: boolean;
+  scroll: boolean;
   allowHosts: string[];
   strict: boolean;
 }

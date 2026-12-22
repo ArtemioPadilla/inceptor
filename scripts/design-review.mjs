@@ -20,6 +20,10 @@
  *                        48 for projects that ship on Android)
  *   --states             also screenshot keyboard focus (Tab ×3) and the
  *                        first primary action on hover, at desktop width
+ *   --scroll             also photograph the page at 0, 25, 50, 75 and 100 % of its
+ *                        scroll, and each [data-scroll-scene] at five points of
+ *                        its way through the screen; desktop and a phone held
+ *                        sideways (844x390), motion allowed
  *   --no-motion          skip the motion pass (reduced motion off, desktop)
  *   --no-runtime         skip the runtime pass (moving scenes, console, requests)
  *   --allow-hosts <list> third-party hosts the page may call (default api.github.com)
@@ -53,6 +57,7 @@ import {
   DEFAULT_ALLOWED_HOSTS,
   canvasStats,
   lintRuntime,
+  lintScroll,
   readStamp,
 } from './lib/design-runtime.mjs';
 
@@ -93,6 +98,7 @@ export function parseArgs(argv) {
     motion: !argv.includes('--no-motion'),
     narrow: !argv.includes('--no-narrow'),
     runtime: !argv.includes('--no-runtime'),
+    scroll: argv.includes('--scroll'),
     allowHosts: list(flag('allow-hosts', DEFAULT_ALLOWED_HOSTS.join(','))),
     strict: argv.includes('--strict'),
   };
@@ -186,6 +192,7 @@ async function main() {
     if (opts.motion) results.push(...(await motionPass(browser, opts)));
     if (opts.narrow) results.push(...(await narrowPass(browser, opts)));
     if (opts.runtime) results.push(...(await runtimePass(browser, opts, out)));
+    if (opts.scroll) results.push(...(await scrollPass(browser, opts, out)));
     if (opts.states) await statesPass(browser, opts, out);
   } finally {
     await browser.close();
@@ -310,6 +317,9 @@ async function runtimePass(browser, opts, out) {
       reducedMotion: 'no-preference',
     });
     await context.addInitScript((t) => {
+      // Hero3D keeps its CSS view on a software GPU, which is what most review
+      // machines have: draw the scene here anyway, or nobody reviews it.
+      window.__forceWebgl = true;
       try {
         localStorage.setItem('theme', t);
       } catch {
@@ -373,6 +383,92 @@ async function runtimePass(browser, opts, out) {
         rows.push({
           ...row,
           failure: { stage: 'runtime', message: err.message.split('\n')[0] },
+          findings: [],
+        });
+      }
+      await page.close();
+    }
+    await context.close();
+  }
+  return rows;
+}
+
+const STOPS = [0, 0.25, 0.5, 0.75, 1];
+/** A phone held sideways: the short screen is where a pinned scene breaks. */
+const SCROLL_VIEWPORTS = [DESKTOP, { width: 844, height: 390 }];
+
+/** What scrolling tells: five moments of the page and of each scroll-driven scene. */
+async function scrollPass(browser, opts, out) {
+  const rows = [];
+  for (const viewport of SCROLL_VIEWPORTS) {
+    const phone = viewport.height <= 480;
+    const context = await browser.newContext({
+      viewport,
+      colorScheme: 'light',
+      reducedMotion: 'no-preference',
+      hasTouch: phone,
+      isMobile: phone,
+    });
+    for (const path of opts.pages) {
+      const row = { url: path, viewport, theme: 'light', pass: 'scroll' };
+      const page = await context.newPage();
+      try {
+        const url = urlOf(opts, path);
+        const response = await page.goto(url, { waitUntil: 'load', timeout: 30_000 });
+        if (!response?.ok() && !url.startsWith('file:'))
+          throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
+        await page.evaluate(() => document.fonts?.ready);
+        await page.addStyleTag({ content: HIDE_TRANSIENT });
+        const screenshots = [];
+        const shoot = async (y, name) => {
+          await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
+          await page.waitForTimeout(100); // the scroll timeline updates on the next frame
+          await page.screenshot({ path: join(out, name) });
+          screenshots.push(name);
+        };
+        const base = `${slugForPath(path)}-scroll-${viewport.width}`;
+        const height = await page.evaluate(
+          () => document.documentElement.scrollHeight - innerHeight,
+        );
+        // A page that fits the screen has one moment, not five.
+        for (const at of height < 10 ? [0] : STOPS)
+          await shoot(height * at, `${base}-${at * 100}.png`);
+        const scenes = [];
+        const found = await page.locator('[data-scroll-scene]').all();
+        for (const [i, scene] of found.entries()) {
+          // From its first pixel on screen to its last, within the page.
+          const [from, to] = await scene.evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            const max = document.documentElement.scrollHeight - innerHeight;
+            const clamp = (y) => Math.min(max, Math.max(0, y + scrollY));
+            return [clamp(box.top - innerHeight), clamp(box.bottom)];
+          });
+          const stops = [];
+          for (const at of STOPS) {
+            await shoot(from + (to - from) * at, `${base}-scene-${i + 1}-${at * 100}.png`);
+            stops.push(
+              await scene.evaluate((el) =>
+                el
+                  .getAnimations({ subtree: true })
+                  .filter((a) => a.timeline && a.timeline !== document.timeline)
+                  .map((a) => a.effect?.getComputedTiming().progress ?? 0),
+              ),
+            );
+          }
+          scenes.push({ stops });
+        }
+        const sample = await page.evaluate(() => ({
+          supported: CSS.supports('animation-timeline: view()'),
+          overflowX: Math.max(
+            0,
+            document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          ),
+        }));
+        rows.push({ ...row, ...lintScroll({ ...sample, scenes }), screenshots });
+      } catch (err) {
+        rows.push({
+          ...row,
+          failure: { stage: 'scroll', message: err.message.split('\n')[0] },
           findings: [],
         });
       }

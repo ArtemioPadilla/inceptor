@@ -5,6 +5,7 @@
  * - `lintRuntime` is a pure function over what the browser reported while the
  *   page loaded and scrolled: console errors, failed requests, broken images,
  *   third-party hosts, and whether each WebGL scene drew something.
+ * - `lintScroll` does the same for scenes tied to the scroll (`--scroll`).
  * - `canvasStats` answers "is this picture blank?" from its pixels.
  * - `readStamp` records which commit a review looked at, so a critique of old
  *   screenshots is not taken for a critique of the current code.
@@ -101,6 +102,51 @@ export function lintRuntime(sample, { allowHosts = DEFAULT_ALLOWED_HOSTS } = {})
   for (const src of sample.brokenImages) add('error', 'broken-image', `Broken image: ${src}`);
 
   return { metrics: { scenes: sample.scenes.length, requests: sample.requests.length }, findings };
+}
+
+/**
+ * A scroll-driven scene (`[data-scroll-scene]`) at five points of its way
+ * through the screen. Each stop lists the progress of its scroll-linked
+ * animations, so "nothing moved" is read from the animation, not guessed from
+ * pixels that shift as the page scrolls.
+ */
+export const SCROLL_MIN_MOMENTS = 3;
+
+export function lintScroll(sample) {
+  const findings = [];
+  sample.scenes.forEach((scene, i) => {
+    const which = sample.scenes.length > 1 ? `Scene ${i + 1}` : 'The scene';
+    if (!sample.supported) {
+      findings.push({
+        severity: 'warn',
+        rule: 'scroll-unchecked',
+        message: `This browser has no scroll timelines: ${which.toLowerCase()} was not checked.`,
+      });
+      return;
+    }
+    const moments = new Set(scene.stops.map((s) => s.map((p) => Number(p).toFixed(2)).join())).size;
+    if (scene.stops.every((s) => s.length === 0)) {
+      findings.push({
+        severity: 'error',
+        rule: 'scroll-dead',
+        message: `${which} has no animation tied to the scroll.`,
+      });
+    } else if (moments < SCROLL_MIN_MOMENTS) {
+      findings.push({
+        severity: 'warn',
+        rule: 'scroll-stuck',
+        message: `${which} shows only ${moments} different moment(s) in ${scene.stops.length} stops: widen its animation-range.`,
+      });
+    }
+  });
+  if (sample.overflowX > 0) {
+    findings.push({
+      severity: 'error',
+      rule: 'overflow-x',
+      message: `The page scrolls sideways by ${sample.overflowX}px at this size.`,
+    });
+  }
+  return { metrics: { scenes: sample.scenes.length }, findings };
 }
 
 /** The checkout's commit and state when the review ran. The served build is the caller's job. */

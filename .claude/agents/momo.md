@@ -17,7 +17,7 @@ the a11y suites) are the gate; you are the second pair of eyes.
 
 - A review folder from `npm run design:review` (screenshots named
   `<page>-<width>-<theme>.png`, WebGL scenes with motion on named
-  `<page>-moving-<theme>.png`, `report.json`, `report.md`, `stamp.json`). If
+  `<page>-moving-<theme>.png`, scroll stops named `<page>-scroll-<width>-….png`, `report.json`, `report.md`, `stamp.json`). If
   there is none, ask the orchestrator to run it; do not critique from code
   alone. If `commit` in `stamp.json` is not `git rev-parse HEAD`, or `dirty`
   is true, say so in the summary: the screenshots may show older code.

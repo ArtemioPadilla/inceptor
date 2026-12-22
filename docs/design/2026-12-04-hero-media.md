@@ -55,7 +55,7 @@ The generic heroes are a start. The design round of each project replaces the pi
 
 ## Layout
 
-Same shell as HeroGraphic: text column on the left over a veil; the picture fills the section behind it from `lg`, below the text on a phone. Light and dark. `scene3d`: the CSS exploded view shows until three.js loads (`client:visible`), always without WebGL, and for `prefers-reduced-motion`.
+Same shell as HeroGraphic: text column on the left over a veil; the picture fills the section behind it from `lg`, below the text on a phone. Light and dark. `scene3d`: the CSS exploded view shows until three.js loads (`client:visible`), always without WebGL or when the CPU would draw it (no GPU), and for `prefers-reduced-motion`.
 
 ## UX rules
 
