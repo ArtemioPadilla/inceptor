@@ -129,6 +129,10 @@ describe('lintScroll: a scroll-driven scene must move with the scroll', () => {
     expect(scroll([{ stops: [[], [], [], [], []] }])).toEqual(['error:scroll-dead']);
   });
 
+  it('accepts a scene that the still motion axis turned off', () => {
+    expect(scroll([{ still: true, stops: [[], [], [], [], []] }])).toEqual([]);
+  });
+
   it('says it did not check a browser without scroll timelines', () => {
     expect(scroll([{ stops: [[], [], [], [], []] }], false)).toEqual(['warn:scroll-unchecked']);
   });

@@ -23,6 +23,39 @@ test('Glass changes from translucent to solid on a narrow screen', async ({ page
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(527);
 });
 
+test('the timeline draws its line with the scroll, and is whole with reduced motion', async ({
+  page,
+}) => {
+  const line = page.locator('[data-scroll-scene] .thread-line').first();
+  const drawn = () =>
+    line.evaluate(
+      (el) =>
+        new DOMMatrix(
+          getComputedStyle(el).scale === 'none'
+            ? getComputedStyle(el).transform
+            : `scaleY(${getComputedStyle(el).scale.split(' ')[1]})`,
+        ).d,
+    );
+  const place = (at: number) =>
+    page
+      .locator('[data-scroll-scene]')
+      .evaluate(
+        (el, y) =>
+          scrollBy({ top: el.getBoundingClientRect().top - innerHeight * y, behavior: 'instant' }),
+        at,
+      );
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/blocks/composition/');
+  await place(0.98);
+  expect(await drawn()).toBe(1);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(drawn).toBe(0);
+  await place(0.1);
+  await expect.poll(drawn).toBe(1);
+});
+
 test('the Hero keeps its CSS fallback under reduced motion', async ({ page }) => {
   await page.goto('/blocks/hero-media/#hero-scene3d');
   const hero = page.locator('[data-kind="scene3d"]');
