@@ -115,6 +115,7 @@ export const SCROLL_MIN_MOMENTS = 3;
 export function lintScroll(sample) {
   const findings = [];
   sample.scenes.forEach((scene, i) => {
+    if (scene.still) return; // the DNA's `still` motion turned it off on purpose
     const which = sample.scenes.length > 1 ? `Scene ${i + 1}` : 'The scene';
     if (!sample.supported) {
       findings.push({

@@ -455,7 +455,10 @@ async function scrollPass(browser, opts, out) {
               ),
             );
           }
-          scenes.push({ stops });
+          const still = await scene.evaluate(
+            (el) => getComputedStyle(el).getPropertyValue('--scroll-moment').trim() === 'none',
+          );
+          scenes.push({ stops, still });
         }
         const sample = await page.evaluate(() => ({
           supported: CSS.supports('animation-timeline: view()'),
