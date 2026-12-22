@@ -830,7 +830,7 @@ export function formatDesignReport(results) {
     }
     if (r.screenshot) lines.push('', `Screenshot: \`${r.screenshot}\``);
     if (r.screenshots?.length)
-      lines.push('', `Moving: ${r.screenshots.map((s) => `\`${s}\``).join(', ')}`);
+      lines.push('', `${r.pass === 'scroll' ? 'Scroll' : 'Moving'}: ${r.screenshots.map((s) => `\`${s}\``).join(', ')}`);
     lines.push('');
   }
   for (const r of results.filter((row) => row.failure)) {

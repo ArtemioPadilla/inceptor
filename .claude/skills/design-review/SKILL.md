@@ -14,6 +14,7 @@ npm run design:slop                       # source: tokens only, no generic tell
 npm run build && npm run preview &        # serve the production build on :4321
 npm run design:review -- --pages /,/the-page/ --out design-review --strict
 # add --states for focus and hover screenshots of the first three Tab stops
+# add --scroll when a scene is tied to the scroll: five moments, desktop and 844x390
 ```
 
 - `design:slop` errors (`raw-color`, `remote-font`, `placeholder-copy`) must
@@ -38,6 +39,8 @@ npm run design:review -- --pages /,/the-page/ --out design-review --strict
   ones you call on purpose). Errors block: with
   `--strict` the command exits 1 while any error remains (without it, it
   reports findings without blocking).
+- `--scroll` finds each `[data-scroll-scene]` and reports `scroll-dead` (nothing
+  is tied to the scroll) and `scroll-stuck` (most stops show the same moment).
 - `stamp.json` holds the commit under review. Rebuild and re-run after a fix:
   a critique of an older commit is not a critique of this one.
 - Confirm the report contains every requested route, viewport and theme.

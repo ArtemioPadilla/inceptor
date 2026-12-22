@@ -129,8 +129,8 @@ export type DesignResult = {
   url: string;
   viewport: { width: number; height: number };
   theme: string;
-  /** A further pass: `motion` (reduced motion off), `narrow` (320 px, overflow only) or `runtime` (moving scenes, console, requests). */
-  pass?: 'motion' | 'narrow' | 'runtime';
+  /** A further pass: `motion` (reduced motion off), `narrow` (320 px, overflow only), `runtime` (moving scenes, console, requests) or `scroll` (five scroll stops). */
+  pass?: 'motion' | 'narrow' | 'runtime' | 'scroll';
   findings: DesignFinding[];
 } & (
   | {

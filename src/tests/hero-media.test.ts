@@ -139,6 +139,17 @@ describe('Hero3D (three.js) cost and lifecycle', () => {
   });
 });
 
+describe('software GPUs keep the CSS view', () => {
+  it('asks who draws before downloading three.js, and tests can force the scene', () => {
+    expect(hero3d.indexOf('drawnBySoftware()')).toBeGreaterThan(0);
+    expect(hero3d.lastIndexOf('drawnBySoftware()')).toBeLessThan(hero3d.indexOf("import('three')"));
+    expect(hero3d).toMatch(/swiftshader\|llvmpipe/i);
+    // The review browser is itself a software GPU: without this it goes blind again.
+    expect(hero3d).toContain('__forceWebgl');
+    expect(readFileSync('scripts/design-review.mjs', 'utf8')).toContain('__forceWebgl = true');
+  });
+});
+
 describe('one picture at a time (spec 2026-12-04: the CSS view shows until WebGL loads)', () => {
   it('Hero3D marks its hero only after a frame is drawn, and unmarks it when WebGL goes', () => {
     const drawn = hero3d.indexOf('renderer.render(scene, camera);');

@@ -20,6 +20,13 @@ export function lintRuntime(
   sample: RuntimeSample,
   options?: { allowHosts?: string[] },
 ): { metrics: { scenes: number; requests: number }; findings: DesignFinding[] };
+export const SCROLL_MIN_MOMENTS: number;
+/** `stops`: at each of five scroll points, the progress of every scroll-linked animation. */
+export function lintScroll(sample: {
+  supported: boolean;
+  overflowX: number;
+  scenes: { stops: number[][] }[];
+}): { metrics: { scenes: number }; findings: DesignFinding[] };
 export function readStamp(
   now?: Date,
   cwd?: string,
