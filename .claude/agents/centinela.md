@@ -232,8 +232,11 @@ If forja added any new top-level dependency:
 
 You MAY auto-fix:
 
-- Prettier/format-on-save misses (`npm run format` if defined)
-- Trivially unused imports the build complains about
+- Prettier/format-on-save misses (`npm run format` if defined). Leave the
+  result uncommitted and say so in your report.
+
+Anything else, an unused import included, goes back to forja: a write guard
+(`.claude/ownership.json`) blocks it.
 
 You may NOT:
 

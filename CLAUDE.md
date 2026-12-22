@@ -223,6 +223,10 @@ In a normal conversation, Claude triages an issue and dispatches the sub-agents
   `npm run design:review` against `DESIGN.md`, the spec and the UX playbook,
   and returns ranked findings with rule IDs. Advisory, read-only.
 
+`.claude/hooks/guard-paths.mjs` (wired in `.claude/settings.json`) blocks writes
+outside the territory `.claude/ownership.json` gives each agent but forja;
+`npm run doctor` proves it still blocks.
+
 ### How the orchestration runs
 
 The main session drives the loop, one issue at a time:

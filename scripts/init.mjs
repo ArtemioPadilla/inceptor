@@ -270,6 +270,9 @@ for (const f of [
   'scripts/ci-budget.mjs',
   'scripts/ci-changes.mjs',
   '.claude/hooks/ci-push-guard.mjs',
+  '.claude/hooks/guard-paths.mjs',
+  '.claude/ownership.json',
+  '.claude/settings.json',
   '.claude/settings.example.json',
 ]) copy(f);
 // Brand kit (#349): the logo as files that can leave the repo. The config

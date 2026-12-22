@@ -117,9 +117,11 @@ does not count):
   GraphQL mutations. An explicit `-X GET` is a read even with body flags.
   Plain reads are never counted.
 
-It is **opt-in** on purpose: a committed `.claude/settings.json` would prompt
-every contributor and every unattended agent run (where a prompt can stall a
-pipeline), and teams differ on the right N. To enable it:
+It is **opt-in** on purpose: in the committed `.claude/settings.json` it would
+prompt every contributor and every unattended agent run (where a prompt can
+stall a pipeline), and teams differ on the right N. That file holds only the
+sub-agents' write guard (`guard-paths.mjs`), which never asks and leaves the
+main session alone; the example has both. To enable the push guard:
 
 ```bash
 cp .claude/settings.example.json .claude/settings.json   # or merge the "hooks" block into your own

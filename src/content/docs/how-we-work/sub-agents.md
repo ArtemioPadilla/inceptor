@@ -88,6 +88,21 @@ On REJECTED, the routing token drives what happens next:
 | `NEEDS_HUMAN` | Ambiguous / outside spec | Escalate to human |
 | `BLOCKED_UPSTREAM` | Dependency unresolved | Stop; fix the upstream issue first |
 
+## What each agent may write
+
+The limits above are enforced, not only written down. A `PreToolUse` hook
+(`.claude/hooks/guard-paths.mjs`, wired in `.claude/settings.json`) checks every
+write and shell command of dedalo, prometeo, momo and centinela against
+`.claude/ownership.json`, and blocks the ones outside their territory. forja and
+your own session are not guarded.
+
+- To give an agent more room, add the path to its `write` list. To let one shell
+  command through, add a pattern to `allow`.
+- `npm run doctor` fires a forbidden write for each agent and fails if any
+  gets through.
+- It is a net against mistakes, not a sandbox: a script can still write a file
+  without looking like it.
+
 ## Agent spec files
 
 - [dedalo](https://github.com/ArtemioPadilla/inceptor/blob/main/.claude/agents/dedalo.md)
