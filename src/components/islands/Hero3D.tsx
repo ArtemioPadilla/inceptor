@@ -12,6 +12,8 @@ import ErrorBoundary from './ErrorBoundary';
  *    effect, so it is never in a page's static JS (scripts/check-budgets.mjs);
  *  - nothing loads for people who ask for reduced motion, or without WebGL:
  *    the CSS exploded view underneath stays as the picture;
+ *  - once a frame is drawn, the hero section gets `data-webgl="on"` and
+ *    HeroMedia hides that CSS view, so there is one picture at a time;
  *  - the loop pauses when the hero scrolls out of view or the tab is hidden;
  *  - everything (renderer, geometries, observers, listeners) is released on
  *    unmount (createDisposer).
@@ -71,7 +73,7 @@ function Hero3DInner() {
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
       camera.position.set(7, 6.5, 9);
-      camera.lookAt(0, 0.6, 0);
+      camera.lookAt(0, 0.1, 0); // centred: the widest spread still fits the frame
       scene.add(new THREE.AmbientLight(0xffffff, 1.2));
       const sun = new THREE.DirectionalLight(0xffffff, 2);
       sun.position.set(4, 8, 5);
@@ -148,19 +150,31 @@ function Hero3DInner() {
       io.observe(el);
       d.add(() => io.disconnect());
 
+      // The CSS exploded view leaves only when there is a frame to replace it,
+      // and comes back if the GPU drops the context.
+      const section = el.closest<HTMLElement>('.hm');
+      const showCssView = () => {
+        if (section) delete section.dataset.webgl;
+      };
+      d.on(renderer.domElement, 'webglcontextlost', showCssView);
+      d.add(showCssView);
+
       let raf = 0;
       const clock = new THREE.Clock();
       const frame = () => {
         raf = requestAnimationFrame(frame);
         if (!visible || document.hidden) return;
         const t = clock.getElapsedTime();
-        const gap = 0.35 + (Math.sin(t * 0.9) * 0.5 + 0.5) * 0.8;
+        const gap = 0.35 + (Math.sin(t * 0.9) * 0.5 + 0.5) * 0.7;
         plates.forEach(({ mesh }, i) => {
           mesh.position.y = (i - (LAYERS - 1) / 2) * gap;
         });
         group.rotation.y += (-0.6 + px * 0.35 - group.rotation.y) * 0.04 + 0.0025;
         group.rotation.x += (py * 0.12 - group.rotation.x) * 0.05;
         renderer.render(scene, camera);
+        if (section && !section.dataset.webgl && !renderer.getContext().isContextLost()) {
+          section.dataset.webgl = 'on';
+        }
       };
       frame();
       d.add(() => cancelAnimationFrame(raf));

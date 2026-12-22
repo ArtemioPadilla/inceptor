@@ -334,6 +334,10 @@ const uid = `hm-${kind}`;
   .hm-webgl {
     z-index: 1;
   }
+  /* Hero3D sets the mark after its first frame: one picture at a time. */
+  .hm[data-webgl='on'] .hm-scene {
+    visibility: hidden;
+  }
 
   /* horizon */
   .hm-horizon {
