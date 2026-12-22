@@ -295,8 +295,7 @@ export function resolveDna({ direction, seed = null, set = {}, accentHue = null 
   // decision, #424). A red brand stays available: pass it as the accent.
   const seeded = seed === null ? dir.hues : dir.hues.filter((h) => !nearDestructive(h));
   const hues = seeded.length ? seeded : dir.hues;
-  let hue =
-    accentHue !== null ? accentHue : seed === null ? hues[0] : pick(hues, seed, 'hue');
+  let hue = accentHue !== null ? accentHue : seed === null ? hues[0] : pick(hues, seed, 'hue');
   // A direction's own hue never lands on a design system's fingerprint: try
   // its other hues in order. An accent the caller chose is kept as given.
   if (accentHue === null && cloneOf({ axes, hue })) {
@@ -588,7 +587,8 @@ const lowestAlpha = (ok, from = 0.1) => {
   for (let a = from; a <= 1.0001; a += 0.01) if (ok(a)) return Math.round(a * 100) / 100;
   return 1;
 };
-const clamp = (a, floor) => Math.min(0.95, Math.max(floor, Math.round((a + GLASS_MARGIN) * 100) / 100));
+const clamp = (a, floor) =>
+  Math.min(0.95, Math.max(floor, Math.round((a + GLASS_MARGIN) * 100) / 100));
 
 /**
  * Opacity of the `.glass` surface per theme: the lowest at which foreground
@@ -679,13 +679,28 @@ export function dnaContrastReport(dna) {
       for (const base of ['background', 'popover']) {
         for (const k of ['black', 'white']) {
           const r = contrastOver(tokens.foreground[theme], tokens[base][theme], a, k);
-          rows.push({ pair: `foreground on glass ${base} (${a}) over ${k}`, theme, ratio: r, ok: r >= 4.5 });
+          rows.push({
+            pair: `foreground on glass ${base} (${a}) over ${k}`,
+            theme,
+            ratio: r,
+            ok: r >= 4.5,
+          });
         }
       }
       const clear = clearGlassAlpha(dna)[theme];
       for (const fill of ART_FILLS) {
-        const r = contrastOverColor(tokens.foreground[theme], tokens.background[theme], clear, tokens[fill][theme]);
-        rows.push({ pair: `foreground on clear glass (${clear}) over the ${fill} art`, theme, ratio: r, ok: r >= 4.5 });
+        const r = contrastOverColor(
+          tokens.foreground[theme],
+          tokens.background[theme],
+          clear,
+          tokens[fill][theme],
+        );
+        rows.push({
+          pair: `foreground on clear glass (${clear}) over the ${fill} art`,
+          theme,
+          ratio: r,
+          ok: r >= 4.5,
+        });
       }
     }
     if (dna.axes.texture === 'aurora') {
@@ -797,7 +812,13 @@ export function typeRoles(dna) {
   const p = PAIRINGS[dna.axes.pairing];
   const steps = typeSteps(dna.axes.scale);
   const single = p.display.cssFamily === p.display.family;
-  const weight = { display: single ? 400 : 700, headline: single ? 400 : 600, title: 600, body: 400, label: 600 };
+  const weight = {
+    display: single ? 400 : 700,
+    headline: single ? 400 : 600,
+    title: 600,
+    body: 400,
+    label: 600,
+  };
   return Object.fromEntries(
     Object.entries(ROLE_STEPS).map(([role, r]) => [
       role,
@@ -894,7 +915,8 @@ export function motionRoles(key) {
   const roles = MOTION_ROLES[key];
   const motion = AXES.motion[key];
   const overshoots =
-    Boolean(motion.spring) || (motion.ease.match(/-?\d*\.?\d+/g) ?? []).map(Number).some((n) => n > 1);
+    Boolean(motion.spring) ||
+    (motion.ease.match(/-?\d*\.?\d+/g) ?? []).map(Number).some((n) => n > 1);
   return {
     ...roles,
     exit: Math.round(roles.menu * 0.75),
@@ -1301,7 +1323,9 @@ export function designTokens(dna) {
           {
             duration: `${motionRoles(axes.motion)[r]}ms`,
             timingFunction:
-              r === 'dialog' ? motionRoles(axes.motion).ease.drawer : motionRoles(axes.motion).ease.out,
+              r === 'dialog'
+                ? motionRoles(axes.motion).ease.drawer
+                : motionRoles(axes.motion).ease.out,
           },
         ]),
       ),
@@ -1563,7 +1587,9 @@ Durations by role, as CSS variables: press \`--duration-press\` (${motionRoles(a
 sheet \`--duration-dialog\` (${motionRoles(axes.motion).dialog} ms), exits \`--duration-exit\` (${motionRoles(axes.motion).exit} ms). Write them as
 \`duration-(--duration-menu)\`. Curves: \`ease-out\` to enter and leave, \`ease-in-out\` to move on screen,
 \`ease-drawer\` for sheets, \`ease-(--ease-enter)\` (the axis's own curve${
-    motionRoles(axes.motion).ease.enter !== motionRoles(axes.motion).ease.out ? ', with overshoot' : ''
+    motionRoles(axes.motion).ease.enter !== motionRoles(axes.motion).ease.out
+      ? ', with overshoot'
+      : ''
   }) only for hover and first entrances, never for menus or dialogs. Never \`ease-in\` or \`transition-all\`;
 popups grow from their trigger (\`origin-[var(--transform-origin)]\`) from \`scale-95\`, never from 0; a
 pressed button scales to 0.97. Do not animate keyboard actions or what people do a hundred times a day.${
@@ -1627,6 +1653,20 @@ export function readDnas(paths) {
     }
   }
   return out;
+}
+
+/**
+ * The own ideas of earlier projects (registry rows with an `idea`), newest
+ * first and without repeats. A DNA keeps two projects from looking alike; this
+ * keeps them from telling the same story.
+ */
+export function pastIdeas(rows, limit = 8) {
+  const seen = new Set();
+  return rows
+    .filter((r) => typeof r.idea === 'string' && r.idea)
+    .reverse()
+    .filter((r) => !seen.has(r.idea) && seen.add(r.idea))
+    .slice(0, limit);
 }
 
 /**
@@ -1922,7 +1962,8 @@ function parseCli(argv) {
     accent: flag('accent'),
     compare: flag('compare'),
     avoid: list(flag('avoid')),
-    registry: flag('registry') ?? process.env.DESIGN_DNA_REGISTRY ?? null,
+    registry: flag('registry') || process.env.DESIGN_DNA_REGISTRY || null,
+    idea: flag('idea')?.replace(/\s+/g, ' ').trim().slice(0, 200) || null,
     specimen: flag('specimen'),
     root: flag('root') ?? process.cwd(),
     set,
@@ -1940,6 +1981,8 @@ const HELP = `design-dna: deal, preview and apply a project's design DNA.
                                    docs/design/directions.md ("Axes") and by --list
   --avoid a.json,b.json            deal away from earlier DNAs
   --registry <file.jsonl>          avoid every DNA in a registry (DESIGN_DNA_REGISTRY)
+  --idea "<one line>"              with --write: record the product's own idea in the
+                                   registry, so later rounds see it and pick another
   --specimen <file.html>           write a self-contained specimen of the DNA(s)
   --write                          apply: global.css block, design/dna.json,
                                    tokens.json, DESIGN.md, font imports
@@ -2020,6 +2063,11 @@ async function main() {
     dealt.forEach((dna, i) =>
       console.log(`${String.fromCharCode(65 + i)}  ${JSON.stringify(dna)}`),
     );
+    const ideas = pastIdeas(avoid);
+    if (ideas.length) {
+      console.log('\nIdeas of earlier projects (find another):');
+      for (const { name, idea } of ideas) console.log(`  ${name ?? 'project'}: ${idea}`);
+    }
     if (opts.specimen) {
       mkdirSync(dirname(opts.specimen), { recursive: true });
       writeFileSync(opts.specimen, specimenHtml(dealt, { nodeModules }));
@@ -2047,6 +2095,8 @@ async function main() {
   ) {
     throw new Error('design-dna: --from-current uses the saved direction, seed, accent and axes');
   }
+  if (opts.idea && !opts.write)
+    throw new Error('--idea records the idea of an applied DNA: use it with --write');
   const dna = opts.fromCurrent
     ? currentDna(opts.root)
     : dealDna({
@@ -2086,8 +2136,12 @@ async function main() {
     mkdirSync(dirname(opts.registry), { recursive: true });
     writeFileSync(
       opts.registry,
-      `${JSON.stringify({ ...dna, name, date: new Date().toISOString().slice(0, 10) })}\n`,
+      `${JSON.stringify({ ...dna, name, date: new Date().toISOString().slice(0, 10), ...(opts.idea ? { idea: opts.idea } : {}) })}\n`,
       { flag: 'a' },
+    );
+  } else if (opts.idea) {
+    console.warn(
+      '⚠ the idea was not recorded: pass --registry <file.jsonl> or set DESIGN_DNA_REGISTRY',
     );
   }
   console.log(

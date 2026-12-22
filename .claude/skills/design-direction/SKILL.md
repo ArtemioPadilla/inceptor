@@ -51,7 +51,8 @@ npm run design:dna -- --options 3 --directions civic,editorial,organic \
 ```
 
 - Add `--registry ~/.config/design-dna/registry.jsonl` (or `--avoid ../other/design/dna.json`)
-  so this project moves away from earlier ones.
+  so this project moves away from earlier ones. The deal then also lists the
+  ideas those projects used; look for another one.
 - Open the specimen (render it; look at it before you show it). Option A is
   the safe fit, the last is the hottest. If two read the same, deal again
   with another seed or another shortlist.
@@ -77,7 +78,8 @@ picks, mixes axes, or asks for another deal. Never decide for them.
 ## 5. Apply and record
 
 ```bash
-npm run design:dna -- --direction <id> --seed "<seed from the chosen option>" --write
+npm run design:dna -- --direction <id> --seed "<seed from the chosen option>" --write \
+  --idea "<the product's own idea, one line>"   # kept in the registry, when there is one
 npm i <fonts it prints, if any>   # then run the same --write again for metric-matched fallbacks
 ```
 

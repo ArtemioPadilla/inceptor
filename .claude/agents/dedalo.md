@@ -52,6 +52,9 @@ switcher follow it.
 A palette and a font pairing do not make a page specific. Look for one thing
 only this product has: its data, its place, its promise, an object from its
 world. A service tied to a place could use a map to show where it operates.
+Write two lines before you choose: "The obvious idea here is …" and "Ours is …
+because …", with a reason from the product. Step 4 lists the ideas of earlier
+projects when there is a registry: a repeat needs a reason too.
 If you cannot name the idea, record that in the spec.
 
 ### 4. Deal the design DNA options

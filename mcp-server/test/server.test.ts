@@ -94,4 +94,18 @@ describe('inceptor-mcp-server', () => {
     expect(result.isError).toBe(true);
     expect(textOf(result as any)).toMatch(/No registry item named/);
   });
+
+  it('declares what it returns, and returns the same data as structured content', async () => {
+    const { tools } = await client.listTools();
+    for (const tool of tools) expect(tool.outputSchema?.type, tool.name).toBe('object');
+    // The client validates structuredContent against the declared schema.
+    const list = await client.callTool({ name: 'list_components', arguments: {} });
+    expect(list.structuredContent).toEqual(JSON.parse(textOf(list as any)));
+    const items = (list.structuredContent as { items: { name: string }[] }).items;
+    for (const { name } of items) {
+      const detail = await client.callTool({ name: 'get_component', arguments: { name } });
+      expect(detail.isError, name).toBeFalsy();
+      expect(detail.structuredContent, name).toMatchObject({ name });
+    }
+  });
 });

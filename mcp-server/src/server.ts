@@ -8,6 +8,39 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { loadCategoryMap, loadRegistry, readComponentFile } from './registry';
 
+/**
+ * What each tool returns, so a client can validate and use the result without
+ * parsing text. The same object also goes out as JSON text, for clients that
+ * do not read `structuredContent`.
+ */
+const componentSummary = z.object({
+  name: z.string(),
+  title: z.string(),
+  description: z.string(),
+  type: z.string(),
+  category: z.string().nullable(),
+  fileCount: z.number().int(),
+});
+/** Loose: registry items may gain fields that this server passes through. */
+const componentDetail = z.looseObject({
+  name: z.string(),
+  title: z.string(),
+  description: z.string(),
+  type: z.string(),
+  category: z.string().nullable(),
+  files: z.array(
+    z.looseObject({
+      path: z.string(),
+      content: z.string().nullable(),
+      error: z.string().optional(),
+    }),
+  ),
+});
+const result = (data: Record<string, unknown>) => ({
+  structuredContent: data,
+  content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+});
+
 export function createServer(): McpServer {
   const server = new McpServer({
     name: 'inceptor-registry',
@@ -28,6 +61,7 @@ export function createServer(): McpServer {
           .optional()
           .describe('Filter to a single gallery category. Omit to list every component.'),
       },
+      outputSchema: { count: z.number().int(), items: z.array(componentSummary) },
     },
     async ({ category }) => {
       const registry = loadRegistry();
@@ -44,9 +78,7 @@ export function createServer(): McpServer {
         }))
         .filter((item) => !category || item.category === category);
 
-      return {
-        content: [{ type: 'text', text: JSON.stringify({ count: items.length, items }, null, 2) }],
-      };
+      return result({ count: items.length, items });
     },
   );
 
@@ -60,6 +92,7 @@ export function createServer(): McpServer {
       inputSchema: {
         name: z.string().describe('The registry item name, e.g. "dialog" or "data-table".'),
       },
+      outputSchema: componentDetail,
     },
     async ({ name }) => {
       const registry = loadRegistry();
@@ -93,9 +126,7 @@ export function createServer(): McpServer {
         files: filesWithContent,
       };
 
-      return {
-        content: [{ type: 'text', text: JSON.stringify(detail, null, 2) }],
-      };
+      return result(detail);
     },
   );
 
