@@ -258,6 +258,13 @@ run, and a project may keep any of them on purpose (`design/slop.json`).
 **Check.** `momo` (as a suggestion with this ID, never a blocking finding).
 **Nuance.** The design DNA already limits several: glows and aurora are canonical only in `glass`, the highlighted word is off by default, Instrument Serif belongs to `quiet`.
 
+### SLOP-16 · No default app shell
+
+**Rule.** For an app screen, do not start from the default app shell: a left sidebar, a top bar with search, bell and avatar, a greeting, a row of four metric cards, then a chart next to a table. Start from the task: what the person came to do is the first and largest thing. Keep each piece of that shell only when the task needs it.
+**Why.** It is to app screens what `SLOP-10` is to landings: every generator produces it, whatever the product does.
+**Check.** `momo` (at most Medium: whether the shell fits is a judgement).
+**Nuance.** A monitoring dashboard can deserve exactly this layout, and people know it (`HEU-4`). The finding is a piece nobody uses, not the shape. No scan checks this, because the shape alone proves nothing.
+
 ## HEU: Nielsen's usability heuristics
 
 Paraphrased from NN/g

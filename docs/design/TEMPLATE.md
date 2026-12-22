@@ -43,7 +43,7 @@ comments.
 - Direction: `…` (docs/design/directions.md)
 - Seed: `…`
 - Axes: pairing `…` · scale `…` · shape `…` · depth `…` · density `…` · motion `…` · neutral `…` · texture `…` · harmony `…` · hue `…`
-- Apply: `npm run design:dna -- --direction … --seed "…" --write`
+- Apply: `npm run design:dna -- --direction … --seed "…" --write --idea "…"` (`--idea`: the product's own idea in one line, kept in the registry when there is one)
 - Options that lost: …
 
 ## Palette
@@ -66,6 +66,9 @@ comments.
 
 <!-- The one thing on this page that only this product has (its data, its place, an
      object from its world), and how it is drawn. If there is none yet, say so. -->
+
+- The obvious idea here is: …
+- Ours is: … because …
 
 ## Layout
 

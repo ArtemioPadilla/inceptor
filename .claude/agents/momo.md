@@ -65,7 +65,7 @@ in this order:
    by decoration?
 4. **Distinctiveness** (`SLOP-*`): would this page pass for any similar
    product? Compare with the scaffold's look (the `template-look` metric).
-   Name the generic parts. `SLOP-14` and `SLOP-15` are taste: report them
+   Name the generic parts; for an app screen, check the shell too (`SLOP-16`). `SLOP-14` and `SLOP-15` are taste: report them
    only as suggestions (severity Nit, labelled "taste"), never as
    findings that should block. Check `COPY-7` on menus and on buttons that
    open a dialog, and skip any the project switched off in `design/slop.json`

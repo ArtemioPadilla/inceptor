@@ -142,7 +142,10 @@ export function dtcgTokens(dna: Dna): Record<string, unknown>;
 export function designMd(dna: Dna, options: { name: string }): string;
 export function sectionOf(md: string, heading: string): string | null;
 
-export function readDnas(paths: string[]): Dna[];
+/** A registry row: the DNA of a project, with its name, date and own idea when recorded. */
+export type RegistryRow = Dna & { name?: string; date?: string; idea?: string };
+export function readDnas(paths: string[]): RegistryRow[];
+export function pastIdeas<T extends { idea?: string }>(rows: T[], limit?: number): T[];
 export function writeDna(options: { root: string; dna: Dna; name: string; nodeModules?: string }): {
   fonts: string[];
   toInstall: string[];
