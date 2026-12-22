@@ -30,3 +30,22 @@ test('the Hero keeps its CSS fallback under reduced motion', async ({ page }) =>
   await expect(hero.locator('astro-island')).not.toHaveAttribute('ssr', '');
   await expect(hero.locator('canvas')).toHaveCount(0);
 });
+
+test.describe('with motion allowed', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
+
+  test('the Hero shows one picture: the CSS view leaves when WebGL has drawn', async ({ page }) => {
+    await page.goto('/blocks/hero-media/');
+    const hero = page.locator('.hm[data-kind="scene3d"]');
+    await expect(hero.locator('.hm-scene')).toBeVisible();
+    await hero.scrollIntoViewIfNeeded();
+    // A browser without WebGL keeps the CSS view; that path is not under test here.
+    const webgl = await page.evaluate(
+      () => !!document.createElement('canvas').getContext('webgl2'),
+    );
+    test.skip(!webgl, 'no WebGL in this browser');
+    await expect(hero.locator('canvas')).toHaveCount(1, { timeout: 15_000 });
+    await expect(hero).toHaveAttribute('data-webgl', 'on', { timeout: 15_000 });
+    await expect(hero.locator('.hm-scene')).toBeHidden();
+  });
+});
