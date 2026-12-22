@@ -34,7 +34,30 @@ test('the Hero keeps its CSS fallback under reduced motion', async ({ page }) =>
 test.describe('with motion allowed', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
 
+  test('a software GPU keeps the CSS view and never downloads three.js', async ({ page }) => {
+    const scripts: string[] = [];
+    page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));
+    await page.goto('/blocks/hero-media/');
+    const renderer = await page.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      const info = gl?.getExtension('WEBGL_debug_renderer_info');
+      return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    });
+    test.skip(!/swiftshader|llvmpipe|software/i.test(renderer), `drawn by ${renderer}`);
+    const hero = page.locator('.hm[data-kind="scene3d"]');
+    await hero.scrollIntoViewIfNeeded();
+    await expect(hero.locator('astro-island[ssr]')).toHaveCount(0);
+    await page.waitForLoadState('networkidle');
+    await expect(hero.locator('canvas')).toHaveCount(0);
+    await expect(hero.locator('.hm-scene')).toBeVisible();
+    expect(scripts.filter((url) => /three/.test(url))).toEqual([]);
+  });
+
   test('the Hero shows one picture: the CSS view leaves when WebGL has drawn', async ({ page }) => {
+    // CI has no GPU: draw the scene anyway.
+    await page.addInitScript(() => {
+      (window as Window & { __forceWebgl?: boolean }).__forceWebgl = true;
+    });
     await page.goto('/blocks/hero-media/');
     const hero = page.locator('.hm[data-kind="scene3d"]');
     await expect(hero.locator('.hm-scene')).toBeVisible();

@@ -115,3 +115,58 @@ test('a scene that draws nothing, a script error and a broken image fail the run
     rmSync(out, { recursive: true, force: true });
   }
 });
+
+test('--scroll photographs five moments and tells a moving scene from a stuck one', async () => {
+  const scene = (
+    range: string,
+  ) => `<!doctype html><html lang="en"><title>Scroll</title><h1>Scroll</h1>
+    <style>body{margin:0}.gap{height:120vh}@keyframes draw{from{scale:.1 1}to{scale:1 1}}
+    .bar{height:200px;background:teal;animation:draw linear both;animation-timeline:view();animation-range:${range}}</style>
+    <div class="gap"></div><section data-scroll-scene><div class="bar"></div></section><div class="gap"></div></html>`;
+  const server = createServer((request, response) => {
+    response.writeHead(200, { 'Content-Type': 'text/html' });
+    response.end(scene(request.url === '/moves/' ? 'cover' : 'cover 0% cover 1%'));
+  });
+  await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready));
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('Expected a TCP address');
+  const out = mkdtempSync(join(tmpdir(), 'inceptor-review-scroll-'));
+  try {
+    await promisify(execFile)('node', [
+      'scripts/design-review.mjs',
+      '--base',
+      `http://127.0.0.1:${address.port}`,
+      '--pages',
+      '/moves/,/stuck/',
+      '--themes',
+      'light',
+      '--viewports',
+      '390x844',
+      '--no-motion',
+      '--no-narrow',
+      '--no-runtime',
+      '--scroll',
+      '--out',
+      out,
+    ]);
+    const report: {
+      url: string;
+      pass?: string;
+      viewport: { width: number };
+      findings: { rule: string }[];
+      screenshots?: string[];
+    }[] = JSON.parse(readFileSync(join(out, 'report.json'), 'utf8'));
+    const rows = report.filter((row) => row.pass === 'scroll');
+    expect(rows.map((r) => [r.url, r.viewport.width, r.findings.map((f) => f.rule)])).toEqual([
+      ['/moves/', 1440, []],
+      ['/stuck/', 1440, ['scroll-stuck']],
+      ['/moves/', 844, []],
+      ['/stuck/', 844, ['scroll-stuck']],
+    ]);
+    // Five stops of the page and five of the scene.
+    expect(rows[0]?.screenshots).toHaveLength(10);
+  } finally {
+    server.close();
+    rmSync(out, { recursive: true, force: true });
+  }
+});

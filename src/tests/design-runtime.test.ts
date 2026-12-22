@@ -5,6 +5,7 @@ import {
   DEFAULT_ALLOWED_HOSTS,
   canvasStats,
   lintRuntime,
+  lintScroll,
   readStamp,
   type RuntimeSample,
 } from '../../scripts/lib/design-runtime.mjs';
@@ -110,6 +111,34 @@ describe('lintRuntime', () => {
   });
 });
 
+describe('lintScroll: a scroll-driven scene must move with the scroll', () => {
+  const scroll = (scenes: Parameters<typeof lintScroll>[0]['scenes'], supported = true) =>
+    lintScroll({ supported, overflowX: 0, scenes }).findings.map((f) => `${f.severity}:${f.rule}`);
+
+  it('passes when the stops show different moments', () => {
+    expect(scroll([{ stops: [[0], [0.2], [0.5], [0.8], [1]] }])).toEqual([]);
+    // Resting at both ends is a choice; the middle still moves.
+    expect(scroll([{ stops: [[0], [0], [0.5], [1], [1]] }])).toEqual([]);
+  });
+
+  it('warns when most of the scroll shows the same moment', () => {
+    expect(scroll([{ stops: [[0], [0], [0], [0], [1]] }])).toEqual(['warn:scroll-stuck']);
+  });
+
+  it('fails a scene with nothing tied to the scroll', () => {
+    expect(scroll([{ stops: [[], [], [], [], []] }])).toEqual(['error:scroll-dead']);
+  });
+
+  it('says it did not check a browser without scroll timelines', () => {
+    expect(scroll([{ stops: [[], [], [], [], []] }], false)).toEqual(['warn:scroll-unchecked']);
+  });
+
+  it('reports sideways scroll on a phone held sideways', () => {
+    const { findings } = lintScroll({ supported: true, overflowX: 40, scenes: [] });
+    expect(findings.map((f) => f.rule)).toEqual(['overflow-x']);
+  });
+});
+
 describe('the review is stamped with the commit it looked at', () => {
   it('records HEAD, whether the tree was dirty, and when', () => {
     const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
@@ -131,6 +160,8 @@ describe('the runtime pass in the CLI and the report', () => {
   it('runs by default, can be turned off, and takes allowed hosts', () => {
     expect(parseArgs([]).runtime).toBe(true);
     expect(parseArgs(['--no-runtime']).runtime).toBe(false);
+    expect(parseArgs([]).scroll).toBe(false);
+    expect(parseArgs(['--scroll']).scroll).toBe(true);
     expect(parseArgs([]).allowHosts).toEqual(DEFAULT_ALLOWED_HOSTS);
     expect(parseArgs(['--allow-hosts', 'a.dev,b.dev']).allowHosts).toEqual(['a.dev', 'b.dev']);
   });
