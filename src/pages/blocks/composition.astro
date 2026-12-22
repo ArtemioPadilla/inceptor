@@ -15,7 +15,7 @@ const kinds = [
   ['bento', 'Tiles of unequal size: one anchor and supporting facts.'],
   ['scroller', 'Cards in a snap-scrolling row, a labelled region.'],
   ['editorial', 'A label column beside a reading column, ruled like a magazine.'],
-  ['timeline', 'A vertical rail with ordered stops.'],
+  ['timeline', 'Ordered stops on a line that is drawn as you scroll.'],
 ] as const;
 ---
 
@@ -30,7 +30,10 @@ const kinds = [
       changes structure only, never colour or contrast, and needs no JavaScript. Each design direction
       allows two or three of these.
     </p>
-    <div class="mt-10 space-y-12">
+    {
+      /* This site's own DNA is `still`, which turns the timeline's line off; show it here anyway. */
+    }
+    <div class="mt-10 space-y-12" style="--scroll-moment: initial">
       {
         kinds.map(([kind, note]) => (
           <section aria-labelledby={`composition-${kind}`}>

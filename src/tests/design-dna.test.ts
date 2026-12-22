@@ -242,6 +242,9 @@ describe('design DNA CSS', () => {
     const still = dnaBlock(resolveDna({ direction: 'civic' }));
     expect(still).toMatch(/prefers-reduced-motion: reduce/);
     expect(still).toMatch(/\.rise,[\s\S]*animation: none/);
+    // A page that promises to hold still does not draw with the scroll either.
+    expect(still).toContain('--scroll-moment: none;');
+    expect(dnaBlock(resolveDna({ direction: 'organic' }))).not.toContain('--scroll-moment');
     const lively = dnaBlock(resolveDna({ direction: 'playful' }));
     expect(lively).not.toMatch(/\.rise,[\s\S]*animation: none/);
   });
@@ -299,7 +302,10 @@ describe('glass, aurora and spring', () => {
             accentHue: hue,
           });
           // Owner's decision (#341, option C): the floor sits just above the WCAG minimum.
-          for (const a of [...Object.values(glassAlpha(dna)), ...Object.values(clearGlassAlpha(dna))]) {
+          for (const a of [
+            ...Object.values(glassAlpha(dna)),
+            ...Object.values(clearGlassAlpha(dna)),
+          ]) {
             expect(a).toBeGreaterThanOrEqual(0.2);
             expect(a).toBeLessThanOrEqual(0.95);
           }
@@ -344,7 +350,9 @@ describe('glass, aurora and spring', () => {
     expect(glass).toMatch(/--glass-blur: 6px;/);
     expect(glass).toMatch(/\.glass-bar ~ main > :first-child \{[^}]*padding-top: 76px;/);
     // The band behind the bar fades out before the first line of text.
-    expect(glass).toMatch(/:first-child::before \{[^}]*height: 104px;[^}]*mask-image: linear-gradient\(180deg, #000 20px, transparent 104px\)/);
+    expect(glass).toMatch(
+      /:first-child::before \{[^}]*height: 104px;[^}]*mask-image: linear-gradient\(180deg, #000 20px, transparent 104px\)/,
+    );
     expect(glass).toMatch(/--glass-muted: var\(--foreground\);/);
     // Liquid glass floats: the header becomes an inset capsule with a lit rim.
     expect(glass).toMatch(/\.glass-bar \{[^}]*border-radius: 9999px/);
@@ -361,7 +369,9 @@ describe('glass, aurora and spring', () => {
   it('the scaffold ships .glass solid by default, with every way back to solid', () => {
     const css = readFileSync('src/styles/global.css', 'utf8');
     const glass = css.slice(css.indexOf('Glass chrome'));
-    expect(glass).toMatch(/\.glass,\s*\.glass-clear \{\s*background-color: var\(--glass-base, var\(--background\)\);/);
+    expect(glass).toMatch(
+      /\.glass,\s*\.glass-clear \{\s*background-color: var\(--glass-base, var\(--background\)\);/,
+    );
     expect(glass).toMatch(
       /@supports \(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter/,
     );
@@ -404,9 +414,9 @@ describe('glass, aurora and spring', () => {
     const css = readFileSync('src/styles/global.css', 'utf8');
     const lightness = (tier: string, theme: 0 | 1) =>
       Number(
-        new RegExp(`--${tier}: light-dark\\(oklch\\(([\\d.]+) 0 0\\), oklch\\(([\\d.]+) 0 0\\)\\)`).exec(css)![
-          theme + 1
-        ],
+        new RegExp(
+          `--${tier}: light-dark\\(oklch\\(([\\d.]+) 0 0\\), oklch\\(([\\d.]+) 0 0\\)\\)`,
+        ).exec(css)![theme + 1],
       );
     const light = SURFACE_TIERS.map((t) => lightness(t, 0));
     const dark = SURFACE_TIERS.map((t) => lightness(t, 1));

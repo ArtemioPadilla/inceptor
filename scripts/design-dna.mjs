@@ -231,7 +231,7 @@ export const AXES = {
     bento: { summary: 'tiles of unequal size: one anchor and supporting facts' },
     scroller: { summary: 'cards in a snap-scrolling row, a labelled region' },
     editorial: { summary: 'a label column beside a reading column, ruled like a magazine' },
-    timeline: { summary: 'a vertical rail with ordered stops' },
+    timeline: { summary: 'ordered stops on a line that is drawn as the page scrolls' },
   },
   /** Hues of the highlight and the two supporting fills, relative to the brand hue. */
   harmony: {
@@ -1054,7 +1054,7 @@ export function dnaBlock(dna, { faces = '' } = {}) {
     '    }',
     '  }',
     axes.motion === 'still'
-      ? '  .rise,\n  .float-slow,\n  .spin-slow {\n    animation: none;\n  }'
+      ? '  :root {\n    --scroll-moment: none;\n  }\n  .rise,\n  .float-slow,\n  .spin-slow {\n    animation: none;\n  }'
       : '',
     '}',
     // Liquid glass floats above the content (Apple HIG): the header becomes an

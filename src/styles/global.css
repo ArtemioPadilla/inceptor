@@ -764,6 +764,9 @@ body {
       --duration-press: 0.01ms;
     }
   }
+  :root {
+    --scroll-moment: none;
+  }
   .rise,
   .float-slow,
   .spin-slow {

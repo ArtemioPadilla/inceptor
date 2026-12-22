@@ -85,6 +85,26 @@ describe('SectionComposition block', () => {
     expect(block).toContain('(items.length - 1) % 2 === 1');
   });
 
+  it('timeline: a line is drawn from step to step, and the page is whole without it', () => {
+    const timeline = block.slice(block.indexOf("kind === 'timeline'"), block.indexOf('<style>'));
+    expect(timeline).toContain('data-scroll-scene');
+    // The line and the marks are decoration; the last step has no line to draw.
+    expect(timeline.match(/aria-hidden="true"/g)).toHaveLength(2);
+    expect(timeline).toContain('i < items.length - 1');
+    const css = block.slice(block.indexOf('<style>'));
+    // Motion only on a screen, with scroll timelines, for people who allow it.
+    const gate = css.indexOf('@supports (animation-timeline: view())');
+    expect(gate).toBeGreaterThan(0);
+    expect(css).toContain('@media screen and (prefers-reduced-motion: no-preference)');
+    expect(css.indexOf('animation:')).toBeGreaterThan(gate);
+    // Only cheap properties, and never the text.
+    const moves = [...css.matchAll(/^\s*(\w[\w-]*):.*;$/gm)].map((m) => m[1]);
+    expect(moves.filter((p) => /color|height|width|top|left|margin/.test(p ?? ''))).toEqual([]);
+    expect(css).not.toMatch(/thread-text|\bp\b\s*\{/);
+    // The still motion axis turns it off (scripts/design-dna.mjs).
+    expect(css.match(/var\(--scroll-moment, /g)).toHaveLength(2);
+  });
+
   it('ships no client script', () => {
     expect(block).not.toMatch(/<script|client:/);
   });

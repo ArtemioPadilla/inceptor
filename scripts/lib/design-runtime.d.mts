@@ -25,7 +25,7 @@ export const SCROLL_MIN_MOMENTS: number;
 export function lintScroll(sample: {
   supported: boolean;
   overflowX: number;
-  scenes: { stops: number[][] }[];
+  scenes: { stops: number[][]; still?: boolean }[];
 }): { metrics: { scenes: number }; findings: DesignFinding[] };
 export function readStamp(
   now?: Date,

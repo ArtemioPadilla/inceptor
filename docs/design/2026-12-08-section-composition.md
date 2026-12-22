@@ -58,7 +58,8 @@ changes structure, never colour, contrast or target size.
   `levels`); cards, principles and the call to action keep their bands.
 - Phone width: `bento` collapses to one column; `scroller` stacks vertically
   below `sm` and scrolls sideways only from `sm` up, as a focusable labelled
-  `region`; `editorial` stacks label above text; `timeline` keeps the rail.
+  `region`; `editorial` stacks label above text; `timeline` keeps the rail
+  (its line is drawn with the scroll since `2026-12-22-scroll-moment.md`).
 - Light and dark: tokens only; no colour literals (design:slop).
 
 ## Primary task and acceptance
