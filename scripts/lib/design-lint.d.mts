@@ -129,13 +129,18 @@ export type DesignResult = {
   url: string;
   viewport: { width: number; height: number };
   theme: string;
-  /** A second pass: `motion` (reduced motion off) or `narrow` (320 px, overflow only). */
-  pass?: 'motion' | 'narrow';
+  /** A further pass: `motion` (reduced motion off), `narrow` (320 px, overflow only) or `runtime` (moving scenes, console, requests). */
+  pass?: 'motion' | 'narrow' | 'runtime';
   findings: DesignFinding[];
 } & (
   | {
-      metrics: DesignMetrics | { transitions: number; animations: number };
+      metrics:
+        | DesignMetrics
+        | { transitions: number; animations: number }
+        | { scenes: number; requests?: number };
       screenshot?: string;
+      /** Of the moving scenes (runtime pass). */
+      screenshots?: string[];
       failure?: never;
     }
   | { failure: { stage: string; message: string }; screenshot?: never }

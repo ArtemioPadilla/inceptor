@@ -44,6 +44,9 @@ test('updates the demo budget and resets it through a command', async ({ page })
 test('shows the three empty states and lets the visitor recover', async ({ page }) => {
   await page.goto('/gallery/feedback/#empty-state');
   const example = page.locator('#empty-state');
+  // The island is hydrated when it scrolls into view: a choice made before that is lost.
+  await example.scrollIntoViewIfNeeded();
+  await expect(example.locator('astro-island[ssr]')).toHaveCount(0);
   await example.getByRole('combobox').selectOption('no-results');
   await expect(example.getByText('No matches for “export”')).toBeVisible();
   await example.getByRole('button', { name: 'Clear search' }).click();

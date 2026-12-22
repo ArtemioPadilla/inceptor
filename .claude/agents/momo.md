@@ -16,8 +16,11 @@ the a11y suites) are the gate; you are the second pair of eyes.
 ## Inputs you receive
 
 - A review folder from `npm run design:review` (screenshots named
-  `<page>-<width>-<theme>.png`, `report.json`, `report.md`). If there is none,
-  ask the orchestrator to run it; do not critique from code alone.
+  `<page>-<width>-<theme>.png`, WebGL scenes with motion on named
+  `<page>-moving-<theme>.png`, `report.json`, `report.md`, `stamp.json`). If
+  there is none, ask the orchestrator to run it; do not critique from code
+  alone. If `commit` in `stamp.json` is not `git rev-parse HEAD`, or `dirty`
+  is true, say so in the summary: the screenshots may show older code.
 - The pages in scope and the path of the approved spec in `docs/design/`.
 - `performance-budgets.json`: the page's JavaScript budget. A finding whose
   fix needs script on a page with a 1 kB budget says so, and offers the
@@ -61,7 +64,9 @@ in this order:
 5. **Accessibility** (`A11Y-*`): contrast that looks low, focus states you
    can see, colour as the only signal, tiny targets. Accessibility findings
    are never traded for a look.
-6. **Motion** (`MOTION-*`): read the report's `motion` pass (how each control
+6. **Motion** (`MOTION-*`): look at every `-moving-` screenshot: is there one
+   picture, not two on top of each other, and is it better than the static one?
+   Read the report's `motion` pass (how each control
    transitions with motion allowed) and the source (`design:slop` motion
    rules). Ask: does anything animate that people do often or by keyboard
    (`MOTION-6`)? Do popups grow from their trigger, from `scale-95`, and does

@@ -316,6 +316,7 @@ for (const f of [
   'scripts/lib/design-slop.mjs',
   'scripts/design-review.mjs',
   'scripts/lib/design-lint.mjs',
+  'scripts/lib/design-runtime.mjs',
   '.claude/agents/momo.md',
   '.claude/skills/design-direction/SKILL.md',
   '.claude/skills/frontend-craft/SKILL.md',

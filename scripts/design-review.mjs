@@ -21,13 +21,19 @@
  *   --states             also screenshot keyboard focus (Tab ×3) and the
  *                        first primary action on hover, at desktop width
  *   --no-motion          skip the motion pass (reduced motion off, desktop)
+ *   --no-runtime         skip the runtime pass (moving scenes, console, requests)
+ *   --allow-hosts <list> third-party hosts the page may call (default api.github.com)
  *   --no-narrow          skip the 320 px pass (sideways scroll only)
  *   --strict             exit 1 when any `error` finding remains
  *
  * Besides the screenshots at each width and theme (reduced motion on), a
  * motion pass reads how every control transitions with motion allowed
  * (playbook MOTION-2, MOTION-5), and a 320 px pass checks only that nothing
- * scrolls sideways on the narrowest phones (VIS-10).
+ * scrolls sideways on the narrowest phones (VIS-10). A runtime pass scrolls
+ * the page with motion allowed, in each theme: it photographs every WebGL
+ * scene (`<page>-moving-<theme>.png`), checks that it drew something, and
+ * reports console errors, failed requests, broken images and third-party
+ * hosts. `stamp.json` records the commit the review looked at.
  *
  * Needs Playwright's Chromium (`npx playwright install chromium` once, or
  * CHROMIUM_PATH=/path/to/chrome for a browser already on the machine). It
@@ -43,6 +49,12 @@ import {
   lintDesignSample,
   lintMotionSample,
 } from './lib/design-lint.mjs';
+import {
+  DEFAULT_ALLOWED_HOSTS,
+  canvasStats,
+  lintRuntime,
+  readStamp,
+} from './lib/design-runtime.mjs';
 
 export function parseArgs(argv) {
   const flag = (name, fallback) => {
@@ -80,6 +92,8 @@ export function parseArgs(argv) {
     states: argv.includes('--states'),
     motion: !argv.includes('--no-motion'),
     narrow: !argv.includes('--no-narrow'),
+    runtime: !argv.includes('--no-runtime'),
+    allowHosts: list(flag('allow-hosts', DEFAULT_ALLOWED_HOSTS.join(','))),
     strict: argv.includes('--strict'),
   };
 }
@@ -107,6 +121,7 @@ async function main() {
   const browser = await chromium.launch(
     process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
   );
+  const stamp = readStamp();
   const results = [];
   const screenshots = new Set();
   try {
@@ -170,14 +185,16 @@ async function main() {
     }
     if (opts.motion) results.push(...(await motionPass(browser, opts)));
     if (opts.narrow) results.push(...(await narrowPass(browser, opts)));
+    if (opts.runtime) results.push(...(await runtimePass(browser, opts, out)));
     if (opts.states) await statesPass(browser, opts, out);
   } finally {
     await browser.close();
   }
+  writeFileSync(join(out, 'stamp.json'), JSON.stringify(stamp, null, 2) + '\n');
   writeFileSync(join(out, 'report.json'), JSON.stringify(results, null, 2) + '\n');
   writeFileSync(join(out, 'report.md'), formatDesignReport(results) + '\n');
   console.log(
-    `→ ${join(opts.out, 'report.md')} and ${results.filter((r) => r.screenshot).length} screenshot(s) in ${opts.out}/`,
+    `→ ${join(opts.out, 'report.md')} and ${results.flatMap((r) => r.screenshot ?? r.screenshots ?? []).length} screenshot(s) in ${opts.out}/`,
   );
   const errors = results.flatMap((r) => r.findings).filter((f) => f.severity === 'error').length;
   if (results.some((r) => r.failure) || (opts.strict && errors)) process.exitCode = 1;
@@ -260,9 +277,119 @@ async function narrowPass(browser, opts) {
   return rows;
 }
 
+/** The WebGL scenes of a page: HeroMedia's `scene3d` marks its container with `.hm-webgl`. */
+const SCENE = '.hm-webgl';
+/** Three.js is loaded on demand and a software GPU is slow: give a scene this long to draw. */
+const SCENE_TIMEOUT_MS = 15_000;
+
+/** Is anything drawn? The canvas alone, over the page background, reduced to 160×100. */
+async function measureCanvas(page, canvas) {
+  const style = await page.addStyleTag({
+    content: `*{visibility:hidden!important}${SCENE} canvas{visibility:visible!important}`,
+  });
+  const png = (await canvas.screenshot({ timeout: 30_000 })).toString('base64');
+  await style.evaluate((el) => el.remove());
+  // The browser decodes its own screenshot: generated projects need no image library.
+  const data = await page.evaluate(async (b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const ctx = new OffscreenCanvas(160, 100).getContext('2d');
+    ctx.drawImage(bitmap, 0, 0, 160, 100);
+    return Array.from(ctx.getImageData(0, 0, 160, 100).data);
+  }, png);
+  return canvasStats(data);
+}
+
+/** Motion allowed, desktop, each theme: what moves, and what breaks while it does. */
+async function runtimePass(browser, opts, out) {
+  const rows = [];
+  for (const theme of opts.themes) {
+    const context = await browser.newContext({
+      viewport: DESKTOP,
+      colorScheme: theme,
+      reducedMotion: 'no-preference',
+    });
+    await context.addInitScript((t) => {
+      try {
+        localStorage.setItem('theme', t);
+      } catch {
+        /* storage blocked: colorScheme still applies */
+      }
+    }, theme);
+    for (const path of opts.pages) {
+      const row = { url: path, viewport: DESKTOP, theme, pass: 'runtime' };
+      const page = await context.newPage();
+      const sample = { consoleErrors: [], requests: [], brokenImages: [], scenes: [] };
+      page.on('console', (m) => m.type() === 'error' && sample.consoleErrors.push(m.text()));
+      page.on('pageerror', (e) => sample.consoleErrors.push(String(e)));
+      page.on('response', (r) => sample.requests.push({ url: r.url(), status: r.status() }));
+      page.on('requestfailed', (r) =>
+        sample.requests.push({ url: r.url(), failure: r.failure()?.errorText ?? 'failed' }),
+      );
+      try {
+        const url = urlOf(opts, path);
+        const response = await page.goto(url, { waitUntil: 'load', timeout: 30_000 });
+        if (!response?.ok() && !url.startsWith('file:'))
+          throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
+        await page.addStyleTag({ content: HIDE_TRANSIENT });
+        // One screen at a time, so `client:visible` islands and lazy images load.
+        await page.evaluate(async () => {
+          for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) {
+            scrollTo({ top: y, behavior: 'instant' });
+            await new Promise((done) => setTimeout(done, 120));
+          }
+        });
+        await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {});
+        sample.origin = new URL(url).origin;
+        sample.webgl = await page.evaluate(
+          () => !!document.createElement('canvas').getContext('webgl2'),
+        );
+        const screenshots = [];
+        for (const scene of await page.locator(SCENE).all()) {
+          await scene.scrollIntoViewIfNeeded();
+          const canvas = scene.locator('canvas').first();
+          const found = await canvas
+            .waitFor({ state: 'visible', timeout: sample.webgl ? SCENE_TIMEOUT_MS : 1 })
+            .then(() => true)
+            .catch(() => false);
+          if (found) await page.waitForTimeout(500); // past the first frames
+          // The whole section, as people see it: an overlap shows here.
+          const n = sample.scenes.length + 1;
+          const shot = `${slugForPath(path)}-moving${n > 1 ? `-${n}` : ''}-${theme}.png`;
+          const section = page.locator('section').filter({ has: scene }).last();
+          await ((await section.count()) ? section : scene).screenshot({ path: join(out, shot) });
+          screenshots.push(shot);
+          sample.scenes.push(
+            found ? { found, ...(await measureCanvas(page, canvas)) } : { found: false },
+          );
+        }
+        sample.brokenImages = await page.evaluate(() =>
+          [...document.images]
+            .filter((i) => i.currentSrc && i.complete && i.naturalWidth === 0)
+            .map((i) => i.currentSrc.slice(0, 200)),
+        );
+        rows.push({ ...row, ...lintRuntime(sample, opts), screenshots });
+      } catch (err) {
+        rows.push({
+          ...row,
+          failure: { stage: 'runtime', message: err.message.split('\n')[0] },
+          findings: [],
+        });
+      }
+      await page.close();
+    }
+    await context.close();
+  }
+  return rows;
+}
+
 /** Keyboard focus and hover, screenshotted for the critic (every state designed). */
 async function statesPass(browser, opts, out) {
-  const context = await browser.newContext({ viewport: DESKTOP, colorScheme: 'light' });
+  const context = await browser.newContext({
+    viewport: DESKTOP,
+    colorScheme: 'light',
+    reducedMotion: 'reduce', // a moving hero would make these shots differ from run to run
+  });
   const page = await context.newPage();
   for (const path of opts.pages) {
     try {
