@@ -37,3 +37,19 @@ the full CI. Treat CI minutes as a budget you spend, not a free oracle.
 How the guardrails work (breaker, `changes` gate, the optional Claude Code
 hook, and the GitHub-side spending limit) is in `docs/runbooks/ci-cost.md`.
 Humans: set an Actions budget with **stop usage** and alerts, see the runbook.
+
+## Where to start
+
+Read only what the task needs. `CLAUDE.md` has the rules that always apply.
+
+| Task                                 | Read first                                                                                       |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Change how a page looks              | `DESIGN.md`, the approved spec in `docs/design/`, `.claude/skills/frontend-craft/`               |
+| Decide how it should look            | `.claude/skills/design-direction/`, `docs/design/directions.md`                                  |
+| Build a form, search, settings, flow | `.claude/skills/ux-patterns/`, `docs/design/ux-ui-playbook.md` (by rule ID)                      |
+| Review a finished page               | `.claude/skills/design-review/`                                                                  |
+| Add an island or a dependency        | `performance-budgets.json` (the page's JavaScript limit), then "Island lifecycle" in `CLAUDE.md` |
+| Change a token, colour or font       | `scripts/design-dna.mjs` (`--help`); never hand-edit its block in `src/styles/global.css`        |
+| Plan, build or validate with agents  | `.claude/agents/`                                                                                |
+| Make a decision that is hard to undo | `docs/decisions/`                                                                                |
+| Touch a workflow or spend CI minutes | `docs/runbooks/ci-cost.md`                                                                       |

@@ -3,12 +3,19 @@
 A running log of non-obvious lessons learned while building Inceptor — the
 kind of thing that should change how we work, not just a changelog.
 
-`centinela` appends an entry here when it rejects the same issue twice (the
-double-reject trigger): the second rejection means the first fix diagnosis was
-wrong, which is exactly the signal worth capturing.
+When `centinela` rejects the same issue twice (the double-reject trigger), its
+report proposes an entry and the orchestrator adds it here: the second
+rejection means the first diagnosis was wrong, which is the signal worth
+capturing.
 
 **Format:** newest first. Each entry: date · one-line lesson · why it bit us ·
-the rule we adopted.
+**Rule** · **Source** (the issue, PR or commit that shows it happened) ·
+**Enforced by** (the test, lint or playbook rule that now catches it, or
+"nobody yet").
+
+**At most 12 entries.** To add one to a full log, turn an old lesson into a
+check or a playbook rule and delete it: a rule that runs beats one that is
+read. `src/tests/agents-contract.test.ts` checks the format and the limit.
 
 ---
 
@@ -23,6 +30,10 @@ installed locally, and its family name in fontconfig was not the CSS one.
 in the script header, and the PR says which font it was rendered with. If the
 image must be reproducible, convert the text to paths or bundle the font.
 
+**Source:** a re-brand, recorded in #331
+
+**Enforced by:** `npm run brand:kit` outlines the wordmark; share images: nobody yet
+
 ---
 
 ## 2026-11-26 · `overflow-wrap: anywhere` on `body` breaks words inside an inline highlight
@@ -33,6 +44,10 @@ its first word across two lines ("pregúntal" / "e") instead of wrapping whole.
 
 **Rule:** a highlight block around a phrase is `inline-block`, so the phrase
 wraps as a unit; check any decorated inline text at desktop and at 320 px.
+
+**Source:** a re-brand, recorded in #331
+
+**Enforced by:** nobody yet; `design:review` at 320 px catches sideways scroll, not the break
 
 ---
 
@@ -46,6 +61,10 @@ after the push.
 count the requests it adds against the Lighthouse budget, and merge files that
 can share one request.
 
+**Source:** a re-brand, recorded in #331
+
+**Enforced by:** `npm run lighthouse`, run by hand before the push
+
 ---
 
 ## 2026-11-26 · Product rules live in dist tests that only run at the end of `npm run check`
@@ -58,6 +77,10 @@ when `test:dist` ran against the built HTML.
 selectors and links, and treat what they assert (headings, link targets,
 accessible names) as requirements, not as tests to update afterwards.
 
+**Source:** a re-brand, recorded in #331
+
+**Enforced by:** dedalo's step "Find the requirements hiding in tests"
+
 ---
 
 ## 2026-06-01 · `astro check` is stricter than `astro build`
@@ -69,6 +92,10 @@ check` (which CI runs via `npm run check`) rejected them with `ts(5097)`. A
 **Rule:** validate with the full `npm run check` (which includes `check:astro`)
 before claiming green — never just the sub-commands. Island imports in `.astro`
 pages are extensionless.
+
+**Source:** #100
+
+**Enforced by:** `check:astro`, part of `npm run check` and of CI
 
 ---
 

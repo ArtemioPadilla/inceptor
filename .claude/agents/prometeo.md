@@ -42,9 +42,11 @@ your output — do NOT guess.
 ### 3. Check live state
 
 For each candidate issue, check GitHub:
+
 ```bash
 gh issue list --search "in:title \"<title fragment>\"" --state all --json number,title,state,labels,milestone
 ```
+
 Tag each issue as `open`, `in-progress` (has a PR), `closed`, or `missing`
 (not yet created on GitHub — the `create-issues.sh` script needs to run first).
 
@@ -56,6 +58,7 @@ sort. Identify issues that can run in parallel (same dependency level).
 ### 5. Estimate risk
 
 For each issue, tag risk as **low / medium / high** based on:
+
 - **High**: touches `astro.config.mjs`, `package.json`, the build pipeline, or
   deletes files (e.g. #001, #002, #003 — the stack upgrades)
 - **Medium**: introduces a new top-level dependency or a new island provider
@@ -64,7 +67,14 @@ For each issue, tag risk as **low / medium / high** based on:
 
 ### 6. Recommend handoffs
 
+For UI work, name the approved spec in the plan as
+`Spec: docs/design/<file>.md @ <hash>`, where the hash comes from
+`git hash-object docs/design/<file>.md`. centinela compares it, so a spec
+edited after the human approved your plan does not slip through. A spec that is
+still `status: proposed` is an open question, not a plan.
+
 For each issue, recommend which sub-agent the orchestrator should hand off to:
+
 - Almost always: `forja` then `centinela`
 - For doc-only issues (`type:docs`): `forja` then a lighter `centinela` check
 - For risky stack upgrades: suggest the orchestrator pause for explicit user
@@ -76,34 +86,42 @@ For each issue, recommend which sub-agent the orchestrator should hand off to:
 # Execution plan for: <goal>
 
 ## Resolved scope
+
 <plain-language description of what was matched>
 
 ## Issues in scope
-| # | Title | GitHub state | Phase | Milestone |
-|---|---|---|---|---|
-| 1 | … | open | 0 | v0.2 |
-| 2 | … | missing | 0 | v0.2 |
+
+| #   | Title | GitHub state | Phase | Milestone |
+| --- | ----- | ------------ | ----- | --------- |
+| 1   | …     | open         | 0     | v0.2      |
+| 2   | …     | missing      | 0     | v0.2      |
 
 ## Dependency-ordered execution
-1. **#001** — chore: upgrade Astro 4.16 → 5.x  (no deps)
-2. **#002** — chore: migrate Tailwind v3 → v4  (after #001)
-3. **#003** — chore: add @astrojs/react + path aliases  (after #002)
+
+1. **#001** — chore: upgrade Astro 4.16 → 5.x (no deps)
+2. **#002** — chore: migrate Tailwind v3 → v4 (after #001)
+3. **#003** — chore: add @astrojs/react + path aliases (after #002)
 
 ## Parallel-safe groups
+
 After #003 completes, the following can run in parallel:
+
 - #004
 - #021 (only depends on #003)
 
 ## Per-issue summary
+
 ### #001 — chore: upgrade Astro 4.16 → 5.x
+
 - **Effort**: S | **Risk**: high (touches build pipeline)
 - **Prerequisites**: clean working tree
 - **Validation plan**: `npm run build`, `npm run check`, visual parity on Hello World
 - **Suggested handoff**: pause for user confirm → forja → centinela
+- **Spec** (UI work only): `Spec: docs/design/2026-01-15-landing.md @ 3f1c…`
 - **TDD tier**: `tdd-tier:strict` (default for `type:feat`/`type:fix`) | `tdd-tier:smoke` | `tdd-tier:exempt`
 - **Behavior contracts** (for strict tier — 1-3 user-observable behaviors that must hold):
-  - *e.g. "Button with loading prop disables clicks"*
-  - *e.g. "Field.Control renders without useId SSR error"*
+  - _e.g. "Button with loading prop disables clicks"_
+  - _e.g. "Field.Control renders without useId SSR error"_
 - **Functional Triad** (for `type:feat` only — informs ethics checklist):
   - One of: `tool` (extends capability) / `medium` (presents experience) / `social-actor` (takes persona)
   - This selects which optional ethics items become required (see `docs/ETHICS.md` — Triad → required-items table)
@@ -113,11 +131,13 @@ After #003 completes, the following can run in parallel:
 ### #002 — …
 
 ## Open questions for the user
+
 - Issue #006 lists 11 components. Install all in one PR, or split per component?
 - The repo currently has zero React islands. Should #003's smoke-test island
   stay in the codebase or be removed before merging?
 
 ## Recommendations
+
 - Run `bash scripts/create-issues.sh --apply` first — issues marked `missing`
   above don't exist on GitHub yet.
 - Tag the user before executing any `high` risk issue.

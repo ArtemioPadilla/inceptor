@@ -100,7 +100,7 @@ picks is what `forja` can build.
   data URLs so the sketch stays self-contained. A font the chosen option
   needs that the project lacks goes in the spec's apply command.
 - Scan the sketches like product code: `npm run design:slop --
-  docs/design/sketches/<slug>` (it reads HTML).
+docs/design/sketches/<slug>` (it reads HTML).
 - Stable names: once a sketch is "B · Rótulo" it keeps that name.
 - Render every sketch and look at it before you show it. Report what you did
   not check.
