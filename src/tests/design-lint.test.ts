@@ -377,3 +377,13 @@ describe('design-review leaves first-visit notices out of the screenshots', () =
     }
   });
 });
+
+describe('motion-hidden sees near-zero opacity', () => {
+  it('counts the effective opacity, ancestors included, under 1 % as hidden', () => {
+    // Motion 15 renders a mounting `opacity: 0` as 0.001, which
+    // checkVisibility({ opacityProperty: true }) still reports as visible.
+    const src = readFileSync('scripts/lib/design-lint.mjs', 'utf8');
+    expect(src).toMatch(/alpha \*= parseFloat\(getComputedStyle\(a\)\.opacity\)/);
+    expect(src).toMatch(/el\.checkVisibility\(\) && alpha < 0\.01/);
+  });
+});
