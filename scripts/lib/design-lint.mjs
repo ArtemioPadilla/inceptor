@@ -153,7 +153,13 @@ export function collectDesignSample() {
       if (own.length < 2) continue;
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) continue;
-      if (el.checkVisibility() && !el.checkVisibility({ opacityProperty: true })) {
+      // Effective opacity, ancestors included: Motion 15 renders a mounting
+      // `opacity: 0` as 0.001, which checkVisibility() counts as visible.
+      let alpha = 1;
+      for (let a = el; a && alpha >= 0.01; a = a.parentElement) {
+        alpha *= parseFloat(getComputedStyle(a).opacity) || 0;
+      }
+      if (el.checkVisibility() && alpha < 0.01) {
         hiddenText.push({ tag: el.tagName.toLowerCase(), text: own.slice(0, 60) });
       }
     }

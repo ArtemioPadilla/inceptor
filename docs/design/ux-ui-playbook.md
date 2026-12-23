@@ -833,7 +833,7 @@ The evidence is guideline consensus; no A/B data on single rules was found.
 
 **Rule.** Under `prefers-reduced-motion`, remove movement and keep feedback: presses stop shrinking, popups stop growing, sheets stop sliding, but fades and colour changes stay (`motion-safe:`, `motion-reduce:transition-opacity`, `MotionConfig reducedMotion="user"`). Nothing that animates in may stay hidden when its animation is off. Auto-moving content over 5 s can be paused. Theme switches don't animate.
 **Why.** WCAG 2.3.3 and 2.2.2 ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html); [W3C](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)); reduced motion means less movement, not less meaning ([emilkowalski/skills](https://github.com/emilkowalski/skills)); no transition on theme switch ([Rauno](https://github.com/raunofreiberg/interfaces)).
-**Check.** `ux:check`; `design:review` `motion-hidden` (content left at opacity 0 with reduced motion on).
+**Check.** `ux:check`; `design:review` `motion-hidden` (content left at opacity 0 with reduced motion on; below 1 % counts as 0, so Motion 15's mounting `opacity: 0.001` is caught too).
 
 ### MOTION-5 · Animate cheap properties
 

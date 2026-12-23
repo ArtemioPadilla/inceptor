@@ -623,6 +623,10 @@ to explore during that round.
   glass menus, popovers, dialogs, sheets and toasts (solid in every other depth). Reading sizes now
   grow with each scale (body 16.5-18px at desktop) so text keeps proportion with the headlines;
   spec `docs/design/2026-12-10-liquid-glass.md`.
+- [x] **Motion 15 checked, not adopted** — `motion` stays on 12.x: 15.0's new engine adds about 11
+  kB gzip to the islands' smallest Motion import for no feature the scaffold uses (decision and
+  numbers in `docs/design/references.md`). `motion-hidden` now counts effective opacity under 1 %
+  as hidden, since v15 mounts `opacity: 0` as `0.001`.
 - [x] **Phone review that matches a phone** — `design:review` emulates touch at phone widths
   (so `pointer-coarse:` 44 px targets are measured as a phone renders them) and leaves fixed
   first-visit notices (`data-transient-notice`) out of the screenshots. The site's remaining small
