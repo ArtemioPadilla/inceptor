@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Sheet, SheetContent, SheetTitle, SheetTrigger, shouldDismiss } from './sheet';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from './sheet';
 
 /**
- * #427: a bottom sheet has a grabber (Apple HIG, Sheets). Dragging it far
- * enough down closes the sheet; a short drag springs back; tapping it, or
- * Enter on it, closes too, so dragging is never the only way.
+ * #427: a bottom sheet has a grabber (Apple HIG, Sheets). Tapping it, or Enter
+ * on it, closes, so dragging is never the only way. The drag itself is Base
+ * UI's Drawer; `tests/visual/sheet-gestures.spec.ts` tests it with real touch.
+ * An earlier version closed on the click after a drag, which these tests sent
+ * by hand and no phone sends: do not simulate a drag here.
  */
 function BottomSheet() {
   return (
@@ -25,39 +27,30 @@ async function open() {
   return screen.findByRole('button', { name: 'Close filters' });
 }
 
-const pointer = (type: 'pointerDown' | 'pointerMove' | 'pointerUp', el: Element, y: number) =>
-  fireEvent[type](el, { pointerId: 1, clientY: y, buttons: 1 });
-
 describe('bottom sheet grabber', () => {
-  it('closes when dragged past a quarter of the height (at least 80 px)', () => {
-    expect(shouldDismiss(79, 200)).toBe(false);
-    expect(shouldDismiss(80, 200)).toBe(true);
-    expect(shouldDismiss(150, 800)).toBe(false);
-    expect(shouldDismiss(200, 800)).toBe(true);
-  });
-
   it('is the close button: a tap closes the sheet', async () => {
     const grabber = await open();
     fireEvent.click(grabber);
     await waitFor(() => expect(screen.queryByText('Filters')).toBeNull());
   });
 
-  it('a short drag springs back and does not close', async () => {
-    const grabber = await open();
-    pointer('pointerDown', grabber, 100);
-    pointer('pointerMove', grabber, 130);
-    pointer('pointerUp', grabber, 130);
-    fireEvent.click(grabber);
-    expect(screen.getByText('Filters')).toBeTruthy();
-  });
-
-  it('a long drag closes', async () => {
-    const grabber = await open();
-    pointer('pointerDown', grabber, 100);
-    pointer('pointerMove', grabber, 400);
-    pointer('pointerUp', grabber, 400);
-    fireEvent.click(grabber);
-    await waitFor(() => expect(screen.queryByText('Filters')).toBeNull());
+  it.each([
+    ['bottom', 'down'],
+    ['top', 'up'],
+    ['left', 'left'],
+    ['right', 'right'],
+  ] as const)('a %s sheet leaves by the edge it came from (%s)', async (side, direction) => {
+    render(
+      <Sheet>
+        <SheetTrigger>Show</SheetTrigger>
+        <SheetContent side={side}>
+          <SheetTitle>Panel</SheetTitle>
+        </SheetContent>
+      </Sheet>,
+    );
+    fireEvent.click(screen.getByText('Show'));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.getAttribute('data-swipe-direction')).toBe(direction);
   });
 
   it('only bottom sheets get a grabber', async () => {

@@ -97,6 +97,20 @@ function AdvancedInner() {
             </SheetHeader>
             <SheetClose render={<Button variant="ghost" className="mt-auto" />}>Close</SheetClose>
           </SheetContent>
+        </Sheet>{' '}
+        <Sheet>
+          <SheetTrigger render={<Button variant="outline" />}>Open from below</SheetTrigger>
+          <SheetContent side="bottom" grabberLabel="Close filters">
+            <SheetHeader>
+              <SheetTitle>Filters</SheetTitle>
+              <SheetDescription>
+                Drag it down or flick it to close, or tap the handle.
+              </SheetDescription>
+            </SheetHeader>
+            <p className="min-h-48 text-sm text-muted-foreground">
+              On a phone, a panel from below keeps its controls near the thumb.
+            </p>
+          </SheetContent>
         </Sheet>
       </section>
 
