@@ -117,4 +117,4 @@ Generated from [`src/content/gallery.ts`](../src/content/gallery.ts). Every entr
 
 ---
 
-_Last generated: 2026-08-10. Run `npm run gen:catalog` to refresh._
+_Last generated: 2026-12-24. Run `npm run gen:catalog` to refresh._

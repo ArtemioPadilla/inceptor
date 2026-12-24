@@ -81,7 +81,8 @@ in this order:
    (`MOTION-6`)? Do popups grow from their trigger, from `scale-95`, and does
    a press answer at once (`MOTION-7`)? Is there more than one authored
    moment (`MOTION-3`)? Under reduced motion, is anything left hidden
-   (`motion-hidden`, `MOTION-4`)? Order your fixes the way an animator would:
+   (`motion-hidden`, `MOTION-4`)? Does anything draggable follow the finger,
+   answer a flick and have a button that does the same (`MOTION-11`)? Order your fixes the way an animator would:
    delete the animation, then shorten it, then fix the curve, then the
    origin, then make it interruptible (`MOTION-8`), then move it to cheap
    properties (`MOTION-5`), then make the exit shorter than the entrance,

@@ -13,7 +13,7 @@ const baseUi: Array<[string, string, RegExp]> = [
   ['toggle-group', toggleGroup, /@base-ui\/react\/toggle-group/],
   ['number-field', numberField, /@base-ui\/react\/number-field/],
   ['toolbar', toolbar, /@base-ui\/react\/toolbar/],
-  ['sheet', sheet, /@base-ui\/react\/dialog/],
+  ['sheet', sheet, /@base-ui\/react\/drawer/],
 ];
 
 const composed: Array<[string, string]> = [
