@@ -1,70 +1,44 @@
 ---
 /**
- * StatusBadgeStrip — live CI/Deploy/License/Workflow shields.
+ * StatusBadgeStrip — links to the repository's CI, deploys, licence and
+ * workflows.
  *
- * Renders a quiet row of GitHub Actions and shields.io badge images.
- * Each <img> carries fixed width/height to eliminate CLS, loading="lazy"
- * so they don't block first paint, and meaningful alt text for screen
- * readers. GitHub badges adapt to light/dark mode natively; shields.io
- * badges use style=flat-square to stay consistent across modes.
- *
- * Zero JS — pure static HTML.
+ * It used to show live badge images from two other hosts, which told
+ * them about every visit and drew in their colours. A static page cannot
+ * know whether CI passes now, so it claims nothing and links to where it shows.
  */
+import { t } from '@/i18n';
+import { REPO_URL, SITE } from '@/lib/site-meta';
 
-const REPO_SLUG = 'ArtemioPadilla/inceptor';
-const GH_ACTIONS = `https://github.com/${REPO_SLUG}/actions/workflows`;
-const GH_ACTIONS_RUNS = `https://github.com/${REPO_SLUG}/actions`;
+interface Props {
+  lang?: 'en' | 'es';
+}
+const { lang = 'en' } = Astro.props;
 
 const badges = [
+  { label: t(lang, 'home.repoCi'), href: `${REPO_URL}/actions/workflows/ci.yml` },
+  { label: t(lang, 'home.repoDeploys'), href: `${REPO_URL}/actions/workflows/deploy.yml` },
   {
-    label: 'CI',
-    alt: 'CI workflow status',
-    src: `${GH_ACTIONS}/ci.yml/badge.svg`,
-    href: `${GH_ACTIONS}/ci.yml`,
+    label: `${t(lang, 'home.repoLicense')}: ${SITE.license}`,
+    href: `${REPO_URL}/blob/main/LICENSE`,
   },
-  {
-    label: 'Deploy',
-    alt: 'Deploy workflow status',
-    src: `${GH_ACTIONS}/deploy.yml/badge.svg`,
-    href: `${GH_ACTIONS}/deploy.yml`,
-  },
-  {
-    label: 'License',
-    alt: 'License: MIT',
-    src: 'https://img.shields.io/badge/license-MIT-emerald?style=flat-square',
-    href: `https://github.com/${REPO_SLUG}/blob/main/LICENSE`,
-  },
-  {
-    label: 'Workflow',
-    alt: 'GitHub Actions workflow badge',
-    src: `https://img.shields.io/github/actions/workflow/status/${REPO_SLUG}/ci.yml?style=flat-square&label=CI%20checks`,
-    href: GH_ACTIONS_RUNS,
-  },
-] as const;
+  { label: t(lang, 'home.repoActivity'), href: `${REPO_URL}/actions` },
+];
 ---
 
-<!--
-  Badge strip: quiet row of live status signals.
-  Fixed img dimensions prevent CLS; loading="lazy" defers the
-  network fetch until the row enters the viewport.
--->
-<div class="flex flex-wrap items-center gap-3 py-4">
-  {badges.map((b) => (
-    <a
-      href={b.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="inline-flex min-h-6 pointer-coarse:min-h-11 items-center transition-opacity hover:opacity-80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded"
-      aria-label={`${b.label} — ${b.alt}`}
-    >
-      <img
-        src={b.src}
-        alt={b.alt}
-        width="120"
-        height="20"
-        loading="lazy"
-        decoding="async"
-      />
-    </a>
-  ))}
-</div>
+<ul class="flex flex-wrap items-center gap-2 py-4" aria-label={t(lang, 'home.repoLinks')}>
+  {
+    badges.map((b) => (
+      <li>
+        <a
+          href={b.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-7 items-center rounded-md border border-border px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:min-h-11"
+        >
+          {b.label}
+        </a>
+      </li>
+    ))
+  }
+</ul>

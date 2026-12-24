@@ -243,6 +243,11 @@ jobs:
       - run: npm test
         working-directory: server-node
         if: ${{ success() && needs.changes.outputs.heavy != 'false' }}
+      # Same job on purpose: it takes seconds, and a job of its own bills a minute.
+      - name: MCP server type-check and tests
+        run: npm ci && npm run type-check && npm test
+        working-directory: mcp-server
+        if: ${{ success() && needs.changes.outputs.heavy != 'false' }}
 
   server-flask:
     name: server-flask tests

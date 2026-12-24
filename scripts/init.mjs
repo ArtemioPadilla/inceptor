@@ -795,7 +795,8 @@ if (archetype === 'backend-node') {
 // The template's ci.yml also tests server-node/ and server-flask/, which exist
 // only in the template. Keep the job matching this archetype — renamed and
 // pointed at server/, so its SHA pins stay in sync with the template — and
-// drop the other one (both, for static).
+// drop the other one (both, for static). The MCP server stays in the template,
+// so its step goes too.
 function rewriteCi() {
   const path = dst('.github/workflows/ci.yml');
   if (!existsSync(path)) return;
@@ -803,7 +804,11 @@ function rewriteCi() {
   const keep = BACKEND_JOBS[archetype];
   const lines = [];
   let job = null;
-  for (const line of readFileSync(path, 'utf8').split('\n')) {
+  const template = readFileSync(path, 'utf8').replace(
+    /\n {6}# Same job on purpose:.*\n {6}- name: MCP server .*(?:\n {8}.*)+/,
+    '',
+  );
+  for (const line of template.split('\n')) {
     const key = /^ {2}([\w-]+):\s*$/.exec(line);
     if (key) job = key[1];
     if (job !== 'server-node' && job !== 'server-flask') {
