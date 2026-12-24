@@ -57,15 +57,22 @@ if (typeof document !== 'undefined') {
     $themeMode.set(storedMode());
     followSystem = $themeMode.get() === 'system';
 
+    // The browser toolbar (theme-color with data-light / data-dark) follows
+    // the theme. The server renders the light colour, so set it now too: a
+    // page that opens in dark would otherwise keep a light toolbar until the
+    // theme changed (#388).
+    const paintBar = (t: Theme) => {
+      const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-dark]');
+      if (bar) bar.content = bar.dataset[t] ?? bar.content;
+    };
+    paintBar($theme.get());
+
     // Keep <html> class and localStorage in sync whenever the store changes.
     const unsub = $theme.listen((next) => {
       const root = document.documentElement;
       if (next === 'dark') root.classList.add('dark');
       else root.classList.remove('dark');
-      // Generated layouts carry data-light / data-dark on theme-color: the
-      // browser toolbar follows the theme. The scaffold's own tag has neither.
-      const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-dark]');
-      if (bar) bar.content = bar.dataset[next] ?? bar.content;
+      paintBar(next);
       try {
         if (followSystem) localStorage.removeItem('theme');
         else localStorage.setItem('theme', next);

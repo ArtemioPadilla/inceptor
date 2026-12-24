@@ -11,6 +11,14 @@ issue; anything that fails becomes its own issue.
 
 Pages: `/blocks/hero-media/`, `/` and any page with the site header.
 
+Already checked in CI on WebKit and Firefox engines (`visual.yml` with
+`cross_browser`, `tests/visual/public-engines.spec.ts`): glass turns solid with
+`data-glass="off"`, with Increase Contrast (emulated) and with the toolbar
+switch; the 3D hero keeps its CSS view under reduced motion and on a software
+GPU; the browser toolbar colour follows the theme. What only a real device
+shows: the system **Reduce transparency** setting, real GPU drawing of the 3D
+scene, and the Safari tab bar and iOS status area taking the colour.
+
 - [ ] The header is frosted when content scrolls under it.
 - [ ] macOS System Settings > Accessibility > Display > **Reduce transparency**
       on: the header turns solid after a reload. iOS: Settings >
