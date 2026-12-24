@@ -29,13 +29,13 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `@hookform/resolvers` | `^5.4.0` | Zod resolver for `<Form>` |
 | `@nanostores/react` | `^1.1.0` | React bindings for Nano Stores (cross-island state) |
 | `@tailwindcss/vite` | `^4.3.5` | Vite plugin for Tailwind v4 (NOT `@astrojs/tailwind`) |
-| `@tanstack/query-persist-client-core` | `^5.108.7` | Query cache persistence |
-| `@tanstack/react-query` | `^5.108.7` | Per-island Query client |
+| `@tanstack/query-persist-client-core` | `^5.108.8` | Query cache persistence |
+| `@tanstack/react-query` | `^5.108.8` | Per-island Query client |
 | `@tanstack/react-table` | `^8.21.3` | `<DataTable>` engine |
-| `@tanstack/react-virtual` | `^3.14.34` | `<DataTable>` row virtualization |
-| `@zag-js/editable` | `^1.49.0` | Editable primitive, allowed by ADR 0009 (not Radix) |
-| `@zag-js/react` | `^1.49.0` | Zag.js React adapter, allowed by ADR 0009 (not Radix) |
-| `@zag-js/splitter` | `^1.49.0` | Splitter primitive, allowed by ADR 0009 (not Radix) |
+| `@tanstack/react-virtual` | `^3.15.3` | `<DataTable>` row virtualization |
+| `@zag-js/editable` | `^1.49.5` | Editable primitive, allowed by ADR 0009 (not Radix) |
+| `@zag-js/react` | `^1.49.5` | Zag.js React adapter, allowed by ADR 0009 (not Radix) |
+| `@zag-js/splitter` | `^1.49.5` | Splitter primitive, allowed by ADR 0009 (not Radix) |
 | `astro` | `^5.18.2` | Islands architecture — ships zero JS by default |
 | `class-variance-authority` | `^0.7.1` | Variant API for shadcn |
 | `clsx` | `^2.1.1` | `cn()` helper in `src/lib/utils.ts` |
@@ -56,7 +56,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `zod` | `^4.4.3` | Schemas for every cross-boundary type; `z.infer` for the type |
 | `@anthropic-ai/sdk` (dev) | `^0.117.1` | Feedback/triage tooling (dev only) |
 | `@astrojs/check` (dev) | `^0.9.12` | `npm run check:astro` diagnostics |
-| `@astrojs/sitemap` (dev) | `^3.7.7` | Sitemap generation at build |
+| `@astrojs/sitemap` (dev) | `^3.7.8` | Sitemap generation at build |
 | `@axe-core/playwright` (dev) | `^4.14.1` | Axe accessibility passes in the browser specs |
 | `@fontsource-variable/albert-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
 | `@fontsource-variable/archivo` (dev) | `^5.3.0` | Self-hosted display sans serif used by the design catalogue |
@@ -81,7 +81,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `@fontsource/young-serif` (dev) | `^5.3.0` | Self-hosted display serif used by the design catalogue |
 | `@guidepup/virtual-screen-reader` (dev) | `^0.33.0` | Screen-reader layer in tests |
 | `@lhci/cli` (dev) | `^0.16.1` | Lighthouse CI |
-| `@playwright/test` (dev) | `^1.66.0` | Visual, a11y and keyboard specs (`tests/visual/`) |
+| `@playwright/test` (dev) | `^1.66.1` | Visual, a11y and keyboard specs (`tests/visual/`) |
 | `@testing-library/jest-dom` (dev) | `^8.0.0` | DOM matchers for component tests |
 | `@testing-library/react` (dev) | `^16.3.3` | Behavior tests for React islands |
 | `@testing-library/user-event` (dev) | `^14.6.15` | User-interaction simulation in tests |
@@ -100,7 +100,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `jsdom` (dev) | `^29.1.1` | DOM environment for Vitest |
 | `npm-run-all` (dev) | `^4.1.5` | Runs `check` sub-scripts in parallel and in series |
 | `pagefind` (dev) | `^1.5.2` | Static site search index built after `astro build` |
-| `prettier` (dev) | `^3.10.2` | Formatting (`npm run format:check`) |
+| `prettier` (dev) | `^3.10.3` | Formatting (`npm run format:check`) |
 | `prettier-plugin-astro` (dev) | `^0.14.1` | Prettier support for `.astro` files |
 | `sharp` (dev) | `^0.34.5` | Image processing at build |
 | `typescript` (dev) | `^6.0.3` | Strict mode |
