@@ -20,7 +20,7 @@ describe('audit wave 2 — trust & polish', () => {
     it('is imported and rendered from BaseLayout', () => {
       const layout = read('src/layouts/BaseLayout.astro');
       expect(layout).toContain("import SiteFooter from '../components/common/SiteFooter.astro'");
-      expect(layout).toContain('<SiteFooter />');
+      expect(layout).toContain('<SiteFooter lang={lang} />');
     });
 
     it('uses withBase() for all internal links', () => {
@@ -83,7 +83,7 @@ describe('audit wave 2 — trust & polish', () => {
       expect(layout).toContain('sr-only');
       // It must appear before SiteHeader in the source (body order)
       const skipIdx = layout.indexOf('href="#main-content"');
-      const headerIdx = layout.indexOf('<SiteHeader />');
+      const headerIdx = layout.indexOf('<SiteHeader ');
       expect(skipIdx).toBeLessThan(headerIdx);
     });
   });

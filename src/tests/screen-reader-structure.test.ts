@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { describe, expect, it } from 'vitest';
 import siteHeader from '../components/common/SiteHeader.astro?raw';
 import docsLayout from '../layouts/DocsLayout.astro?raw';
@@ -31,8 +32,9 @@ describe('navigation landmarks are labelled', () => {
     for (const tag of tags) expect(tag).toMatch(/aria-label(ledby)?=/);
   });
 
-  it('labels the header nav "Main"', () => {
-    expect(navTags(siteHeader)[0]).toMatch(/aria-label="Main"/);
+  it('labels the header nav "Main", in the language of the page', () => {
+    expect(navTags(siteHeader)[0]).toContain("aria-label={t(lang, 'chrome.main')}");
+    expect(t('en', 'chrome.main')).toBe('Main');
   });
 
   it('the gallery NavigationMenu demo (a <nav>) is labelled', () => {

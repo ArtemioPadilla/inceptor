@@ -92,7 +92,7 @@ describe('GlobalSearch island — source guards', () => {
 
 describe('SiteHeader — GlobalSearch integration guards', () => {
   it('renders an Astro trigger and imports the React root only on demand', () => {
-    expect(headerSrc).toContain('<GlobalSearch />');
+    expect(headerSrc).toContain('<GlobalSearch lang={lang} />');
     expect(launcherSrc).toContain("await import('@/components/islands/mount-global-search')");
     expect(launcherSrc).toContain("addEventListener('click'");
   });
