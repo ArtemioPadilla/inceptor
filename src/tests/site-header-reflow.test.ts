@@ -21,10 +21,10 @@ const mobileSpec = readFileSync(
  * fails here, not days later in the weekly run.
  */
 
-/** The opening tag of the header's `<nav aria-label="Main">`. */
+/** The opening tag of the header's main `<nav>`. */
 function mainNavTag(src: string): string {
-  const tag = src.match(/<nav\b[^>]*aria-label="Main"[^>]*>/);
-  expect(tag, 'SiteHeader has a <nav aria-label="Main">').not.toBeNull();
+  const tag = src.match(/<nav\b[^>]*chrome\.main[^>]*>/);
+  expect(tag, 'SiteHeader has its main <nav>').not.toBeNull();
   return tag![0];
 }
 

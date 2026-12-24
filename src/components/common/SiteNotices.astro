@@ -1,5 +1,11 @@
 ---
 import { flags } from '@/lib/flags';
+import { t, type Locale } from '@/i18n';
+
+interface Props {
+  lang?: Locale;
+}
+const { lang = 'en' } = Astro.props;
 ---
 
 <div
@@ -12,14 +18,14 @@ import { flags } from '@/lib/flags';
     aria-live="polite"
     class="w-fit max-w-full rounded-full border border-destructive/40 bg-background px-4 py-2 text-sm font-medium text-destructive shadow-lg motion-preset-slide-up-md motion-reduce:motion-none"
   >
-    <span aria-hidden="true">●</span> You're offline — using cached data.
+    <span aria-hidden="true">●</span> {t(lang, 'chrome.offline')}
   </div>
   <div id="site-install" hidden class="motion-preset-slide-right-md motion-reduce:motion-none">
     <button
       type="button"
       class="rounded-full border border-primary/40 bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg focus-visible:outline-2 focus-visible:outline-ring"
     >
-      <span aria-hidden="true">&#11015;</span> Install app
+      <span aria-hidden="true">&#11015;</span> {t(lang, 'chrome.install')}
     </button>
   </div>
   {
@@ -33,13 +39,13 @@ import { flags } from '@/lib/flags';
         class="max-w-xs rounded-lg border border-border bg-card px-4 py-3 text-card-foreground shadow-lg motion-preset-slide-up-md motion-reduce:motion-none"
       >
         <p class="text-sm text-foreground">
-          Diagnostics are captured locally and only sent if you open an issue.
+          {t(lang, 'chrome.privacy')}
         </p>
         <button
           type="button"
           class="mt-2 rounded-md border border-input bg-background px-3 py-1 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
-          Got it
+          {t(lang, 'chrome.gotIt')}
         </button>
       </div>
     )
@@ -53,13 +59,13 @@ import { flags } from '@/lib/flags';
   aria-live="polite"
   class="fixed top-4 right-4 z-50 max-w-sm rounded-lg border border-border bg-card px-4 py-3 text-card-foreground shadow-lg motion-preset-slide-down-md motion-reduce:motion-none"
 >
-  <p class="text-sm font-medium">Update available</p>
-  <p class="mt-1 text-xs text-muted-foreground">A new version is ready.</p>
+  <p class="text-sm font-medium">{t(lang, 'chrome.updateTitle')}</p>
+  <p class="mt-1 text-xs text-muted-foreground">{t(lang, 'chrome.updateBody')}</p>
   <button
     type="button"
     class="mt-2 rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring"
   >
-    Reload
+    {t(lang, 'chrome.reload')}
   </button>
 </div>
 

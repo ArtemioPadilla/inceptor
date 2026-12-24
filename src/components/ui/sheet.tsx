@@ -93,7 +93,14 @@ const SheetContent = React.forwardRef<
         <BaseDrawer.Popup ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
           {side === 'bottom' && <SheetGrabber label={grabberLabel} />}
           {/* Inside Content a mouse selects text; a finger still drags the sheet. */}
-          <BaseDrawer.Content className="contents">{children}</BaseDrawer.Content>
+          {/* It scrolls when it is taller than the sheet; the negative margin leaves room for
+              focus rings and puts the scrollbar at the edge. */}
+          <BaseDrawer.Content
+            data-slot="sheet-body"
+            className="-mx-6 -my-1 flex min-h-0 flex-auto flex-col gap-[inherit] overflow-y-auto overscroll-contain px-6 py-1"
+          >
+            {children}
+          </BaseDrawer.Content>
         </BaseDrawer.Popup>
       </BaseDrawer.Viewport>
     </BaseDrawer.Portal>

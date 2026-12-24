@@ -15,13 +15,22 @@
  *   - EN ⇄ ES language switcher
  */
 import { withBase } from '@/lib/href';
+import { t, type Locale } from '@/i18n';
+
+interface Props {
+  lang?: Locale;
+}
+const { lang = 'en' } = Astro.props;
+
+// Gallery and docs have a Spanish page; the other sections exist only in English.
+const prefix = lang === 'es' ? '/es' : '';
 
 const nav = [
-  { href: '/gallery/', label: 'Gallery' },
-  { href: '/demos/', label: 'Demos' },
-  { href: '/docs/', label: 'Docs' },
-  { href: '/blog/', label: 'Blog' },
-  { href: '/contact', label: 'Contact' },
+  { href: `${prefix}/gallery/`, label: t(lang, 'nav.gallery') },
+  { href: '/demos/', label: t(lang, 'nav.demos') },
+  { href: `${prefix}/docs/`, label: t(lang, 'chrome.docs') },
+  { href: '/blog/', label: t(lang, 'nav.blog') },
+  { href: '/contact', label: t(lang, 'nav.contact') },
 ];
 
 const year = new Date().getFullYear();
@@ -34,9 +43,9 @@ const year = new Date().getFullYear();
       <!-- brand + tagline -->
       <div class="flex flex-col gap-3">
         <a
-          href={withBase('/')}
+          href={withBase(`${prefix}/`)}
           class="group flex min-h-11 items-center gap-2 font-display text-base font-semibold tracking-tight text-foreground transition-colors hover:text-primary sm:min-h-6"
-          aria-label="Inceptor — home"
+          aria-label={t(lang, 'chrome.homeLink')}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" class="text-primary">
             <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 3" opacity="0.55"></circle>
@@ -45,13 +54,13 @@ const year = new Date().getFullYear();
           Inceptor
         </a>
         <p class="max-w-[18rem] font-mono text-[0.7rem] leading-relaxed text-muted-foreground">
-          Governance that's mechanical, not aspirational.
+          {t(lang, 'chrome.tagline')}
         </p>
       </div>
 
       <!-- nav recap -->
-      <nav aria-label="Footer navigation">
-        <p class="mb-2 font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-primary">Explore</p>
+      <nav aria-label={t(lang, 'chrome.footerNav')}>
+        <p class="mb-2 font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-primary">{t(lang, 'chrome.explore')}</p>
         <ul class="flex flex-wrap gap-x-5 gap-y-1.5">
           {nav.map((n) => (
             <li>
@@ -68,11 +77,15 @@ const year = new Date().getFullYear();
 
       <!-- language switcher -->
       <div>
-        <p class="mb-2 font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-primary">Language</p>
+        <p class="mb-2 font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-primary">{t(lang, 'chrome.language')}</p>
         <div class="flex items-center gap-1 font-mono text-xs">
           <a
             href={withBase('/')}
-            class="inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2 py-0.5 text-foreground transition-colors hover:text-primary sm:min-h-6"
+            class:list={[
+              'inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2 py-0.5 transition-colors hover:text-primary sm:min-h-6',
+              lang === 'en' ? 'text-foreground' : 'text-muted-foreground',
+            ]}
+            aria-current={lang === 'en' ? 'true' : undefined}
             hreflang="en"
             lang="en"
           >
@@ -81,7 +94,11 @@ const year = new Date().getFullYear();
           <span class="text-border" aria-hidden="true">/</span>
           <a
             href={withBase('/es/')}
-            class="inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2 py-0.5 text-muted-foreground transition-colors hover:text-primary sm:min-h-6"
+            class:list={[
+              'inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2 py-0.5 transition-colors hover:text-primary sm:min-h-6',
+              lang === 'es' ? 'text-foreground' : 'text-muted-foreground',
+            ]}
+            aria-current={lang === 'es' ? 'true' : undefined}
             hreflang="es"
             lang="es"
           >
@@ -95,7 +112,7 @@ const year = new Date().getFullYear();
     <!-- bottom bar -->
     <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-6">
       <p class="font-mono text-[0.6875rem] text-muted-foreground">
-        &copy; {year} MIT License
+        &copy; {year} {t(lang, 'chrome.license')}
       </p>
       <div class="flex items-center gap-4 font-mono text-[0.6875rem] text-muted-foreground">
         <a
@@ -112,9 +129,9 @@ const year = new Date().getFullYear();
           href="https://github.com/ArtemioPadilla/inceptor"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-11 items-center transition-colors hover:text-primary sm:min-h-6"
+          class="inline-flex min-h-11 items-center gap-1 transition-colors hover:text-primary sm:min-h-6"
         >
-          Built with <span class="text-primary">Inceptor</span> ↗
+          {t(lang, 'chrome.builtWith')} <span class="text-primary">Inceptor</span> ↗
         </a>
         {/* Agent-first index (llmstxt.org) — humans rarely click it, but
             surfacing it advertises that the site is machine-readable. */}

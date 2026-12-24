@@ -14,14 +14,25 @@
 import ThemeToggle from './ThemeToggle.astro';
 import { withBase } from '@/lib/href';
 import GlobalSearch from '@/components/common/GlobalSearch.astro';
+import { t, type Locale } from '@/i18n';
+
+interface Props {
+  lang?: Locale;
+}
+const { lang = 'en' } = Astro.props;
+
+// Gallery and docs have a Spanish page; the other sections exist only in English.
+const home = lang === 'es' ? '/es/' : '/';
+const local = (href: string) =>
+  lang === 'es' && (href === '/gallery/' || href === '/docs/') ? `/es${href}` : href;
 
 const nav = [
-  { href: '/gallery/', label: 'Gallery' },
-  { href: '/demos/', label: 'Demos' },
-  { href: '/blocks/', label: 'Blocks' },
-  { href: '/looks/', label: 'Looks' },
-  { href: '/docs/', label: 'Docs' },
-  { href: '/blog/', label: 'Blog' },
+  { href: '/gallery/', label: t(lang, 'nav.gallery') },
+  { href: '/demos/', label: t(lang, 'nav.demos') },
+  { href: '/blocks/', label: t(lang, 'nav.blocks') },
+  { href: '/looks/', label: t(lang, 'nav.looks') },
+  { href: '/docs/', label: t(lang, 'chrome.docs') },
+  { href: '/blog/', label: t(lang, 'nav.blog') },
 ];
 
 // Mark the active section so the current area is obvious. Compare on the
@@ -31,11 +42,11 @@ const isActive = (href: string) => here.includes(href);
 ---
 
 <header class="sticky top-0 z-40 border-b border-border/60 bg-background/75 backdrop-blur-md">
-  <nav aria-label="Main" class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 lg:gap-x-1">
+  <nav aria-label={t(lang, 'chrome.main')} class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 lg:gap-x-1">
     <a
-      href={withBase('/')}
+      href={withBase(home)}
       class="group flex min-h-11 min-w-11 items-center gap-2 rounded-sm px-1 font-display text-lg font-semibold tracking-tight text-foreground"
-      aria-label="Inceptor — home"
+      aria-label={t(lang, 'chrome.homeLink')}
     >
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="text-primary transition-transform group-hover:rotate-90">
         <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 3" opacity="0.55"></circle>
@@ -48,7 +59,7 @@ const isActive = (href: string) => here.includes(href);
       {
         nav.map((n) => (
           <a
-            href={withBase(n.href)}
+            href={withBase(local(n.href))}
             aria-current={isActive(n.href) ? 'page' : undefined}
             class:list={[
               'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-1 py-1 transition-colors hover:text-primary sm:min-h-9 sm:min-w-0 sm:px-2',
@@ -72,7 +83,7 @@ const isActive = (href: string) => here.includes(href);
       </a>
       {/* EN/ES toggle — links between the two locales. Minimal and consistent
           with nav link styling. The footer has a more prominent version. */}
-      <span class="hidden items-center gap-0 sm:flex" aria-label="Switch language">
+      <span class="hidden items-center gap-0 sm:flex" aria-label={t(lang, 'chrome.languages')}>
         <a
           href={withBase('/')}
           hreflang="en"
@@ -87,8 +98,8 @@ const isActive = (href: string) => here.includes(href);
           class="inline-flex min-h-9 items-center rounded px-1.5 py-1 text-muted-foreground transition-colors hover:text-primary"
         >ES</a>
       </span>
-      <GlobalSearch />
-      <span class="ml-1"><ThemeToggle /></span>
+      <GlobalSearch lang={lang} />
+      <span class="ml-1"><ThemeToggle lang={lang} /></span>
     </div>
   </nav>
 </header>

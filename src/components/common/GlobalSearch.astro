@@ -1,3 +1,12 @@
+---
+import { t, type Locale } from '@/i18n';
+
+interface Props {
+  lang?: Locale;
+}
+const { lang = 'en' } = Astro.props;
+---
+
 <button
   type="button"
   id="global-search-trigger"
@@ -17,14 +26,19 @@
     <circle cx="11" cy="11" r="8"></circle>
     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
   </svg>
-  <span class="sr-only sm:not-sr-only">Search</span>
+  <span class="sr-only sm:not-sr-only">{t(lang, 'chrome.search')}</span>
   <kbd
     class="hidden sm:inline-flex h-4 select-none items-center gap-0.5 rounded border border-border bg-muted px-1 text-[0.6875rem] font-mono text-muted-foreground"
     data-mod-key="K">⌘K</kbd
   >
 </button>
 <div id="global-search-root"></div>
-<span id="global-search-status" class="sr-only" role="status"></span>
+<span
+  id="global-search-status"
+  class="sr-only"
+  role="status"
+  data-loading={t(lang, 'chrome.searchLoading')}
+  data-failed={t(lang, 'chrome.searchFailed')}></span>
 
 <script>
   import { applyModKeyHints } from '@/lib/mod-key';
@@ -42,14 +56,14 @@
       return;
     }
     loading = true;
-    status.textContent = 'Loading search…';
+    status.textContent = status.dataset.loading ?? '';
     try {
       const { mountGlobalSearch } = await import('@/components/islands/mount-global-search');
       mountGlobalSearch(host, launcher);
       mounted = true;
       status.textContent = '';
     } catch {
-      status.textContent = 'Search could not load. Try again.';
+      status.textContent = status.dataset.failed ?? '';
     } finally {
       loading = false;
     }

@@ -6,6 +6,7 @@ import '@fontsource-variable/ibm-plex-sans';
 import '@fontsource/ibm-plex-mono';
 import '../styles/global.css';
 import FeedbackFAB from '../components/common/FeedbackFAB.astro';
+import { t } from '@/i18n';
 import SiteHeader from '../components/common/SiteHeader.astro';
 import SiteFooter from '../components/common/SiteFooter.astro';
 import { SITE } from '../lib/site-meta';
@@ -187,12 +188,12 @@ const canonicalUrl = Astro.site
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[999] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg focus:outline-hidden"
     >
-      Skip to content
+      {t(lang, 'chrome.skip')}
     </a>
-    <SiteHeader />
+    <SiteHeader lang={lang} />
     <slot />
-    <SiteFooter />
+    <SiteFooter lang={lang} />
     {showFeedback && <FeedbackFAB lang={lang} />}
-    <SiteNotices />
+    <SiteNotices lang={lang} />
   </body>
 </html>

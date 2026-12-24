@@ -4,7 +4,7 @@
 
 **[Live demo → artemiop.com/inceptor](https://artemiop.com/inceptor/)**
 
-[![Build](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/ArtemioPadilla/inceptor/actions)
+[![Build](https://github.com/ArtemioPadilla/inceptor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ArtemioPadilla/inceptor/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 [![Components](https://img.shields.io/badge/components-catalog-emerald)](./docs/component-catalog.md)
 
