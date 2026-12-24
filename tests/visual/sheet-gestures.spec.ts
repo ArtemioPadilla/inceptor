@@ -116,3 +116,30 @@ test('with reduced motion the sheet fades in place instead of sliding', async ({
   const seen = await page.evaluate(() => (window as Window & { seen?: number[] }).seen ?? []);
   expect(new Set(seen)).toEqual(new Set([box.y]));
 });
+
+test('a sheet taller than the screen scrolls to its end, and still drags from the top', async ({
+  page,
+}) => {
+  await open(page);
+  await sheet(page)
+    .locator('p.min-h-48')
+    .evaluate((el) => {
+      el.style.minHeight = '1500px';
+      el.insertAdjacentHTML('afterend', '<button type="button">Last</button>');
+    });
+  const last = sheet(page).getByRole('button', { name: 'Last' });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  // The handle does not scroll away with the content.
+  await expect(page.getByRole('button', { name: 'Close filters' })).toBeInViewport();
+  // Scrolled down, a finger moving down scrolls back; it does not close the sheet.
+  await drag(page, 500, 150, 300);
+  await expect(sheet(page)).toBeVisible();
+  await sheet(page)
+    .locator('[data-slot="sheet-body"]')
+    .evaluate((el) => {
+      el.scrollTop = 0;
+    });
+  await drag(page, 400, 200, 80);
+  await expect(sheet(page)).toHaveCount(0);
+});
