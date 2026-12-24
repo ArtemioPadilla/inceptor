@@ -69,6 +69,8 @@ or by keyboard, does not animate. Then:
   Move a child (the arrow), not the target under the pointer (`MOTION-9`).
 - Lists that enter at once: 30–80 ms between items, about six at most, and
   everything usable while it moves (`MOTION-10`).
+- Something to drag or swipe: use `Sheet`, which follows the finger and
+  answers a flick, before writing a gesture by hand (`MOTION-11`).
 - React islands: `motion/react` with `LazyMotion` and `domAnimation`, the
   DNA's spring from `DESIGN.md` (never bounce on menus or dialogs), and
   `MotionConfig reducedMotion="user"`.

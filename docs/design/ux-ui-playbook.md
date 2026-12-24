@@ -871,6 +871,13 @@ The evidence is guideline consensus; no A/B data on single rules was found.
 **Why.** A short stagger shows order; a long one is a queue ([emilkowalski/skills](https://github.com/emilkowalski/skills); [Material motion](https://m3.material.io/styles/motion/overview)).
 **Check.** `momo`.
 
+### MOTION-11 · A gesture is the finger, then physics
+
+**Rule.** For anything people drag or swipe: while the finger is down the element is the finger, 1:1 from where it was grabbed, with no transition. On release, decide by distance or speed, so a quick flick counts however short, and leave at the speed of the gesture. Past the end it resists instead of stopping dead. What depends on the gesture (the backdrop) follows its progress. It leaves by the edge it came from. Every gesture has a button that does the same (`A11Y-5`). Use a component that already does this: `Sheet` (Base UI's Drawer) for panels; hand-write a gesture only when none covers it.
+**Why.** Movement that starts from the finger's position and speed reads as direct handling; a distance-only threshold makes a flick feel ignored ([emilkowalski/skills](https://github.com/emilkowalski/skills), `apple-design` and `gestures`, after Apple's [Designing Fluid Interfaces](https://developer.apple.com/videos/play/wwdc2018/803/)).
+**Check.** `tests/visual/sheet-gestures.spec.ts` for `Sheet`; `momo`; test new gestures with real touch events, because a browser sends no `click` after a touch drag and a simulated one hides that.
+**Nuance.** Bounce stays out of sheets and dialogs (`MOTION-2`), also after a flick: our choice, Apple allows a little.
+
 ## A11Y: accessibility floor
 
 A hard gate: WCAG 2.2 AA, never traded for a look. WCAG 2.x stays the gate
@@ -1058,7 +1065,7 @@ Rules are in our own words; short fragments are quoted and linked.
 - **GOV.UK Design System**: content OGL v3.0 except where otherwise stated, © Crown copyright; code MIT ([govuk-frontend](https://github.com/alphagov/govuk-frontend)). Adapted with the attribution below; no branding or crown (OGL's logo exclusion was not verified).
 - **USWDS**: public domain in the US, CC0 worldwide, fonts excepted (read from mirrors); not used here. **Atlassian, Polaris**: content licence not determined; link only.
 - **W3C**: cited; licence not reviewed.
-- **Emil Kowalski's skills** ([emilkowalski/skills](https://github.com/emilkowalski/skills)) MIT, `MOTION-2` and `MOTION-4`–`MOTION-10`: paraphrased with attribution. **Taste Skill** ([Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)) MIT: ideas only. **Playwright MCP and CLI** Apache 2.0: tools, not text.
+- **Emil Kowalski's skills** ([emilkowalski/skills](https://github.com/emilkowalski/skills)) MIT, `MOTION-2` and `MOTION-4`–`MOTION-11`: paraphrased with attribution. **Taste Skill** ([Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill)) MIT: ideas only. **Playwright MCP and CLI** Apache 2.0: tools, not text.
 - **Anthropic** skill Apache 2.0, cookbook MIT; **impeccable** Apache 2.0; **Vercel** MIT; **shadcn skill** MIT: paraphrased with attribution. **Rauno Freiberg**: no licence found; paraphrase only.
 - **Splunk, Apple, Maersk, react.dev, web.dev, Chrome, research papers, vendor and opinion posts**: terms not reviewed; link only, figures cited.
 - **Apple HIG, Android Developers, Microsoft Learn, Tauri, MDN, FIRT** (`GLASS-*`, `PLAT-*`): documentation under their sites' terms; paraphrased, linked, values cited. **Google's Compose Material 3 tokens** and **@material/material-color-utilities**: Apache-2.0. **Fluent UI** MIT, **Carbon** Apache-2.0, **Primer** MIT, **Spectrum tokens** Apache-2.0; **Polaris** and **Atlassian** restrict reuse; **SLDS** icons CC BY-ND (see `glass-and-platforms/notes/design_systems.md`).
