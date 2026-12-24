@@ -23,6 +23,55 @@ test('Glass changes from translucent to solid on a narrow screen', async ({ page
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(527);
 });
 
+// #388: Safari exposes no prefers-reduced-transparency, so glass must also turn
+// solid with Increase Contrast and with the site's own switch.
+const glassbar = (page: import('@playwright/test').Page) =>
+  page.locator('.glassbar').evaluate((element) => {
+    const css = getComputedStyle(element);
+    return (
+      css.getPropertyValue('backdrop-filter') || css.getPropertyValue('-webkit-backdrop-filter')
+    );
+  });
+
+test('Glass turns solid with data-glass="off" (the switch Safari needs)', async ({ page }) => {
+  await page.goto('/looks/glass/light.html');
+  await expect.poll(() => glassbar(page)).toMatch(/blur/);
+  await page.evaluate(() => document.documentElement.setAttribute('data-glass', 'off'));
+  await expect.poll(() => glassbar(page)).toBe('none');
+});
+
+test('Glass turns solid with Increase Contrast', async ({ page }) => {
+  await page.emulateMedia({ contrast: 'more' });
+  await page.goto('/looks/glass/light.html');
+  await expect.poll(() => glassbar(page)).toBe('none');
+});
+
+test('the browser toolbar colour follows the theme', async ({ page }) => {
+  await page.goto('/');
+  const bar = () => page.locator('meta[name="theme-color"]').first().getAttribute('content');
+  const light = await page.locator('meta[name="theme-color"]').first().getAttribute('data-light');
+  const dark = await page.locator('meta[name="theme-color"]').first().getAttribute('data-dark');
+  expect(light && dark && light !== dark).toBeTruthy();
+  // The switcher steps system → light → dark.
+  const toggle = page.locator('#theme-toggle');
+  for (
+    let i = 0;
+    i < 3 && (await page.evaluate(() => !document.documentElement.classList.contains('dark')));
+    i++
+  ) {
+    await toggle.click();
+  }
+  await expect.poll(bar).toBe(dark);
+  for (
+    let i = 0;
+    i < 3 && (await page.evaluate(() => document.documentElement.classList.contains('dark')));
+    i++
+  ) {
+    await toggle.click();
+  }
+  await expect.poll(bar).toBe(light);
+});
+
 test('the timeline draws its line with the scroll, and is whole with reduced motion', async ({
   page,
 }) => {
