@@ -33,6 +33,10 @@ describe('create-inceptor-app CI and backend wiring', () => {
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
+  it.each(ARCHETYPES)('%s: ci.yml has no step for the MCP server, which stays in the template', (a) => {
+    expect(read(a, '.github/workflows/ci.yml')).not.toContain('mcp-server');
+  });
+
   it.each(ARCHETYPES)('%s: ci.yml never references template-only backend dirs', (a) => {
     const ci = read(a, '.github/workflows/ci.yml');
     expect(ci).not.toMatch(/server-node\//);
