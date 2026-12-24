@@ -107,35 +107,22 @@ describe('StatusBadgeStrip component (#144)', () => {
     expect(src.length).toBeGreaterThan(0);
   });
 
-  it('contains the CI workflow badge.svg reference', () => {
+  it('loads nothing from another host: links only, no remote image', () => {
     const src = read('src/components/marketing/StatusBadgeStrip.astro');
-    expect(src).toContain('ci.yml/badge.svg');
+    expect(src).not.toContain('<img');
+    expect(src).not.toContain('shields.io');
+    expect(src).not.toContain('badge.svg');
   });
 
-  it('contains the Deploy workflow badge.svg reference', () => {
+  it('claims no status: a static page cannot know if CI passes', () => {
     const src = read('src/components/marketing/StatusBadgeStrip.astro');
-    expect(src).toContain('deploy.yml/badge.svg');
+    expect(src).not.toMatch(/passing|\bsuccess\b/i);
   });
 
-  it('all badge data entries carry alt text', () => {
+  it('takes the repository and the licence from site-meta', () => {
     const src = read('src/components/marketing/StatusBadgeStrip.astro');
-    // The badges const array has an `alt` key for each badge; we check the
-    // template uses it (b.alt renders via the img alt={b.alt} expression).
-    expect(src).toContain('alt={b.alt}');
-    // All four badge objects have an `alt:` entry
-    const altEntries = src.match(/alt:/g) ?? [];
-    expect(altEntries.length).toBeGreaterThanOrEqual(4);
-  });
-
-  it('badge images have explicit width and height to prevent CLS', () => {
-    const src = read('src/components/marketing/StatusBadgeStrip.astro');
-    expect(src).toContain('width=');
-    expect(src).toContain('height=');
-  });
-
-  it('badge images use loading="lazy"', () => {
-    const src = read('src/components/marketing/StatusBadgeStrip.astro');
-    expect(src).toContain('loading="lazy"');
+    expect(src).toContain("from '@/lib/site-meta'");
+    expect(src).not.toContain('ArtemioPadilla');
   });
 
   it('each badge is wrapped in an anchor linking to the corresponding workflow/file page', () => {
@@ -145,11 +132,6 @@ describe('StatusBadgeStrip component (#144)', () => {
     // All four badge objects define a href: entry
     const hrefEntries = src.match(/href:/g) ?? [];
     expect(hrefEntries.length).toBeGreaterThanOrEqual(4);
-  });
-
-  it('shields.io badges use flat-square style for dark-mode consistency', () => {
-    const src = read('src/components/marketing/StatusBadgeStrip.astro');
-    expect(src).toContain('flat-square');
   });
 });
 
@@ -175,11 +157,5 @@ describe('index.astro wave 4 integrations', () => {
   it('still retains "Read the 60-second tour →" link (no regression)', () => {
     const src = read('src/pages/index.astro');
     expect(src).toContain('Read the 60-second tour');
-  });
-
-  it('badge strip section contains badge.svg references via the component', () => {
-    // The component reference is enough; we already tested the component itself.
-    const src = read('src/pages/index.astro');
-    expect(src).toContain('StatusBadgeStrip');
   });
 });

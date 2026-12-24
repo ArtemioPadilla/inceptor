@@ -73,4 +73,11 @@ describe('ci.yml — CI hardening (#168)', () => {
     expect(ci).toContain('server-node');
     expect(ci).toContain('server-flask');
   });
+
+  it('runs the MCP server tests in the server-node job, gated like its other steps', () => {
+    const job = ci.slice(ci.indexOf('\n  server-node:'), ci.indexOf('\n  server-flask:'));
+    const step = job.split(/\n {6}- /).find((s) => s.includes('working-directory: mcp-server'));
+    expect(step).toContain('npm ci && npm run type-check && npm test');
+    expect(step).toContain("success() && needs.changes.outputs.heavy != 'false'");
+  });
 });
