@@ -4,7 +4,9 @@ This scaffold ships static HTML + a service worker. Any free static host works.
 
 The default is **GitHub Pages** via the workflow at
 `.github/workflows/deploy.yml`. To enable: go to your repo's Settings → Pages
-→ Source: "GitHub Actions". Pushes to `main` deploy automatically.
+→ Source: "GitHub Actions". A push to `main` deploys once CI passes on
+that commit; if CI fails, the site stays as it was and `ci-alert.yml` opens an
+issue.
 
 For other targets:
 

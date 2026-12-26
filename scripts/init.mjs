@@ -261,6 +261,13 @@ copy('.claude/checklists/governance.md');
 copy('.claude/checklists/forbidden-imports.json');
 copy('docs/decisions/TEMPLATE.md');
 copy('.github/workflows/ci.yml');
+// The alarm for a red main. A generated project has no visual run to watch.
+copy('scripts/ci-alert.mjs');
+copy('.github/workflows/ci-alert.yml');
+{
+  const alert = dst('.github/workflows/ci-alert.yml');
+  writeFileSync(alert, readFileSync(alert, 'utf8').replace(", 'Visual regression'", ''));
+}
 // CI cost guardrails (#334): the rules file for agents, its runbook, the
 // scripts ci.yml calls (breaker + changes gate) and the opt-in hook. ci.yml
 // would fail on day one without the scripts, so they travel together.
@@ -546,16 +553,30 @@ write('README.md', `# ${name}\n\nGenerado con create-inceptor-app (archetype: \`
 
 // deploy workflow (Pages) con el slug
 write('.github/workflows/deploy.yml', `name: Deploy to GitHub Pages
+# Starts when CI ends on main, and publishes only if CI passed. By hand it
+# publishes main without waiting for CI: for emergencies.
 on:
-  push: { branches: [main] }
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
-concurrency: { group: pages, cancel-in-progress: false }
+concurrency:
+  group: \${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) && 'pages' || github.run_id }}
+  cancel-in-progress: false
 permissions: { contents: read, pages: write, id-token: write }
 jobs:
   build:
+    if: >-
+      \${{ github.event_name == 'workflow_dispatch' ||
+          (github.event.workflow_run.conclusion == 'success' &&
+           github.event.workflow_run.event == 'push' &&
+           (github.event.workflow_run.run_attempt == 1 || github.event.workflow_run.head_sha == github.sha)) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          ref: \${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with: { node-version: '22', cache: 'npm' }
       - run: npm ci

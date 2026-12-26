@@ -1,62 +1,72 @@
 # Branch protection — recommended setup
 
-This page documents the branch-protection rules the scaffold is designed for.
-None of these are auto-configured (GitHub doesn't expose them in repo files),
-but every CI workflow + sub-agent contract assumes they're in place. Run
-these commands once per new project.
+The rules this scaffold is designed for. A person turns them on, once per
+repository: GitHub does not read them from the repo, and nothing here checks
+that they are on.
 
 ## What this enforces
 
-1. `main` is never directly pushed to — every change goes through a PR.
-2. PRs cannot merge until CI gates pass (build, type-check, tests, a11y).
-3. Squash-merge keeps `main` linear, so `git log --oneline` reads as the
-   list of shipped features.
-4. Commits must be signed — verifies authorship and lets us drop the
-   "Co-Authored-By" guard later if we want.
+1. `main` is never pushed to directly: every change goes through a PR.
+2. A PR cannot merge until its CI passes. Until you set this, a red PR can.
+3. History on `main` stays linear, so `git log --oneline` reads as the list of
+   shipped changes.
+4. The rules apply to admins too. Agents work with your account, so a rule that
+   exempts you exempts them.
 
 ## One-shot setup via gh CLI
 
-Replace `<owner>/<repo>` with your slug. Requires `gh auth login` first.
+Replace `<owner>/<repo>`. Requires `gh auth login` first. This **replaces** the
+current protection of `main`; look at it first with
+`gh api repos/<owner>/<repo>/branches/main/protection`.
 
 ```bash
-REPO=<owner>/<repo>
-
-gh api -X PUT repos/$REPO/branches/main/protection \
-  --field required_status_checks[strict]=true \
-  --field required_status_checks[contexts][]=build \
-  --field required_status_checks[contexts][]=test \
-  --field required_status_checks[contexts][]=type-check \
-  --field required_status_checks[contexts][]=visual \
-  --field enforce_admins=true \
-  --field required_pull_request_reviews[required_approving_review_count]=1 \
-  --field required_pull_request_reviews[dismiss_stale_reviews]=true \
-  --field required_pull_request_reviews[require_code_owner_reviews]=true \
-  --field required_linear_history=true \
-  --field required_signatures=true \
-  --field allow_force_pushes=false \
-  --field allow_deletions=false \
-  --field block_creations=false
+gh api -X PUT repos/<owner>/<repo>/branches/main/protection --input - <<'JSON'
+{
+  "required_status_checks": {
+    "strict": false,
+    "contexts": [
+      "Build & Check",
+      "Lint workflows (actionlint)",
+      "server-node tests",
+      "server-flask tests"
+    ]
+  },
+  "enforce_admins": true,
+  "required_pull_request_reviews": { "required_approving_review_count": 0 },
+  "restrictions": null,
+  "required_linear_history": true,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}
+JSON
 ```
 
-## Status-check names
+A generated project keeps only the checks it has: the first two, plus
+`server tests` if it has a backend.
 
-These must match the `name:` field on the relevant CI jobs. Today's workflows
-register checks under: `build`, `test`, `type-check`, `visual` (advisory until
-Epic 1 closes — see `docs/governance/visual-gate.md`). Adjust if you rename
-workflows.
+## Why these values
 
-## Why `required_signatures: true`
+- **Check names** are the `name:` of each job in `.github/workflows/ci.yml`.
+  GitHub waits forever for a required check that nothing reports, so a wrong
+  name blocks every PR. `src/tests/deploy-after-ci.test.ts` compares this list
+  with the workflow.
+- **`Changes gate` is not required**: its own `if` can skip it, and a skipped
+  job counts as passed. The generated-project smoke and the visual run do not
+  report on every PR, so requiring them would block the ones they skip.
+- **`strict: false`**: `true` asks to update every branch before merging, and
+  each update runs CI again (`AGENTS.md`, rule 3).
+- **Zero approvals**: GitHub does not let you approve your own PR, so with one
+  maintainer any other number blocks every merge. Raise it to 1 when a second
+  person joins.
+- **No required signatures**: the sub-agents commit without a key, and GitHub
+  signs the squash commit itself.
 
-GitHub's "Verified" badge requires either a GPG-signed commit or a commit
-made via the GitHub UI / `gh` CLI (which signs with GitHub's own key). The
-The Inceptor sub-agents commit through git, so set up `gpgsign = true` in
-`~/.gitconfig` once and every Claude commit auto-signs.
+## If you are locked out
 
-## What you give up
+A broken check with `enforce_admins` on blocks the fix too. Turn that one rule
+off, merge, and turn it back on:
 
-- **Branch protection on `main` only.** `release/*` branches stay open for
-  release-prep without paperwork.
-- **Bot pushes still go through PRs.** Dependabot's PRs hit the same gates,
-  so a broken dep bump never auto-merges.
-- **Squash-merge is the only merge type.** Rebase + merge would also work
-  but linear history is easier to bisect.
+```bash
+gh api -X DELETE repos/<owner>/<repo>/branches/main/protection/enforce_admins
+gh api -X POST repos/<owner>/<repo>/branches/main/protection/enforce_admins
+```

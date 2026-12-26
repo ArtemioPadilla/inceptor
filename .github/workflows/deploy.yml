@@ -1,14 +1,21 @@
 name: Deploy to GitHub Pages
+
+# Starts when CI ends on main, and publishes only if CI passed (#463). Red CI
+# leaves the last good version up; ci-alert.yml opens an issue. Running it by
+# hand publishes main without waiting for CI: for emergencies.
 on:
-  push:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
 # Single concurrent deployment. Never cancel one mid-upload (#334): a cancelled
 # Pages deploy can leave the site half-published. A newer run replaces one still
-# pending (default queue behaviour), so intermediate pushes are dropped.
+# pending (default queue behaviour), so intermediate pushes are dropped. A run
+# that will not publish gets its own group, or it would push out one that will.
 concurrency:
-  group: pages
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) && 'pages' || github.run_id }}
   cancel-in-progress: false
 
 permissions:
@@ -18,9 +25,19 @@ permissions:
 
 jobs:
   build:
+    # Only pushes: a fork's pull request can come from a branch called main. A
+    # re-run of an old commit's CI must not take the site back to that commit.
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event.workflow_run.conclusion == 'success' &&
+           github.event.workflow_run.event == 'push' &&
+           (github.event.workflow_run.run_attempt == 1 || github.event.workflow_run.head_sha == github.sha)) }}
     runs-on: ubuntu-latest
     steps:
+      # The commit CI tested, not whatever main points to by now.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: '22'
@@ -33,7 +50,7 @@ jobs:
           # needs the repo name as its base path. Defaults to this repo's slug;
           # override with an ASTRO_BASE repo secret (e.g. set it to `/` if you
           # later move to a root/custom-domain user-pages deploy).
-          PUBLIC_BUILD_SHA: ${{ github.sha }}
+          PUBLIC_BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
           ASTRO_BASE: ${{ secrets.ASTRO_BASE || '/inceptor' }}
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
