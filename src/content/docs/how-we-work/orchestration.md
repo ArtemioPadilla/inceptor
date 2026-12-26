@@ -12,7 +12,7 @@ critique and validate the work.
 
 1. **dedalo** (only when the work changes what a page looks like) sketches
    directions and writes a spec. You pick one and approve the spec.
-2. **prometeo** reads the issue (and `INTEGRATION-PLAN.md` / `ROADMAP.md`) and
+2. **prometeo** reads the issue, its approved spec and `docs/lessons.md`, and
    returns an ordered, dependency-aware plan, with the hash of the approved
    spec. You approve it.
 3. **forja** implements one issue on a feature branch with atomic commits.

@@ -27,10 +27,10 @@ decision and not from the template's defaults.
 
 ### prometeo — planner
 
-Reads `INTEGRATION-PLAN.md` and decomposes a phase, milestone, or issue into an
-ordered, dependency-aware execution plan.
+Reads the GitHub issues, the approved design spec and `docs/lessons.md`, and turns
+an issue, a milestone or a goal into an ordered, dependency-aware execution plan.
 
-- **Does:** read the plan, check GitHub issue state, build a dependency graph,
+- **Does:** read each issue in full, check its state, build a dependency graph,
   produce a typed execution plan with risk ratings
 - **Does not:** write code, run `npm`/`npx`, or modify files
 - **Invoked when:** the orchestrator receives a phase/milestone/issue to work

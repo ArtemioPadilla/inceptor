@@ -1,6 +1,6 @@
 ---
 title: TDD with commit trailers
-description: Red → green → refactor, enforced via Tdd-Red commit trailers.
+description: Red → green → refactor, recorded in Tdd-Red commit trailers.
 ---
 
 `type:feat` and `type:fix` issues ship a **failing behavior test first**, then
@@ -32,9 +32,9 @@ Adds a `loading` prop that disables clicks and shows a spinner.
 Tdd-Red: 0a1b2c3
 ```
 
-`Tdd-Red: <sha>` points back to the originating red commit on the branch
-(survives rebase, survives squash because the trailer is preserved in the merge
-commit message). For legitimate single-commit work (regression test+fix in one),
+`Tdd-Red: <sha>` points back to the originating red commit on the branch. A squash
+or a rebase keeps the trailer's text, but the commit it names is then reachable
+only from the pull request, so it is checked before the merge. For legitimate single-commit work (regression test+fix in one),
 use `Tdd-Red-Verified: inline`.
 
 ## The loop
@@ -43,7 +43,7 @@ use `Tdd-Red-Verified: inline`.
    behaviors that must hold.
 2. **forja** writes the failing test, commits it (`test(scope): red for <behavior> (#N)`),
    runs `vitest --run` to confirm red, writes the implementation, commits it with the
-   `Tdd-Red:` trailer.
+   `Tdd-Red:` trailer. Then refactors what it touched while the tests stay green.
 3. **centinela** greps the green commit for the trailer and re-runs the red commit's
    test to confirm it failed.
 

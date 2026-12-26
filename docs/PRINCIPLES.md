@@ -9,6 +9,11 @@ Sections below are the single source of truth. When the constellation lands
 (`backend`, `decentralized`, `onion` archetypes), each archetype inherits this
 file and only overrides stack/deploy specifics in its own `archetype.md`.
 
+Each section ends by naming what enforces it, or "nobody yet". A sub-agent is a
+weaker guard than a test: it only acts when a session dispatches it.
+`src/tests/rules-enforced.test.ts` checks that every file and script named there
+exists.
+
 ---
 
 ## 1. Way of working — Shape Up + Inceptor
@@ -18,17 +23,15 @@ team ceremonies of Scrum degenerate. Shape Up's primitives translate cleanly:
 
 | Shape Up | This repo |
 |---|---|
-| Pitch | A written issue spec — problem, appetite, solution sketch, rabbit-holes, no-gos. Examples: `INTEGRATION-PLAN.md` entries; `.github/ISSUE_TEMPLATE/` forms |
+| Pitch | A written issue spec — problem, appetite, solution sketch, rabbit-holes, no-gos. Example: the forms in `.github/ISSUE_TEMPLATE/` |
 | Appetite | Phase or milestone — *fixed time, variable scope* |
 | Betting table | Monday ritual: pick the next pitch, hand the scope to Claude Code |
 | Cycle | The phase duration |
 | Cooldown | 2-day gap after each phase — no new features, only docs / refactors / dep bumps / debt-paying |
 
-**Cooldown is enforced structurally, not on honor.** Between phases, `main`
-carries a `cooldown/<phase>-end` git tag. `prometeo` refuses to plan
-`type:feat` issues until the tag is replaced by `cooldown-cleared` (which
-requires the cooldown debt list to be empty — see Epic 13 for the mechanism).
-Only `type:chore` and `type:docs` pass during cooldown.
+Cooldown is a habit, not a lock: no script or agent stops a feature during
+those two days. What keeps debt from piling up between phases is the refactor
+step in every strict-tier issue (§2.3).
 
 The Agile Manifesto values (working software over docs, responding to change,
 collaboration over contracts, individuals over process) live as **taste**, not
@@ -47,7 +50,10 @@ for the full rationale.
 
 Lessons-learned is captured in `docs/lessons.md` **only when centinela rejects
 the same issue twice in a row**. Specific trigger, low overhead — no recurring
-retro ceremony.
+retro ceremony. `prometeo` reads that log before it plans.
+
+**Enforced by:** nobody yet for the cadence, the appetite and the cooldown. The
+format and length of the lessons log: `src/tests/agents-contract.test.ts`.
 
 ---
 
@@ -84,11 +90,12 @@ Adds a `loading` prop that disables clicks and shows a spinner.
 Tdd-Red: 0a1b2c3
 ```
 
-`Tdd-Red: <sha>` points back to the originating red commit on the branch
-(survives rebase, survives squash because the trailer is preserved in the
-merge commit message). For legitimate single-commit work (regression
-test+fix in one), use `Tdd-Red-Verified: inline` — declares that the test
-was written and verified red in the working tree before the fix.
+`Tdd-Red: <sha>` points back to the originating red commit on the branch. A
+squash or a rebase keeps the trailer's text, but the commit it names is then
+reachable only from the pull request, so check it before the merge. For
+legitimate single-commit work (regression test+fix in one), use
+`Tdd-Red-Verified: inline` — declares that the test was written and verified
+red in the working tree before the fix.
 
 ### 2.3 The loop
 
@@ -99,7 +106,7 @@ was written and verified red in the working tree before the fix.
 - **forja** writes the failing test, commits it (`test(scope): red for
   <behavior> (#N)`), runs `vitest --run` to confirm red, writes the
   implementation, commits it with the `Tdd-Red:` trailer pointing at the
-  red commit's SHA.
+  red commit's SHA. Then refactors what it touched while the tests stay green.
 - **centinela** greps the green commit for the trailer and re-runs the
   red commit's test from its tree to confirm it failed.
 
@@ -109,6 +116,9 @@ would have been caught by a real render test.
 
 Bugs found in production: **regression test first, fix second** — non-negotiable
 regardless of tier.
+
+**Enforced by:** `.claude/agents/centinela.md` (§3.1), on the branch, when a
+session dispatches it. CI runs the tests but does not check the trailer.
 
 ---
 
@@ -126,6 +136,9 @@ derived (`z.infer<typeof X>`), never authored alongside the schema.
   replaced by tests
 - TypeScript `interface` for cross-boundary types is forbidden — use Zod, then
   `z.infer`
+
+**Enforced by:** `.claude/agents/forja.md`, which is told to stop and report
+instead of writing one. Nobody yet for code written any other way.
 
 ---
 
@@ -160,9 +173,9 @@ The 8 items:
 real-harm vector (quiet exclusion of screen-reader / anxious / non-native /
 motor-impaired users), which the previous (1, 2, 6, 8) required set missed.
 
-### `risk:high` is mechanical, not self-labelled
+### `risk:high` follows triggers, not opinion
 
-`prometeo` auto-applies `risk:high` when its planned changes match any of:
+`prometeo` proposes `risk:high` when its planned changes match any of:
 
 - New network request to a non-same-origin endpoint
 - New `localStorage` / `IndexedDB` / cookie write of user input
@@ -176,12 +189,15 @@ Mechanical checks via `npm run ux:check` catch the dark-pattern signatures that
 have measurable forms (deceptive defaults, `prefers-reduced-motion` violations,
 contrast failures, accessibility-washed CTAs — see ETHICS.md "false hierarchy").
 
+**Enforced by:** `npm run ux:check` for contrast and reduced motion, whose tests
+also run in CI. The checklist answers and the `risk:high` ADR:
+`.claude/agents/centinela.md` (§5.1), when a session dispatches it.
+
 ---
 
 ## 5. UX/UI quality bar
 
-7 measurable criteria, each gated in CI when their tooling lands (tracked in
-[`ROADMAP.md`](../ROADMAP.md) Epic 12):
+7 measurable criteria (tracked in [`ROADMAP.md`](../ROADMAP.md) Epic 12):
 
 | # | Criterion | Tool | Threshold |
 |---|---|---|---|
@@ -196,6 +212,10 @@ contrast failures, accessibility-washed CTAs — see ETHICS.md "false hierarchy"
 Visual-regression CI (`tests/__screenshots__/`) and `ux:check` are **separate
 gates** with a shared Playwright runner — visual catches *unintended* change,
 ux:check catches *intentional* harm.
+
+**Enforced by:** `npm run ux:check` for 4 and 5, on every PR.
+`.github/workflows/visual.yml` for 1 and 6, weekly or by hand: a merge does not
+wait for it. `npm run lighthouse` for 2 and 3, by hand. Nobody yet for 7.
 
 ---
 
@@ -213,19 +233,32 @@ Minimum baseline (tracked in [`ROADMAP.md`](../ROADMAP.md) Epic 11):
 - **Branch protection** on `main`: require PR, require status checks, require
   linear history
 
+**Enforced by:** `npm run doctor`, which warns when one of the files or a label
+is missing. Branch protection is a GitHub setting that a person turns on
+(`docs/governance/branch-protection.md`); nobody yet checks that it is on.
+
 ---
 
 ## 7. The non-negotiables
 
-These are absolute. Sub-agents enforce them; centinela rejects PRs that violate:
+These are absolute, whether or not a machine catches the violation:
 
-- Never push to `main` — every change goes through a feature branch + PR
-- Never bypass centinela
-- Never ship code that fails the 8-item ethics checklist (required items)
-- Never use `--no-verify` or skip hooks
+- Never push to `main` — every change goes through a feature branch + PR.
+  _Enforced by_ GitHub's branch protection once a person sets it
+  (`docs/governance/branch-protection.md`); `npm run ship` also refuses
+- Never bypass centinela. _Enforced by_ nobody yet: GitHub cannot tell whether
+  it ran
+- Never ship code that fails the 8-item ethics checklist (required items).
+  _Enforced by_ `.claude/agents/centinela.md` (§5.1)
+- Never use `--no-verify` or skip hooks. _Enforced by_ nobody yet: the repo has
+  no git hooks today
 - Never use the prohibitions in [`CLAUDE.md`](../CLAUDE.md): `@radix-ui/*`,
   `framer-motion`, `@tremor/react`, `@astrojs/tailwind`, cross-island
-  `React.createContext`
+  `React.createContext`. _Enforced by_ `src/tests/forbidden-imports.test.ts` in
+  CI; `React.createContext` only by `.claude/agents/centinela.md` (§4)
+
+**Enforced by:** the mechanism named in each line, or nobody yet where it says
+so.
 
 ---
 
