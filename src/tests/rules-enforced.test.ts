@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LABELS, missingLabels } from '../../scripts/check-labels.mjs';
+import { LABEL as ALERT_LABEL } from '../../scripts/ci-alert.mjs';
 
 /**
  * A written rule nobody applies is worse than none: everyone thinks it holds.
@@ -88,15 +89,14 @@ describe('labels', () => {
         readdirSync(d).map((f) => `${d}/${f}`),
       ),
     ];
-    const used = new Set<string>();
+    const used = new Set<string>([ALERT_LABEL]);
     for (const f of files) {
       const text = read(f);
       for (const m of text.matchAll(
         /\b(tdd-tier:(?:strict|smoke|exempt)|risk:high|ci:override|type:(?:feat|fix|chore|docs))\b/g,
       ))
         used.add(m[1] ?? '');
-      for (const m of text.matchAll(/label\.name == '([^']+)'|DEPLOY_LABEL: ['"]?([\w:-]+)/g))
-        used.add(m[1] ?? m[2] ?? '');
+      for (const m of text.matchAll(/label\.name == '([^']+)'/g)) used.add(m[1] ?? '');
       if (f.includes('ISSUE_TEMPLATE')) {
         const block = text.match(/^labels:(.*(?:\n\s+- .*)*)/m)?.[1] ?? '';
         for (const m of block.matchAll(/"([^"]+)"/g)) used.add(m[1] ?? '');
@@ -104,7 +104,6 @@ describe('labels', () => {
     }
     expect(used).toContain('tdd-tier:strict');
     expect(used).toContain('ai-approved');
-    expect(used).toContain('deploy-failure');
     expect([...used].filter((u) => !names.includes(u))).toEqual([]);
   });
 
