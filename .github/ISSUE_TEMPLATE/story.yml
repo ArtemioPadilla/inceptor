@@ -20,6 +20,14 @@ body:
         - [ ] …
     validations:
       required: true
+  - type: input
+    id: depends
+    attributes:
+      label: Depende de / Depends on
+      description: Issues que deben cerrarse antes. prometeo ordena el plan con esto.
+      placeholder: "#12, #15"
+    validations:
+      required: false
   - type: textarea
     id: approach
     attributes:

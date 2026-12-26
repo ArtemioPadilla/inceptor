@@ -213,8 +213,8 @@ In a normal conversation, Claude triages an issue and dispatches the sub-agents
   sketches several directions under `docs/design/sketches/`, helps you pick one,
   and records the decision in a spec (`docs/design/`, from `TEMPLATE.md`). Does
   not write product code. `/design` dispatches it.
-- **prometeo** — reads `INTEGRATION-PLAN.md` and decomposes a phase, milestone,
-  or issue into an ordered, dependency-aware execution plan. Does not write code.
+- **prometeo** — reads the GitHub issue, its approved spec and `docs/lessons.md`,
+  and returns an ordered, dependency-aware execution plan. Does not write code.
 - **forja** — implements a single issue: writes code, runs `npx` commands, makes
   atomic commits on a feature branch. Does not validate or open PRs.
 - **centinela** — validates forja's work (build, type-check, tests,
@@ -297,7 +297,7 @@ clears 4.5:1 in both themes (`src/tests/design-dna.test.ts`).
   Expressive and Android, Apple HIG, Fluent, Carbon, Spectrum, GOV.UK…).
 
 Repeat until the scope is shipped. A typical kickoff is just a plain request, for
-example: "Land issue #N from INTEGRATION-PLAN.md — PR open against `main`,
+example: "Land issue #N — PR open against `main`,
 centinela APPROVED, branch named per the plan."
 
 ## Critical warnings — read before touching code
@@ -501,7 +501,7 @@ carrying explicit `TODO(agent)` markers — resolve them before shipping.
   ethics checklist, Stakeholder Analysis for `risk:high` PRs
 - **Decisions log**: `docs/decisions/` — every irreversible architectural
   decision is an ADR
-- Full plan: `INTEGRATION-PLAN.md`
+- Full plan of phases 0–7 (history): `INTEGRATION-PLAN.md`
 - Setup: `SETUP.md`
 - Roadmap: `ROADMAP.md`
 - Component guide: `docs/COMPONENTS.md`

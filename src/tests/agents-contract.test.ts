@@ -91,6 +91,35 @@ describe('an approved spec cannot change under the plan', () => {
   });
 });
 
+describe('the issue is the source of truth', () => {
+  const prometeo = read(`${DIR}/prometeo.md`);
+
+  it('no agent depends on the integration plan: it ends at issue 27 and generated projects lack it', () => {
+    expect(names.filter((n) => read(`${DIR}/${n}.md`).includes('INTEGRATION-PLAN'))).toEqual([]);
+  });
+
+  it('prometeo reads the body of each issue, not only its title', () => {
+    expect(prometeo).toMatch(/gh issue view .*--json \S*\bbody\b/);
+  });
+
+  it('prometeo reads the lessons log before it plans, and the plan has a place for them', () => {
+    expect(prometeo).toMatch(/docs\/lessons\.md/);
+    expect(prometeo).toMatch(/^## Lessons that apply$/m);
+  });
+
+  it('the line prometeo reads dependencies from is a field in the forms', () => {
+    expect(prometeo).toMatch(/"Depends on"/);
+    for (const form of ['story.yml', 'feature_request.yml']) {
+      expect(read(`.github/ISSUE_TEMPLATE/${form}`), form).toMatch(/label: .*Depends on/);
+    }
+  });
+
+  it('forja has a refactor step after green', () => {
+    const forja = read(`${DIR}/forja.md`);
+    expect(forja.slice(forja.indexOf('## TDD discipline'))).toMatch(/^\d+\. .*[Rr]efactor/m);
+  });
+});
+
 describe('momo looks before it reads', () => {
   it('writes its first impression before the contract', () => {
     const momo = read(`${DIR}/momo.md`);

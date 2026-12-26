@@ -29,10 +29,8 @@ The orchestrator passes you:
 
 ### 1. Anchor
 
-Read `CLAUDE.md` for the quality bar and `INTEGRATION-PLAN.md` for the issue's
-**Validation** section. A project generated from the scaffold has no
-`INTEGRATION-PLAN.md`: there the issue's acceptance criteria and the approved
-spec in `docs/design/` are the validation.
+Read `CLAUDE.md` for the quality bar. The issue's acceptance criteria and the
+approved spec in `docs/design/` are the validation.
 
 The base branch is the repository's default, not always `main`:
 

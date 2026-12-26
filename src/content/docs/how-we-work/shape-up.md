@@ -10,17 +10,17 @@ Scrum ceremonies degenerate — Shape Up's primitives translate cleanly.
 
 | Shape Up | This repo |
 |---|---|
-| Pitch | A written issue spec — problem, appetite, solution sketch, rabbit-holes, no-gos. Examples: `INTEGRATION-PLAN.md` entries; `.github/ISSUE_TEMPLATE/` forms |
+| Pitch | A written issue spec — problem, appetite, solution sketch, rabbit-holes, no-gos. Example: the forms in `.github/ISSUE_TEMPLATE/` |
 | Appetite | Phase or milestone — *fixed time, variable scope* |
 | Betting table | Monday ritual: pick the next pitch, hand the scope to Claude Code |
 | Cycle | The phase duration |
 | Cooldown | 2-day gap after each phase — no new features, only docs / refactors / dep bumps / debt-paying |
 
-## Cooldown is structural, not on honor
+## Cooldown is a habit, not a lock
 
-Between phases, `main` carries a `cooldown/<phase>-end` git tag. `prometeo` refuses
-to plan `type:feat` issues until the tag is replaced by `cooldown-cleared`. Only
-`type:chore` and `type:docs` pass during cooldown.
+No script or agent stops a feature during those two days. What keeps debt from
+piling up between phases is the refactor step that `forja` takes in every
+strict-tier issue.
 
 ## The Monday ritual (15 min, solo)
 
@@ -36,7 +36,7 @@ to plan `type:feat` issues until the tag is replaced by `cooldown-cleared`. Only
   misses its scope goal feels like failure. Shape Up treats scope as the lever.
 - **No estimation debt** — pitches contain appetite (time box), not story-point
   estimates. One number, not two.
-- **Cooldown pays debt** — mandatory cooldown after each phase prevents the
+- **Cooldown pays debt** — a cooldown after each phase slows the
   accumulation of known-bad code that Scrum often lets slide.
 
 Decision recorded in [ADR 0001](/docs/decisions/0001-shape-up-over-scrum/).

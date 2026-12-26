@@ -95,6 +95,21 @@ if [ -f .claude/hooks/guard-paths.mjs ]; then
   fi
 fi
 
+# Governance files (.claude/checklists/governance.md). Presence only: the
+# content is yours to choose.
+for f in LICENSE SECURITY.md CODE_OF_CONDUCT.md .github/dependabot.yml \
+         .github/PULL_REQUEST_TEMPLATE.md .github/CODEOWNERS; do
+  if [ -f "$f" ]; then ok "$f present"; else warn "$f missing (governance baseline)"; fi
+done
+
+# Labels the agents and workflows rely on. Prints the commands; creates nothing.
+labels="$(node scripts/check-labels.mjs 2>&1)"
+if [ $? -eq 0 ]; then
+  ok "$labels"
+else
+  printf "%s\n" "$labels" | while IFS= read -r line; do warn "$line"; done
+fi
+
 # ANTHROPIC_API_KEY (optional but helpful for the Claude triage workflow)
 if [ -n "${ANTHROPIC_API_KEY:-}" ]; then
   ok "ANTHROPIC_API_KEY is set"

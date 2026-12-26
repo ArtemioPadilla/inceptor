@@ -56,11 +56,11 @@ defensible center, and it's genuinely rare. It shows up concretely as:
 
 - `centinela` gates every PR with routing tokens (`RETRY_FORJA`,
   `NEEDS_HUMAN`, `BLOCKED_UPSTREAM`) — a contract, not a vibe
-- cooldown enforced by a git tag, not honor (`prometeo` refuses `type:feat`
-  during cooldown)
-- TDD enforced by commit trailers (`Tdd-Red: <sha>`), survives squash/rebase
-- `risk:high` applied **mechanically** from the diff, not self-labelled
-- the ethics checklist tiered by PR surface area and gated in CI
+- every rule in `PRINCIPLES.md` names what enforces it, or says "nobody yet",
+  and a test fails when the thing it names does not exist
+- TDD checked by commit trailers (`Tdd-Red: <sha>`) before the merge
+- `risk:high` proposed from fixed triggers, not from opinion
+- the ethics checklist tiered by PR surface area and checked by `centinela`
 
 ### Where we sit vs. the obvious comparisons
 

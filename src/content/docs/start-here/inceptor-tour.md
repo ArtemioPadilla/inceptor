@@ -22,7 +22,7 @@ The issue should answer four Shape Up questions:
 In a Claude Code session, point Claude at the issue — a plain request is enough:
 
 ```text
-Land issue #N from INTEGRATION-PLAN.md / ROADMAP.md / this issue.
+Land issue #N.
 End state: PR open, centinela APPROVED, tests green.
 ```
 

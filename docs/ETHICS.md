@@ -103,7 +103,7 @@ optional checklist items to required* for the issue:
 
 ### `risk:high` triggers mechanical Stakeholder Analysis
 
-The `risk:high` label is **auto-applied by `prometeo`**, never self-labelled,
+The `risk:high` label is **proposed by `prometeo`** from fixed triggers,
 when the proposed changes match any of:
 
 - New network request to a non-same-origin endpoint
@@ -111,7 +111,7 @@ when the proposed changes match any of:
 - Routes under `/learn`, `/kids`, `/payments`, `/auth`
 - Any change to `src/lib/diagnostics.*` or telemetry surfaces
 
-If any trigger fires, `risk:high` is auto-applied and `centinela` blocks merge
+If any trigger fires, the issue is `risk:high` and `centinela` rejects the work
 until the Stakeholder Analysis ADR exists in `docs/decisions/`. See the
 "Stakeholder Analysis" section below for the 7-step procedure.
 
