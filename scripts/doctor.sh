@@ -102,6 +102,9 @@ for f in LICENSE SECURITY.md CODE_OF_CONDUCT.md .github/dependabot.yml \
   if [ -f "$f" ]; then ok "$f present"; else warn "$f missing (governance baseline)"; fi
 done
 
+# Secrets: the check runs before every commit only if the hook is in place.
+if hook="$(node scripts/install-hooks.mjs --check)"; then ok "$hook"; else warn "$hook"; fi
+
 # Labels the agents and workflows rely on. Prints the commands; creates nothing.
 labels="$(node scripts/check-labels.mjs 2>&1)"
 if [ $? -eq 0 ]; then

@@ -5,13 +5,16 @@
 #   npm run hooks:install
 #   # which runs: git config core.hooksPath scripts/hooks
 #
-# This script runs lint + type-check on staged files before every commit.
+# This script looks for secrets, then runs lint + type-check on staged files
+# before every commit. The secret check alone is on by default (npm run prepare).
 # It does NOT run the full build (too slow for interactive use); that stays in CI.
 #
 # To bypass in an emergency: git commit --no-verify
 # To uninstall: git config --unset core.hooksPath
 
 set -euo pipefail
+
+node scripts/check-secrets.mjs
 
 echo "pre-commit: running lint + type-check..."
 

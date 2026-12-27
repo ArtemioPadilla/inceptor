@@ -211,12 +211,19 @@ describe('a generated project', () => {
     expect(pkg().scripts['check:secrets']).toContain('--all');
   });
 
+  it('npm install does not break where only package.json was copied, as in a Dockerfile', () => {
+    const bare = temp('docker-');
+    const run = (cwd: string) =>
+      spawnSync('sh', ['-c', pkg().scripts.prepare ?? 'false'], { cwd, encoding: 'utf8', env });
+    expect(run(bare).status).toBe(0);
+    expect(run(app).stdout).toMatch(/runs before every commit/);
+  });
+
   it('starts clean, and refuses a key from its first commit', () => {
     git(app, 'add', '-A');
     const all = node(app, 'scripts/check-secrets.mjs', '--all');
     expect(all.stderr).toBe('');
     expect(all.status).toBe(0);
-    node(app, 'scripts/install-hooks.mjs');
     put(app, 'src/config.ts', `export const k = '${FAKE['Anthropic key']}';\n`);
     git(app, 'add', '-A');
     const res = git(app, 'commit', '-qm', 'x');

@@ -14,9 +14,10 @@
     "preview": "astro preview",
     "check:astro": "astro check",
     "check:pragmas": "node scripts/check-ts-pragmas.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs --all",
     "check:links": "node scripts/check-public-links.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",
-    "check": "npm-run-all --parallel check:astro type-check test lint check:pragmas --serial build check:budgets check:links",
+    "check": "npm-run-all --parallel check:astro type-check test lint check:pragmas check:secrets --serial build check:budgets check:links",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest --watch",
@@ -51,6 +52,7 @@
     "gen:registry": "node --experimental-strip-types scripts/gen-registry.ts",
     "vibe-test": "node --experimental-strip-types scripts/vibe-test.ts",
     "lint": "eslint .",
+    "prepare": "node -e \"import('./scripts/install-hooks.mjs').catch(() => {})\"",
     "hooks:install": "git config core.hooksPath scripts/hooks && echo 'Pre-commit hooks installed. Run: git config --unset core.hooksPath to remove.'"
   },
   "dependencies": {

@@ -4,6 +4,22 @@
 # …but the committed example file must NOT be ignored (it carries no secrets)
 !.env.example
 
+# Keys and certificates (scripts/check-secrets.mjs also refuses them)
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.cer
+*.crt
+*.der
+*.jks
+*.keystore
+*.ppk
+id_rsa
+id_ed25519
+kaggle.json
+
 # Build outputs
 node_modules/
 dist/

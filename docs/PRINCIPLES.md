@@ -250,8 +250,9 @@ These are absolute, whether or not a machine catches the violation:
   it ran
 - Never ship code that fails the 8-item ethics checklist (required items).
   _Enforced by_ `.claude/agents/centinela.md` (§5.1)
-- Never use `--no-verify` or skip hooks. _Enforced by_ nobody yet: the repo has
-  no git hooks today
+- Never use `--no-verify` or skip hooks. _Enforced by_ `npm run check:secrets` in
+  CI for the hook that matters most: it reads every tracked file again. Nobody
+  yet for the opt-in lint and type hook (`scripts/hooks/pre-commit`)
 - Never use the prohibitions in [`CLAUDE.md`](../CLAUDE.md): `@radix-ui/*`,
   `framer-motion`, `@tremor/react`, `@astrojs/tailwind`, cross-island
   `React.createContext`. _Enforced by_ `src/tests/forbidden-imports.test.ts` in
