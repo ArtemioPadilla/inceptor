@@ -34,7 +34,7 @@ export const LABELS = [
   { name: 'tdd-tier:exempt', color: 'EDEDED', description: 'No new test required' },
   { name: 'risk:high', color: 'B60205', description: 'Needs a Stakeholder Analysis ADR' },
   { name: 'audit', color: '5319E7', description: 'Finding from an audit' },
-  { name: 'deploy-failure', color: 'B60205', description: 'Opened by the deploy alert' },
+  { name: 'ci-alert', color: 'B60205', description: 'main is red' },
   {
     name: 'ai-approved',
     color: '1D76DB',

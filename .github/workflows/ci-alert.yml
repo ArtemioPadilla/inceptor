@@ -1,0 +1,48 @@
+name: CI alert
+
+# Opens an issue when a workflow listed below fails on main, and closes it when
+# it recovers (#184, #463). The deploy waits for CI, so without this a red CI
+# would leave the old site up and nobody would know. Logic: scripts/ci-alert.mjs.
+#
+# Run it by hand to hear the alarm once: it opens a drill issue and closes it.
+on:
+  workflow_run:
+    workflows: ['CI', 'Deploy to GitHub Pages', 'Visual regression']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# One at a time per workflow, so two failures cannot both open an issue. Not one
+# for all: GitHub keeps a single run waiting, and a newer alarm would drop it.
+concurrency:
+  group: ci-alert-${{ github.event.workflow_run.name || 'drill' }}
+
+jobs:
+  alert:
+    name: Open or close the alert issue
+    # Never for a pull request (a fork's branch can be called main). A green CI
+    # needs no run of its own: the deploy it starts closes both alerts.
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event.workflow_run.event != 'pull_request' &&
+           (contains(fromJSON('["failure", "timed_out", "startup_failure"]'), github.event.workflow_run.conclusion) ||
+            (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.name != 'CI'))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The default branch, never the code of the run being reported.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - run: node scripts/ci-alert.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
