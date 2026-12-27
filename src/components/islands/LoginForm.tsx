@@ -63,11 +63,10 @@ function LoginFormInner({
   // Demo-mode stub — no auth backend to POST to. A real integration replaces
   // this with a fetch to /api/auth/login or a provider SDK call, then routes
   // on success instead of flipping local `status`.
-  async function handleLogin(values: LoginValues) {
+  async function handleLogin() {
     setErrorMsg(null);
     setStatus('submitting');
     await new Promise((resolve) => setTimeout(resolve, 300));
-    console.log('[LoginForm] demo submission:', values);
     setStatus('success');
   }
 
@@ -75,9 +74,9 @@ function LoginFormInner({
     return (
       <div
         role="status"
-        className="rounded-lg border border-success/40 bg-success/10 p-4 text-sm text-foreground"
+        className="rounded-lg border border-border bg-muted p-4 text-sm text-foreground"
       >
-        Signed in — redirecting…
+        This is a demo: the fields are valid, but nobody was signed in.
       </div>
     );
   }

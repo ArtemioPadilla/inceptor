@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app';
+import { config } from '../src/config';
 
 const app = createApp();
 
@@ -11,7 +12,21 @@ function postJson(path: string, body: unknown) {
   });
 }
 
-afterEach(() => vi.restoreAllMocks());
+const FORWARD = 'https://hooks.example/secret-path';
+/** A downstream that answers with `status`; `null` means none is configured. */
+function downstream(status: number | null) {
+  config.contactForwardUrl = status === null ? '' : FORWARD;
+  config.newsletterForwardUrl = status === null ? '' : FORWARD;
+  return vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async () => new Response('{}', { status: status ?? 200 }));
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  config.contactForwardUrl = '';
+  config.newsletterForwardUrl = '';
+});
 
 describe('health', () => {
   it('reports the node service', async () => {
@@ -25,10 +40,16 @@ describe('health', () => {
 describe('contact', () => {
   const valid = { name: 'Ada', email: 'ada@example.com', message: 'Hello there, friend.', website: '' };
 
-  it('accepts a valid submission', async () => {
+  it('accepts a valid submission once the downstream took it', async () => {
+    const fetch = downstream(200);
     const res = await postJson('/api/contact', valid);
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ ok: true, received: 'contact' });
+    expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+      name: 'Ada',
+      email: 'ada@example.com',
+      message: 'Hello there, friend.',
+    });
   });
 
   it('rejects a bad email with 422 + structured errors', async () => {
@@ -47,12 +68,51 @@ describe('contact', () => {
 
 describe('newsletter', () => {
   it('accepts a valid email', async () => {
+    downstream(200);
     const res = await postJson('/api/newsletter', { email: 'a@b.com', website: '' });
     expect(res.status).toBe(200);
   });
   it('422s an invalid email', async () => {
     const res = await postJson('/api/newsletter', { email: 'x', website: '' });
     expect(res.status).toBe(422);
+  });
+});
+
+describe.each([
+  ['contact', { name: 'Ada', email: 'ada@example.com', message: 'Hello there, friend.', website: '' }],
+  ['newsletter', { email: 'ada@example.com', website: '' }],
+])('%s: never says yes to a message nobody received (#464)', (kind, body) => {
+  function spyLogs() {
+    const spies = (['log', 'warn', 'error'] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation(() => {}),
+    );
+    return () => JSON.stringify(spies.flatMap((s) => s.mock.calls.map((c) => c.map(String))));
+  }
+
+  it('503 when there is nowhere to forward it', async () => {
+    const logs = spyLogs();
+    downstream(null);
+    const res = await postJson(`/api/${kind}`, body);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ error: 'not_configured' });
+    expect(logs()).not.toMatch(/ada@example\.com|Hello there/);
+  });
+
+  it('502 when the downstream refuses it, without leaking its address', async () => {
+    const logs = spyLogs();
+    downstream(500);
+    const res = await postJson(`/api/${kind}`, body);
+    expect(res.status).toBe(502);
+    expect(await res.text()).not.toContain('hooks.example');
+    expect(logs()).not.toMatch(/ada@example\.com|hooks\.example/);
+  });
+
+  it('502 when the downstream cannot be reached, and it never waits forever', async () => {
+    spyLogs();
+    downstream(200).mockRejectedValue(new TypeError('fetch failed'));
+    const res = await postJson(`/api/${kind}`, body);
+    expect(res.status).toBe(502);
+    expect(vi.mocked(globalThis.fetch).mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
   });
 });
 

@@ -422,32 +422,44 @@ resolve to their dark values. The page-level theme is not affected.
 
 ## 7. Tests
 
-Every new component file ships with a `*.test.{ts,tsx}` next to it. This repo
-uses Vitest with `?raw` imports for source-inspection tests — they verify exports
-and forbidden imports without needing a DOM.
+Every new component file ships with a `*.test.{ts,tsx}` next to it. The minimum
+is a **usage test**: render it, do what a person would do, and check what they
+get. A test that only reads the source proves something is written, not that it
+works.
 
 ### Pattern
 
-```ts
-// src/components/ui/my-component.test.ts
-import { describe, expect, it } from 'vitest';
-import source from './my-component.tsx?raw';
+```tsx
+// src/components/ui/my-toggle.test.tsx
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import * as React from 'react';
+import { expect, it, vi } from 'vitest';
+import { MyToggle } from './my-toggle';
 
-describe('MyComponent', () => {
-  it('exports MyComponent', () => {
-    // Named export must appear in the export block
-    expect(source).toMatch(/export\s+\{[^}]*\bMyComponent\b/);
-  });
+it('tells its owner when it is switched on', async () => {
+  const onChange = vi.fn();
+  render(<MyToggle label="Alerts" onChange={onChange} />);
+  await userEvent.click(screen.getByRole('switch', { name: 'Alerts' }));
+  expect(onChange).toHaveBeenCalledWith(true);
+});
 
-  it('uses cn from @/lib/utils', () => {
-    expect(source).toMatch(/from ['"]@\/lib\/utils['"]/);
-  });
-
-  it('does not import from @radix-ui', () => {
-    expect(source).not.toMatch(/from .{1,2}@radix/);
-  });
+it('does nothing while disabled', async () => {
+  const onChange = vi.fn();
+  render(<MyToggle label="Alerts" disabled onChange={onChange} />);
+  await userEvent.click(screen.getByRole('switch', { name: 'Alerts' }));
+  expect(onChange).not.toHaveBeenCalled();
 });
 ```
+
+Include one case where it fails or refuses. For an invalid input, start from a
+complete valid one, change a single thing, and check which field failed:
+`src/schemas/contact.test.ts` is the model.
+
+A `?raw` source check is still fine **on top** for what a render cannot see,
+like a banned import. It does not replace the usage test.
 
 ### Where to put tests
 
@@ -461,11 +473,8 @@ locations above are picked up automatically.
 
 ### RTL / behavior-test setup — the `vitest.setup.ts` polyfill recipe
 
-The pattern above (`?raw` source-inspection) covers exports and forbidden
-imports without needing a DOM. Some components need more: an actual render +
-interaction test via `@testing-library/react` (RTL) — e.g. "does clicking
-this button call `onClick`", "does typing in this input update the value".
-Those tests run in jsdom (`// @vitest-environment jsdom` at the top of the
+The usage tests above render and interact through `@testing-library/react`
+(RTL). They run in jsdom (`// @vitest-environment jsdom` at the top of the
 file — see `src/components/ui/button.test.tsx` for the canonical example),
 and jsdom has no layout engine: several browser APIs components legitimately
 call either don't exist there at all, or exist but throw. Every test file

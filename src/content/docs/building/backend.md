@@ -17,7 +17,7 @@ for the decision record.
 Everything keys off a single public env var, resolved in
 [`src/lib/api.ts`](https://github.com/ArtemioPadilla/inceptor/blob/main/src/lib/api.ts):
 
-- **unset (default)** — static mode. Forms validate + log (demo mode); the
+- **unset (default)** — static mode. Forms validate, then say nothing was sent; the
   GitHub islands hit `api.github.com` directly. The GitHub Pages build is
   exactly as before.
 - **set** (`https://api.example.com`) — forms POST to the backend's
@@ -41,8 +41,8 @@ Both expose the identical API:
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/api/health` | Liveness probe |
-| `POST` | `/api/contact` | Validate + deliver the contact form |
-| `POST` | `/api/newsletter` | Validate + deliver a signup |
+| `POST` | `/api/contact` | Validate + deliver the contact form (503 with nowhere to forward it, 502 if that fails) |
+| `POST` | `/api/newsletter` | Validate + deliver a signup (same) |
 | `GET` | `/api/issues?state=&per_page=` | GitHub issues proxy (PRs filtered) |
 | `GET` | `/api/repo-stats` | Stars / forks / open issues |
 | `POST` | `/api/feedback` | Create a real GitHub issue (503 without a token) |

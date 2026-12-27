@@ -5,7 +5,7 @@
  * Everything keys off one public env var, `PUBLIC_API_BASE`:
  *
  *   - **unset / empty** → static mode. The site behaves exactly as it did
- *     before the backend existed: forms run in demo mode and the GitHub
+ *     before the backend existed: forms say nothing was sent and the GitHub
  *     islands hit `api.github.com` directly (rate-limited, CORS-exposed).
  *
  *   - **set** (e.g. `https://api.example.com`) → the GitHub islands route
@@ -56,7 +56,7 @@ export function repoStatsUrl(repo: string): string {
 /**
  * Resolve a form's POST target. Honors a dedicated endpoint env var first
  * (Web3Forms/Formspree/etc.), then falls back to the backend handler when a
- * backend is wired, then '' (demo mode).
+ * backend is wired, then '' (`submitForm` says nothing was sent).
  */
 export function formEndpoint(dedicated: string | undefined, backendPath: string): string {
   const explicit = (dedicated ?? '').trim();

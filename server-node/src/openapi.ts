@@ -26,6 +26,13 @@ const ok = (description: string, example?: Json) => ({
   content: { 'application/json': { schema: { type: 'object' }, ...(example ? { example } : {}) } },
 });
 
+const formResponses = {
+  200: ok('Delivered to the configured downstream'),
+  422: ok('Validation failed'),
+  502: ok('The downstream refused it or did not answer'),
+  503: ok('Server has nowhere to forward it'),
+};
+
 export function openApiDoc(): Json {
   return {
     openapi: '3.1.0',
@@ -45,14 +52,14 @@ export function openApiDoc(): Json {
         post: {
           summary: 'Submit the contact form',
           requestBody: jsonBody(ContactSchema),
-          responses: { 200: ok('Accepted'), 422: ok('Validation failed') },
+          responses: formResponses,
         },
       },
       '/api/newsletter': {
         post: {
           summary: 'Subscribe to the newsletter',
           requestBody: jsonBody(NewsletterSchema),
-          responses: { 200: ok('Accepted'), 422: ok('Validation failed') },
+          responses: formResponses,
         },
       },
       '/api/issues': {

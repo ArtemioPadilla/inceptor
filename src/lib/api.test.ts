@@ -31,7 +31,7 @@ describe('api helper — static mode (no PUBLIC_API_BASE)', () => {
     );
   });
 
-  it('formEndpoint stays in demo mode when nothing is configured', () => {
+  it('formEndpoint is empty when nothing is configured', () => {
     expect(formEndpoint(undefined, '/api/contact')).toBe('');
     expect(formEndpoint('', '/api/contact')).toBe('');
   });

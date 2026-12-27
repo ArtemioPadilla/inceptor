@@ -11,10 +11,29 @@ This scaffold uses two test layers: **Vitest** for source-level and behavior tes
 Test files live next to the source they test (for component behavior tests) or in
 `src/tests/` (for page-level and cross-cutting assertions).
 
-### Pattern A — source-text inspection (`?raw`)
+### Pattern A — behavior tests (React Testing Library)
 
-Useful for verifying exports, forbidden imports, and structural properties without
-needing a DOM:
+The minimum for a component: render it, do what a person would do, check what
+they get, and include one case where it refuses:
+
+```ts
+// src/components/ui/button.test.tsx
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { Button } from './button';
+
+describe('Button', () => {
+  it('renders children', () => {
+    render(<Button>Click me</Button>);
+    expect(screen.getByRole('button', { name: /click me/i })).toBeDefined();
+  });
+});
+```
+
+### Pattern B — source-text inspection (`?raw`)
+
+Only on top of a behavior test, for what a render cannot see, like a banned import.
+It proves something is written, not that it works:
 
 ```ts
 // src/tests/my-component.test.ts
@@ -28,24 +47,6 @@ describe('MyComponent', () => {
 
   it('uses cn from @/lib/utils', () => {
     expect(source).toMatch(/from ['"]@\/lib\/utils['"]/);
-  });
-});
-```
-
-### Pattern B — behavior tests (React Testing Library)
-
-For testing interactive behavior, render the component in a DOM environment:
-
-```ts
-// src/components/ui/button.test.tsx
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { Button } from './button';
-
-describe('Button', () => {
-  it('renders children', () => {
-    render(<Button>Click me</Button>);
-    expect(screen.getByRole('button', { name: /click me/i })).toBeDefined();
   });
 });
 ```
