@@ -7,6 +7,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from '@/component
 import { Input } from '@/components/ui/input';
 import { NewsletterSchema, type NewsletterValues } from '@/schemas/contact';
 import { formEndpoint } from '@/lib/api';
+import { submitForm } from '@/lib/submit-form';
 import ErrorBoundary from './ErrorBoundary';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
@@ -16,8 +17,8 @@ type Status = 'idle' | 'submitting' | 'success' | 'error';
  * with Buttondown's embedded form API, ConvertKit's `/forms/<id>/subscribe`,
  * or any compatible endpoint that accepts JSON `{ email }`.
  *
- * Without an endpoint configured, the form runs in "demo" mode: validates
- * client-side and prints to console. No external requests made.
+ * Without an endpoint configured it validates, then says nothing was sent and
+ * keeps the address. No external requests made.
  */
 export default function NewsletterForm() {
   return (
@@ -29,6 +30,7 @@ export default function NewsletterForm() {
 
 function NewsletterFormInner() {
   const [status, setStatus] = useState<Status>('idle');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const form = useForm<NewsletterValues>({
     resolver: zodResolver(NewsletterSchema),
     defaultValues: { email: '', website: '' },
@@ -40,30 +42,18 @@ function NewsletterFormInner() {
   );
 
   async function onSubmit(values: NewsletterValues) {
-    if (!endpoint) {
-      setStatus('success');
-      console.log('[NewsletterForm] PUBLIC_NEWSLETTER_ENDPOINT unset; demo submission:', values);
-      return;
-    }
+    setErrorMsg(null);
     setStatus('submitting');
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: values.email }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setStatus('success');
-      form.reset();
-    } catch {
-      setStatus('error');
-    }
+    const problem = await submitForm(endpoint, { email: values.email });
+    setErrorMsg(problem);
+    setStatus(problem === null ? 'success' : 'error');
+    if (problem === null) form.reset();
   }
 
   if (status === 'success') {
     return (
       <p className="text-sm text-success">
-        Subscribed — check your inbox for a confirmation email.
+        Subscribed. Thanks!
       </p>
     );
   }
@@ -94,6 +84,11 @@ function NewsletterFormInner() {
                 />
               </FormControl>
               <FormMessage />
+              {status === 'error' && errorMsg && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errorMsg}
+                </p>
+              )}
             </FormItem>
           )}
         />

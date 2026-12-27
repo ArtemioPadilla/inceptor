@@ -38,13 +38,35 @@ def _validation_error(exc: ValidationError) -> tuple[Response, int]:
     )
 
 
+class DeliveryError(Exception):
+    """Why a valid submission could not be handed over. The client gets this, not a "yes"."""
+
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.message = message
+
+
 def _deliver(forward_url: str, kind: str, payload: dict) -> None:
+    """Hand the submission to the configured downstream, or fail loudly.
+
+    Logs say what broke, never what the person wrote or the downstream's
+    address, which often carries a key.
+    """
     if not forward_url:
-        print(f"[forms] {kind} received (no forward URL set): {payload}")
-        return
-    res = requests.post(forward_url, json=payload, timeout=15)
-    if not res.ok:
-        raise RuntimeError(f"Forward to {kind} handler failed: {res.status_code}")
+        print(f"[forms] {kind} refused: set {kind.upper()}_FORWARD_URL")
+        raise DeliveryError(503, "not_configured", "This form is not connected yet.")
+    try:
+        res = requests.post(forward_url, json=payload, timeout=10)
+        if res.ok:
+            return
+        outcome = f"answered {res.status_code}"
+    except requests.RequestException as exc:
+        outcome = type(exc).__name__
+    print(f"[forms] {kind} not delivered: downstream {outcome}")
+    # Outside the except block, so the original error and its URL are not chained.
+    raise DeliveryError(502, "delivery_failed", "The message could not be delivered.")
 
 
 def create_app() -> Flask:
@@ -120,6 +142,10 @@ def create_app() -> Flask:
     @app.errorhandler(GitHubError)
     def on_github_error(err: GitHubError):
         return jsonify({"error": "github_error", "message": err.message}), err.status
+
+    @app.errorhandler(DeliveryError)
+    def on_delivery_error(err: DeliveryError):
+        return jsonify({"error": err.code, "message": err.message}), err.status
 
     return app
 

@@ -4,7 +4,7 @@ import { swaggerUI } from '@hono/swagger-ui';
 import { config } from './config';
 import { GitHubError } from './lib/github';
 import { health } from './routes/health';
-import { forms } from './routes/forms';
+import { DeliveryError, forms } from './routes/forms';
 import { github } from './routes/github';
 import { feedback } from './routes/feedback';
 import { openApiDoc } from './openapi';
@@ -29,6 +29,9 @@ export function createApp(): Hono {
   app.onError((err, c) => {
     if (err instanceof GitHubError) {
       return c.json({ error: 'github_error', message: err.message }, err.status as never);
+    }
+    if (err instanceof DeliveryError) {
+      return c.json({ error: err.code, message: err.message }, err.status);
     }
     console.error('[server-node] unhandled error:', err);
     return c.json({ error: 'internal_error', message: err.message }, 500);

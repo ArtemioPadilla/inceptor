@@ -31,7 +31,8 @@ export function hasRole(
   user: GuardUser | null | undefined,
   allow: readonly string[],
 ): boolean {
-  if (!user || !user.roles || user.roles.length === 0) return false;
+  // Types stop at the network: a provider can send `roles: "admin"`.
+  if (!Array.isArray(user?.roles)) return false;
   return user.roles.some((r) => allow.includes(r));
 }
 

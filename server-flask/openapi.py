@@ -20,6 +20,15 @@ def _ok(description: str) -> dict:
     }
 
 
+def _form_responses() -> dict:
+    return {
+        "200": _ok("Delivered to the configured downstream"),
+        "422": _ok("Validation failed"),
+        "502": _ok("The downstream refused it or did not answer"),
+        "503": _ok("Server has nowhere to forward it"),
+    }
+
+
 def openapi_doc() -> dict:
     return {
         "openapi": "3.1.0",
@@ -40,14 +49,14 @@ def openapi_doc() -> dict:
                 "post": {
                     "summary": "Submit the contact form",
                     "requestBody": _body(ContactModel),
-                    "responses": {"200": _ok("Accepted"), "422": _ok("Validation failed")},
+                    "responses": _form_responses(),
                 }
             },
             "/api/newsletter": {
                 "post": {
                     "summary": "Subscribe to the newsletter",
                     "requestBody": _body(NewsletterModel),
-                    "responses": {"200": _ok("Accepted"), "422": _ok("Validation failed")},
+                    "responses": _form_responses(),
                 }
             },
             "/api/issues": {

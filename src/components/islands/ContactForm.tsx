@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { ContactSchema, type ContactValues } from '@/schemas/contact';
 import { flags } from '@/lib/flags';
 import { formEndpoint } from '@/lib/api';
+import { submitForm } from '@/lib/submit-form';
 import ErrorBoundary from './ErrorBoundary';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
@@ -24,6 +25,7 @@ type Status = 'idle' | 'submitting' | 'success' | 'error';
  * Contact form skeleton. POSTs to the endpoint named by
  * `PUBLIC_CONTACT_ENDPOINT` (default: Web3Forms / Formspree compatible).
  * No backend required — pick a free static-friendly handler at deploy time.
+ * With no endpoint it says nothing was sent and keeps what the person wrote.
  */
 export default function ContactForm() {
   return (
@@ -49,36 +51,17 @@ function ContactFormInner() {
 
   async function onSubmit(values: ContactValues) {
     setErrorMsg(null);
-    if (!endpoint) {
-      setStatus('success');
-      console.log('[ContactForm] PUBLIC_CONTACT_ENDPOINT unset; demo submission:', values);
-      return;
-    }
     setStatus('submitting');
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(values),
-      });
-      if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-      setStatus('success');
-      form.reset();
-    } catch (err) {
-      setStatus('error');
-      setErrorMsg(err instanceof Error ? err.message : 'Submission failed.');
-    }
+    const problem = await submitForm(endpoint, values);
+    setErrorMsg(problem);
+    setStatus(problem === null ? 'success' : 'error');
+    if (problem === null) form.reset();
   }
 
   if (status === 'success') {
     return (
       <div className="rounded-lg border border-success/40 bg-success/10 p-4 text-sm text-foreground">
         Thanks — your message is on its way. I'll get back to you soon.
-        {!endpoint && flags.channel !== 'production' && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            (Demo mode: set <code className="font-mono">PUBLIC_CONTACT_ENDPOINT</code> to wire a real handler.)
-          </p>
-        )}
       </div>
     );
   }
@@ -151,7 +134,14 @@ function ContactFormInner() {
         </div>
 
         {status === 'error' && errorMsg && (
-          <p className="text-sm text-destructive">{errorMsg}</p>
+          <div role="alert" className="text-sm text-destructive">
+            {errorMsg}
+            {!endpoint && flags.channel !== 'production' && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Set <code className="font-mono">PUBLIC_CONTACT_ENDPOINT</code> to connect it.
+              </p>
+            )}
+          </div>
         )}
 
         <Button type="submit" disabled={status === 'submitting'}>
