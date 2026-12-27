@@ -4,7 +4,9 @@ server-node/test/app.test.ts."""
 import json
 
 import pytest
+import requests
 
+import app as app_module
 import github
 from app import create_app
 from config import config
@@ -20,6 +22,8 @@ def _hermetic_config(monkeypatch):
     """
     monkeypatch.setattr(config, "github_token", "")
     monkeypatch.setattr(config, "repo_slug", "test-owner/test-repo")
+    monkeypatch.setattr(config, "contact_forward_url", "")
+    monkeypatch.setattr(config, "newsletter_forward_url", "")
 
 
 @pytest.fixture
@@ -51,8 +55,35 @@ VALID_CONTACT = {
 }
 
 
-def test_contact_valid(client):
+FORWARD = "https://hooks.example/secret-path"
+
+
+@pytest.fixture
+def downstream(monkeypatch):
+    """Configure a downstream that answers with a status, or raises."""
+
+    def set_up(status=200, raises=None):
+        calls = []
+
+        def post(url, **kwargs):
+            calls.append((url, kwargs))
+            if raises:
+                raise raises
+            return FakeResponse({}, status)
+
+        monkeypatch.setattr(config, "contact_forward_url", FORWARD)
+        monkeypatch.setattr(config, "newsletter_forward_url", FORWARD)
+        monkeypatch.setattr(app_module.requests, "post", post)
+        return calls
+
+    return set_up
+
+
+def test_contact_valid(client, downstream):
+    calls = downstream()
     res = client.post("/api/contact", json=VALID_CONTACT)
+    assert calls[0][1]["json"] == {k: v for k, v in VALID_CONTACT.items() if k != "website"}
+    assert calls[0][1]["timeout"]
     assert res.status_code == 200
     assert res.get_json() == {"ok": True, "received": "contact"}
 
@@ -70,7 +101,39 @@ def test_contact_honeypot(client):
     assert res.status_code == 422
 
 
-def test_newsletter(client):
+FORMS = [
+    ("contact", VALID_CONTACT),
+    ("newsletter", {"email": "ada@example.com", "website": ""}),
+]
+
+
+@pytest.mark.parametrize(("kind", "body"), FORMS)
+def test_form_503_when_nowhere_to_forward(client, capfd, caplog, kind, body):
+    """Never says yes to a message nobody received (#464)."""
+    res = client.post(f"/api/{kind}", json=body)
+    assert res.status_code == 503
+    assert res.get_json()["error"] == "not_configured"
+    out = capfd.readouterr()
+    assert "ada@example.com" not in out.out + out.err + caplog.text
+
+
+@pytest.mark.parametrize(("kind", "body"), FORMS)
+@pytest.mark.parametrize(
+    "failure", [{"status": 500}, {"raises": requests.ConnectionError(f"no route to {FORWARD}")}]
+)
+def test_form_502_when_the_downstream_fails(client, downstream, capfd, caplog, kind, body, failure):
+    downstream(**failure)
+    res = client.post(f"/api/{kind}", json=body)
+    assert res.status_code == 502
+    assert res.get_json()["error"] == "delivery_failed"
+    out = capfd.readouterr()
+    logs = out.out + out.err + caplog.text
+    assert "hooks.example" not in res.get_data(as_text=True) + logs
+    assert "ada@example.com" not in logs
+
+
+def test_newsletter(client, downstream):
+    downstream()
     ok = client.post("/api/newsletter", json={"email": "a@b.com", "website": ""})
     bad = client.post("/api/newsletter", json={"email": "x", "website": ""})
     assert ok.status_code == 200

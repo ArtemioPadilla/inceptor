@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import * as React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import LoginForm from './LoginForm';
@@ -21,7 +21,8 @@ describe('LoginForm — validation', () => {
 });
 
 describe('LoginForm — happy path', () => {
-  it('submits valid credentials and shows a success state', async () => {
+  it('says it is a demo instead of claiming to sign in, and never logs the password', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     const user = userEvent.setup();
     render(<LoginForm />);
 
@@ -30,8 +31,10 @@ describe('LoginForm — happy path', () => {
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/signed in/i);
+      expect(screen.getByRole('status')).toHaveTextContent(/demo.*nobody was signed in/i);
     });
+    expect(JSON.stringify(log.mock.calls)).not.toContain('longenoughpw');
+    log.mockRestore();
   });
 });
 

@@ -23,6 +23,11 @@ describe('hasRole — explicit allowlist, deny by default', () => {
     expect(hasRole({ id: 'u3' }, ['admin'])).toBe(false);
     expect(hasRole({ id: 'u4', roles: [] }, ['admin'])).toBe(false);
   });
+  it('denies roles that arrive as text instead of a list, without crashing the page', () => {
+    // Types stop at the network: a provider can send `roles: "admin"`.
+    const text = { id: 'u7', roles: 'admin' } as unknown as GuardUser;
+    expect(hasRole(text, ['admin'])).toBe(false);
+  });
 });
 
 describe('hasFlag — absent field must NOT pass (the !== false trap)', () => {
@@ -36,6 +41,10 @@ describe('hasFlag — absent field must NOT pass (the !== false trap)', () => {
     expect((noFlags.flags?.verified !== false) as boolean).toBe(true);
     // hasFlag gets it right:
     expect(hasFlag(noFlags, 'verified')).toBe(false);
+  });
+  it.each(['true', 'false', 1, {}])('denies %j: only the boolean true grants', (value) => {
+    const user = { id: 'u8', flags: { verified: value } } as unknown as GuardUser;
+    expect(hasFlag(user, 'verified')).toBe(false);
   });
   it('denies explicit false and null users', () => {
     expect(hasFlag({ id: 'u6', flags: { verified: false } }, 'verified')).toBe(false);
@@ -70,6 +79,17 @@ describe('<RouteGuard>', () => {
       </RouteGuard>,
     );
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('a flag that arrives as the text "true" does not open the route', () => {
+    const user = { ...admin, flags: { verified: 'true' } } as unknown as GuardUser;
+    render(
+      <RouteGuard user={user} allow={['admin']} requireFlags={['verified']} fallback={<p>no</p>}>
+        <p>secret</p>
+      </RouteGuard>,
+    );
+    expect(screen.queryByText('secret')).not.toBeInTheDocument();
+    expect(screen.getByText('no')).toBeInTheDocument();
   });
 
   it('requireFlags denies when a flag is absent, even with the right role', () => {
