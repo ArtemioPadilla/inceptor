@@ -52,9 +52,10 @@ Lessons-learned is captured in `docs/lessons.md` **only when centinela rejects
 the same issue twice in a row**. Specific trigger, low overhead — no recurring
 retro ceremony. `prometeo` reads that log before it plans.
 
-**Enforced by:** nobody yet for the cadence, the appetite and the cooldown, nor
-for whether an issue follows its format. That the template, the script and the
-web forms agree: `src/tests/issue-templates.test.ts`. The
+**Enforced by:** nobody yet for the cadence, the appetite and the cooldown.
+Whether an issue is ready to build: `.claude/agents/prometeo.md` (§4) says it in
+the plan, when a session dispatches it, and you decide. That the issue template,
+the script and the web forms agree: `src/tests/issue-templates.test.ts`. The
 format and length of the lessons log: `src/tests/agents-contract.test.ts`.
 
 ---

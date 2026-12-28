@@ -29,7 +29,7 @@ description: Every npm script and shell helper, in one table.
 
 | Agent | When |
 |---|---|
-| `prometeo` | Plans an issue/phase: dependency graph, behavior contracts, Functional Triad |
+| `prometeo` | Plans an issue/phase: whether it is ready to build, dependency graph, behavior contracts, Functional Triad |
 | `forja` | Implements with red-then-green commits + `Tdd-Red:` trailer |
 | `centinela` | Validates: build, type-check, tests, ethics checklist, forbidden-import scan |
 

@@ -26,7 +26,9 @@ The orchestrator passes you:
 - Issue title
 - Branch name (you are already checked out on it)
 - Acceptance criteria (verbatim from the issue and the approved design spec in
-  `docs/design/`)
+  `docs/design/`), and the issue's `### Decisions`: the human's answers to what
+  prometeo asked. Where they differ from a criterion, they win. If you have to
+  assume something neither says, list it under **Open questions**
 - prometeo's `## Lessons that apply`: rules learned from an earlier mistake
 - Any handoff notes from prior issues
 - After a rejection, centinela's report: fix what `## Failure` names, and

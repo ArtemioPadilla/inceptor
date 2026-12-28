@@ -30,8 +30,9 @@ decision and not from the template's defaults.
 Reads the GitHub issues, the approved design spec and `docs/lessons.md`, and turns
 an issue, a milestone or a goal into an ordered, dependency-aware execution plan.
 
-- **Does:** read each issue in full, check its state, build a dependency graph,
-  produce a typed execution plan with risk ratings
+- **Does:** read each issue in full, say whether it is ready to build and what it
+  would have to assume, check its state, build a dependency graph, produce a typed
+  execution plan with risk ratings
 - **Does not:** write code, run `npm`/`npx`, or modify files
 - **Invoked when:** the orchestrator receives a phase/milestone/issue to work
 
@@ -72,7 +73,7 @@ checks.
 ```
 orchestrator
   → dedalo (design)     → you pick a direction and approve the spec (UI work only)
-  → prometeo (plan)     → you approve
+  → prometeo (plan)     → you answer its questions and approve
   → forja (implement)   → commits on branch
   → momo (critique)     → findings with rule IDs (pages only, advisory)
   → centinela (verify)  → APPROVED / REJECTED

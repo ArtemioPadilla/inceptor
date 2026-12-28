@@ -118,6 +118,60 @@ describe('the issue is the source of truth', () => {
   });
 });
 
+describe('nothing is built before someone says it is ready', () => {
+  const prometeo = read(`${DIR}/prometeo.md`);
+  const step = prometeo.slice(
+    prometeo.indexOf('### 4. Is it ready to build?'),
+    prometeo.indexOf('### 5. '),
+  );
+  const output = prometeo.slice(prometeo.indexOf('## Output format'));
+
+  it('every issue in the plan opens with the verdict, the restatement and what it assumes', () => {
+    const at = [
+      '**Ready**',
+      '**In my words**',
+      '**Who can do what once this merges**',
+      '**Assumptions**',
+      '**Most expensive criterion**',
+      '**Effort**',
+    ].map((label) => output.indexOf(label));
+    expect(at.every((i) => i > 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(output).toMatch(/\*\*Ready\*\*: yes/);
+    expect(output).toMatch(/\*\*Ready\*\*: no, missing /);
+  });
+
+  it('assumptions are seven at most, each with an answer to accept or correct', () => {
+    expect(step).toMatch(/up to seven/i);
+    expect(step).toMatch(/suggest/i);
+    expect(output).toMatch(/Suggested: /);
+  });
+
+  it('an issue with no criteria stops there, with criteria proposed', () => {
+    expect(step).toMatch(/no criteria[\s\S]*propose/i);
+  });
+
+  it('work too big for one PR has three ways out', () => {
+    expect(step).toMatch(/slices/);
+    expect(step).toMatch(/back to the person who asked/);
+    expect(step).toMatch(/throwaway experiment/);
+  });
+
+  it('the answers go in the issue, where forja and centinela read them', () => {
+    for (const f of [
+      `${DIR}/prometeo.md`,
+      `${DIR}/forja.md`,
+      `${DIR}/centinela.md`,
+      'CLAUDE.md',
+      'scripts/init.mjs',
+      'src/content/docs/how-we-work/orchestration.md',
+      'docs/templates/issue.md',
+    ]) {
+      expect(read(f), f).toContain('### Decisions');
+    }
+  });
+});
+
 describe('momo looks before it reads', () => {
   it('writes its first impression before the contract', () => {
     const momo = read(`${DIR}/momo.md`);
