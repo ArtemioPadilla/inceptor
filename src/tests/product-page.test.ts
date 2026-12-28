@@ -30,6 +30,7 @@ describe('the product page', () => {
       'Affected, though they do not use it',
       'Where it runs',
       'What it is not',
+      'When it works',
       'When to stop',
       'What else matters',
       'Words',
@@ -61,8 +62,9 @@ describe('the product page', () => {
   });
 
   it('has a line for each thing somebody can leave without an answer', () => {
-    expect(section(page, 'When to stop').match(/^- \(open\) .+\?$/gm)).toHaveLength(2);
-    expect(section(page, 'What else matters')).toMatch(/^- \(open\) .+\?$/m);
+    // One question for each heading, so that erasing it leaves the heading empty.
+    for (const title of headings(page).filter((h) => !['Users', 'Interview'].includes(h)))
+      expect(section(page, title).match(/^- \(open\) .+\?$/gm), title).toHaveLength(1);
   });
 });
 
@@ -102,7 +104,7 @@ describe('/product, the interview', () => {
     expect(command).toContain(TEMPLATE);
     expect(command).toMatch(/half of a question[^.]*`\(open\)`/i);
     // A translated mark would read as an answer.
-    expect(command).toMatch(/headings and the marks[^.]*in English/i);
+    expect(command).toMatch(/headings, the marks and `Kept out`[^.]*in English/i);
   });
 });
 
@@ -200,12 +202,32 @@ describe('a new project', () => {
     ['nobody kept out', answered({ Users: `${HEAD}${ROW}` })],
     ['an empty kept out', answered({ Users: `${HEAD}${ROW}\n**Kept out:**` })],
     ['the hint alone', answered({ Words: '<!-- Five to ten words. -->' })],
+    ['a bullet with nothing after it', answered({ 'When to stop': '-' })],
+    [
+      'a user somebody still wonders about',
+      answered({ Users: `${HEAD}| Clerk | ? | ? | ? | ? |\n\n**Kept out:** x` }),
+    ],
+    ['a translated question', answered({ 'When to stop': '- (abierto) ¿Qué te haría parar?' })],
     ['the questions without their mark', template.replaceAll('(open) ', '')],
   ])('%s is not an answer', (name, text) => {
     const root = put(name.replaceAll(' ', '-'), text);
     mkdirSync(dirname(join(root, TEMPLATE)), { recursive: true });
     writeFileSync(join(root, TEMPLATE), template);
     expect(step(root)).toMatchObject({ state: 'left' });
+  });
+
+  it.each([
+    ['a word that is not a mark', answered({ 'What it is not': 'Not a bank (open banking).' })],
+    [
+      'kept out written another way',
+      answered({ Users: `${HEAD}${ROW}\n- **Kept out**: the public.` }),
+    ],
+    [
+      'an answer of two lines',
+      answered({ 'Where it runs': '- A phone.\n- The shop (open late).' }),
+    ],
+  ])('%s is an answer', (name, text) => {
+    expect(step(put(name.replaceAll(' ', '-'), text))).toMatchObject({ state: 'done' });
   });
 
   it('a first answer shows, and the rest is listed line by line', () => {
