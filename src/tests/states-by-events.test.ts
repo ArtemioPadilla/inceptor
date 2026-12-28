@@ -83,6 +83,10 @@ describe('the ux-patterns skill', () => {
     expect(existsSync(file), file).toBe(true);
   });
 
+  it('says what to do with a piece that exists and does something nobody decided', () => {
+    expect(part).toMatch(/already exists[\s\S]*leave the cell empty/i);
+  });
+
   it('knows a cell that cannot happen from one that nobody answered', () => {
     expect(part).toMatch(/cannot happen/i);
   });
@@ -102,8 +106,15 @@ describe('an empty cell reaches the human', () => {
     expect(paragraph).toMatch(where);
   });
 
+  it("prometeo's plan has a place for the table, so it is not lost without a spec", () => {
+    const format = read('.claude/agents/prometeo.md').split('## Output format')[1] ?? '';
+    expect(format).toMatch(/- \*\*States and events\*\*/);
+  });
+
   it('and each cell is checked once the piece is built', () => {
-    expect(read('.claude/skills/criteria-check/SKILL.md')).toMatch(/States and events[\s\S]*cell/);
+    expect(read('.claude/skills/criteria-check/SKILL.md')).toMatch(
+      /States and events`[^-]*a test[^-]*looked/,
+    );
   });
 });
 
