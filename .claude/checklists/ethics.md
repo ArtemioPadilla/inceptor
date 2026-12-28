@@ -5,6 +5,9 @@ mirror it. **Edit `.claude/checklists/ethics.json` first**, then propagate
 changes here and in the user-facing docs. Centinela's ethics gate reads the
 JSON; humans read this file.
 
+**When:** while writing the pull request of a change that people see.
+**How:** answer the items its tier requires, in the PR's own section.
+
 | # | Item | Required at tier | Fogg concern | Question |
 |---|---|---|---|---|
 | 1 | Intent declared | 1, 2 | #1 | What behaviour change does this PR push the user toward, and whose benefit does it serve? |

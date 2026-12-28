@@ -47,6 +47,14 @@ Choose a different direction in [Looks](/looks/#directions), or add more
 components using the [install guide](/docs/building/adding-a-component/#install-from-inceptor).
 To try a complete screen, follow [Build the budget demo](/docs/building/demo-project/).
 
+## Before your first feature
+
+`npm run doctor` says what the project still carries from the template and which
+steps are left. [The list](https://github.com/ArtemioPadilla/inceptor/blob/main/.claude/checklists/new-project.md)
+has seven, each with the mistake behind it: a limit on CI minutes, its own name and
+address, a licence, the labels, a protected `main`, a design you approved, and a look
+at the published site.
+
 ## Commands
 
 | Command               | What it does                                        |
@@ -58,7 +66,7 @@ To try a complete screen, follow [Build the budget demo](/docs/building/demo-pro
 | `npm run test:visual` | Playwright visual regression                        |
 | `npm run monday`      | What comes next: goal, bugs, order, what is stuck   |
 | `npm run ship`        | Push current branch + open PR                       |
-| `npm run doctor`      | Preflight environment check                         |
+| `npm run doctor`      | Your environment, and what a new project has left   |
 | `npm run docs`        | Open the docs INDEX                                 |
 
 ## Next

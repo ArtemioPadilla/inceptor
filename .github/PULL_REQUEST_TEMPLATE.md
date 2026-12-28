@@ -21,10 +21,10 @@ or by reading. Never tick what nobody looked at.
 
 ## TDD evidence
 
-<!-- For type:feat / type:fix only. Skip if tdd-tier:exempt or smoke. -->
-
-- [ ] A failing `test(...)` commit precedes the first `feat(`/`fix(` commit
-- [ ] The green commit carries a `Tdd-Red: <sha>` trailer (or `Tdd-Red-Verified: inline`)
+<!--
+`npm run ship` fills this in; by hand, paste what `node scripts/check-tdd.mjs`
+prints. Where it finds no red test, say why: tdd-tier:smoke or exempt.
+-->
 
 ## Ethics & UX checklist
 
@@ -59,3 +59,7 @@ one-line reason.
 - **Not verified:** <!-- what, and what it would take -->
 - **Decided without asking:** <!-- each choice the issue left open -->
 - **Pending:** <!-- each with its issue number -->
+
+---
+
+Before merging something people see or touch: [seven things a script cannot check](https://github.com/ArtemioPadilla/inceptor/blob/main/.claude/checklists/before-merge.md), about ten minutes, for the person who merges.

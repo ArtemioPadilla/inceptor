@@ -11,7 +11,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { checkProject, STEPS, type Answer } from '../../scripts/check-project.mjs';
+import { checkProject, LICENCE_FILE, STEPS, type Answer } from '../../scripts/check-project.mjs';
 import { quietItems } from '../../scripts/monday.mjs';
 
 /**
@@ -23,7 +23,8 @@ const PROJECT = '.claude/checklists/new-project.md';
 const DEVICE = 'docs/runbooks/device-checklist.md';
 const read = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 /** Each numbered item, whole. */
-const items = (md: string) => md.match(/^\d+\. [\s\S]*?(?=\n\d+\. |\n#|\n\n(?! {3})|$)/gm) ?? [];
+const items = (md: string) =>
+  md.split(/^(?=\d+\. |## )|\n\n(?=\S)/m).filter((part) => /^\d+\. /.test(part ?? ''));
 
 describe.each([
   [MERGE, 'do, then confirm'],
@@ -125,7 +126,7 @@ describe('npm run doctor and the start of a project', () => {
   const PROTECTION = 'branches/main/protection';
 
   it('the list and the script name the same steps, in the same order', () => {
-    expect(items(read(PROJECT)).map((i) => i.match(/\*\*(.+?)\*\*/)?.[1])).toEqual([...STEPS]);
+    expect(items(read(PROJECT)).map((i) => i.match(/\*\*(.+?)\.?\*\*/)?.[1])).toEqual([...STEPS]);
   });
 
   it('a project just made has everything left, and says where', () => {
@@ -145,7 +146,7 @@ describe('npm run doctor and the start of a project', () => {
     const root = join(dir, 'done');
     put(root, 'package.json', '{"name":"shop"}');
     put(root, 'src/lib/site-meta.ts', "export const SITE = { name: 'Shop' };\n");
-    put(root, 'LICENSE', 'MIT License');
+    put(root, LICENCE_FILE, 'MIT License');
     put(root, 'docs/design/2027-01-02-home.md', '---\nstatus: approved\n---\n');
     const s = state(root, {
       [PROTECTION]: { ok: true, body: PROTECTED },
@@ -161,6 +162,15 @@ describe('npm run doctor and the start of a project', () => {
     // It can see that the site is on, not that somebody opened it.
     expect(s['Publish it and open it']).toMatchObject({ state: 'yours' });
     expect(s['Publish it and open it']?.lines.join()).toContain('https://shop.example/');
+  });
+
+  it('a licence that is not the one the site announces is not done', () => {
+    const root = join(dir, 'licence');
+    put(root, 'src/lib/site-meta.ts', "export const SITE = { license: 'MIT' };");
+    put(root, LICENCE_FILE, 'All rights reserved.');
+    expect(state(root)['Choose a licence']).toMatchObject({ state: 'left' });
+    put(root, LICENCE_FILE, 'MIT License');
+    expect(state(root)['Choose a licence']).toMatchObject({ state: 'done' });
   });
 
   it('a copy that still carries the template values is not done', () => {

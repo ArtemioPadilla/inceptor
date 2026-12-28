@@ -88,14 +88,11 @@ one failure is a REJECTED verdict.
 
 If the issue carries `tdd-tier:strict` (default for `type:feat` and `type:fix`):
 
-1. Inspect `git log --oneline "$BASE"..HEAD --grep='^test('` — there MUST be a
-   `test(...)` commit on the branch
-2. Inspect the most recent `feat(` or `fix(` commit's message body — it MUST
-   contain a `Tdd-Red: <sha>` trailer (or `Tdd-Red-Verified: inline`)
-3. If `Tdd-Red: <sha>` is present, run `git show <sha> -- '*.test.*'` to verify
-   the cited red commit added at least one test file
-4. (Optional) `git checkout <sha> -- src tests && npm test -- --run` to confirm
-   the test file existed and failed at that revision; restore HEAD afterwards
+1. Run `node scripts/check-tdd.mjs`. It lists the red commit and the test of each
+   `feat` and `fix` on the branch; exit 1 means that one has none.
+2. Open the test it names: it must assert the behavior, not only exist.
+3. (Optional) `git checkout <sha> -- src tests && npm test -- --run` to confirm
+   that it failed at that revision; restore HEAD afterwards
 
 Skip on `tdd-tier:smoke` (a `?raw` source assertion is enough) and
 `tdd-tier:exempt` (no test required).

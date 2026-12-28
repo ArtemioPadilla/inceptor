@@ -9,7 +9,8 @@ npm run monday
 ```
 
 It prints the goal and the order from `## Now` in `ROADMAP.md`, the open bugs,
-what is stuck and why, and the files fixed most in the last 90 days. If it says
+what is stuck and why, the files fixed most in the last 90 days, and the lines of
+`.claude/checklists/before-merge.md` that caught nothing in six months. If it says
 that something could not be loaded, or that `## Now` breaks one of its rules, say
 so first.
 

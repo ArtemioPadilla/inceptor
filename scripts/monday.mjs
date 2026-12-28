@@ -6,17 +6,20 @@
  * state of each issue and what is stuck come from GitHub; the files fixed most
  * come from git. Without GitHub it shows the rest and says what is missing.
  * It also says when `## Now` breaks its own rules: one goal in one sentence, ten
- * issues at most, a slot for debt, and something out for each thing in.
+ * issues at most, a slot for debt, and something out for each thing in; and which
+ * lines of the list to go through before merging caught nothing in six months (#470).
  *
  *   node scripts/monday.mjs [--file <roadmap>]
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const MAX_NEXT = 10;
 const OLD_PR_DAYS = 7;
+const QUIET_DAYS = 214; // six months after the end of the month it names
+const CHECKLIST = '.claude/checklists/before-merge.md';
 const FIX_WINDOW = '90 days';
 const BUG_LABELS = ['bug', 'type:fix'];
 const DAY = 86_400_000;
@@ -117,6 +120,21 @@ export function mostFixed(log) {
     .slice(0, 5);
 }
 
+/** The items of a checklist whose last date, added or caught, is six months old. */
+export function quietItems(markdown, today) {
+  return markdown
+    .split(/^(?=\d+\. )/m)
+    .filter((item) => /^\d+\. /.test(item))
+    .flatMap((item) => {
+      const last = [...item.matchAll(/#\d+ \((\d{4}-\d{2})\)/g)]
+        .map((m) => m[1])
+        .sort()
+        .at(-1);
+      const quiet = last && today.getTime() - Date.parse(`${last}-01`) > QUIET_DAYS * DAY;
+      return quiet ? [item.match(/\*\*(.+?)\*\*/)?.[1] ?? item.split('\n')[0]] : [];
+    });
+}
+
 function ask(command, args) {
   try {
     return execFileSync(command, args, {
@@ -179,6 +197,10 @@ function main() {
     fixLog === null ? notLoaded : 'none with three fixes or more',
   );
 
+  const quiet = existsSync(CHECKLIST)
+    ? quietItems(readFileSync(CHECKLIST, 'utf8'), new Date())
+    : [];
+  if (quiet.length > 0) show(`Caught nothing in six months: take it off ${CHECKLIST}`, quiet, '');
   if (problems.length > 0) show('Fix in ROADMAP.md, under "Now"', problems, '');
   if (!open)
     console.log(

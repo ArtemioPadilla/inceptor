@@ -257,7 +257,21 @@ copy('.claude/agents/forja.md');
 copy('.claude/agents/centinela.md');
 copy('.claude/checklists/ethics.json');
 copy('.claude/checklists/ethics.md');
-copy('.claude/checklists/governance.md');
+// The two lists for a person, and the doctor that says which steps are done.
+// check-project.mjs looks for the template's own values, so it stays as it is.
+copy('.claude/checklists/before-merge.md');
+copy('.claude/checklists/new-project.md');
+copy('docs/governance/branch-protection.md');
+copy('.github/PULL_REQUEST_TEMPLATE.md');
+copy('scripts/doctor.sh');
+copy('scripts/check-tdd.mjs');
+copyAsIs('scripts/check-project.mjs');
+copy('scripts/check-labels.mjs');
+{
+  // Two labels belong to workflows that only the template has.
+  const labels = dst('scripts/check-labels.mjs');
+  writeFileSync(labels, readFileSync(labels, 'utf8').replace(/ {2}\{\s+name: '(?:audit|ai-approved)',[^}]*\},\n/g, ''));
+}
 copy('.claude/checklists/forbidden-imports.json');
 copy('docs/decisions/TEMPLATE.md');
 copy('.github/workflows/ci.yml');
@@ -392,6 +406,7 @@ write('package.json', JSON.stringify({
     'check:budgets': 'node scripts/check-budgets.mjs',
     'check:secrets': 'node scripts/check-secrets.mjs --all',
     'new-issue': 'bash scripts/new-issue.sh',
+    doctor: 'bash scripts/doctor.sh',
     // Tolerates a missing script: a Dockerfile often copies only package.json.
     prepare: `node -e "import('./scripts/install-hooks.mjs').catch(() => {})"`,
     check: 'npm-run-all --parallel check:astro type-check test check:secrets --serial build check:budgets',
@@ -672,34 +687,26 @@ prometeo lists what an issue leaves open; write the answers in the issue, under
 \`### Decisions\`, before forja starts, because forja and centinela never see
 the chat.
 ${lookNote}${dnaNote}
-## ⚠️ Re-brand checklist — do this BEFORE shipping features
+## Before the first feature
 
-This project was instanced from a template. The machine-readable identity
-still carries generated defaults; an agent (or human) must:
+This project came out of a template and still carries values of it. \`npm run
+doctor\` lists them with file and line, and \`.claude/checklists/new-project.md\`
+has the seven steps, which ones an agent can do, and why each exists. Do not add
+features while the name, the address or the look are still the template's.
 
-- [ ] **Design round first** — run \`/design\` (the \`dedalo\` sub-agent) before
-      building pages: it profiles the product, deals design DNA options
-      (\`npm run design:dna -- --options 3 …\`), sketches them, you pick one, and
-      the decision lands in \`docs/design/\` and \`DESIGN.md\`. Skipping it is
-      how a project ends up looking like its template. \`centinela\` rejects
-      page work with no approved spec
-- [ ] \`DESIGN.md\` — ${dna === null ? 'created when a design DNA is applied (\`npm run design:dna -- --direction … --write\`); then write' : 'write'}
-      the two \`TODO(agent)\` parts with the human: the product's own idea and
-      its voice. Regenerating the DNA keeps them
-- [${accentHue === null ? ' ' : 'x'}] \`src/styles/global.css\` — brand colour: the template ships emerald.
-      Decide the action colour on purpose (a green brand can read as an
-      "approved" state) and re-run with \`--accent <colour>\`, or rotate the
-      hue of the brand tokens by hand; the favicon follows it (\`theme-color\` is
-      the page background per theme, so the browser toolbar joins the header)
-- [ ] \`src/lib/site-meta.ts\` — write ${name}'s real one-line description
-      (it feeds /llms.txt, JSON-LD and the default meta description)
-- [ ] \`src/pages/llms.txt.ts\` — list the real routes as they're built
-- [${site ? 'x' : ' '}] \`astro.config.mjs\` — set \`site\` to the production origin
-- [${site ? 'x' : ' '}] \`public/robots.txt\` — point Sitemap at the production sitemap URL
-- [ ] \`.github/workflows/deploy.yml\` — confirm ASTRO_BASE matches the
-      deploy path
-- [ ] Issue templates in \`.github/ISSUE_TEMPLATE/\` — adjust labels/wording
-      to this project
+- Run \`/design\` (the \`dedalo\` sub-agent) before any page: it profiles the
+  product, deals design DNA options, you pick one, and the decision lands in
+  \`docs/design/\`. \`centinela\` rejects page work with no approved spec.
+- \`DESIGN.md\` is ${dna === null ? 'created when a design DNA is applied (\`npm run design:dna -- --direction … --write\`)' : 'already there'}.
+  Write its two \`TODO(agent)\` parts with the human: the product's own idea and
+  its voice. Regenerating the DNA keeps them.
+- Brand colour: choose it on purpose (a green brand can read as an "approved"
+  state) and re-run with \`--accent <colour>\`, or rotate the hue of the brand
+  tokens by hand; the favicon follows it.
+- \`src/pages/llms.txt.ts\` lists the routes: update it as they are built.
+
+Before something people see or touch is merged, send the person to
+\`.claude/checklists/before-merge.md\`. Only they can confirm it.
 
 Conventions inherited from the scaffold: Conventional Commits + issue refs,
 never push to main, every PR passes \`npm run check\`.
@@ -877,5 +884,6 @@ if (dna) {
 console.log(`✓ Listo: ${out}`);
 if (dna) console.log(`  design DNA: ${dna.direction} · seed «${dna.seed}» · hue ${dna.hue}° → DESIGN.md, design/dna.json`);
 console.log(`  cd ${out} && npm install && npm run check`);
+console.log('  después: npm run doctor dice qué falta para empezar; los pasos están en .claude/checklists/new-project.md');
 console.log('  ⚠ CI: configura un presupuesto de Actions con «stop usage» y alertas (Billing > Budgets and alerts); ver docs/runbooks/ci-cost.md y AGENTS.md');
 if (backend) console.log('  backend en ./server (ver su README); PUBLIC_API_BASE → su URL');

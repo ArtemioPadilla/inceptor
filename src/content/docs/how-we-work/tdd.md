@@ -44,8 +44,9 @@ use `Tdd-Red-Verified: inline`.
 2. **forja** writes the failing test, commits it (`test(scope): red for <behavior> (#N)`),
    runs `vitest --run` to confirm red, writes the implementation, commits it with the
    `Tdd-Red:` trailer. Then refactors what it touched while the tests stay green.
-3. **centinela** greps the green commit for the trailer and re-runs the red commit's
-   test to confirm it failed.
+3. **centinela** runs `node scripts/check-tdd.mjs`, which finds the red commit and the
+   test of each `feat` and `fix`, and opens that test. `npm run ship` puts the same
+   lines in the pull request.
 
 Source-text `?raw` assertions stay as smoke tests but don't count as a strict-tier
 behavior contract.

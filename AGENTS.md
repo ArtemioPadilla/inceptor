@@ -59,5 +59,6 @@ Read only what the task needs. `CLAUDE.md` has the rules that always apply.
 | Choose what comes next               | `npm run monday`; the order is **Now**, at the top of `ROADMAP.md`                               |
 | Write an issue                       | `docs/templates/issue.md`: three sizes; `npm run new-issue -- small` prints one                  |
 | Plan, build or validate with agents  | `.claude/agents/`                                                                                |
+| Start a project from this template   | `npm run doctor`, then `.claude/checklists/new-project.md`                                       |
 | Make a decision that is hard to undo | `docs/decisions/`                                                                                |
 | Touch a workflow or spend CI minutes | `docs/runbooks/ci-cost.md`                                                                       |

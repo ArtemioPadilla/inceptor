@@ -112,8 +112,9 @@ red in the working tree before the fix.
   <behavior> (#N)`), runs `vitest --run` to confirm red, writes the
   implementation, commits it with the `Tdd-Red:` trailer pointing at the
   red commit's SHA. Then refactors what it touched while the tests stay green.
-- **centinela** greps the green commit for the trailer and re-runs the
-  red commit's test from its tree to confirm it failed.
+- **centinela** runs `scripts/check-tdd.mjs`, which finds the red commit and the test
+  of each `feat` and `fix`, and opens that test. `npm run ship` puts the same lines in
+  the pull request.
 
 Source-text `?raw` assertions stay as smoke tests but they don't count as a
 strict-tier behavior contract. The Form ↔ Field.Control SSR bug from Phase 1
@@ -239,8 +240,21 @@ Minimum baseline (tracked in [`ROADMAP.md`](../ROADMAP.md) Epic 11):
   linear history
 
 **Enforced by:** `npm run doctor`, which warns when one of the files or a label
-is missing. Branch protection is a GitHub setting that a person turns on
-(`docs/governance/branch-protection.md`); nobody yet checks that it is on.
+is missing, or when `main` is not protected. Branch protection is a GitHub setting
+that a person turns on (`docs/governance/branch-protection.md`).
+
+### Checklists
+
+A list for a person has one moment, five to nine items, a way of using it (do, then
+confirm; or read, then do) and the mistake behind each item. What a script can see is
+not on a list.
+
+- `.claude/checklists/before-merge.md`: before merging something people see or touch
+- `.claude/checklists/new-project.md`: once, before the first feature
+- `docs/runbooks/device-checklist.md`: with a real phone or Mac in your hand
+
+**Enforced by:** `src/tests/checklists.test.ts` for the shape. Nobody yet for whether
+the person went through the list before merging.
 
 ---
 
