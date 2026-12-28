@@ -238,10 +238,12 @@ The main session drives the loop, one issue at a time:
    in what order to build; you answer and approve. The session writes your answers
    in the issue, under `### Decisions`: forja and centinela never see the chat.
 2. **forja** implements a single issue on a feature branch with atomic commits.
-3. **centinela** validates and returns APPROVED or REJECTED. On REJECTED it emits
+3. **centinela** validates, checks each criterion of the issue itself, and returns
+   APPROVED or REJECTED. On REJECTED it emits
    a routing token (`RETRY_FORJA`, `NEEDS_HUMAN`, or `BLOCKED_UPSTREAM`) the
    session reads to re-dispatch forja, escalate to you, or stop.
-4. On APPROVED, the session pushes the branch and opens a PR that closes the issue.
+4. On APPROVED, the session pushes the branch and opens a PR that closes the issue,
+   with centinela's criteria table and what nobody verified.
 
 After a page is built, the `design-review` skill runs the deterministic checks
 and dispatches **momo** before the PR.
@@ -291,7 +293,7 @@ clears 4.5:1 in both themes (`src/tests/design-dna.test.ts`).
   a motion pass (reduced motion off), a 320 px overflow pass and, with
   `--states`, focus and hover screenshots. Local only, never CI. Interactive
   checks with Playwright CLI or MCP: `docs/design/playwright-agents.md`.
-- Skills in `.claude/skills/`: `design-direction`, `frontend-craft`,
+- Skills in `.claude/skills/`: `criteria-check`, `design-direction`, `frontend-craft`,
   `ux-patterns`, `design-review`. Rules with IDs: `docs/design/ux-ui-playbook.md`;
   inspiration policy: `docs/design/references.md`; research:
   `docs/design/research/ux-ui-diversity/` and

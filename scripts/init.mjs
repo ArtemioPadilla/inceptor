@@ -331,6 +331,7 @@ for (const f of [
   'scripts/lib/design-lint.mjs',
   'scripts/lib/design-runtime.mjs',
   '.claude/agents/momo.md',
+  '.claude/skills/criteria-check/SKILL.md',
   '.claude/skills/design-direction/SKILL.md',
   '.claude/skills/frontend-craft/SKILL.md',
   '.claude/skills/ux-patterns/SKILL.md',
@@ -713,7 +714,8 @@ never push to main, every PR passes \`npm run check\`.
 - Skills (\`.claude/skills/\`): \`design-direction\` (choose and apply a DNA),
   \`frontend-craft\` (tokens only, every state, no generic tells),
   \`ux-patterns\` (rule IDs from \`docs/design/ux-ui-playbook.md\`),
-  \`design-review\` (deterministic checks, then the \`momo\` critic).
+  \`design-review\` (deterministic checks, then the \`momo\` critic),
+  \`criteria-check\` (each criterion of the issue, before you call it done).
 - Checks, local only (never in CI): \`npm run design:slop\` scans the source;
   \`npm run design:review\` renders pages at 390, 768 and 1440 px in light and
   dark and lints them (run \`npx playwright install chromium\` once).

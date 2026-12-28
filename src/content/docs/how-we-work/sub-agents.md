@@ -51,7 +51,8 @@ on a feature branch.
 Validates forja's work and returns APPROVED or REJECTED with a routing token.
 
 - **Does:** run `npm run build`, `npm run check`, `npm run test`, forbidden-import
-  scan, ethics checklist check, `npm run design:slop` on UI changes
+  scan, ethics checklist check, `npm run design:slop` on UI changes, and each
+  criterion of the issue with the `criteria-check` skill
 - **Returns:** `APPROVED` | `REJECTED` + one of `RETRY_FORJA`, `NEEDS_HUMAN`,
   `BLOCKED_UPSTREAM`
 - **Invoked when:** forja finishes a commit sequence

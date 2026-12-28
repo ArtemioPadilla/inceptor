@@ -121,11 +121,6 @@ grep -rE "from ['\"]@ark-ui/react['\"]"       src/                && echo "FAIL:
 
 If any FAIL appears, REJECT.
 
-> **Exception**: issues #001–#003 (the stack upgrades) may legitimately remove
-> these. If forja's report says the issue is one of those AND the matching
-> import is being deleted in this PR, the FAIL is expected — verify with
-> `git diff main...HEAD` and approve.
-
 ### 5. Visual/render confirmations (where applicable)
 
 For component issues, confirm wiring by source:
@@ -217,6 +212,12 @@ For PRs that touch `src/pages/**`, `src/layouts/**`, `src/components/**` or
 
 These run locally. Never add them to CI (`AGENTS.md`, CI budget).
 
+### 5.4 Every criterion, one by one
+
+Read `.claude/skills/criteria-check/SKILL.md` and do what it says: take the
+criteria from the issue, not from forja's report, try to prove each one false,
+and mark it met, missing, wrong, extra or untested, with where you checked.
+
 ### 6. Bundle-size sanity check
 
 If forja added any new top-level dependency:
@@ -272,6 +273,8 @@ trailing fenced JSON block carrying machine-readable verdict tokens:
 - `TEST_FAIL` — Vitest failed
 - `FORBIDDEN_IMPORT` — grep scan caught a banned import
 - `ETHICS_OR_UX_FAIL` — checklist gate or `ux:check` failed
+- `CRITERION_NOT_MET` — a "must" is missing or wrong (section 5.4)
+- `NO_CRITERIA` — the issue gives nothing to accept against
 - `REPORTING_MISMATCH` — forja's report doesn't match the actual diff
 - `DESIGN_SLOP` — `design:slop` or `design:review` reported a deterministic error
 - `DESIGN_SPEC_MISSING` — UI work without an approved spec (section 5.2)
@@ -290,7 +293,10 @@ trailing fenced JSON block carrying machine-readable verdict tokens:
 - [x] npm run type-check — PASS
 - [x] npm run test — PASS (12/12)
 - [x] Forbidden-import scan — PASS
-- [x] /showcase renders new component — verified
+
+## Criteria
+
+<the table of `criteria-check`; in a REJECTED report too>
 
 ## Bundle impact
 

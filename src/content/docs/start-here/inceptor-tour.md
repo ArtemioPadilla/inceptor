@@ -35,7 +35,7 @@ Claude orchestrates three sub-agents in sequence:
 |---|---|
 | `prometeo` | Says whether the issue is ready and what it assumes, then plans: dependency graph, behavior contracts, Functional Triad classification |
 | `forja` | Implements: writes the failing test first, then the code, with `Tdd-Red:` trailer |
-| `centinela` | Validates: build, type-check, tests, ethics checklist, forbidden-import scan |
+| `centinela` | Validates: each criterion of the issue, build, type-check, tests, ethics checklist, forbidden-import scan |
 
 ## 3. Centinela validates
 

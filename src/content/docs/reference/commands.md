@@ -20,7 +20,7 @@ description: Every npm script and shell helper, in one table.
 | Command | What it does |
 |---|---|
 | `npm run monday` | Monday-morning dashboard (open PRs, recent merges, top issues) |
-| `npm run ship` | Run `check` + push + open PR via gh |
+| `npm run ship` | Run `check` + push + open a PR from the template (`-- --body` only prints its text) |
 | `npm run doctor` | Preflight: node version, gh auth, working tree, etc. |
 | `npm run new-issue` | Write and file an issue from `docs/templates/issue.md` (add `-- small` or `-- full`); prints it when an agent runs it |
 | `npm run docs` | Open `docs/INDEX.md` |
@@ -31,7 +31,7 @@ description: Every npm script and shell helper, in one table.
 |---|---|
 | `prometeo` | Plans an issue/phase: whether it is ready to build, dependency graph, behavior contracts, Functional Triad |
 | `forja` | Implements with red-then-green commits + `Tdd-Red:` trailer |
-| `centinela` | Validates: build, type-check, tests, ethics checklist, forbidden-import scan |
+| `centinela` | Validates: each criterion of the issue, build, type-check, tests, ethics checklist, forbidden-import scan |
 
 ## Maintenance
 

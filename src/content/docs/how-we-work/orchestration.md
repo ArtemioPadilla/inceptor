@@ -22,7 +22,9 @@ critique and validate the work.
 4. **momo** (pages only) looks at the screenshots of `npm run design:review`
    and returns ranked findings. It advises; it does not block.
 5. **centinela** validates the build, types, tests, ethics checklist, spec and
-   forbidden-import scan, then returns APPROVED or REJECTED.
+   forbidden-import scan. Then it walks each criterion of the issue without
+   trusting forja's report, says where it checked, and returns APPROVED or
+   REJECTED. The PR carries that table.
 6. On REJECTED, centinela emits a routing token (`RETRY_FORJA`, `NEEDS_HUMAN`,
    or `BLOCKED_UPSTREAM`) that the session uses to re-dispatch forja, escalate to
    you, or stop. On APPROVED, it pushes the branch and opens a PR that closes the

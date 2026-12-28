@@ -7,9 +7,17 @@ rubric and the full 8-item checklist.
 
 ## Summary
 
-<!-- What this PR does, in 1-3 sentences. -->
+<!-- What this PR does, in 1-3 sentences. Over about 400 changed lines, also say where to start reading. -->
 
 Closes #
+
+## Criteria
+
+<!--
+One line for each criterion of the issue, from centinela's table: met, dropped
+(why) or postponed (#N), and where it was checked: in a browser, in a simulation
+or by reading. Never tick what nobody looked at.
+-->
 
 ## TDD evidence
 
@@ -43,8 +51,11 @@ one-line reason.
 
 **8. Unintended-but-predictable outcomes named** *(required at every non-zero tier)*
 
-## Mechanical checks
+## Evidence
 
-- [ ] `npm run check` passes
-- [ ] `npm run ux:check` passes *(tier-1+ PRs)*
-- [ ] `npm run a11y` passes *(tier-2 PRs)*
+<!-- "None" is a fine answer, and says somebody thought about it. -->
+
+- **Verified in:** <!-- the commands that ran and passed (`npm run check`, `ux:check` for tier 1, `a11y` for tier 2), and the browsers, sizes and themes someone looked at -->
+- **Not verified:** <!-- what, and what it would take -->
+- **Decided without asking:** <!-- each choice the issue left open -->
+- **Pending:** <!-- each with its issue number -->
