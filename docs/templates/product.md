@@ -2,8 +2,8 @@
 
 One page: what this is, who it is for and what it is not. `/product` fills it in by asking
 the person who maintains it ten questions. `dedalo` reads it before a design and `prometeo`
-before a plan. Write in the project's language, and leave the headings and the marks in English:
-`npm run doctor` looks for them.
+before a plan. Write in the project's language, but leave the headings, the marks and
+`Kept out` in English, because `npm run doctor` looks for them.
 
 - `(open)`: nobody has answered. The question stays here until somebody does.
 - `(assumed: from where)`: an agent wrote it and nobody has confirmed it.
@@ -40,9 +40,12 @@ counts too: a nightly job, a bot, another system. Roles, not people's names. -->
 
 - (open) What will somebody ask for that the answer is no, and why?
 
-## When to stop
+## When it works
 
 - (open) What will show that it works?
+
+## When to stop
+
 - (open) What would make you stop?
 
 ## What else matters

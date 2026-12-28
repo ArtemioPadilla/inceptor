@@ -50,15 +50,15 @@ words. Propose something they can say no to: "teachers, on a phone, every mornin
 ## 4. Write
 
 - What the person said, or read and accepted, goes in with no mark. "The rest is fine" accepts
-  the answers you showed in that message, and nothing else.
+  the other answers you showed in that message, not what is left of one they corrected.
 - **Silence is not a yes.** A question they skipped keeps its line and its `(open)`, whatever you
   proposed. You may add your proposal after it, as "Suggested: …", once it fits what they said
   in the rest. If they answered half of a question, the other half keeps its line and its `(open)`.
 - What you add to complete a line, or the part of an answer they corrected without a word about
   the rest of it, gets `(assumed: from where)` at the end. Only the person's word about that line
   takes a mark off. "Leave it like that for now" does not.
-- Write in the project's language, and leave the headings and the marks in English, because
-  `npm run doctor` looks for them.
+- Write in the project's language, and leave the headings, the marks and `Kept out` in English,
+  because `npm run doctor` looks for them.
 - Six users at most: join those who come to do the same thing. Name roles, not people: this page
   may be public.
 - Last, after step 5, add one line under **Interview**: the date, how many of your proposals they

@@ -24,7 +24,7 @@ export const STEPS = [
 ];
 export const LICENCE_FILE = 'LICENSE';
 const PRODUCT = 'docs/PRODUCT.md';
-const KEPT_OUT = '**Kept out:**';
+const KEPT_OUT = /^(- )?\**Kept out(:\**|\**:)/i;
 /** What docs/PRODUCT.md must say. Its last section is the log of the interview. */
 export const PRODUCT_SECTIONS = [
   'In one sentence',
@@ -33,6 +33,7 @@ export const PRODUCT_SECTIONS = [
   'Affected, though they do not use it',
   'Where it runs',
   'What it is not',
+  'When it works',
   'When to stop',
   'What else matters',
   'Words',
@@ -123,7 +124,7 @@ function licence(root, origin) {
     : { state: 'done', lines: [`${file} is there`] };
 }
 
-/** The lines of each section that say something, with their number. A comment says nothing. */
+/** The lines of each section with a word in them, and their number. A comment says nothing. */
 function sectionsOf(page) {
   const sections = {};
   let title = '';
@@ -133,7 +134,7 @@ function sectionsOf(page) {
     .forEach((line, n) => {
       const text = line.trim();
       if (/^## /.test(line)) sections[(title = text.slice(3).trim())] = [];
-      else if (title && text)
+      else if (title && /[\p{L}\p{N}]/u.test(text))
         sections[title].push({ text, where: `${PRODUCT}:${n + 1}  ${text.replace(/\s+/g, ' ')}` });
     });
   return sections;
@@ -141,20 +142,16 @@ function sectionsOf(page) {
 
 /** A user with a blank cell, no user at all, or nothing about who stays out. */
 function usersLeft(lines) {
-  const rows = lines.filter(({ text }) => text.startsWith('|')).slice(2);
+  const rows = lines.filter(({ text }) => text.startsWith('|')).slice(1);
   const cells = ({ text }) => text.replace(/^\||\|$/g, '').split('|');
-  const out = lines.findIndex(({ text }) => text.startsWith(KEPT_OUT));
-  const said =
-    out < 0
-      ? ''
-      : lines
-          .slice(out)
-          .map(({ text }) => text)
-          .join(' ');
+  const out = lines.findIndex(({ text }) => KEPT_OUT.test(text));
+  const said = out < 0 ? [] : lines.slice(out).map(({ text }) => text.replace(KEPT_OUT, ''));
   return [
     ...(rows.length === 0 ? [`${PRODUCT}: the table of users has nobody in it`] : []),
-    ...rows.filter((row) => cells(row).some((c) => c.trim() === '')).map(({ where }) => where),
-    ...(said.slice(KEPT_OUT.length).trim() === ''
+    ...rows
+      .filter((row) => cells(row).some((c) => /^\s*\??\s*$/.test(c)))
+      .map(({ where }) => where),
+    ...(said.join('').trim() === ''
       ? [`${PRODUCT}: "Kept out" does not say who must not get in`]
       : []),
   ];
@@ -176,10 +173,8 @@ function product(root) {
   if (body(page) === body(blank))
     return { state: 'left', lines: [`nobody has filled in ${PRODUCT}: ${run}`] };
 
-  // A question that lost its mark is still a question.
-  const questions = [...blank.matchAll(/\(open\) (.+\?)/g)].map((m) => m[1]);
-  const pending = ({ text }) =>
-    /\((open|assumed)\b/i.test(text) || questions.some((question) => text.includes(question));
+  // A question is not an answer, whatever became of its mark.
+  const pending = ({ text }) => /\((open|assumed)\s*[):,]/i.test(text) || text.endsWith('?');
   const sections = sectionsOf(page);
   const left = PRODUCT_SECTIONS.flatMap((title) => {
     const lines = sections[title] ?? [];
