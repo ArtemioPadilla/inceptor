@@ -73,10 +73,19 @@ describe('parseNow', () => {
       /ten/,
     ],
     ['an entry with no exit', NOW.replace(', out #9 (nobody asked for it)', ''), /what leaves/],
+    [
+      'an exit with no issue or reason',
+      NOW.replace('out #9 (nobody asked for it)', 'out'),
+      /what leaves/,
+    ],
     ['no section', '# Roadmap\n', /## Now/],
   ])('says so with %s', (_name, md, message) => {
     expect(parseNow(md).problems.join('\n')).toMatch(message);
   });
+});
+
+it('reads a roadmap saved with Windows line endings', () => {
+  expect(parseNow(NOW.replaceAll('\n', '\r\n'))).toEqual(parseNow(NOW));
 });
 
 describe('findStuck', () => {
@@ -102,24 +111,30 @@ describe('findStuck', () => {
     expect(stuck).toMatch(/#52/);
   });
 
-  it('reads the inline form too', () => {
-    const open = [item(12, 'a', { body: '**Depends on:** #8 and #9' }), item(9, 'b')];
-    expect(findStuck(parseNow(NOW).next.slice(0, 1), open, today).join()).toMatch(/waits on #9/);
+  it.each([
+    ['inline', '**Depends on:** #8 and #9'],
+    ['as a list', '### Depends on\n\n- #8\n- #9 (the schema)\n\n### Notes\n\nSee #10'],
+    ['with a note after the first', 'Depends on: #8 (done), #9\n\nSee #10'],
+  ])('reads it %s, and nothing after it', (_name, body) => {
+    const open = [item(12, 'a', { body }), item(9, 'b'), item(10, 'c')];
+    const stuck = findStuck(parseNow(NOW).next.slice(0, 1), open, today).join();
+    expect(stuck).toMatch(/waits on #9$/);
   });
 });
 
 describe('mostFixed', () => {
-  it('counts files, not tests or generated ones, and needs three fixes to call it', () => {
-    const log = [
-      'src/a.ts',
-      'src/a.ts',
+  const commit = (subject: string, ...files: string[]) => `\0${subject}\n\n${files.join('\n')}\n`;
+
+  it('counts files in commits that say fix, not tests or generated ones, from three up', () => {
+    const fix = commit(
+      'fix(a): x',
       'src/a.ts',
       'src/a.test.ts',
+      'src/tests/x.ts',
       'package-lock.json',
-      'src/b.ts',
-    ]
-      .join('\n')
-      .concat('\nsrc/tests/x.ts'.repeat(4), '\npackage-lock.json'.repeat(4));
+    );
+    const log =
+      fix.repeat(3) + commit('fix: y', 'src/b.ts') + commit('refactor: z', 'src/b.ts').repeat(3);
     expect(mostFixed(log)).toEqual([{ file: 'src/a.ts', fixes: 3 }]);
   });
 });
@@ -155,6 +170,7 @@ describe('npm run monday', () => {
         item(12, 'Keep the draft'),
         item(31, 'Try it on a phone'),
         item(60, 'The menu does not close', { labels: [{ name: 'bug' }] }),
+        item(61, 'The date is wrong', { labels: [{ name: 'type:fix' }] }),
       ]),
     );
     const { stdout, status } = monday(`cat "${dir}/open.json"`);
@@ -166,12 +182,17 @@ describe('npm run monday', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(stdout).toContain('Nobody loses what they typed.');
     expect(stdout).toMatch(/#60.*The menu does not close/);
+    expect(stdout).toMatch(/#61.*The date is wrong/);
     expect(stdout).toMatch(/#30.*closed/); // not among the open ones: take it off the list
     expect(stdout).not.toMatch(/could not load/i);
   });
 
-  it('offline or signed out, it still shows what is local and names what it could not load', () => {
-    const { stdout, status } = monday('exit 1');
+  it.each([
+    ['offline or signed out', 'exit 1'],
+    ['with an answer that is not a list', 'echo "<html>Sign in to the network</html>"'],
+    ['with an empty answer', 'true'],
+  ])('%s, it still shows what is local and names what it could not load', (_name, gh) => {
+    const { stdout, status } = monday(gh);
     expect(status).toBe(0);
     expect(stdout).toContain('Nobody loses what they typed.');
     expect(stdout).toMatch(/1\. #12/);
