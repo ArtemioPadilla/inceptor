@@ -55,8 +55,8 @@ gh issue list --state open --limit 100 --json number,title,labels,milestone
 
 If the goal is free-form and ambiguous, list the candidate matches and flag the
 ambiguity in your output — do NOT guess. If no issue covers it, still plan it:
-mark the row `missing` and give the title, the problem and the acceptance
-criteria its issue should have, for the human to approve.
+mark the row `missing` and write its issue in the format of
+`docs/templates/issue.md`, in the size that fits, for the human to approve.
 
 ### 3. Check live state
 

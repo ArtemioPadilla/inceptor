@@ -23,7 +23,7 @@ team ceremonies of Scrum degenerate. Shape Up's primitives translate cleanly:
 
 | Shape Up | This repo |
 |---|---|
-| Pitch | A written issue spec — problem, appetite, solution sketch, rabbit-holes, no-gos. Example: the forms in `.github/ISSUE_TEMPLATE/` |
+| Pitch | A written issue spec — problem, appetite, solution sketch, rabbit-holes, no-gos. Format, in three sizes: `docs/templates/issue.md` |
 | Appetite | Phase or milestone — *fixed time, variable scope* |
 | Betting table | Monday ritual: pick the next pitch, hand the scope to Claude Code |
 | Cycle | The phase duration |
@@ -43,7 +43,7 @@ for the full rationale.
 ### The Monday ritual (15 min, solo)
 
 1. Open [`ROADMAP.md`](../ROADMAP.md), pick a phase / milestone — that's the appetite
-2. Open or write the pitch as a GitHub issue (use `.github/ISSUE_TEMPLATE/`)
+2. Open or write the pitch as a GitHub issue (`npm run new-issue`)
 3. Hand the scope to Claude Code — prometeo plans, you approve, forja+centinela execute per issue
 4. Friday afternoon: hill-chart update on `ROADMAP.md` (still figuring out vs executing)
 5. End of phase: cooldown — no new features, only debt-paying work
@@ -52,7 +52,9 @@ Lessons-learned is captured in `docs/lessons.md` **only when centinela rejects
 the same issue twice in a row**. Specific trigger, low overhead — no recurring
 retro ceremony. `prometeo` reads that log before it plans.
 
-**Enforced by:** nobody yet for the cadence, the appetite and the cooldown. The
+**Enforced by:** nobody yet for the cadence, the appetite and the cooldown, nor
+for whether an issue follows its format. That the template, the script and the
+web forms agree: `src/tests/issue-templates.test.ts`. The
 format and length of the lessons log: `src/tests/agents-contract.test.ts`.
 
 ---

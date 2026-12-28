@@ -38,7 +38,7 @@ description: Feature inventory shipped with the scaffold.
 - **FeedbackFAB** — floating button that captures errors and pre-fills GitHub issues
 - **ErrorBoundary + HydrationCanary** — runtime errors become pre-filled issue reports
 - **Visual regression** — Playwright snapshots in CI
-- **Three GitHub Issue Forms** — `add_component`, `add_dashboard`, `add_data_table`
+- **One issue format in three sizes** — `docs/templates/issue.md`, used by `npm run new-issue`, the agents and the web forms
 
 ## Disciplines
 
