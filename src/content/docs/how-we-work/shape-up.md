@@ -10,7 +10,7 @@ Scrum ceremonies degenerate — Shape Up's primitives translate cleanly.
 
 | Shape Up | This repo |
 |---|---|
-| Pitch | A written issue spec — problem, appetite, solution sketch, rabbit-holes, no-gos. Example: the forms in `.github/ISSUE_TEMPLATE/` |
+| Pitch | A written issue spec — problem, appetite, solution sketch, rabbit-holes, no-gos. Format, in three sizes: `docs/templates/issue.md` |
 | Appetite | Phase or milestone — *fixed time, variable scope* |
 | Betting table | Monday ritual: pick the next pitch, hand the scope to Claude Code |
 | Cycle | The phase duration |
@@ -25,7 +25,7 @@ strict-tier issue.
 ## The Monday ritual (15 min, solo)
 
 1. Open `ROADMAP.md`, pick a phase / milestone — that's the appetite
-2. Open or write the pitch as a GitHub issue (use `.github/ISSUE_TEMPLATE/`)
+2. Open or write the pitch as a GitHub issue (`npm run new-issue`)
 3. Hand the scope to Claude Code — prometeo plans, you approve, forja+centinela execute per issue
 4. Friday afternoon: hill-chart update on `ROADMAP.md`
 5. End of phase: cooldown — no new features, only debt-paying work

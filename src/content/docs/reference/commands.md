@@ -22,7 +22,7 @@ description: Every npm script and shell helper, in one table.
 | `npm run monday` | Monday-morning dashboard (open PRs, recent merges, top issues) |
 | `npm run ship` | Run `check` + push + open PR via gh |
 | `npm run doctor` | Preflight: node version, gh auth, working tree, etc. |
-| `npm run new-issue` | `gh issue create` wrapper with branch-inferred labels |
+| `npm run new-issue` | Write and file an issue from `docs/templates/issue.md` (add `-- small` or `-- full`); prints it when an agent runs it |
 | `npm run docs` | Open `docs/INDEX.md` |
 
 ## Sub-agents (dispatched by the main Claude Code session)

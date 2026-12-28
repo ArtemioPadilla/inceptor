@@ -107,11 +107,9 @@ describe('the issue is the source of truth', () => {
     expect(prometeo).toMatch(/^## Lessons that apply$/m);
   });
 
-  it('the line prometeo reads dependencies from is a field in the forms', () => {
+  it('the line prometeo reads dependencies from is a section of the issue template', () => {
     expect(prometeo).toMatch(/"Depends on"/);
-    for (const form of ['story.yml', 'feature_request.yml']) {
-      expect(read(`.github/ISSUE_TEMPLATE/${form}`), form).toMatch(/label: .*Depends on/);
-    }
+    expect(read('docs/templates/issue.md')).toMatch(/^### Depends on$/m);
   });
 
   it('forja has a refactor step after green', () => {

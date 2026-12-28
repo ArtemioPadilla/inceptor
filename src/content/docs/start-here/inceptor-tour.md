@@ -8,14 +8,17 @@ Every feature ships through the same loop.
 ## 1. File the issue
 
 Use one of the [issue templates](https://github.com/ArtemioPadilla/inceptor/issues/new/choose)
-or run `npm run new-issue` (auto-detects labels from your branch).
+or run `npm run new-issue`, which opens the format in your editor and takes the
+label from your branch.
 
-The issue should answer four Shape Up questions:
+There is one format in three sizes, in
+[`docs/templates/issue.md`](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/templates/issue.md).
+An obvious bug takes three lines. A change someone will notice also says:
 
-- **Problem** — what changes
-- **Appetite** — how much time / scope you're spending
-- **Solution sketch** — your current best guess
-- **Rabbit holes / no-gos** — what's out of scope
+- **Who needs it**, and what they cannot do today
+- **Criteria**, numbered, each one a must or an "if it fits"
+- **When it fails** — what the person sees
+- **Out of scope** and **Appetite** — what is cut first, and the most it is worth
 
 ## 2. Hand it to Claude Code
 

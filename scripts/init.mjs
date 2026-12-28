@@ -390,6 +390,7 @@ write('package.json', JSON.stringify({
     'check:astro': 'astro check',
     'check:budgets': 'node scripts/check-budgets.mjs',
     'check:secrets': 'node scripts/check-secrets.mjs --all',
+    'new-issue': 'bash scripts/new-issue.sh',
     // Tolerates a missing script: a Dockerfile often copies only package.json.
     prepare: `node -e "import('./scripts/install-hooks.mjs').catch(() => {})"`,
     check: 'npm-run-all --parallel check:astro type-check test check:secrets --serial build check:budgets',
@@ -756,10 +757,12 @@ for (const tpl of [
   'bug_report.yml',
   'feature_request.yml',
   'question.yml',
-  'story.yml',
 ]) {
   copy(`.github/ISSUE_TEMPLATE/${tpl}`);
 }
+// The format those forms follow, and the script that opens it.
+copy('docs/templates/issue.md');
+copy('scripts/new-issue.sh');
 
 // --- archetype backend (excluye artefactos locales) ---
 const SKIP = new Set(['.venv', 'node_modules', '__pycache__', '.pytest_cache', 'dist', '.env']);

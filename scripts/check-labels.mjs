@@ -22,9 +22,6 @@ export const LABELS = [
   { name: 'type:fix', color: 'D73A4A', description: 'Bug fix' },
   { name: 'type:chore', color: 'FBCA04', description: 'Maintenance, deps, build, or tooling' },
   { name: 'type:docs', color: '0075CA', description: 'Documentation only' },
-  { name: 'phase-1', color: '1D76DB', description: 'Component foundation' },
-  { name: 'phase-3', color: 'E99695', description: 'Data grids' },
-  { name: 'phase-4', color: 'C2E0C6', description: 'Dashboards & charts' },
   { name: 'tdd-tier:strict', color: '0E8A16', description: 'Needs a failing test first' },
   {
     name: 'tdd-tier:smoke',
