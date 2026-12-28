@@ -40,7 +40,7 @@ Planned work is organized by Epic. Completed items are checked.
 - [x] TypeScript 6, vitest, zod 4, lucide 1 and GitHub Actions bumped to majors (current versions: [Stack overview](/docs/stack/overview/))
 - [x] Astro-6 dependabot `ignore` (peer-capped by `@vite-pwa/astro`)
 - [x] Re-pin `@base-ui-components/react` to stable: moved to `@base-ui/react` 1.9 (#381)
-- [ ] Astro 5 → 6 (blocked: `@vite-pwa/astro` peer-caps at ^5)
+- [x] Astro 5 → 7 (#461): `@vite-pwa/astro` 2 lifted the cap
 - [ ] Resolve Recharts `Cell` deprecation in `donut-chart.tsx`
 
 ## Epic 12 — UX & ethics quality bar

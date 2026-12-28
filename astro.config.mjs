@@ -1,7 +1,8 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
-import AstroPWA from '@vite-pwa/astro';
+import { unified } from '@astrojs/markdown-remark';
+import { AstroPWAIntegration as AstroPWA } from '@vite-pwa/astro';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 // Single-sourced canonical origin — see site.config.mjs for the rationale.
@@ -25,7 +26,10 @@ export default defineConfig({
   // this project repo is served at https://artemiop.com/inceptor/.
   site: SITE_ORIGIN,
   base: BASE,
-  markdown: { rehypePlugins: [[rehypeSiteLinks, { base: BASE }]] },
+  // Our plugin is a rehype one, so Markdown stays on the unified pipeline.
+  markdown: { processor: unified({ rehypePlugins: [[rehypeSiteLinks, { base: BASE }]] }) },
+  // Astro 7 would drop the space between inline elements on separate lines.
+  compressHTML: true,
   // i18n routing — English at root (no prefix), Spanish under /es/.
   // `prefixDefaultLocale: false` keeps existing English URLs unchanged.
   i18n: {
@@ -59,15 +63,8 @@ export default defineConfig({
     AstroPWA({
       registerType: 'autoUpdate',
       strategies: 'generateSW',
-      includeAssets: [
-        'favicon.svg',
-        'favicon.ico',
-        'apple-touch-icon.png',
-        'icons/pwa-192.png',
-        'icons/pwa-512.png',
-        'icons/pwa-maskable-512.png',
-        'icons/logo-source.svg',
-      ],
+      // globPatterns below already precaches the icons, once each.
+      includeManifestIcons: false,
       manifest: {
         name: 'inceptor',
         short_name: 'Inceptor Template',
@@ -90,7 +87,7 @@ export default defineConfig({
           { src: asset('icons/logo-source.svg'), sizes: 'any', type: 'image/svg+xml' },
         ],
       },
-      workbox: {
+      generateSW: {
         // Precache all static assets produced by the Astro build
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webp,woff2}'],
         globIgnores: ['looks/*/*.html'],
@@ -123,6 +120,9 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // The browsers Tailwind v4 supports. Without a target, the CSS loses the
+    // prefixes Safari 17 and older need, and the glass header its blur.
+    build: { cssTarget: ['chrome111', 'edge111', 'firefox128', 'safari16.4', 'ios16.4'] },
   },
   output: 'static',
 });

@@ -32,7 +32,7 @@ export const SITE = {
   /** One-line positioning (used as the default meta description). */
   description:
     'Issue-driven web template: a governed, agent-orchestrated way of building — ' +
-    'issue → Claude Code → PR → merge → deploy — on Astro 5 + React 19 islands, ' +
+    'issue → Claude Code → PR → merge → deploy — on Astro 7 + React 19 islands, ' +
     'with quality and ethics gates enforced by the repo.',
   /** owner/repo on GitHub. */
   repoSlug: (import.meta.env.PUBLIC_REPO_SLUG as string | undefined) ?? 'ArtemioPadilla/inceptor',

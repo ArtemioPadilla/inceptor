@@ -73,7 +73,7 @@ files, local imports, and npm dependencies.
 
 ### Prepare an external Astro project
 
-Use Node 22 or newer with Astro, React, TypeScript, and Tailwind 4. Configure
+Use Node 22.23.4 or newer with Astro, React, TypeScript, and Tailwind 4. Configure
 `@/*` to resolve to `./src/*` in `tsconfig.json`. Then, from the project root:
 
 ```bash

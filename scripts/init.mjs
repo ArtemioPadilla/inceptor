@@ -430,7 +430,7 @@ write('package.json', JSON.stringify({
   name: slug,
   type: 'module',
   version: '0.1.0',
-  engines: { node: '>=22' },
+  engines: TEMPLATE_PKG.engines,
   scripts: {
     dev: 'astro dev',
     build: 'astro build',
@@ -486,8 +486,15 @@ const BASE = process.env.ASTRO_BASE || '/';
 export default defineConfig({
   site: '${site ?? 'https://example.com'}',${site ? '' : ' // TODO(agent): production origin — feeds the sitemap and public/robots.txt'}
   base: BASE,
+  // Astro 7 would drop the space between inline elements on separate lines.
+  compressHTML: true,
   integrations: [react(), sitemap()],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    // The browsers Tailwind v4 supports. Without a target, the CSS loses the
+    // prefixes that Safari 17 and older need.
+    build: { cssTarget: ['chrome111', 'edge111', 'firefox128', 'safari16.4', 'ios16.4'] },
+  },
   output: 'static',
 });
 `);
@@ -772,7 +779,7 @@ the \`ci:override\` label) are in \`AGENTS.md\`.
 
 ## Stack rules (from the Inceptor scaffold — read before touching code)
 
-Astro 5 islands + React 19 + Tailwind v4 + Base UI primitives.
+Astro 7 islands + React 19 + Tailwind v4 + Base UI primitives.
 
 1. Never install \`@astrojs/tailwind\` — Tailwind v4 goes through
    \`@tailwindcss/vite\`.

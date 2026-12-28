@@ -68,6 +68,12 @@ sidebar, and breadcrumb ourselves. Sidebar entries are hand-maintained in
 long-form markdown; the served copies live in `src/content/docs/`. The custom
 route gives full control over slug shape (`decisions/0004-...`).
 
+## Update, 2026-12-28
+
+The peer cap is gone: `@vite-pwa/astro` 2 accepts Astro 7, and the site runs on
+both (#461). The decision stands: the custom route works and Starlight would be a
+rewrite. It is no longer the only option.
+
 ## Supersedes
 
 [0010 — Astro Starlight for the docs site](/docs/decisions/0010-starlight-for-docs/). Starlight

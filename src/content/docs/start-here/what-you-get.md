@@ -20,7 +20,7 @@ description: Feature inventory shipped with the scaffold.
 
 ## Runtime stack
 
-- **Astro 5** — islands architecture, ships zero JS by default
+- **Astro 7** — islands architecture, ships zero JS by default
 - **React 19** — for interactive islands only
 - **Tailwind CSS v4** via `@tailwindcss/vite`
 - **shadcn/ui** primitives on **Base UI** (not Radix)

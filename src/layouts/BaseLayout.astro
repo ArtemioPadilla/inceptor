@@ -130,10 +130,11 @@ const canonicalUrl = Astro.site
       runs first.
     -->
     <script>
-      import { initPwaRegister } from '@/lib/pwa-register';
       import { initSentry } from '@/lib/sentry';
       import { initAnalytics } from '@/lib/analytics';
-      initPwaRegister();
+      // On demand: nothing on the page waits for the service worker, and its
+      // registration code is larger than the rest of this script (#461).
+      void import('@/lib/pwa-register').then(({ initPwaRegister }) => initPwaRegister());
       // Skeleton init — no-op unless the corresponding PUBLIC_FLAG_* env vars
       // are set. See src/lib/sentry.ts and src/lib/analytics.ts.
       void initSentry();

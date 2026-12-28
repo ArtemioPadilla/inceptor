@@ -13,7 +13,7 @@ experience changes — both are decisions recorded below, not permanent facts.
 
 ## 1. The category problem (read this first)
 
-On the surface Inceptor looks like another web starter: Astro 5 + React 19 +
+On the surface Inceptor looks like another web starter: Astro 7 + React 19 +
 Tailwind v4 + Base UI. **That stack is the least differentiated thing about it.**
 Anyone can `npm create astro`. Positioning on the stack means competing with
 `create-t3-app`, shadcn templates, and every Astro starter on GitHub — on their

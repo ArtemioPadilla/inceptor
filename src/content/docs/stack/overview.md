@@ -20,8 +20,9 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 
 | Package | Version | Role |
 |---|---|---|
-| `@astrojs/mdx` | `^4.3.14` | MDX support for docs and blog content |
-| `@astrojs/react` | `^5.0.7` | React 19 integration for interactive islands |
+| `@astrojs/markdown-remark` | `^7.4.0` | Runs our rehype plugin on Markdown (Astro 7 has another pipeline) |
+| `@astrojs/mdx` | `^8.2.1` | MDX support for docs and blog content |
+| `@astrojs/react` | `^7.1.11` | React 19 integration for interactive islands |
 | `@base-ui/react` | `^1.9.0` | Shadcn primitives (NOT Radix); stable successor of @base-ui-components/react |
 | `@fontsource-variable/fraunces` | `^5.3.0` | Self-hosted display webfont (no request to Google Fonts) |
 | `@fontsource-variable/hanken-grotesk` | `^5.3.0` | Self-hosted body webfont |
@@ -36,7 +37,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `@zag-js/editable` | `^1.49.5` | Editable primitive, allowed by ADR 0009 (not Radix) |
 | `@zag-js/react` | `^1.49.5` | Zag.js React adapter, allowed by ADR 0009 (not Radix) |
 | `@zag-js/splitter` | `^1.49.5` | Splitter primitive, allowed by ADR 0009 (not Radix) |
-| `astro` | `^5.18.2` | Islands architecture — ships zero JS by default |
+| `astro` | `^7.5.3` | Islands architecture — ships zero JS by default |
 | `class-variance-authority` | `^0.7.1` | Variant API for shadcn |
 | `clsx` | `^2.1.1` | `cn()` helper in `src/lib/utils.ts` |
 | `idb-keyval` | `^6.2.5` | IndexedDB persister backend |
@@ -91,7 +92,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `@types/three` (dev) | `^0.180.0` | Three.js typings for the 3D hero |
 | `@typescript-eslint/eslint-plugin` (dev) | `^8.67.0` | ESLint TypeScript rules |
 | `@typescript-eslint/parser` (dev) | `^8.66.0` | ESLint TypeScript parser |
-| `@vite-pwa/astro` (dev) | `^1.2.0` | PWA + service worker + offline cache |
+| `@vite-pwa/astro` (dev) | `^2.0.5` | PWA + service worker + offline cache |
 | `@vitest/expect` (dev) | `^4.1.8` | Vitest assertion typings |
 | `eslint` (dev) | `^9.39.5` | Lint (`npm run lint`) |
 | `eslint-plugin-jsx-a11y` (dev) | `^6.10.2` | Static accessibility lint for JSX |
@@ -102,10 +103,10 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `pagefind` (dev) | `^1.5.2` | Static site search index built after `astro build` |
 | `prettier` (dev) | `^3.10.3` | Formatting (`npm run format:check`) |
 | `prettier-plugin-astro` (dev) | `^0.14.1` | Prettier support for `.astro` files |
-| `sharp` (dev) | `^0.34.5` | Image processing at build |
+| `sharp` (dev) | `^0.35.6` | Image processing at build |
 | `typescript` (dev) | `^6.0.3` | Strict mode |
 | `vitest` (dev) | `^5.1.2` | Tests |
-| `node` (engines) | `>=22` | Runtime |
+| `node` (engines) | `>=22.23.4` | Runtime |
 
 npm scripts (see `package.json`): `dev`, `server:flask`, `server:node`, `build`, `build:no-search`, `preview`, `check:astro`, `check:pragmas`, `check:secrets`, `check:links`, `check:budgets`, `check`, `type-check`, `test`, `test:watch`, `tdd`, `test:visual`, `test:visual:update`, `a11y`, `a11y:sr`, `keyboard-nav`, `ux:check`, `format`, `format:check`, `lighthouse`, `perf`, `refresh-baselines`, `monday`, `ship`, `doctor`, `docs`, `new-issue`, `init`, `add-tauri`, `add-tauri-android`, `brand:kit`, `design:companion`, `design:dna`, `design:review`, `design:slop`, `design:matrix`, `gen:catalog`, `gen:stack`, `gen:registry`, `vibe-test`, `lint`, `prepare`, `hooks:install`.
 <!-- stack:end -->
