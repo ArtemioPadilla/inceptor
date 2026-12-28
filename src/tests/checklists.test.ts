@@ -41,7 +41,10 @@ describe.each([
   it('has five to nine items, each with the mistake it came from', () => {
     expect(items(md).length).toBeGreaterThanOrEqual(5);
     expect(items(md).length).toBeLessThanOrEqual(9);
-    for (const item of items(md)) expect(item).toMatch(/_From #\d+ \(\d{4}-\d{2}\): \S/);
+    for (const item of items(md))
+      expect(item).toMatch(
+        /_From \[#(\d+)\]\(https:\/\/github\.com\/ArtemioPadilla\/inceptor\/issues\/\1\) \(\d{4}-\d{2}\): \S/,
+      );
   });
 });
 
@@ -69,11 +72,16 @@ describe('before merging something people see or touch', () => {
       '1. **Old one.** Text.',
       '   _From #1 (2026-01): it broke._',
       '2. **Old one that works.** Text.',
-      '   _From #2 (2026-01): it broke. Caught #9 (2026-06)._',
+      '   _From [#2](https://x.example/2) (2026-01): it broke. Caught #9 (2026-06)._',
       '3. **New one.** Text.',
       '   _From #3 (2026-07): it broke._',
+      '4. **Old one with a link.** Text.',
+      '   _From [#4](https://x.example/4) (2026-01): it broke._',
     ].join('\n');
-    expect(quietItems(md, new Date('2026-08-15T00:00:00Z'))).toEqual(['Old one.']);
+    expect(quietItems(md, new Date('2026-08-15T00:00:00Z'))).toEqual([
+      'Old one.',
+      'Old one with a link.',
+    ]);
     expect(quietItems(read(MERGE), new Date('2027-01-15T00:00:00Z'))).toEqual([]);
   });
 });
@@ -122,7 +130,9 @@ describe('npm run doctor and the start of a project', () => {
     required_status_checks: { contexts: ['Build & Check'] },
     enforce_admins: { enabled: true },
     required_pull_request_reviews: {},
+    required_linear_history: { enabled: true },
   };
+  const NO_RULE: Answer = { ok: false, body: { status: '404', message: 'Branch not protected' } };
   const PROTECTION = 'branches/main/protection';
 
   it('the list and the script name the same steps, in the same order', () => {
@@ -171,6 +181,8 @@ describe('npm run doctor and the start of a project', () => {
     expect(state(root)['Choose a licence']).toMatchObject({ state: 'left' });
     put(root, LICENCE_FILE, 'MIT License');
     expect(state(root)['Choose a licence']).toMatchObject({ state: 'done' });
+    put(root, 'src/lib/site-meta.ts', 'export const SITE = { license: "Apache-2.0" };');
+    expect(state(root)['Choose a licence']).toMatchObject({ state: 'left' });
   });
 
   it('a copy that still carries the template values is not done', () => {
@@ -195,8 +207,14 @@ describe('npm run doctor and the start of a project', () => {
     expect(named('')).toBeUndefined();
   });
 
+  const main = (protection: Answer, rules?: unknown) =>
+    state(app, {
+      [PROTECTION]: protection,
+      ...(rules ? { 'rules/branches/main': { ok: true, body: rules } } : {}),
+    })['Protect `main`'];
+
   it.each<[string, Answer, string, RegExp]>([
-    ['no rule at all', { ok: false, body: { status: '404' } }, 'left', /anyone can push/i],
+    ['no rule at all', NO_RULE, 'left', /anyone can push/i],
     [
       'no required checks',
       { ok: true, body: { ...PROTECTED, required_status_checks: undefined } },
@@ -210,27 +228,118 @@ describe('npm run doctor and the start of a project', () => {
       /admins/i,
     ],
     [
+      'merge commits allowed',
+      { ok: true, body: { ...PROTECTED, required_linear_history: { enabled: false } } },
+      'left',
+      /merge commits/i,
+    ],
+    [
       'a plan without it',
       { ok: false, body: { status: '403', message: 'Upgrade to GitHub Pro or make public' } },
       'left',
       /plan/i,
     ],
     ['no answer', { ok: false, body: null }, 'unknown', /could not/i],
+    [
+      'a branch that is not on GitHub yet',
+      { ok: false, body: { status: '404', message: 'Branch not found' } },
+      'unknown',
+      /could not/i,
+    ],
+    [
+      'a repository it cannot see',
+      { ok: false, body: { status: '404', message: 'Not Found' } },
+      'unknown',
+      /could not/i,
+    ],
   ])('main with %s', (_, answer, expected, words) => {
-    const s = state(app, { [PROTECTION]: answer })['Protect `main`'];
-    expect(s?.state).toBe(expected);
-    expect(s?.lines.join('\n')).toMatch(words);
+    expect(main(answer)?.state).toBe(expected);
+    expect(main(answer)?.lines.join('\n')).toMatch(words);
   });
 
-  it('main protected with a ruleset counts too', () => {
-    const s = state(app, {
-      [PROTECTION]: { ok: false, body: { status: '404' } },
-      'rules/branches/main': {
-        ok: true,
-        body: [{ type: 'pull_request' }, { type: 'required_status_checks' }],
-      },
-    })['Protect `main`'];
-    expect(s?.state).toBe('done');
+  it('main protected with a ruleset counts too, whole or by halves', () => {
+    const all = [
+      { type: 'pull_request' },
+      { type: 'required_status_checks' },
+      { type: 'required_linear_history' },
+    ];
+    expect(main(NO_RULE, all)?.state).toBe('done');
+    // Old-style rules that ask for little, next to a ruleset that asks for all.
+    expect(main({ ok: true, body: { ...PROTECTED, enforce_admins: {} } }, all)?.state).toBe('done');
+    const half = main(NO_RULE, [{ type: 'pull_request' }, null]);
+    expect(half?.state).toBe('left');
+    expect(half?.lines.join('\n')).toMatch(/checks in red/i);
+    expect(half?.lines.join('\n')).not.toMatch(/anyone can push/i);
+  });
+
+  it('deleting the reminders is not doing the work', () => {
+    const root = join(dir, 'reminders');
+    cpSync(app, root, { recursive: true });
+    for (const f of [
+      'astro.config.mjs',
+      'src/lib/site-meta.ts',
+      'src/pages/llms.txt.ts',
+      'public/robots.txt',
+    ])
+      put(root, f, readFileSync(join(root, f), 'utf8').replaceAll('TODO(agent)', ''));
+    const lines = state(root)['Give it its own name and address']?.lines.join('\n') ?? '';
+    expect(lines).toMatch(/astro\.config\.mjs:\d+ .*example\.com/);
+    expect(lines).toMatch(/src\/lib\/site-meta\.ts:\d+ .*your-org\//);
+    expect(lines).toMatch(/\.github\/ISSUE_TEMPLATE\/config\.yml:\d+ .*your-org\//);
+  });
+
+  it('does not ask for the TODO(agent) that tests talk about', () => {
+    const root = join(dir, 'tests');
+    put(root, 'src/tests/a.test.ts', "expect(x).toContain('TODO(agent)');\n");
+    expect(state(root)['Give it its own name and address']?.state).toBe('done');
+  });
+
+  it("a copy with the template author's name in it is not done", () => {
+    const root = join(dir, 'author');
+    put(root, 'src/pages/about.astro', '<a href="https://artemiop.com/">x</a>\n');
+    put(root, LICENCE_FILE, read(LICENCE_FILE));
+    const steps = (origin: string) =>
+      Object.fromEntries(
+        checkProject({ root, origin, ask: github({}) }).map((x) => [x.step, x.state]),
+      );
+    expect(steps('https://github.com/ana/shop')).toMatchObject({
+      'Give it its own name and address': 'left',
+      'Choose a licence': 'left',
+    });
+    expect(steps('https://github.com/ArtemioPadilla/shop')).toMatchObject({
+      'Give it its own name and address': 'done',
+      'Choose a licence': 'done',
+    });
+  });
+
+  it('the command that protects main names the checks this project has', () => {
+    const jobs = (root: string) =>
+      [
+        ...readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8').matchAll(
+          /^ {4}name: (.+)$/gm,
+        ),
+      ].map((m) => m[1]);
+    for (const archetype of ['static', 'backend-node', 'backend-flask']) {
+      const root = join(dir, archetype);
+      execFileSync(
+        'node',
+        ['scripts/init.mjs', '--name', 'x', '--out', root, '--archetype', archetype],
+        { stdio: 'pipe' },
+      );
+      const doc = readFileSync(join(root, 'docs/governance/branch-protection.md'), 'utf8');
+      const { required_status_checks: checks } = JSON.parse(
+        doc.match(/<<'JSON'\n([\s\S]*?)\nJSON/)?.[1] ?? '{}',
+      );
+      expect(checks.contexts, archetype).toEqual(
+        jobs(root).filter((name) => name !== 'Changes gate'),
+      );
+      expect(doc).not.toMatch(/src\/tests\//);
+    }
+  });
+
+  it('the pull request template names nothing that a generated project lacks', () => {
+    const template = readFileSync(join(app, '.github/PULL_REQUEST_TEMPLATE.md'), 'utf8');
+    expect(template).not.toMatch(/npm run ship|ux:check|a11y|docs\/ETHICS\.md/);
   });
 
   it('a generated project gets the lists, the doctor and all they point at', () => {
@@ -324,6 +433,34 @@ describe('scripts/check-tdd.mjs reads what two boxes used to ask', () => {
     const red = commit('src/d.ts', 'test(d): red for d');
     commit('src/c.ts', `fix(c): fix c\n\nTdd-Red: ${red}`);
     expect(check()).toMatchObject({ status: 1, stdout: expect.stringMatching(/touches no test/i) });
+  });
+
+  it('is not fooled by a deleted test or a data file, nor by an accent in the name', () => {
+    branch('deleted');
+    commit('src/old.test.ts', 'chore: old');
+    git('rm', '-q', 'src/old.test.ts');
+    git('commit', '-qm', 'test(o): red for o');
+    let red = git('rev-parse', '--short', 'HEAD');
+    commit('src/o.ts', `fix(o): fix o\n\nTdd-Red: ${red}`);
+    expect(check()).toMatchObject({ status: 1, stdout: expect.stringMatching(/touches no test/i) });
+    branch('data');
+    red = commit('tests/data.json', 'test(p): red for p');
+    commit('src/p.ts', `fix(p): fix p\n\nTdd-Red: ${red}`);
+    expect(check()).toMatchObject({ status: 1, stdout: expect.stringMatching(/touches no test/i) });
+    branch('accent');
+    red = commit('src/café.test.ts', 'test(q): red for q');
+    commit('src/q.ts', `fix(q)!: fix q\n\nTdd-Red: ${red}`);
+    expect(check()).toMatchObject({ status: 0, stdout: expect.stringContaining('café.test.ts') });
+  });
+
+  it('a base that does not exist gets a sentence, not a crash', () => {
+    const { stdout, stderr, status } = spawnSync(
+      'node',
+      [resolve('scripts/check-tdd.mjs'), 'nope'],
+      { cwd: dir, encoding: 'utf8' },
+    );
+    expect({ status, stderr }).toEqual({ status: 1, stderr: '' });
+    expect(stdout).toMatch(/nope/);
   });
 
   it('asks for nothing when no commit adds or fixes', () => {
