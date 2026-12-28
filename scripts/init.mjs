@@ -735,8 +735,9 @@ doctor\` lists them with file and line, and \`.claude/checklists/new-project.md\
 has the eight steps, which ones an agent can do, and why each exists. Do not add
 features while the name, the address or the look are still the template's.
 
-- Run \`/product\` first: ten questions, each with an answer to correct, that
-  write \`docs/PRODUCT.md\`: who this is for, what it is not and when to stop.
+- Run \`/product\` before the design: ten questions, each with an answer to
+  correct, that write \`docs/PRODUCT.md\`: who this is for, what it is not and
+  when to stop.
   Never take a mark (\`(open)\`, \`(assumed: …)\`) off yourself.
 - Run \`/design\` (the \`dedalo\` sub-agent) before any page: it profiles the
   product, deals design DNA options, you pick one, and the decision lands in

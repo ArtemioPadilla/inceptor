@@ -24,6 +24,7 @@ export const STEPS = [
 ];
 export const LICENCE_FILE = 'LICENSE';
 const PRODUCT = 'docs/PRODUCT.md';
+const KEPT_OUT = '**Kept out:**';
 /** What docs/PRODUCT.md must say. Its last section is the log of the interview. */
 export const PRODUCT_SECTIONS = [
   'In one sentence',
@@ -33,6 +34,7 @@ export const PRODUCT_SECTIONS = [
   'Where it runs',
   'What it is not',
   'When to stop',
+  'What else matters',
   'Words',
 ];
 const MOST_LINES = 12;
@@ -121,32 +123,71 @@ function licence(root, origin) {
     : { state: 'done', lines: [`${file} is there`] };
 }
 
+/** The lines of each section that say something, with their number. A comment says nothing. */
+function sectionsOf(page) {
+  const sections = {};
+  let title = '';
+  page
+    .replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''))
+    .split('\n')
+    .forEach((line, n) => {
+      const text = line.trim();
+      if (/^## /.test(line)) sections[(title = text.slice(3).trim())] = [];
+      else if (title && text) sections[title].push({ text, where: `${PRODUCT}:${n + 1}  ${text}` });
+    });
+  return sections;
+}
+
+/** A user with a blank cell, no user at all, or nothing about who stays out. */
+function usersLeft(lines) {
+  const rows = lines.filter(({ text }) => text.startsWith('|')).slice(2);
+  const cells = ({ text }) => text.replace(/^\||\|$/g, '').split('|');
+  const out = lines.findIndex(({ text }) => text.startsWith(KEPT_OUT));
+  const said =
+    out < 0
+      ? ''
+      : lines
+          .slice(out)
+          .map(({ text }) => text)
+          .join(' ');
+  return [
+    ...(rows.length === 0 ? [`${PRODUCT}: the table of users has nobody in it`] : []),
+    ...rows.filter((row) => cells(row).some((c) => c.trim() === '')).map(({ where }) => where),
+    ...(said.slice(KEPT_OUT.length).trim() === ''
+      ? [`${PRODUCT}: "Kept out" does not say who must not get in`]
+      : []),
+  ];
+}
+
 /** What nobody has said about the product yet: open, assumed, or erased. */
 function product(root) {
   const page = read(join(root, PRODUCT));
+  const blank = read(join(root, 'docs/templates/product.md'));
   const run = 'run /product, ten questions with an answer to correct';
   if (page === '') return { state: 'left', lines: [`there is no ${PRODUCT}: ${run}`] };
-  const body = Object.fromEntries(
-    page.split(/^## /m).map((part) => {
-      const [title, ...rest] = part.split('\n');
-      return [title.trim(), rest.join('\n').trim()];
-    }),
-  );
-  const pending = PRODUCT_SECTIONS.filter((title) => (body[title] ?? '').includes('(open)'));
-  if (pending.length === PRODUCT_SECTIONS.length)
+  const body = (text) =>
+    text
+      .replaceAll('\r', '')
+      .split(/^(?=## )/m)
+      .slice(1)
+      .join('')
+      .trim();
+  if (body(page) === body(blank))
     return { state: 'left', lines: [`nobody has filled in ${PRODUCT}: ${run}`] };
-  // What comes before the first section explains the marks, and the last one is a log.
-  const lineOf = (pattern) => page.split('\n').findIndex((line) => pattern.test(line)) + 1;
-  const [first, log] = [lineOf(/^## /), lineOf(/^## Interview/) || Infinity];
-  const left = [
-    ...PRODUCT_SECTIONS.filter((title) => !body[title]).map(
-      (title) => `${PRODUCT}: nothing under "${title}"`,
-    ),
-    ...find(root, [PRODUCT], /\(open\)|\(assumed\b/).filter((found) => {
-      const line = Number(found.slice(PRODUCT.length + 1).match(/^\d+/));
-      return line > first && line < log;
-    }),
-  ];
+
+  // A question that lost its mark is still a question.
+  const questions = [...blank.matchAll(/\(open\) (.+\?)/g)].map((m) => m[1]);
+  const pending = ({ text }) =>
+    /\((open|assumed)\b/i.test(text) || questions.some((question) => text.includes(question));
+  const sections = sectionsOf(page);
+  const left = PRODUCT_SECTIONS.flatMap((title) => {
+    const lines = sections[title] ?? [];
+    if (lines.length === 0) return [`${PRODUCT}: nothing under "${title}"`];
+    return [
+      ...lines.filter(pending).map(({ where }) => where),
+      ...(title === 'Users' ? usersLeft(lines) : []),
+    ];
+  });
   return left.length > 0
     ? { state: 'left', lines: left }
     : { state: 'done', lines: [`${PRODUCT} has nothing open or assumed`] };
