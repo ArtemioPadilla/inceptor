@@ -56,7 +56,7 @@ describe('classify', () => {
 describe('files that tests or the generator read are never docs-only', () => {
   it('issue templates and ADRs are heavy (tests and init.mjs read them)', () => {
     for (const f of [
-      '.github/ISSUE_TEMPLATE/add_component.yml',
+      '.github/ISSUE_TEMPLATE/feature_request.yml',
       'docs/decisions/0007-ai-triage-trust-model.md',
       'docs/decisions/TEMPLATE.md',
     ]) {
