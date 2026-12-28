@@ -75,9 +75,18 @@ describe('performance-budgets.json', () => {
     }
   });
 
-  it('names both dominant chunks where charts dominate some pages, so the gate prints no false warning', () => {
-    expect(budgets.groups.gallery?.dominantChunk).toEqual(['client', 'use-mounted', 'SiteNotices']);
-    expect(budgets.groups.demos?.dominantChunk).toEqual(['client', 'use-mounted']);
+  it('names every chunk that dominates some page, so the gate prints no false warning', () => {
+    expect(budgets.groups.gallery?.dominantChunk).toEqual([
+      'client',
+      'use-mounted',
+      'preload-helper',
+    ]);
+    expect(budgets.groups.demos?.dominantChunk).toEqual([
+      'client',
+      'use-mounted',
+      'preload-helper',
+      'schemas',
+    ]);
   });
 
   it('holds the redirect stubs (meta refresh, no script) to zero JS', () => {

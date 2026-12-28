@@ -34,6 +34,7 @@ export const TARGETS = ['CLAUDE.md', 'src/content/docs/stack/overview.md'];
 /** One-line role per direct dependency. Keep alphabetical within each group. */
 export const ROLES = {
   // dependencies
+  '@astrojs/markdown-remark': 'Runs our rehype plugin on Markdown (Astro 7 has another pipeline)',
   '@astrojs/mdx': 'MDX support for docs and blog content',
   '@astrojs/react': 'React 19 integration for interactive islands',
   '@base-ui/react': 'Shadcn primitives (NOT Radix); stable successor of @base-ui-components/react',

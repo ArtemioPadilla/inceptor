@@ -7,7 +7,7 @@ The [budget workspace](/demos/budget/) uses a controlled SliderField, a command 
 
 ## Start with Inceptor lean
 
-Use Node 22 or newer. Install the template dependencies so the generator can use the font files to calculate fallback metrics.
+Use Node 22.23.4 or newer. Install the template dependencies so the generator can use the font files to calculate fallback metrics.
 
 ```bash
 git clone https://github.com/ArtemioPadilla/inceptor.git
@@ -22,14 +22,14 @@ The project includes SliderField, CommandPalette and its generated theme in `src
 
 ## Start with Astro and React
 
-For a separate Astro project, create the following directory and install the Astro 5, React 19 and Tailwind 4 packages:
+For a separate Astro project, create the following directory and install the Astro 7, React 19 and Tailwind 4 packages:
 
 ```bash
 mkdir budget-astro
 cd budget-astro
 npm init -y
 npm pkg set type=module 'scripts.dev=astro dev' 'scripts.build=astro build' 'scripts.check=astro check'
-npm install astro@5 @astrojs/react@4 react@19 react-dom@19 tailwindcss@4 @tailwindcss/vite@4 tailwindcss-motion
+npm install astro@7 @astrojs/react@7 react@19 react-dom@19 tailwindcss@4 @tailwindcss/vite@4 tailwindcss-motion
 npm install -D typescript @astrojs/check @types/react@19 @types/react-dom@19 @types/node@22
 mkdir -p src/components src/pages src/styles
 curl -fL https://artemiop.com/inceptor/r/components.json -o components.json

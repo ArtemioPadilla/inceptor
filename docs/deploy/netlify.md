@@ -35,7 +35,7 @@ Save this at the repo root if you go with Netlify:
   status = 301
 ```
 
-Astro 5's own `redirects:` config in `astro.config.mjs` already emits these
+Astro's own `redirects:` config in `astro.config.mjs` already emits these
 redirects as static HTML pages, so the netlify.toml block is belt-and-braces.
 
 ## Caveats

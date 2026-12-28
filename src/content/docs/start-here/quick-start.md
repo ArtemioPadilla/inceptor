@@ -5,7 +5,7 @@ description: Get a working local copy of the scaffold in under five minutes.
 
 ## Prerequisites
 
-- **Node.js** ≥ 22 (use `nvm` or `fnm`)
+- **Node.js** ≥ 22.23.4 (use `nvm` or `fnm`)
 - **npm** ≥ 10
 - **git**, **gh** (GitHub CLI) — gh is required for the Inceptor sub-agent workflow
 

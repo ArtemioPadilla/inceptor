@@ -47,7 +47,7 @@ export function ShowcaseDetailsTabbed() {
         title="web-frontend-prod"
         status="running"
         summaryBlocks={[
-          { label: 'Framework', value: 'Astro 5' },
+          { label: 'Framework', value: 'Astro 7' },
           { label: 'Build', value: '#1,482' },
           { label: 'Deploy time', value: '43s' },
           { label: 'CDN nodes', value: '38' },

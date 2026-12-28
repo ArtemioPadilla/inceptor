@@ -14,12 +14,16 @@ echo
 # Node version
 if command -v node >/dev/null 2>&1; then
   node_version="$(node --version)"
-  node_major="${node_version#v}"
-  node_major="${node_major%%.*}"
-  if [ "$node_major" -ge 22 ]; then
-    ok "node $node_version (>= 22)"
+  # The version package.json asks for: Astro refuses to start on an older one.
+  need="$(node -p "require('./package.json').engines.node.replace('>=', '')" 2>/dev/null || echo 22)"
+  if node -e "
+    const n = (v) => v.split('.').concat(0, 0).slice(0, 3).map(Number);
+    const [a, b] = [n(process.versions.node), n('$need')];
+    const i = a.findIndex((x, k) => x !== b[k]);
+    process.exit(i < 0 || a[i] > b[i] ? 0 : 1)"; then
+    ok "node $node_version (>= $need)"
   else
-    fail "node $node_version is too old; need >= 22 (use nvm or fnm to upgrade)"
+    fail "node $node_version is too old; need >= $need (use nvm or fnm to upgrade)"
   fi
 else
   fail "node not found on PATH"

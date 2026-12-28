@@ -7,15 +7,6 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     ignore:
-      # Astro 6 is peer-capped out by @vite-pwa/astro@1.2.0 (supports astro
-      # ^1–^5 only). Ignore the astro/@astrojs/* major bumps until the PWA plugin
-      # ships Astro 6 support — otherwise dependabot re-proposes a CI-failing
-      # group PR every release (see closed #74, #80, #87, ADR 0004).
-      # Wildcard entry covers all current and future @astrojs/* packages in one rule.
-      - dependency-name: "astro"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@astrojs/*"
-        update-types: ["version-update:semver-major"]
       # typescript@7 is peer-capped out by @astrojs/check@0.9.9 -> @astrojs/
       # language-server -> @volar/kit (peer typescript ^5||^6). It's grouped
       # under "tooling" below, so a bare typescript-major bump reliably breaks

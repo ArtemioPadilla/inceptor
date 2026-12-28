@@ -1,6 +1,6 @@
 # Inceptor
 
-> An Astro 5 + React 19 starter where every feature ships through a GitHub issue: **issue → Claude Code → PR → merge → deploy.** Batteries-included UI, zero JS by default.
+> An Astro 7 + React 19 starter where every feature ships through a GitHub issue: **issue → Claude Code → PR → merge → deploy.** Batteries-included UI, zero JS by default.
 
 **[Live demo → artemiop.com/inceptor](https://artemiop.com/inceptor/)**
 
@@ -16,7 +16,7 @@ Inceptor is a production-grade web template built around **Issue-Driven Developm
 
 | Package | Role |
 |---|---|
-| **Astro 5** | Islands architecture, ships zero JS by default |
+| **Astro 7** | Islands architecture, ships zero JS by default |
 | **React 19** (`@astrojs/react`) | Only for interactive islands |
 | **Tailwind v4** (`@tailwindcss/vite`) | Styling — no `@astrojs/tailwind` |
 | **Base UI** (`@base-ui/react`) | shadcn-compatible primitives (not Radix) |

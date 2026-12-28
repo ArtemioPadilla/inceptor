@@ -13,11 +13,10 @@
 Ten issues at most. The one marked `(debt)` is a fixed slot: when it closes,
 another debt takes it. `(waits: …)` names what it needs from outside.
 
-1. #461 Upgrade Astro 5 to 7: closes a critical advisory (debt)
-2. #471 A product page and a short interview
-3. #411 Try the public demos on a real iPhone (waits: an iPhone)
-4. #388 Look at glass and the 3D hero in Safari and Firefox (waits: a Mac)
-5. #389 Run the desktop and Android builds on real devices (waits: a Mac and an Android phone)
+1. #471 A product page and a short interview
+2. #411 Try the public demos on a real iPhone (waits: an iPhone)
+3. #388 Look at glass and the 3D hero in Safari and Firefox (waits: a Mac)
+4. #389 Run the desktop and Android builds on real devices (waits: a Mac and an Android phone)
 
 ### In and out
 
@@ -28,7 +27,7 @@ What enters before the phase ends says what leaves, or why nothing does: "in #5,
 ## Implementation status (2026-12-01)
 
 **Inceptor** (renamed from `issue-driven-web-template`, PR #84) is a live,
-deployed Astro 5 + React 19 + Tailwind v4 + Base UI scaffold for issue-driven
+deployed Astro 7 + React 19 + Tailwind v4 + Base UI scaffold for issue-driven
 development. `main` is green: `npm run check` → astro check 0 errors,
 **1574 tests in 192 test files**, **102 HTML pages** in `dist/` (Astro reports
 98 pages built plus 4 redirect stubs), all within the per-page JS budgets;
@@ -73,7 +72,6 @@ Timeline so far (≈100 merged PRs):
   an image that matches the installed Playwright (see Epic 1; needs Docker running)
 - GitHub API token, `ANTHROPIC_API_KEY`, custom-domain DNS — user secrets
 - Real (non-algorithmic) brand artwork — needs a designer
-- Astro 6 — upstream-gated (Base UI went stable as `@base-ui/react`, adopted in #381)
 - Nightly `vibe-test` cron — the harness itself is built and manually
   invokable today (`npm run vibe-test`, `docs/vibe-test.md`); wiring it into
   a scheduled GitHub Actions workflow is a recurring Anthropic API cost
@@ -125,7 +123,7 @@ every PR (see Epic 31).
 - [x] Retire `document.execCommand('copy')` — gallery `CodeSnippet` + FAB use `navigator.clipboard` (#64, #100)
 - [x] Astro-6 dependabot `ignore` so the peer-capped bump stops recurring (#101)
 - [x] Re-pin `@base-ui-components/react` `1.0.0-rc.0` → stable: moved to `@base-ui/react` 1.9 (#381), the rc-era axe and screen-reader allowlists removed *(was upstream-gated — confirmed via the 2026-08 ecosystem study: this is the pre-rename package for MUI's own `@base-ui/react`, still at `1.0.0-rc.0` as of Aug 2026 with no GA cut since Dec 2025; check migration notes before bumping)*
-- [ ] Astro 5 → 6 *(blocked: `@vite-pwa/astro` peer-caps at ^5)*
+- [x] Astro 5 → 7 (#461): `@vite-pwa/astro` 2 lifted the cap
 - [ ] Track `tailwindcss-motion` peerDep compat with Tailwind v4 minors *(PR #47)*
 - [ ] Resolve Recharts `Cell` deprecation in `donut-chart.tsx` *(astro-check hint, non-blocking)*
 
