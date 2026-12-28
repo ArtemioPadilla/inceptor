@@ -1,5 +1,14 @@
 # Device checklist (about 10 minutes per device)
 
+**When:** before you close an issue that asks for a real device, and before you
+publish a change to the glass header, the 3D hero, the installed app, or the desktop
+and Android builds. Not for every pull request: that is
+`.claude/checklists/before-merge.md`.
+
+**How:** read, then do. Take only the block of the device you have in your hand.
+
+**Who:** whoever has the device.
+
 Automated checks run in Chromium, Firefox and WebKit, but some behaviour only
 shows on real hardware. Each block below covers one open issue. Write down
 the device, OS version, browser and the build you tested (the commit on

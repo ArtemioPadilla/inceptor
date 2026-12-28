@@ -70,12 +70,6 @@ describe('no document promises a cooldown lock that nothing implements', () => {
   });
 });
 
-describe('.claude/checklists/governance.md', () => {
-  it('ships with every box empty: init.mjs copies it into projects that have none of it', () => {
-    expect(read('.claude/checklists/governance.md')).not.toMatch(/- \[x\]/i);
-  });
-});
-
 describe('labels', () => {
   const names = LABELS.map((l) => l.name);
 

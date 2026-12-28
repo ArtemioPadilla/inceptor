@@ -50,12 +50,12 @@ describe('agent-readable surface', () => {
     expect(md).toContain('src/lib/site-meta.ts');
   });
 
-  it('create-inceptor-app emits site-meta, llms.txt, and a CLAUDE.md re-brand checklist with TODO(agent) markers', () => {
+  it('create-inceptor-app emits site-meta, llms.txt, and a CLAUDE.md that sends to the new-project list, with TODO(agent) markers', () => {
     const init = read('scripts/init.mjs');
     expect(init).toContain("write('src/lib/site-meta.ts'");
     expect(init).toContain("write('src/pages/llms.txt.ts'");
     expect(init).toContain("write('CLAUDE.md'");
-    expect(init).toContain('Re-brand checklist');
+    expect(init).toContain('.claude/checklists/new-project.md');
     expect(init.match(/TODO\(agent\)/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
   });
 });

@@ -21,7 +21,7 @@ description: Every npm script and shell helper, in one table.
 |---|---|
 | `npm run monday` | What comes next: the goal, open bugs, the order, what is stuck, the files fixed most |
 | `npm run ship` | Run `check` + push + open a PR from the template (`-- --body` only prints its text) |
-| `npm run doctor` | Preflight: node version, gh auth, working tree, etc. |
+| `npm run doctor` | Preflight: node version, gh auth, working tree, and what a new project has left to do |
 | `npm run new-issue` | Write and file an issue from `docs/templates/issue.md` (add `-- small` or `-- full`); prints it when an agent runs it |
 | `npm run docs` | Open `docs/INDEX.md` |
 

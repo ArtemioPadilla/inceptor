@@ -13,12 +13,11 @@
 Ten issues at most. The one marked `(debt)` is a fixed slot: when it closes,
 another debt takes it. `(waits: …)` names what it needs from outside.
 
-1. #470 Short checklists, each with its moment
-2. #461 Upgrade Astro 5 to 7: closes a critical advisory (debt)
-3. #471 A product page and a short interview
-4. #411 Try the public demos on a real iPhone (waits: an iPhone)
-5. #388 Look at glass and the 3D hero in Safari and Firefox (waits: a Mac)
-6. #389 Run the desktop and Android builds on real devices (waits: a Mac and an Android phone)
+1. #461 Upgrade Astro 5 to 7: closes a critical advisory (debt)
+2. #471 A product page and a short interview
+3. #411 Try the public demos on a real iPhone (waits: an iPhone)
+4. #388 Look at glass and the 3D hero in Safari and Firefox (waits: a Mac)
+5. #389 Run the desktop and Android builds on real devices (waits: a Mac and an Android phone)
 
 ### In and out
 
@@ -169,7 +168,7 @@ every PR (see Epic 31).
 ## Epic 11 — Governance baseline — ✅ closed (#60, #67, #68)
 
 - [x] LICENSE, SECURITY, CODE_OF_CONDUCT, dependabot.yml, PR template, CODEOWNERS (#60, #67, #68)
-- [x] `.claude/checklists/governance.md` — governance checklist single-sourced (#100)
+- [x] Governance checklist single-sourced (#100); split by moment and partly turned into scripts in #470
 - [ ] Branch protection on `main` — runbook shipped (#68); enforcement is a manual `gh api` step *(see DX study B4: align check names first)*
 
 ## Epic 12 — UX / ethics quality bar
@@ -188,7 +187,7 @@ every PR (see Epic 31).
 - [x] prometeo behavior-contracts + Triad + governance pre-check (#63)
 - [x] forja TDD-trailer + Zod-not-interface + ADR-on-irreversible (#63)
 - [x] centinela ethics/UX gate + red→green + failure-class routing (#63)
-- [x] `.claude/checklists/ethics.{json,md}` + `governance.md` + `forbidden-imports.json` single-sourced (#68, #100)
+- [x] `.claude/checklists/ethics.{json,md}` + `forbidden-imports.json` single-sourced (#68, #100)
 
 ## Epic 14 — Daily DX surface — ✅ mostly closed (#63, #68, #100)
 

@@ -95,15 +95,30 @@ if [ -f .claude/hooks/guard-paths.mjs ]; then
   fi
 fi
 
-# Governance files (.claude/checklists/governance.md). Presence only: the
-# content is yours to choose.
-for f in LICENSE SECURITY.md CODE_OF_CONDUCT.md .github/dependabot.yml \
+# Governance files (docs/PRINCIPLES.md §6). Presence only: the content is yours
+# to choose. The licence is a step of the new-project list, below.
+for f in SECURITY.md CODE_OF_CONDUCT.md .github/dependabot.yml \
          .github/PULL_REQUEST_TEMPLATE.md .github/CODEOWNERS; do
   if [ -f "$f" ]; then ok "$f present"; else warn "$f missing (governance baseline)"; fi
 done
 
 # Secrets: the check runs before every commit only if the hook is in place.
 if hook="$(node scripts/install-hooks.mjs --check)"; then ok "$hook"; else warn "$hook"; fi
+
+# ANTHROPIC_API_KEY (optional but helpful for the Claude triage workflow)
+if [ ! -f .github/workflows/claude.yml ]; then
+  : # no triage workflow, no key needed
+elif [ -n "${ANTHROPIC_API_KEY:-}" ]; then
+  ok "ANTHROPIC_API_KEY is set"
+else
+  warn "ANTHROPIC_API_KEY not set — Claude triage workflow will need it as a GitHub repo secret"
+fi
+
+# The steps of a new project (#470): what a script can see of each one. In the
+# template itself, the name and the look are not asked for.
+echo
+echo "Starting a project (.claude/checklists/new-project.md)"
+node scripts/check-project.mjs
 
 # Labels the agents and workflows rely on. Prints the commands; creates nothing.
 labels="$(node scripts/check-labels.mjs 2>&1)"
@@ -113,50 +128,10 @@ else
   printf "%s\n" "$labels" | while IFS= read -r line; do warn "$line"; done
 fi
 
-# ANTHROPIC_API_KEY (optional but helpful for the Claude triage workflow)
-if [ -n "${ANTHROPIC_API_KEY:-}" ]; then
-  ok "ANTHROPIC_API_KEY is set"
-else
-  warn "ANTHROPIC_API_KEY not set — Claude triage workflow will need it as a GitHub repo secret"
-fi
-
-# ---------------------------------------------------------------------------
-# Placeholder / template-default scan (#185)
-# Warns when the canonical origin or API key placeholders look like they were
-# never updated after forking from the Inceptor template.
-# ---------------------------------------------------------------------------
 echo
 echo "Placeholder scan"
 
-# Read package.json name so we can skip the check when running IN the template
-PKG_NAME=""
-if [ -f package.json ] && command -v node >/dev/null 2>&1; then
-  PKG_NAME="$(node -e "try{process.stdout.write(require('./package.json').name||'')}catch(e){}")"
-fi
-
-if [ "$PKG_NAME" = "inceptor" ] || [ "$PKG_NAME" = "" ]; then
-  ok "package name is '$PKG_NAME' — skipping re-brand check (running in template repo)"
-else
-  # Derived project: flag leftover template defaults in key files
-  PLACEHOLDER_FILES="src/lib/site-meta.ts site.config.mjs public/robots.txt"
-  TEMPLATE_ORIGINS="artemiop.com ArtemioPadilla"
-  found_placeholder=0
-  for f in $PLACEHOLDER_FILES; do
-    if [ -f "$f" ]; then
-      for pat in $TEMPLATE_ORIGINS; do
-        if grep -q "$pat" "$f" 2>/dev/null; then
-          warn "$f still contains template default '$pat' — re-brand before shipping"
-          found_placeholder=1
-        fi
-      done
-    fi
-  done
-  if [ "$found_placeholder" -eq 0 ]; then
-    ok "no leftover template-origin placeholders found"
-  fi
-fi
-
-# API key / secret placeholders — checked regardless of package name
+# API key / secret placeholders
 SCAN_DIRS="public src"
 PLACEHOLDER_PATTERNS="YOUR_[A-Z_]*_KEY YOUR_[A-Z_]*_TOKEN localhost:3000 http://localhost"
 placeholder_hits=0

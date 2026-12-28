@@ -243,7 +243,8 @@ The main session drives the loop, one issue at a time:
    a routing token (`RETRY_FORJA`, `NEEDS_HUMAN`, or `BLOCKED_UPSTREAM`) the
    session reads to re-dispatch forja, escalate to you, or stop.
 4. On APPROVED, the session pushes the branch and opens a PR that closes the issue,
-   with centinela's criteria table and what nobody verified.
+   with centinela's criteria table and what nobody verified. If people see or touch
+   the change, it points you to `.claude/checklists/before-merge.md`.
 
 After a page is built, the `design-review` skill runs the deterministic checks
 and dispatches **momo** before the PR.
@@ -475,9 +476,9 @@ description, repoSlug, license):
 project**: these artifacts will describe *Inceptor*, not the new project,
 until you update `src/lib/site-meta.ts` (plus `astro.config.mjs` `site`,
 `public/robots.txt` Sitemap URL, and `PUBLIC_REPO_SLUG`). Projects created
-with `create-inceptor-app` get a generated `CLAUDE.md` with this exact
-re-brand checklist plus simplified, pre-branded `site-meta.ts`/`llms.txt`
-carrying explicit `TODO(agent)` markers — resolve them before shipping.
+with `create-inceptor-app` get simplified `site-meta.ts`/`llms.txt` with
+`TODO(agent)` markers. `npm run doctor` lists what is left of the template;
+the steps are in `.claude/checklists/new-project.md`.
 
 ## Quality bar
 

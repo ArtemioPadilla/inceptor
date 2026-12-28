@@ -25,3 +25,5 @@ export interface GitHubItem {
 export function findStuck(next: NextItem[], open: GitHubItem[], today: Date): string[];
 /** Files most often touched by a fix. `log` is `git log --format=%x00%s --name-only`. */
 export function mostFixed(log: string): { file: string; fixes: number }[];
+/** The titles of the checklist items that caught nothing in six months. */
+export function quietItems(markdown: string, today: Date): string[];

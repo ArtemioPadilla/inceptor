@@ -1,8 +1,8 @@
 <!--
 Skip the rest of this template only if your PR is tier-0:
    docs/**, *.md, *.mdx, or tests/** changes only.
-Otherwise, fill out the sections below. See docs/ETHICS.md for the tier
-rubric and the full 8-item checklist.
+Otherwise, fill out the sections below. See .claude/checklists/ethics.md for
+the tier rubric and the full 8-item checklist.
 -->
 
 ## Summary
@@ -21,16 +21,15 @@ or by reading. Never tick what nobody looked at.
 
 ## TDD evidence
 
-<!-- For type:feat / type:fix only. Skip if tdd-tier:exempt or smoke. -->
-
-- [ ] A failing `test(...)` commit precedes the first `feat(`/`fix(` commit
-- [ ] The green commit carries a `Tdd-Red: <sha>` trailer (or `Tdd-Red-Verified: inline`)
+<!--
+`npm run ship` fills this in; by hand, paste what `node scripts/check-tdd.mjs`
+prints. Where it finds no red test, say why: tdd-tier:smoke or exempt.
+-->
 
 ## Ethics & UX checklist
 
 <!--
-Required items for the tier (see docs/ETHICS.md and the canonical source at
-.claude/checklists/ethics.json). N/A is fine for non-required items with a
+Required items for the tier (see .claude/checklists/ethics.md). N/A is fine for non-required items with a
 one-line reason.
 -->
 
@@ -59,3 +58,7 @@ one-line reason.
 - **Not verified:** <!-- what, and what it would take -->
 - **Decided without asking:** <!-- each choice the issue left open -->
 - **Pending:** <!-- each with its issue number -->
+
+---
+
+Before merging something people see or touch: [seven things a script cannot check](https://github.com/ArtemioPadilla/inceptor/blob/main/.claude/checklists/before-merge.md), about ten minutes, for the person who merges.

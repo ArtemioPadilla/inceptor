@@ -9,11 +9,13 @@ set -euo pipefail
 
 # The template, with the commits as a first summary and the issue they name.
 body() {
-  local base commits issue
+  local base commits issue tdd=""
   base="$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main 2>/dev/null || true)"
   commits="$(git log --reverse --format='- %s' ${base:+"$base"..HEAD})"
   issue="$(grep -oE '#[0-9]+' <<<"$commits" | tail -1 || true)"
-  COMMITS="$commits" ISSUE="$issue" awk '
+  [ -f scripts/check-tdd.mjs ] && tdd="$(node scripts/check-tdd.mjs ${base:+"$base"} || true)"
+  COMMITS="$commits" ISSUE="$issue" TDD="$tdd" awk '
+    /^## TDD evidence/ && ENVIRON["TDD"] { print; print "\n" ENVIRON["TDD"]; next }
     /^Closes #[[:space:]]*$/ { print ENVIRON["COMMITS"] "\n"; print "Closes " (ENVIRON["ISSUE"] ? ENVIRON["ISSUE"] : "#"); next }
     { print }
   ' .github/PULL_REQUEST_TEMPLATE.md
