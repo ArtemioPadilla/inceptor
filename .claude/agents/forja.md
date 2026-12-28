@@ -213,8 +213,8 @@ phase-N/issue-NNN-slug
 
 ## Acceptance criteria status
 
-- [x] Criterion 1 — satisfied (evidence: `src/components/ui/foo.tsx` exists, exports Foo)
-- [x] Criterion 2 — satisfied
+- [x] Criterion 1 — ran it: `foo.behavior.test.tsx` (simulation)
+- [x] Criterion 2 — read it, did not run it: needs a browser
 - [ ] Criterion 3 — BLOCKED: <one-sentence reason>
 
 ## Handoff notes for centinela

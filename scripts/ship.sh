@@ -1,7 +1,28 @@
 #!/usr/bin/env bash
-# `npm run ship` — runs the full local check, pushes the branch, opens a PR.
-# Refuses to ship from main.
+# `npm run ship` runs the full local check, pushes the branch and opens a PR
+# from .github/PULL_REQUEST_TEMPLATE.md. Refuses to ship from main.
+#
+#   npm run ship              at a terminal: opens the PR in the browser to finish it
+#                             without one (an agent): leaves the text to fill in
+#   npm run ship -- --body    only prints that text
 set -euo pipefail
+
+# The template, with the commits as a first summary and the issue they name.
+body() {
+  local base commits issue
+  base="$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main 2>/dev/null || true)"
+  commits="$(git log --reverse --format='- %s' ${base:+"$base"..HEAD})"
+  issue="$(grep -oE '#[0-9]+' <<<"$commits" | tail -1 || true)"
+  COMMITS="$commits" ISSUE="$issue" awk '
+    /^Closes #[[:space:]]*$/ { print ENVIRON["COMMITS"] "\n"; print "Closes " (ENVIRON["ISSUE"] ? ENVIRON["ISSUE"] : "#"); next }
+    { print }
+  ' .github/PULL_REQUEST_TEMPLATE.md
+}
+
+if [ "${1:-}" = "--body" ]; then
+  body
+  exit 0
+fi
 
 branch="$(git branch --show-current)"
 if [ "$branch" = "main" ]; then
@@ -25,11 +46,22 @@ npm run check
 printf "\033[36m→ pushing %s\033[0m\n" "$branch"
 git push -u origin "$branch"
 
-# Open or update the PR. `gh pr create --fill` uses the commit messages.
 if gh pr view >/dev/null 2>&1; then
   printf "\033[36m→ PR already exists; opening in browser\033[0m\n"
   gh pr view --web
+  exit 0
+fi
+
+# The title is the last commit that is not a test.
+title="$(git log -20 --format='%s' | grep -vE '^test(\(|:)' | head -1 || true)"
+file="$(mktemp "${TMPDIR:-/tmp}/pr-body.XXXXXX")"
+body >"$file"
+
+# A browser takes the text in the address, which has a limit, so it can fail.
+if [ -t 0 ] && [ -t 1 ] && gh pr create --title "$title" --body-file "$file" --web; then
+  rm -f "$file"
 else
-  printf "\033[36m→ creating PR\033[0m\n"
-  gh pr create --fill --web
+  printf "\033[36m→ pushed; the PR is not open yet\033[0m\n"
+  printf 'Fill in %s, then run:\n' "$file"
+  printf 'gh pr create --title "%s" --body-file %s\n' "$title" "$file"
 fi
