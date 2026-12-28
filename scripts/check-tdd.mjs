@@ -23,12 +23,16 @@ const git = (...args) => {
 
 const base =
   process.argv[2] ?? git('merge-base', 'HEAD', 'origin/main') ?? git('merge-base', 'HEAD', 'main');
-if (!base) {
-  console.log('Could not tell where this branch starts: give the base, `check-tdd.mjs <base>`.');
+if (!base || git('rev-parse', '--verify', `${base}^{commit}`) === null) {
+  console.log(
+    base
+      ? `There is no commit \`${base}\` to compare with.`
+      : 'Could not tell where this branch starts: give the base, `check-tdd.mjs <base>`.',
+  );
   process.exit(1);
 }
 
-const isTest = (file) => /\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)tests?\//.test(file);
+const isTest = (file) => /\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]+\.py$/.test(file);
 
 function evidence(sha, trailers) {
   const red = trailers.match(/^Tdd-Red:\s*([0-9a-f]{7,40})\b/im)?.[1];
@@ -39,8 +43,14 @@ function evidence(sha, trailers) {
   const onBranch =
     git('merge-base', '--is-ancestor', red, sha) !== null &&
     git('merge-base', '--is-ancestor', red, base) === null;
-  if (!onBranch) return { ok: false, says: `\`${red}\` is not on this branch` };
-  const tests = git('show', '--format=', '--name-only', red).split('\n').filter(isTest);
+  if (!onBranch)
+    return {
+      ok: false,
+      says: `\`${red}\` is not on this branch: after a rebase, name the new commit`,
+    };
+  const tests = git('show', '--format=', '--name-only', '--diff-filter=d', '-z', red)
+    .split('\0')
+    .filter(isTest);
   return tests.length > 0
     ? { ok: true, says: `red in \`${red}\`: ${tests.map((t) => `\`${t}\``).join(', ')}` }
     : { ok: false, says: `\`${red}\` touches no test` };

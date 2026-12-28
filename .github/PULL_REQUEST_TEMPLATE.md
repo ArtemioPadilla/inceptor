@@ -1,8 +1,8 @@
 <!--
 Skip the rest of this template only if your PR is tier-0:
    docs/**, *.md, *.mdx, or tests/** changes only.
-Otherwise, fill out the sections below. See docs/ETHICS.md for the tier
-rubric and the full 8-item checklist.
+Otherwise, fill out the sections below. See .claude/checklists/ethics.md for
+the tier rubric and the full 8-item checklist.
 -->
 
 ## Summary
@@ -29,8 +29,7 @@ prints. Where it finds no red test, say why: tdd-tier:smoke or exempt.
 ## Ethics & UX checklist
 
 <!--
-Required items for the tier (see docs/ETHICS.md and the canonical source at
-.claude/checklists/ethics.json). N/A is fine for non-required items with a
+Required items for the tier (see .claude/checklists/ethics.md). N/A is fine for non-required items with a
 one-line reason.
 -->
 

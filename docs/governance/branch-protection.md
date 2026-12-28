@@ -1,8 +1,8 @@
 # Branch protection — recommended setup
 
 The rules this scaffold is designed for. A person turns them on, once per
-repository: GitHub does not read them from the repo, and nothing here checks
-that they are on.
+repository: GitHub does not read them from the repo. `npm run doctor` says which
+ones are on.
 
 ## What this enforces
 

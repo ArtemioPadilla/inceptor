@@ -126,7 +126,7 @@ export function quietItems(markdown, today) {
     .split(/^(?=\d+\. )/m)
     .filter((item) => /^\d+\. /.test(item))
     .flatMap((item) => {
-      const last = [...item.matchAll(/#\d+ \((\d{4}-\d{2})\)/g)]
+      const last = [...item.matchAll(/#\d+(?:\]\([^)]*\))? \((\d{4}-\d{2})\)/g)]
         .map((m) => m[1])
         .sort()
         .at(-1);

@@ -14,19 +14,19 @@ To try it before it is published: check out the branch, run
 network opens the one marked Network.
 
 1. **Do the main task from start to end.** Up to the last screen, with your own words.
-   _From #484 (2026-12): the wizard lost what people typed in its last step._
+   _From [#484](https://github.com/ArtemioPadilla/inceptor/issues/484) (2026-12): the wizard lost what people typed in its last step._
 2. **Do it twice, quickly.** Double click, Enter held down, back and forward.
-   _From #484 (2026-12): a quick double click skipped a step._
+   _From [#484](https://github.com/ArtemioPadilla/inceptor/issues/484) (2026-12): a quick double click skipped a step._
 3. **Make it fail, and read what it says.** Cut the network, leave a field empty.
-   _From #464 (2026-12): the forms said "sent" when nothing had been sent._
+   _From [#464](https://github.com/ArtemioPadilla/inceptor/issues/464) (2026-12): the forms said "sent" when nothing had been sent._
 4. **Watch where the focus lands.** When it opens, after each step, when it closes.
-   _From #484 (2026-12): just opening a page moved the focus into the wizard._
+   _From [#484](https://github.com/ArtemioPadilla/inceptor/issues/484) (2026-12): just opening a page moved the focus into the wizard._
 5. **Hold it on a phone.** With your thumb, and with the keyboard open.
-   _From #373 (2026-11): the header made every page scroll sideways on phones._
+   _From [#373](https://github.com/ArtemioPadilla/inceptor/issues/373) (2026-11): the header made every page scroll sideways on phones._
 6. **Read what the pull request says under "Not verified".** Can you live with it?
-   _From #468 (2026-12): 69 of 74 issues were closed with no box ticked, and nobody asked._
+   _From [#468](https://github.com/ArtemioPadilla/inceptor/issues/468) (2026-12): 69 of 74 issues were closed with no box ticked, and nobody asked._
 7. **Know how to undo it.** Reverting is enough, unless it changes stored data.
-   _From #373 (2026-11): it took a search through the history to find what to undo._
+   _From [#373](https://github.com/ArtemioPadilla/inceptor/issues/373) (2026-11): it took a search commit by commit to find what to undo._
 
 Something you could not try goes in the pull request, under "Not verified".
 

@@ -259,10 +259,43 @@ copy('.claude/checklists/ethics.json');
 copy('.claude/checklists/ethics.md');
 // The two lists for a person, and the doctor that says which steps are done.
 // check-project.mjs looks for the template's own values, so it stays as it is.
-copy('.claude/checklists/before-merge.md');
-copy('.claude/checklists/new-project.md');
+// The lists keep their links to the template's issues: the mistakes happened there.
+copyAsIs('.claude/checklists/before-merge.md');
+copyAsIs('.claude/checklists/new-project.md');
 copy('docs/governance/branch-protection.md');
 copy('.github/PULL_REQUEST_TEMPLATE.md');
+/** Replace text in a copied file, and stop if the template no longer has it. */
+function change(rel, pairs) {
+  let text = readFileSync(dst(rel), 'utf8');
+  for (const [from, to] of pairs) {
+    if (!text.includes(from)) throw new Error(`init.mjs: ${rel} no longer says: ${from}`);
+    text = text.replace(from, () => to);
+  }
+  writeFileSync(dst(rel), text);
+}
+// GitHub waits forever for a required check that nothing reports, so the command
+// that protects main names only the jobs rewriteCi() leaves.
+change('docs/governance/branch-protection.md', [
+  [
+    '      "Lint workflows (actionlint)",\n      "server-node tests",\n      "server-flask tests"\n',
+    `      "Lint workflows (actionlint)"${archetype === 'static' ? '' : ',\n      "server tests"'}\n`,
+  ],
+  [
+    'A generated project keeps only the checks it has: the first two, plus\n`server tests` if it has a backend.\n\n',
+    '',
+  ],
+  [
+    'name blocks every PR. `src/tests/deploy-after-ci.test.ts` compares this list\n  with the workflow.',
+    'name blocks every PR.',
+  ],
+]);
+change('.github/PULL_REQUEST_TEMPLATE.md', [
+  [
+    '`npm run ship` fills this in; by hand, paste what `node scripts/check-tdd.mjs`\nprints.',
+    'Paste what `node scripts/check-tdd.mjs` prints.',
+  ],
+  [' (`npm run check`, `ux:check` for tier 1, `a11y` for tier 2)', ' (`npm run check`)'],
+]);
 copy('scripts/doctor.sh');
 copy('scripts/check-tdd.mjs');
 copyAsIs('scripts/check-project.mjs');
