@@ -55,26 +55,32 @@ dialog or a table with filters, fill in the one in `docs/design/TEMPLATE.md`:
    for matches". A piece with two things that can be busy needs a table for each.
 2. Go row by row, and in each cell write what the person sees, where the focus is and what
    is kept of what they wrote. "Same as idle" is an answer. So is "cannot happen: the
-   button is off". "Shows an error" is not: say which, and what they can do next.
-3. Read the code or use the piece before you write what it does today.
+   button is off". "Shows an error" is not: say which, and what they can do next. When two
+   keys do different things, say each. Add the rows this piece needs, such as wrong data,
+   typing while it is busy or a dropped file.
+3. For a piece that already exists, use it or read its code. Write what it does when
+   somebody decided it: a test, a comment or a spec says so. Otherwise leave the cell empty,
+   and put what it does today in the question.
 4. Leave empty what nobody has decided. That is the result of the table, not a gap in it.
    Take each empty cell to the human with the answer you suggest.
 
 Once it is built, each cell is a case to test, starting with the ones that were empty.
 
 An example: four rows for the dialog to report a problem,
-`src/components/common/FeedbackFAB.astro`, filled in from its code seven months after it
-was built. Busy is "looking for similar reports", and it is failed when that search is.
+`src/components/common/FeedbackFAB.astro`, filled in seven months after it was built. Send
+opens a tab at once, so only the search for similar reports can be busy. Failed is when that
+search gets no answer, and done is when it lists some.
 
-| What happens  | Idle                                               | Busy                      | Failed       | Done                             |
-| ------------- | -------------------------------------------------- | ------------------------- | ------------ | -------------------------------- |
-| Click on send | GitHub opens in a tab. Without a title, goes to it | The same, without waiting | Same as idle | cannot happen: the dialog closed |
-| Enter         |                                                    |                           |              | cannot happen: the dialog closed |
-| A late answer | cannot happen: nothing was asked                   |                           | Same as busy | cannot happen: the dialog closed |
-| No connection | The tab does not load. What they wrote is kept     | Goes to failed            | Same as idle | cannot happen: the dialog closed |
+| What happens    | Idle                                                                               | Busy                     | Failed       | Done                                         |
+| --------------- | ---------------------------------------------------------------------------------- | ------------------------ | ------------ | -------------------------------------------- |
+| Click on send   | GitHub opens in a tab and the dialog closes. Without a title, the focus goes there | Same as idle, no waiting | Same as idle | The list goes away, and a second click sends |
+| Enter, in title |                                                                                    |                          |              |                                              |
+| A late answer   | cannot happen: nothing was asked                                                   |                          |              |                                              |
+| No connection   | The tab does not load. The dialog still has the text                               | Goes to failed, unseen   | Same as idle | Same as idle                                 |
 
-The empty cells were two real mistakes. Enter in the title closed the dialog and sent
-nothing. A late answer listed reports similar to a title that was no longer there.
+Two questions nobody had asked, and what the code did there was two mistakes. Enter closed
+the dialog and sent nothing. A late answer listed reports similar to a title that had
+already changed.
 
 ## How to use the rules
 

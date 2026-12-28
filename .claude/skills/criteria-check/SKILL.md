@@ -21,8 +21,9 @@ reached, use the text the orchestrator gave you and say so. The list is:
 - `### Decisions`: the human's answers. Where one differs from a criterion, it wins
 - each case under "When it fails", and "How to check it" in a small issue
 - the title and the opening list, when they promise something no criterion repeats
-- the approved spec, for UI work. Each cell of its `## States and events` is a line to
-  check, and an empty cell is a question for the human, not a detail
+- the approved spec, for UI work
+- the table of `States and events`, in the spec or in the issue. Each cell needs a test, or
+  the name of who looked at it. An empty cell is a question for the human, not a detail
 
 A criterion that is not marked "if it fits" is a must.
 
