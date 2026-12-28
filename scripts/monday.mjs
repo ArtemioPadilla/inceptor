@@ -1,0 +1,190 @@
+#!/usr/bin/env node
+/**
+ * `npm run monday`: what comes next, on one screen (#469).
+ *
+ * The goal and the order are the `## Now` section of ROADMAP.md; the bugs, the
+ * state of each issue and what is stuck come from GitHub; the files fixed most
+ * come from git. Without GitHub it shows the rest and says what is missing.
+ * It also says when `## Now` breaks its own rules: one goal in one sentence, ten
+ * issues at most, a slot for debt, and something out for each thing in.
+ *
+ *   node scripts/monday.mjs [--file <roadmap>]
+ */
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const MAX_NEXT = 10;
+const OLD_PR_DAYS = 7;
+const FIX_WINDOW = '90 days';
+const BUG_LABELS = ['bug', 'type:fix'];
+const DAY = 86_400_000;
+
+/** The lines of a heading's section, up to the next heading of its level or above. */
+function section(lines, heading) {
+  const start = lines.indexOf(heading);
+  if (start < 0) return null;
+  const level = heading.indexOf(' ');
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => /^#+ /.test(l) && l.indexOf(' ') <= level);
+  return end < 0 ? rest : rest.slice(0, end);
+}
+
+export function parseNow(markdown) {
+  const now = section(markdown.split(/\r?\n/), '## Now');
+  if (!now) return { goal: null, next: [], problems: ['There is no `## Now` section.'] };
+  const problems = [];
+
+  const goal =
+    now
+      .join('\n')
+      .match(/^\*\*Goal:\*\* (.+)$/m)?.[1]
+      ?.trim() ?? null;
+  if (!goal) problems.push('There is no `**Goal:**` line.');
+  else if (/[.!?]\s+\S/.test(goal)) problems.push('The goal takes more than one sentence.');
+
+  const next = (section(now, '### Next, in order') ?? []).flatMap((line) => {
+    const m = line.match(/^\d+\. #(\d+) (.+)$/);
+    if (!m) return [];
+    const waits = m[2].match(/ \(waits: ([^)]+)\)/);
+    return {
+      number: Number(m[1]),
+      title: m[2].replace(/ \((?:debt|waits: [^)]+)\)/g, '').trim(),
+      debt: / \(debt\)/.test(m[2]),
+      waits: waits ? waits[1] : null,
+    };
+  });
+  if (next.length === 0) problems.push('Nothing is listed under `### Next, in order`.');
+  if (next.length > MAX_NEXT)
+    problems.push(`${next.length} issues in the order, and ten is the most. Take some off.`);
+  if (next.length > 0 && !next.some((i) => i.debt))
+    problems.push('No issue has the slot for technical debt: mark one with `(debt)`.');
+
+  for (const line of section(now, '### In and out') ?? []) {
+    if (
+      /^- /.test(line) &&
+      /\bin #\d+/.test(line) &&
+      !/[,;] out (#\d+|nothing, because \S)/.test(line)
+    )
+      problems.push(`This entry does not say what leaves: ${line.slice(2)}`);
+  }
+  return { goal, next, problems };
+}
+
+/** The issues a body says it depends on: the rest of that line, or that section. */
+function dependsOn(body) {
+  const lines = (body ?? '').split(/\r?\n/);
+  const at = lines.findIndex((l) => /^\W*depends on\b/i.test(l));
+  if (at < 0) return [];
+  const isHeading = /^#+ /.test(lines[at]);
+  const text = isHeading ? section(lines, lines[at]).join('\n') : lines[at];
+  return [...text.matchAll(/#(\d+)/g)].map((m) => Number(m[1]));
+}
+
+export function findStuck(next, open, today) {
+  const byNumber = new Map(open.map((i) => [i.number, i]));
+  const stuck = [];
+  for (const i of open.filter((o) => o.labels.some((l) => l.name === 'ci-alert')))
+    stuck.push(`#${i.number} ${i.title}: nothing is published until it is green`);
+  for (const i of next) {
+    if (i.waits) stuck.push(`#${i.number} ${i.title}: waits on ${i.waits}`);
+    const blockers = dependsOn(byNumber.get(i.number)?.body).filter((n) => byNumber.has(n));
+    if (blockers.length > 0)
+      stuck.push(`#${i.number} ${i.title}: waits on ${blockers.map((n) => `#${n}`).join(', ')}`);
+  }
+  for (const pr of open.filter((o) => o.pull_request)) {
+    const days = Math.floor((today.getTime() - new Date(pr.created_at).getTime()) / DAY);
+    if (days >= OLD_PR_DAYS) stuck.push(`PR #${pr.number} ${pr.title}: open for ${days} days`);
+  }
+  return stuck;
+}
+
+export function mostFixed(log) {
+  const fixes = new Map();
+  for (const commit of log.split('\0')) {
+    const [subject, ...files] = commit.split('\n').filter(Boolean);
+    if (!/^fix\b/.test(subject ?? '')) continue;
+    for (const file of files) {
+      if (/\.test\.|(^|\/)tests\/|\.md$|(^|\/)package(-lock)?\.json$/.test(file)) continue;
+      fixes.set(file, (fixes.get(file) ?? 0) + 1);
+    }
+  }
+  return [...fixes]
+    .map(([file, n]) => ({ file, fixes: n }))
+    .filter((f) => f.fixes >= 3)
+    .sort((a, b) => b.fixes - a.fixes || a.file.localeCompare(b.file))
+    .slice(0, 5);
+}
+
+function ask(command, args) {
+  try {
+    return execFileSync(command, args, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 15_000,
+      maxBuffer: 32 * 1024 * 1024,
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** A network that wants a sign-in answers with a page, not with a list. */
+function listOrNull(text) {
+  try {
+    const value = JSON.parse(text ?? '');
+    return Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function main() {
+  const at = process.argv.indexOf('--file');
+  const { goal, next, problems } = parseNow(
+    readFileSync(at > 0 ? process.argv[at + 1] : 'ROADMAP.md', 'utf8'),
+  );
+  // One page: a project with a hundred open issues has a bigger problem than this list.
+  const answer = ask('gh', ['api', 'repos/{owner}/{repo}/issues?state=open&per_page=100']);
+  const open = listOrNull(answer);
+  const fixLog = ask('git', ['log', `--since=${FIX_WINDOW}`, '--format=%x00%s', '--name-only']);
+
+  const show = (title, lines, none) => {
+    console.log(`\n\x1b[1m${title}\x1b[0m`);
+    for (const l of lines.length > 0 ? lines : [none]) console.log(`  ${l}`);
+  };
+  const notLoaded = '(not loaded)';
+
+  show('Goal', goal ? [goal] : [], 'none written');
+  show(
+    'Open bugs',
+    (open ?? [])
+      .filter((i) => !i.pull_request && i.labels.some((l) => BUG_LABELS.includes(l.name)))
+      .map((i) => `#${i.number} ${i.title}`),
+    open ? 'none' : notLoaded,
+  );
+  show(
+    'Next, in order',
+    next.map((i, n) => {
+      const closed = open && open.length < 100 && !open.some((o) => o.number === i.number);
+      return `${n + 1}. #${i.number} ${i.title}${i.debt ? ' (debt)' : ''}${closed ? '  ← closed: take it off the list' : ''}`;
+    }),
+    'nothing',
+  );
+  show('Stuck', findStuck(next, open ?? [], new Date()), open ? 'nothing' : notLoaded);
+  show(
+    `Files fixed most, last ${FIX_WINDOW}`,
+    mostFixed(fixLog ?? '').map((f) => `${f.fixes}  ${f.file}`),
+    fixLog === null ? notLoaded : 'none with three fixes or more',
+  );
+
+  if (problems.length > 0) show('Fix in ROADMAP.md, under "Now"', problems, '');
+  if (!open)
+    console.log(
+      '\nCould not load from GitHub (offline, or `gh` is signed out): open bugs, which issues are\ndone, what they depend on, and old pull requests.',
+    );
+  if (fixLog === null) console.log('\nCould not load the git history: files fixed most.');
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

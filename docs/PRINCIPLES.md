@@ -24,8 +24,8 @@ team ceremonies of Scrum degenerate. Shape Up's primitives translate cleanly:
 | Shape Up | This repo |
 |---|---|
 | Pitch | A written issue spec — problem, appetite, solution sketch, rabbit-holes, no-gos. Format, in three sizes: `docs/templates/issue.md` |
-| Appetite | Phase or milestone — *fixed time, variable scope* |
-| Betting table | Monday ritual: pick the next pitch, hand the scope to Claude Code |
+| Appetite | Phase — *fixed time, variable scope*. Its goal is one sentence, in **Now** at the top of `ROADMAP.md` |
+| Betting table | The order in **Now**: ten issues at most, one slot always for debt |
 | Cycle | The phase duration |
 | Cooldown | 2-day gap after each phase — no new features, only docs / refactors / dep bumps / debt-paying |
 
@@ -42,10 +42,10 @@ for the full rationale.
 
 ### The Monday ritual (15 min, solo)
 
-1. Open [`ROADMAP.md`](../ROADMAP.md), pick a phase / milestone — that's the appetite
-2. Open or write the pitch as a GitHub issue (`npm run new-issue`)
+1. Run `npm run monday`: the goal, the bugs, the order and what is stuck
+2. Take the first issue in the order, or say what leaves if another one goes first
 3. Hand the scope to Claude Code — prometeo plans, you approve, forja+centinela execute per issue
-4. Friday afternoon: hill-chart update on `ROADMAP.md` (still figuring out vs executing)
+4. Friday afternoon: update **Now** in the roadmap — what closed, what enters, what leaves
 5. End of phase: cooldown — no new features, only debt-paying work
 
 Lessons-learned is captured in `docs/lessons.md` **only when centinela rejects
@@ -53,6 +53,8 @@ the same issue twice in a row**. Specific trigger, low overhead — no recurring
 retro ceremony. `prometeo` reads that log before it plans.
 
 **Enforced by:** nobody yet for the cadence, the appetite and the cooldown.
+`npm run monday` says when **Now** has no goal, more than ten issues, no slot for
+debt, or something in with nothing out.
 Whether an issue is ready to build: `.claude/agents/prometeo.md` (§4) says it in
 the plan, when a session dispatches it, and you decide. That the issue template,
 the script and the web forms agree: `src/tests/issue-templates.test.ts`. The

@@ -1,5 +1,31 @@
 # Roadmap
 
+## Now
+
+`npm run monday` shows this section with what GitHub knows about it.
+
+**Goal:** What gets built is agreed before it starts and proven before it closes.
+
+**Phase:** engineering practices, wave 2 (#472).
+
+### Next, in order
+
+Ten issues at most. The one marked `(debt)` is a fixed slot: when it closes,
+another debt takes it. `(waits: …)` names what it needs from outside.
+
+1. #470 Short checklists, each with its moment
+2. #461 Upgrade Astro 5 to 7: closes a critical advisory (debt)
+3. #471 A product page and a short interview
+4. #411 Try the public demos on a real iPhone (waits: an iPhone)
+5. #388 Look at glass and the 3D hero in Safari and Firefox (waits: a Mac)
+6. #389 Run the desktop and Android builds on real devices (waits: a Mac and an Android phone)
+
+### In and out
+
+What enters before the phase ends says what leaves, or why nothing does: "in #5, out #9" or "in #5, out nothing, because …".
+
+- 2026-12-27: in #484, a wizard that lost what people typed, out nothing, because it was one small PR and the first case of the pilot
+
 ## Implementation status (2026-12-01)
 
 **Inceptor** (renamed from `issue-driven-web-template`, PR #84) is a live,
@@ -71,7 +97,6 @@ every PR (see Epic 31).
 - [x] One-shot Docker refresh wrapper — `scripts/refresh-baselines.sh` + `npm run refresh-baselines` (#68)
 - [ ] Run the refresh in a Playwright image that matches the installed `@playwright/test` (needs Docker). `scripts/refresh-baselines.sh` and `CONTRIBUTING.md` still pin `mcr.microsoft.com/playwright:v1.60.0-noble` while `@playwright/test` is 1.65.1 (measured 2026-12-01) — tracked as a follow-up
 - [x] Remove `continue-on-error: true` from `.github/workflows/visual.yml` *(DX study B2; verified absent from every workflow on 2026-12-01)*
-- [ ] *(stretch)* Evaluate Percy / Chromatic if cross-platform drift recurs
 
 ## Epic 2 — Performance verification
 
@@ -88,12 +113,10 @@ every PR (see Epic 31).
 
 - [x] Wrap all 12 Showcase/chart/form islands + runtime test (#66, #68)
 - [ ] Wrap `ThemeIndicator` — the one demo island still unwrapped
-- [ ] *(stretch)* Vite/Astro plugin to auto-wrap every `client:*` island
 
 ## Epic 4 — Brand & PWA assets — ✅ closed (#67)
 
 - [x] Logo SVG, pwa-192/512/maskable, theme/background colors, OG + social meta, favicon.ico, sitemap (#64, #67)
-- [ ] *(deferred)* Replace the algorithmic logo with real designer artwork
 
 ## Epic 5 — Dependency hygiene
 
@@ -166,7 +189,6 @@ every PR (see Epic 31).
 - [x] forja TDD-trailer + Zod-not-interface + ADR-on-irreversible (#63)
 - [x] centinela ethics/UX gate + red→green + failure-class routing (#63)
 - [x] `.claude/checklists/ethics.{json,md}` + `governance.md` + `forbidden-imports.json` single-sourced (#68, #100)
-- [ ] *(stretch)* `etico` sub-agent for `risk:high` → Stakeholder Analysis ADR
 
 ## Epic 14 — Daily DX surface — ✅ mostly closed (#63, #68, #100)
 
@@ -186,7 +208,6 @@ every PR (see Epic 31).
 - [x] `scripts/sync-stack-versions.mjs` — generates the Stack table in `CLAUDE.md` and `src/content/docs/stack/overview.md` from `package.json` (`npm run gen:stack`) (#377). **Deliberate divergence from "regenerate in prebuild":** it is run on demand, and `src/tests/stack-table-drift.test.ts` fails only when the package set, devDep flags or role coverage drift — a version-only difference is a warning, because Dependabot cannot run `gen:stack` and failing on every bump would cost a human commit and an extra CI run per dependency PR
 - [ ] `npm run docs:check` — broken-link checker + Pagefind dry-run
 - [ ] Flesh out the `docs/building/*` migration-stub pages *(DX study C8)*
-- [ ] *(stretch)* TypeDoc on `src/lib/*`; per-page "Was this helpful?" → FAB
 
 ## Epic 16 — Gallery + Demo + Marketing surface — ✅ mostly closed (#62, #90, #100)
 
@@ -222,11 +243,6 @@ choice.
 - [x] Navigation & menus — Combobox, Command palette (⌘K), Navigation menu, Menubar, Stepper (#97)
 - [x] Extras & data-viz — Tree view, Timeline, Bar list, Sparkline, Gauge (#98)
 - [x] Catalog doc synced (#99)
-- [ ] *(dependency-gated, per-project)* Rich text, Carousel, Lightbox, Code block (Shiki), advanced charts — documented in the catalog. Date/Color picker (#244) and Splitter (#243) shipped — see Epic 21/22.
-- [ ] *(niche / on-demand)* Mentions, Cascader, Transfer, QR, Tour, Watermark, Segment Group *(the last ~90% covered already by the shipped Toggle Group — only the sliding-indicator polish is missing)*, Listbox, JSON tree view *(specialized Tree View variant — build only when a concrete consumer needs it, e.g. an API-payload/audit-log viewer)*, Timer, Floating panel, Signature pad, Image cropper
-- [ ] *(explicitly not building — recorded so it isn't re-proposed)* Marquee, Angle slider, Swap — all fit consumer/marketing/creative-tool UI, not enterprise-admin CRUD, per the 2026-08 ecosystem study's niche-primitive triage
-- [ ] *(explicitly deferred, not core)* Kanban board, Gantt chart — real components exist to copy (Kibo UI, `kibo-ui.com`, MIT), but they're project-management-tool primitives, not general admin-dashboard ones (same reasoning `docs/CLOUDSCAPE-GAP-ROADMAP.md:114` already applies to board/DnD UI: *"build only if a real downstream project needs one, then extract upstream"*). If ever needed: Kanban is a clean port (~250 LOC, `@dnd-kit/core`, real keyboard/SR accessibility story); Gantt is not (~1000+ LOC, drags in `jotai` which conflicts with this repo's Nano-Stores-only convention — would need an internal-state rewrite, not a copy-paste)
-- [ ] *(explicitly deferred, not core)* Full event scheduler (day/week/month views, drag-to-reschedule, recurring events) — MUI X paywalls exactly this behind a Premium commercial license and still ships incomplete RFC 5545 recurrence coverage; Ant Design and Astryx both stopped at a plain date-picker/month-grid and never built one either. Not a near-term epic. If ever picked up: a **minimal v1** (month-grid + flat per-day event list, no drag, no recurrence, built on `react-big-calendar` — MIT, no license fee) is a plausible standalone epic; a **full scheduler** (drag/resize, resource rows, recurring events with DST-aware exceptions) is its own multi-phase initiative comparable in effort to a new component category, likely requiring either a commercial license (FullCalendar Premium, ~$480/dev/yr) or a from-scratch `rrule`/`rrule-temporal` integration
 
 ## Epic 18 — DX hardening (from the 2026-06 three-agent DX study)
 
@@ -284,7 +300,6 @@ behavior. Two interchangeable runtimes share one `/api/*` contract. ADR 0006.
 - [x] Cross-runtime `openapi.golden.json` contract + a test in both suites (#109)
 - [x] Docker compose (`--profile backend`) + bare scripts; `/demos/api`; `docs/building/backend` (#109)
 - [ ] `FeedbackFAB` → `POST /api/feedback` when a backend is wired (today it still opens the prefilled issue URL) *(follow-up)*
-- [ ] *(stretch)* serverless deploy targets (Workers/Lambda) for the same handlers; rate-limit + spam middleware
 
 ---
 
@@ -296,23 +311,12 @@ of hiding it. The positioning decision is fixed in
 differentiator *shown* not gated, depth *earned* via just-in-time disclosure —
 no upfront picker.** This epic turns that decision into shipped surface.
 
-- [ ] **Seeded example issue** — `create-inceptor-app` scaffolds one pre-written
-  GitHub issue (or local `examples/first-issue.md`) the loop can run against, so
-  a new user watches issue → prometeo → forja → centinela → PR without authoring
-  anything.
-- [ ] **`/how-it-works` walkthrough** — a page (or fold into `/showcase`) that
-  shows the sub-agent loop running on the seed; the live differentiator demo.
-  *(Open question in POSITIONING §6: route name vs. `/showcase`.)*
-- [ ] **FeedbackFAB live from second one** — confirm the FAB renders on the
-  scaffolded app's first run with no config; it's the cheapest user→issue demo.
-- [ ] **Governance dormant-but-visible** — TDD tiers / ethics checklist /
-  `risk:high` present and documented but off by default; a README one-liner
-  points at the enable path (not off-and-hidden).
-- [ ] **Just-in-time disclosure hooks** — surface each deeper layer when it
-  becomes relevant (`enable tdd-tier` after first bug; ethics + ADR flow on first
-  `risk:high`; a `TEACHING.md` door for coursework). *(Ergonomics open in
-  POSITIONING §6: CLI subcommand vs. doc-driven manual step.)*
-- [ ] **No upfront picker** — explicitly *not* building a "lean/governed/teaching"
+- [ ] **Seeded example issue** — a new project comes with one written issue the loop can run against
+- [ ] **`/how-it-works` walkthrough** — the page shows the loop running on that seeded issue
+- [ ] **FeedbackFAB live from second one** — it shows on a new project's first run with no setup
+- [ ] **Governance dormant-but-visible** — present and documented, off by default, with one README line on how to turn it on
+- [ ] **Just-in-time disclosure hooks** — each deeper layer shows up when it matters (POSITIONING §6 has the open question)
+- **No upfront picker** — explicitly *not* building a "lean/governed/teaching"
   init prompt; recorded here so it isn't re-proposed.
 
 ---
@@ -557,11 +561,7 @@ not optional disclosure.
   separate `contents: write` job; `PLAY_SERVICE_ACCOUNT_JSON` is now
   optional (Play upload skipped with a `::notice` when unset); own icon via
   the `TAURI_ICON_SOURCE` repository variable — see the spec's addendum
-- [ ] *(human-only, tracked but not "shippable" in the code sense)* One-time
-  keystore generation (+ Play Console service account setup, only if a
-  Play listing is wanted) — see the runbook; this repo's own signed
-  release (if any) needs the keystore done once by a human before
-  `tauri-android.yml`'s tag-push path can succeed
+- [ ] *(a person, once)* Create the Android keystore, and a Play account if a listing is wanted — see the runbook
 
 **Design spec:** `docs/superpowers/specs/2026-08-20-tauri-mobile-android-design.md`
 
@@ -708,8 +708,7 @@ to explore during that round.
   (`add-tauri --chrome overlay`) and the Android back handler; the generated desktop and Android
   Tauri configuration was verified in #397. Open: run them on a Mac and an Android device (#389);
   what native app menu Tauri 2 gives by default is still unchecked.
-- [ ] **Directions that need more than tokens** — the research taxonomy has 22 directions;
-  8 (kinetic type, 3D/WebGL, CJK-first, collage…) need components or assets, not tokens.
+- [ ] **Directions that need more than tokens** — 8 of the 22 in the taxonomy need components or assets (kinetic type, 3D, collage…)
 
 ## Epic 31 — Hardening and CI cost (Nov 2026)
 
@@ -743,6 +742,25 @@ Program membership, and a materially different signing/provisioning flow
 (Xcode-based, not keytool/jarsigner) — deferred for the same reason the
 sibling `watchboard` repo's reference plan deferred it.
 
+## Not now, and why
+
+Ideas that were open boxes and that nobody is waiting for. They are written down
+so they are not proposed again without new reasons. The longer notes are in the
+history of this file.
+
+- **Percy or Chromatic**: our own baselines do the job. Look again if screenshots start to differ between machines.
+- **A plugin that wraps every island in an ErrorBoundary**: one island is left to wrap, and the plugin is more code than the wrap.
+- **A logo drawn by a designer**: needs a designer.
+- **An `etico` sub-agent**: `centinela` already asks for the Stakeholder Analysis. Write the agent when doing it by hand hurts.
+- **TypeDoc for `src/lib/*`, and "Was this helpful?" on each page**: nobody has asked, and the FeedbackFAB takes comments today.
+- **Serverless deploy targets** (Workers, Lambda), with rate limits and a spam filter: nobody has asked. The handlers were written so they can move.
+- **Rich text, Carousel, Lightbox, Code block, advanced charts**: each brings a heavy dependency, so each project decides. The catalogue says how.
+- **Mentions, Cascader, Transfer, QR, Tour, Watermark, Segment Group, Listbox, JSON tree, Timer, Floating panel, Signature pad, Image cropper**: built when a real screen needs one.
+- **Marquee, Angle slider, Swap**: they belong to marketing and creative tools, not to admin screens.
+- **Kanban, Gantt**: project-management tools, not general admin. If one is needed, Kanban ports cleanly from Kibo UI (MIT); its Gantt brings `jotai`, which this repo does not use.
+- **A full event scheduler**: drag, resources and recurring events are a project of their own, or a paid licence. A month grid with a list of events is the version worth a try.
+- **An init prompt that asks "lean, governed or teaching"**: see Epic 20.
+
 ---
 
 ## Status legend
@@ -751,5 +769,8 @@ sibling `watchboard` repo's reference plan deferred it.
 
 ## Process
 
-1. Pick an item → file an issue via `.github/ISSUE_TEMPLATE/` → reference this line.
-2. On merge, check the box and append the PR #.
+1. An idea is one line here, under its epic. It is not an issue yet.
+2. It becomes an issue (`npm run new-issue`) when it enters **Now**, in its place in the order.
+3. If **Now** is full or the phase has started, say in **In and out** what leaves.
+4. On merge, take it off the list. If it was an idea here, check its box and append the PR #.
+5. When the goal is met, write the next one: one sentence, before choosing its issues.

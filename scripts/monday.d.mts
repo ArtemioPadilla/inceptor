@@ -1,0 +1,27 @@
+export interface NextItem {
+  number: number;
+  title: string;
+  debt: boolean;
+  waits: string | null;
+}
+export interface Now {
+  goal: string | null;
+  next: NextItem[];
+  problems: string[];
+}
+/** The `## Now` section of the roadmap: the goal, the order and what is wrong with it. */
+export function parseNow(markdown: string): Now;
+export interface GitHubItem {
+  number: number;
+  title: string;
+  body?: string | null;
+  state: string;
+  created_at: string;
+  labels: { name: string }[];
+  pull_request?: unknown;
+  user?: { type?: string };
+}
+/** What cannot move, and why. */
+export function findStuck(next: NextItem[], open: GitHubItem[], today: Date): string[];
+/** Files most often touched by a fix. `log` is `git log --format=%x00%s --name-only`. */
+export function mostFixed(log: string): { file: string; fixes: number }[];
