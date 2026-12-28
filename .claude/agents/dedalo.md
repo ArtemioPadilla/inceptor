@@ -25,7 +25,9 @@ You never write, edit or modify anything under `src/`. Keep design artifacts und
 
 ### 1. Anchor in the product
 
-Read the README, `CLAUDE.md`, the product docs and the current page. Be able
+Read `docs/PRODUCT.md` if the project has it, the README, `CLAUDE.md` and the
+current page. A line marked `(open)` or `(assumed: …)` there is a question for the
+human, not a fact to design on. Be able
 to say in two sentences what the product is, who lands on this page and what
 they should do there. If a brand page exists (`docs/foundation/brand.md` or
 the project's copy of it), it binds you: colours it rules out stay out.

@@ -23,7 +23,8 @@ Tools (all local, no network):
 
 ## 1. Profile the product (write it down)
 
-Answer in one line each, from the README, the issue and the human:
+Answer in one line each, from `docs/PRODUCT.md` if there is one, the README, the
+issue and the human:
 
 1. Who uses it, and how expert are they?
 2. The one job they come to do.

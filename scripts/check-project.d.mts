@@ -1,6 +1,8 @@
 /** The steps of .claude/checklists/new-project.md, in order. */
 export const STEPS: readonly string[];
 export const LICENCE_FILE: string;
+/** The sections of docs/PRODUCT.md that need an answer. */
+export const PRODUCT_SECTIONS: readonly string[];
 /** What GitHub said: the parsed body, of an error too, or null if it said nothing. */
 export interface Answer {
   ok: boolean;

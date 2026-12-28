@@ -14,7 +14,7 @@ agents via the Task tool and reads their output to drive the next step.
 Runs a design round before UI work is planned, so a page is built from a
 decision and not from the template's defaults.
 
-- **Does:** read the product and its tests, deal design DNA options
+- **Does:** read `docs/PRODUCT.md` and the tests, deal design DNA options
   (`npm run design:dna -- --options 3 …`: type pairing, scale, shape, depth,
   density, motion, neutrals, texture, colour harmony and hue, all
   contrast-checked), sketch three to six directions as self-contained HTML under
@@ -27,8 +27,8 @@ decision and not from the template's defaults.
 
 ### prometeo — planner
 
-Reads the GitHub issues, the approved design spec and `docs/lessons.md`, and turns
-an issue, a milestone or a goal into an ordered, dependency-aware execution plan.
+Reads the GitHub issues, the approved design spec, `docs/PRODUCT.md` (if the project
+has one) and `docs/lessons.md`, and turns an issue, a milestone or a goal into an ordered, dependency-aware execution plan.
 
 - **Does:** read each issue in full, say whether it is ready to build and what it
   would have to assume, check its state, build a dependency graph, produce a typed
@@ -84,11 +84,11 @@ orchestrator
 
 On REJECTED, the routing token drives what happens next:
 
-| Token | Meaning | Next step |
-|---|---|---|
-| `RETRY_FORJA` | Fixable code issue | Re-dispatch forja with centinela's diff |
-| `NEEDS_HUMAN` | Ambiguous / outside spec | Escalate to human |
-| `BLOCKED_UPSTREAM` | Dependency unresolved | Stop; fix the upstream issue first |
+| Token              | Meaning                  | Next step                               |
+| ------------------ | ------------------------ | --------------------------------------- |
+| `RETRY_FORJA`      | Fixable code issue       | Re-dispatch forja with centinela's diff |
+| `NEEDS_HUMAN`      | Ambiguous / outside spec | Escalate to human                       |
+| `BLOCKED_UPSTREAM` | Dependency unresolved    | Stop; fix the upstream issue first      |
 
 ## What each agent may write
 

@@ -13,10 +13,9 @@
 Ten issues at most. The one marked `(debt)` is a fixed slot: when it closes,
 another debt takes it. `(waits: …)` names what it needs from outside.
 
-1. #471 A product page and a short interview
-2. #411 Try the public demos on a real iPhone (waits: an iPhone)
-3. #388 Look at glass and the 3D hero in Safari and Firefox (waits: a Mac)
-4. #389 Run the desktop and Android builds on real devices (waits: a Mac and an Android phone)
+1. #411 Try the public demos on a real iPhone (waits: an iPhone)
+2. #388 Look at glass and the 3D hero in Safari and Firefox (waits: a Mac)
+3. #389 Run the desktop and Android builds on real devices (waits: a Mac and an Android phone)
 
 ### In and out
 

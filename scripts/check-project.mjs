@@ -18,10 +18,26 @@ export const STEPS = [
   'Choose a licence',
   'Create the labels',
   'Protect `main`',
+  'Say what it is and who it is for',
   'Decide how it looks',
   'Publish it and open it',
 ];
 export const LICENCE_FILE = 'LICENSE';
+const PRODUCT = 'docs/PRODUCT.md';
+const KEPT_OUT = /^(- )?\**Kept out(:\**|\**:)/i;
+/** What docs/PRODUCT.md must say. Its last section is the log of the interview. */
+export const PRODUCT_SECTIONS = [
+  'In one sentence',
+  'How it is solved today',
+  'Users',
+  'Affected, though they do not use it',
+  'Where it runs',
+  'What it is not',
+  'When it works',
+  'When to stop',
+  'What else matters',
+  'Words',
+];
 const MOST_LINES = 12;
 const TEXT = /\.(astro|css|html|js|json|mdx?|mjs|py|tsx?|txt|svg|toml|ya?ml)$|^\.env\.example$/;
 
@@ -106,6 +122,71 @@ function licence(root, origin) {
   return words && !words.test(text)
     ? { state: 'left', lines: [`${file} is not the licence the site announces: ${says}`] }
     : { state: 'done', lines: [`${file} is there`] };
+}
+
+/** The lines of each section with a word in them, and their number. A comment says nothing. */
+function sectionsOf(page) {
+  const sections = {};
+  let title = '';
+  page
+    .replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''))
+    .split('\n')
+    .forEach((line, n) => {
+      const text = line.trim();
+      if (/^## /.test(line)) sections[(title = text.slice(3).trim())] = [];
+      else if (title && /[\p{L}\p{N}]/u.test(text))
+        sections[title].push({ text, where: `${PRODUCT}:${n + 1}  ${text.replace(/\s+/g, ' ')}` });
+    });
+  return sections;
+}
+
+/** A user with a blank cell, no user at all, or nothing about who stays out. */
+function usersLeft(lines) {
+  const rows = lines.filter(({ text }) => text.startsWith('|')).slice(1);
+  const cells = ({ text }) => text.replace(/^\||\|$/g, '').split('|');
+  const out = lines.findIndex(({ text }) => KEPT_OUT.test(text));
+  const said = out < 0 ? [] : lines.slice(out).map(({ text }) => text.replace(KEPT_OUT, ''));
+  return [
+    ...(rows.length === 0 ? [`${PRODUCT}: the table of users has nobody in it`] : []),
+    ...rows
+      .filter((row) => cells(row).some((c) => /^\s*\??\s*$/.test(c)))
+      .map(({ where }) => where),
+    ...(said.join('').trim() === ''
+      ? [`${PRODUCT}: "Kept out" does not say who must not get in`]
+      : []),
+  ];
+}
+
+/** What nobody has said about the product yet: open, assumed, or erased. */
+function product(root) {
+  const page = read(join(root, PRODUCT));
+  const blank = read(join(root, 'docs/templates/product.md'));
+  const run = 'run /product, ten questions with an answer to correct';
+  if (page === '') return { state: 'left', lines: [`there is no ${PRODUCT}: ${run}`] };
+  const body = (text) =>
+    text
+      .replaceAll('\r', '')
+      .split(/^(?=## )/m)
+      .slice(1)
+      .join('')
+      .trim();
+  if (body(page) === body(blank))
+    return { state: 'left', lines: [`nobody has filled in ${PRODUCT}: ${run}`] };
+
+  // A question is not an answer, whatever became of its mark.
+  const pending = ({ text }) => /\((open|assumed)\s*[):,]/i.test(text) || text.endsWith('?');
+  const sections = sectionsOf(page);
+  const left = PRODUCT_SECTIONS.flatMap((title) => {
+    const lines = sections[title] ?? [];
+    if (lines.length === 0) return [`${PRODUCT}: nothing under "${title}"`];
+    return [
+      ...lines.filter(pending).map(({ where }) => where),
+      ...(title === 'Users' ? usersLeft(lines) : []),
+    ];
+  });
+  return left.length > 0
+    ? { state: 'left', lines: left }
+    : { state: 'done', lines: [`${PRODUCT} has nothing open or assumed`] };
 }
 
 function looks(root) {
@@ -202,7 +283,12 @@ export function checkProject({ root, ask, origin = '' }) {
     ...(template ? [] : [step('Give it its own name and address', nameAndAddress(root, origin))]),
     step('Choose a licence', licence(root, origin)),
     step('Protect `main`', protection(ask)),
-    ...(template ? [] : [step('Decide how it looks', looks(root))]),
+    ...(template
+      ? []
+      : [
+          step('Say what it is and who it is for', product(root)),
+          step('Decide how it looks', looks(root)),
+        ]),
     step('Publish it and open it', published(ask)),
   ];
 }

@@ -51,9 +51,12 @@ To try a complete screen, follow [Build the budget demo](/docs/building/demo-pro
 
 `npm run doctor` says what the project still carries from the template and which
 steps are left. [The list](https://github.com/ArtemioPadilla/inceptor/blob/main/.claude/checklists/new-project.md)
-has seven, each with the mistake behind it: a limit on CI minutes, its own name and
-address, a licence, the labels, a protected `main`, a design you approved, and a look
-at the published site.
+has eight, each with the mistake behind it: a limit on CI minutes, its own name and
+address, a licence, the labels, a protected `main`, a page that says who the product is
+for, a design you approved, and a look at the published site.
+
+In Claude Code, `/product` writes that page with you. It asks ten questions, each with an
+answer to correct, and what you leave out stays marked as open in `docs/PRODUCT.md`.
 
 ## Commands
 
