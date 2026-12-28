@@ -176,6 +176,9 @@ describe('a new project', () => {
 
   it('is done when the person has answered or accepted everything', () => {
     expect(step(put('full', answered()))).toMatchObject({ state: 'done' });
+    // The log of the interview may talk about what was open then.
+    const log = '\n## Interview\n\n- 2027-01-02: corrected 2; Words was (open).\n';
+    expect(step(put('logged', answered() + log))).toMatchObject({ state: 'done' });
   });
 
   it('the script looks for the sections that the page has', () => {

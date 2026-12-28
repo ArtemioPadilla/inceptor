@@ -18,10 +18,23 @@ export const STEPS = [
   'Choose a licence',
   'Create the labels',
   'Protect `main`',
+  'Say what it is and who it is for',
   'Decide how it looks',
   'Publish it and open it',
 ];
 export const LICENCE_FILE = 'LICENSE';
+const PRODUCT = 'docs/PRODUCT.md';
+/** What docs/PRODUCT.md must say. Its last section is the log of the interview. */
+export const PRODUCT_SECTIONS = [
+  'In one sentence',
+  'How it is solved today',
+  'Users',
+  'Affected, though they do not use it',
+  'Where it runs',
+  'What it is not',
+  'When to stop',
+  'Words',
+];
 const MOST_LINES = 12;
 const TEXT = /\.(astro|css|html|js|json|mdx?|mjs|py|tsx?|txt|svg|toml|ya?ml)$|^\.env\.example$/;
 
@@ -106,6 +119,37 @@ function licence(root, origin) {
   return words && !words.test(text)
     ? { state: 'left', lines: [`${file} is not the licence the site announces: ${says}`] }
     : { state: 'done', lines: [`${file} is there`] };
+}
+
+/** What nobody has said about the product yet: open, assumed, or erased. */
+function product(root) {
+  const page = read(join(root, PRODUCT));
+  const run = 'run /product, ten questions with an answer to correct';
+  if (page === '') return { state: 'left', lines: [`there is no ${PRODUCT}: ${run}`] };
+  const body = Object.fromEntries(
+    page.split(/^## /m).map((part) => {
+      const [title, ...rest] = part.split('\n');
+      return [title.trim(), rest.join('\n').trim()];
+    }),
+  );
+  const pending = PRODUCT_SECTIONS.filter((title) => (body[title] ?? '').includes('(open)'));
+  if (pending.length === PRODUCT_SECTIONS.length)
+    return { state: 'left', lines: [`nobody has filled in ${PRODUCT}: ${run}`] };
+  // What comes before the first section explains the marks, and the last one is a log.
+  const lineOf = (pattern) => page.split('\n').findIndex((line) => pattern.test(line)) + 1;
+  const [first, log] = [lineOf(/^## /), lineOf(/^## Interview/) || Infinity];
+  const left = [
+    ...PRODUCT_SECTIONS.filter((title) => !body[title]).map(
+      (title) => `${PRODUCT}: nothing under "${title}"`,
+    ),
+    ...find(root, [PRODUCT], /\(open\)|\(assumed\b/).filter((found) => {
+      const line = Number(found.slice(PRODUCT.length + 1).match(/^\d+/));
+      return line > first && line < log;
+    }),
+  ];
+  return left.length > 0
+    ? { state: 'left', lines: left }
+    : { state: 'done', lines: [`${PRODUCT} has nothing open or assumed`] };
 }
 
 function looks(root) {
@@ -202,7 +246,12 @@ export function checkProject({ root, ask, origin = '' }) {
     ...(template ? [] : [step('Give it its own name and address', nameAndAddress(root, origin))]),
     step('Choose a licence', licence(root, origin)),
     step('Protect `main`', protection(ask)),
-    ...(template ? [] : [step('Decide how it looks', looks(root))]),
+    ...(template
+      ? []
+      : [
+          step('Say what it is and who it is for', product(root)),
+          step('Decide how it looks', looks(root)),
+        ]),
     step('Publish it and open it', published(ask)),
   ];
 }

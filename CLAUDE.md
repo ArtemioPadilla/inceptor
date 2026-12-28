@@ -213,7 +213,8 @@ In a normal conversation, Claude triages an issue and dispatches the sub-agents
   product, deals design DNA options (`npm run design:dna -- --options 3 …`),
   sketches several directions under `docs/design/sketches/`, helps you pick one,
   and records the decision in a spec (`docs/design/`, from `TEMPLATE.md`). Does
-  not write product code. `/design` dispatches it.
+  not write product code. `/design` dispatches it. In a generated project,
+  `/product` comes first and writes `docs/PRODUCT.md`.
 - **prometeo** — reads the GitHub issue, its approved spec and `docs/lessons.md`,
   and returns an ordered, dependency-aware execution plan. Does not write code.
 - **forja** — implements a single issue: writes code, runs `npx` commands, makes

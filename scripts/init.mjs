@@ -251,6 +251,7 @@ copyImportClosure();
 for (const f of ['vitest.config.ts', 'vitest.setup.ts', '.prettierrc.json', '.prettierignore', '.editorconfig', '.nvmrc']) copy(f);
 copy('.claude/agents/dedalo.md');
 copy('.claude/commands/design.md');
+copy('.claude/commands/product.md');
 copy('docs/design/TEMPLATE.md');
 copy('.claude/agents/prometeo.md');
 copy('.claude/agents/forja.md');
@@ -731,9 +732,12 @@ ${lookNote}${dnaNote}
 
 This project came out of a template and still carries values of it. \`npm run
 doctor\` lists them with file and line, and \`.claude/checklists/new-project.md\`
-has the seven steps, which ones an agent can do, and why each exists. Do not add
+has the eight steps, which ones an agent can do, and why each exists. Do not add
 features while the name, the address or the look are still the template's.
 
+- Run \`/product\` first: ten questions, each with an answer to correct, that
+  write \`docs/PRODUCT.md\`: who this is for, what it is not and when to stop.
+  Never take a mark (\`(open)\`, \`(assumed: …)\`) off yourself.
 - Run \`/design\` (the \`dedalo\` sub-agent) before any page: it profiles the
   product, deals design DNA options, you pick one, and the decision lands in
   \`docs/design/\`. \`centinela\` rejects page work with no approved spec.
@@ -814,6 +818,9 @@ for (const tpl of [
 }
 // The format those forms follow, and the script that opens it.
 copy('docs/templates/issue.md');
+// The product page: the project's own copy, all open, and the blank one /product starts from.
+copy('docs/templates/product.md');
+write('docs/PRODUCT.md', readFileSync(dst('docs/templates/product.md'), 'utf8'));
 copy('scripts/new-issue.sh');
 
 // --- archetype backend (excluye artefactos locales) ---
