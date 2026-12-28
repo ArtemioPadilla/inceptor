@@ -15,25 +15,36 @@ Validate on submit; show field errors inline; disable submit while pending.
 
 ## Multi-step create (Wizard)
 
-For many fields or branching steps. Use **`Wizard`**
+For many fields or branching steps. Use **`WizardIsland`**
 (`src/components/islands/WizardIsland.tsx`): one step per logical group, each
 step validates before "Next" advances, a visible step indicator, and a final
-review step before commit.
+review step before commit. Declare the steps inside an island: they carry
+functions, which an `.astro` page cannot hand to a hydrated component.
 
 ```tsx
-<Wizard
+<WizardIsland
   steps={[
     {
+      id: 'basics',
       title: 'Basics',
-      content: <BasicsFields />,
-      validate: () => basicsSchema.safeParse(values).success,
+      validate: () => basicsSchema.safeParse(basics).success,
     },
-    { title: 'Details', content: <DetailFields /> },
-    { title: 'Review', content: <ReviewSummary /> },
+    { id: 'details', title: 'Details' },
+    { id: 'review', title: 'Review' },
   ]}
-  onComplete={submit}
-/>
+  onSubmit={(data) => save(data)}
+>
+  {(stepId, setStepData) => (
+    <StepFields id={stepId} onChange={(values) => setStepData(stepId, values)} />
+  )}
+</WizardIsland>
 ```
+
+- `onSubmit` gets what every step wrote with `setStepData`, once.
+- A message thrown by `validate` or `onSubmit` is shown to the person, who stays
+  on the step and can try again.
+- Each step unmounts when the person leaves it, so keep its values above the
+  wizard if "Back" should show them.
 
 ## Decisions this encodes
 

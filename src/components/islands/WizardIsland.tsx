@@ -170,6 +170,9 @@ function CompletionScreen({ label }: { label: string }) {
   );
 }
 
+/** Right after a step changes, a press was meant for the step before it. */
+const SETTLE_MS = 300;
+
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function WizardIsland(props: WizardIslandProps) {
@@ -199,92 +202,99 @@ function WizardInner({
 
   const [currentIndex, setCurrentIndex] = React.useState(0);
   const [stepError, setStepError] = React.useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  /** True while a step is being checked or the form is being submitted. */
+  const [isBusy, setIsBusy] = React.useState(false);
   const [isComplete, setIsComplete] = React.useState(false);
   /** Accumulated data bag; each step can merge data into it via setStepData. */
   const [wizardData, setWizardData] = React.useState<Record<string, unknown>>({});
 
+  // The same bag and flag, readable at once: a press can come before the render
+  // that follows the last keystroke or the last press.
+  const latestData = React.useRef(wizardData);
+  const busy = React.useRef(false);
+  const settling = React.useRef(false);
+
   /** Stable callback so steps can write their data into the bag. */
   const setStepData = React.useCallback((stepId: string, data: Record<string, unknown>) => {
-    setWizardData((prev) => ({ ...prev, [stepId]: data }));
+    latestData.current = { ...latestData.current, [stepId]: data };
+    setWizardData(latestData.current);
   }, []);
 
-  // Compute visible steps (filtered by condition)
-  const visibleSteps = steps.filter(
-    (s) => !s.condition || s.condition(wizardData),
-  );
+  const stepsFor = (data: Record<string, unknown>) =>
+    steps.filter((s) => !s.condition || s.condition(data));
+  const visibleSteps = stepsFor(wizardData);
   const totalVisible = visibleSteps.length;
   const currentStep = visibleSteps[currentIndex];
+  const currentId = currentStep?.id;
 
   const isFirst = currentIndex === 0;
   const isLast = currentIndex === totalVisible - 1;
 
-  // handleNext and handleBack must be declared before the keyboard useEffect.
-  const handleNext = React.useCallback(async () => {
+  /** Checks the current step, then moves to the next one or submits. One at a time. */
+  async function advance() {
+    if (busy.current || settling.current || !currentStep) return;
+    busy.current = true;
+    setIsBusy(true);
     setStepError(null);
-    // Run optional per-step validation gate
-    if (currentStep?.validate) {
-      const result = await currentStep.validate();
-      if (result === false) {
-        setStepError('Please complete this step before continuing.');
+    try {
+      const result = (await currentStep.validate?.()) ?? true;
+      if (result !== true) {
+        setStepError(result || 'Please complete this step before continuing.');
         return;
       }
-      if (typeof result === 'string') {
-        setStepError(result);
+      // Validation can write data, and data can reveal or hide steps.
+      const shown = stepsFor(latestData.current);
+      const place = shown.findIndex((s) => s.id === currentStep.id);
+      // A step that has just hidden itself leaves its place to the one after it.
+      const target = place === -1 ? currentIndex : place + 1;
+      if (target < shown.length) {
+        setCurrentIndex(target);
         return;
       }
+      await onSubmit?.(latestData.current);
+      setIsComplete(true);
+    } catch (err) {
+      setStepError(
+        err instanceof Error && err.message ? err.message : 'Something went wrong. Please try again.',
+      );
+    } finally {
+      busy.current = false;
+      setIsBusy(false);
     }
+  }
 
-    if (isLast) {
-      // Final step → submit
-      setIsSubmitting(true);
-      try {
-        await onSubmit?.(wizardData);
-        setIsComplete(true);
-      } catch (err) {
-        setStepError(err instanceof Error ? err.message : 'Submission failed. Please try again.');
-      } finally {
-        setIsSubmitting(false);
-      }
-    } else {
-      setCurrentIndex((i) => i + 1);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIndex, isLast, currentStep]);
-
-  const handleBack = React.useCallback(() => {
+  const handleBack = () => {
     setStepError(null);
     setCurrentIndex((i) => Math.max(0, i - 1));
-  }, []);
+  };
 
-  // Focus management: move focus to the step heading on step change.
+  // Move focus to the heading when the step changes, not when the page opens.
   const headingRef = React.useRef<HTMLHeadingElement>(null);
-
+  const shownId = React.useRef(currentId);
   React.useEffect(() => {
-    if (headingRef.current) {
-      headingRef.current.focus();
-    }
-  }, [currentIndex]);
+    if (shownId.current === currentId) return;
+    shownId.current = currentId;
+    headingRef.current?.focus();
+    settling.current = true;
+    const timer = setTimeout(() => {
+      settling.current = false;
+    }, SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [currentId]);
 
-  // Keyboard: Ctrl/Meta+Enter submits / advances (convenience shortcut).
-  React.useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        void handleNext();
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [handleNext]);
+  // Ctrl/Cmd+Enter does what the main button does. It listens on the wizard, not
+  // on the page, so another wizard does not move, and a held key counts once.
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.repeat) void advance();
+  };
 
   // Conditional returns come AFTER all hooks (Rules of Hooks).
   if (!currentStep) return null;
   if (isComplete) return <CompletionScreen label={completeLabel} />;
 
   return (
-    <div className="flex flex-col gap-6" data-testid="wizard-shell">
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div className="flex flex-col gap-6" data-testid="wizard-shell" onKeyDown={handleKeyDown}>
       {/* Progress */}
       <ProgressBar total={totalVisible} current={currentIndex} steps={visibleSteps} />
 
@@ -318,7 +328,9 @@ function WizardInner({
           </div>
         )}
 
-        {/* Step content via render prop */}
+        {/* Step content via render prop. It gets setStepData to use in its handlers,
+            so the ref inside is not read while rendering. */}
+        {/* eslint-disable-next-line react-hooks/refs */}
         <div>{children(currentStep.id, setStepData)}</div>
       </div>
 
@@ -329,7 +341,7 @@ function WizardInner({
             <button
               type="button"
               onClick={onCancel}
-              disabled={isSubmitting}
+              disabled={isBusy}
               className={cn(
                 'rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground',
                 'hover:text-foreground hover:bg-accent',
@@ -346,7 +358,7 @@ function WizardInner({
           <button
             type="button"
             onClick={handleBack}
-            disabled={isFirst || isSubmitting}
+            disabled={isFirst || isBusy}
             className={cn(
               'rounded-md border border-border px-4 py-1.5 text-sm font-medium',
               'hover:bg-accent hover:text-accent-foreground',
@@ -359,17 +371,21 @@ function WizardInner({
 
           <button
             type="button"
-            onClick={() => void handleNext()}
-            disabled={isSubmitting}
+            // A slow double click outlasts SETTLE_MS, and the browser still counts it.
+            onClick={(e) => {
+              if (e.detail <= 1) void advance();
+            }}
+            // Not `disabled`: that drops the focus, and the shortcut with it.
+            aria-disabled={isBusy}
             className={cn(
               'rounded-md bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground',
               'hover:bg-primary/90',
               'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-              'disabled:opacity-50 disabled:cursor-not-allowed',
+              'aria-disabled:opacity-50 aria-disabled:cursor-not-allowed',
               'flex items-center gap-2',
             )}
           >
-            {isSubmitting ? (
+            {isBusy ? (
               <>
                 <span
                   className="size-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent"
