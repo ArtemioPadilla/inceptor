@@ -83,7 +83,9 @@ When you write UI (markup, classes, components, islands):
 
 - Follow the `frontend-craft` skill and `DESIGN.md`: tokens only (no hex,
   no `bg-blue-500`, no pixel radii), every state, both themes, phone width.
-- Build the states the spec's `## UX rules` name (`ux-patterns` skill).
+- Build the states the spec's `## UX rules` name (`ux-patterns` skill), and each
+  cell of its `## States and events`. You never fill in an empty cell yourself:
+  report it as BLOCKED, because nobody has decided it.
 - If the spec records a design DNA, apply it with the exact
   `npm run design:dna -- … --write` command it gives; never hand-edit the
   managed block at the end of `src/styles/global.css`.

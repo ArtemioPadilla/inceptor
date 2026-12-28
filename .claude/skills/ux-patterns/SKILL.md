@@ -44,6 +44,38 @@ check them one by one.
    or a stepper (`NumberField`), with the right `inputmode` and
    `autocomplete`. Wheel pickers were not researched: do not default to them.
 
+## States and events
+
+A piece that somebody operates breaks where two things meet: a second click while the
+first is still running, an answer that arrives after the question changed. Prose hides
+those meetings and a table shows them. Before you design or build a form, a wizard, a
+dialog or a table with filters, fill in the one in `docs/design/TEMPLATE.md`:
+
+1. Name the four states in the words of this piece. "Busy" may be "sending" or "looking
+   for matches". A piece with two things that can be busy needs a table for each.
+2. Go row by row, and in each cell write what the person sees, where the focus is and what
+   is kept of what they wrote. "Same as idle" is an answer. So is "cannot happen: the
+   button is off". "Shows an error" is not: say which, and what they can do next.
+3. Read the code or use the piece before you write what it does today.
+4. Leave empty what nobody has decided. That is the result of the table, not a gap in it.
+   Take each empty cell to the human with the answer you suggest.
+
+Once it is built, each cell is a case to test, starting with the ones that were empty.
+
+An example: four rows for the dialog to report a problem,
+`src/components/common/FeedbackFAB.astro`, filled in from its code seven months after it
+was built. Busy is "looking for similar reports", and it is failed when that search is.
+
+| What happens  | Idle                                               | Busy                      | Failed       | Done                             |
+| ------------- | -------------------------------------------------- | ------------------------- | ------------ | -------------------------------- |
+| Click on send | GitHub opens in a tab. Without a title, goes to it | The same, without waiting | Same as idle | cannot happen: the dialog closed |
+| Enter         |                                                    |                           |              | cannot happen: the dialog closed |
+| A late answer | cannot happen: nothing was asked                   |                           | Same as busy | cannot happen: the dialog closed |
+| No connection | The tab does not load. What they wrote is kept     | Goes to failed            | Same as idle | cannot happen: the dialog closed |
+
+The empty cells were two real mistakes. Enter in the title closed the dialog and sent
+nothing. A late answer listed reports similar to a title that was no longer there.
+
 ## How to use the rules
 
 - In a **design spec** (`dedalo`): list the rule IDs the layout depends on
