@@ -59,7 +59,7 @@
     "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/mdx": "^8.2.1",
     "@astrojs/react": "^7.1.11",
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/hanken-grotesk": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
