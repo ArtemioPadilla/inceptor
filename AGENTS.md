@@ -38,6 +38,12 @@ How the guardrails work (breaker, `changes` gate, the optional Claude Code
 hook, and the GitHub-side spending limit) is in `docs/runbooks/ci-cost.md`.
 Humans: set an Actions budget with **stop usage** and alerts, see the runbook.
 
+## Secrets
+
+A check runs before every commit and again in CI. If it stops you, take the
+secret out and put it in `.env`; never commit with `--no-verify`. If the secret
+was already pushed, tell the human: it has to be revoked.
+
 ## Where to start
 
 Read only what the task needs. `CLAUDE.md` has the rules that always apply.

@@ -119,7 +119,7 @@ the full UI stack now in place.
 | `vitest` (dev) | `^5.1.2` | Tests |
 | `node` (engines) | `>=22` | Runtime |
 
-npm scripts (see `package.json`): `dev`, `server:flask`, `server:node`, `build`, `build:no-search`, `preview`, `check:astro`, `check:pragmas`, `check:links`, `check:budgets`, `check`, `type-check`, `test`, `test:watch`, `tdd`, `test:visual`, `test:visual:update`, `a11y`, `a11y:sr`, `keyboard-nav`, `ux:check`, `format`, `format:check`, `lighthouse`, `perf`, `refresh-baselines`, `monday`, `ship`, `doctor`, `docs`, `new-issue`, `init`, `add-tauri`, `add-tauri-android`, `brand:kit`, `design:companion`, `design:dna`, `design:review`, `design:slop`, `design:matrix`, `gen:catalog`, `gen:stack`, `gen:registry`, `vibe-test`, `lint`, `hooks:install`.
+npm scripts (see `package.json`): `dev`, `server:flask`, `server:node`, `build`, `build:no-search`, `preview`, `check:astro`, `check:pragmas`, `check:secrets`, `check:links`, `check:budgets`, `check`, `type-check`, `test`, `test:watch`, `tdd`, `test:visual`, `test:visual:update`, `a11y`, `a11y:sr`, `keyboard-nav`, `ux:check`, `format`, `format:check`, `lighthouse`, `perf`, `refresh-baselines`, `monday`, `ship`, `doctor`, `docs`, `new-issue`, `init`, `add-tauri`, `add-tauri-android`, `brand:kit`, `design:companion`, `design:dna`, `design:review`, `design:slop`, `design:matrix`, `gen:catalog`, `gen:stack`, `gen:registry`, `vibe-test`, `lint`, `prepare`, `hooks:install`.
 <!-- stack:end -->
 
 The table above is generated from `package.json` by
@@ -171,7 +171,7 @@ The table above is generated from `package.json` by
 | `npm run dev` | local dev server (port 4321) |
 | `npm run build` | production build |
 | `npm run preview` | preview the production build |
-| `npm run check` | the full local gate: `check:astro`, `type-check`, `test`, `lint` and `check:pragmas` in parallel, then `build` and `check:budgets` in series |
+| `npm run check` | the full local gate: `check:astro`, `type-check`, `test`, `lint`, `check:pragmas` and `check:secrets` in parallel, then `build` and `check:budgets` in series |
 | `npm run check:budgets` | per-page JS budgets against `dist/` (run after `build`) |
 | `npm run check:pragmas` | fails on a `@ts-nocheck` / `@ts-expect-error` without a ` -- reason` |
 | `npm run type-check` | `tsc --noEmit` |

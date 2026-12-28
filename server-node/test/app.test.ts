@@ -116,6 +116,27 @@ describe.each([
   });
 });
 
+describe('an unexpected failure', () => {
+  it('answers with a generic message and keeps the detail in the log (#465)', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('connect 10.0.0.7:5432 as admin'));
+    const res = await app.request('/api/issues');
+    expect(res.status).toBe(500);
+    expect(await res.text()).not.toMatch(/10\.0\.0\.7|admin/);
+    expect(log.mock.calls.flat().map(String).join(' ')).toContain('10.0.0.7');
+  });
+
+  it('a body that is not JSON is the sender’s mistake, not a server failure', async () => {
+    const res = await app.request('/api/contact', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{nope',
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: 'bad_request' });
+  });
+});
+
 describe('github proxy', () => {
   it('lists issues and filters out PRs', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(

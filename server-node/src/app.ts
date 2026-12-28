@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { HTTPException } from 'hono/http-exception';
 import { swaggerUI } from '@hono/swagger-ui';
 import { config } from './config';
 import { GitHubError } from './lib/github';
@@ -33,8 +34,12 @@ export function createApp(): Hono {
     if (err instanceof DeliveryError) {
       return c.json({ error: err.code, message: err.message }, err.status);
     }
+    if (err instanceof HTTPException) {
+      return c.json({ error: 'bad_request', message: err.message }, err.status);
+    }
     console.error('[server-node] unhandled error:', err);
-    return c.json({ error: 'internal_error', message: err.message }, 500);
+    // The detail can name hosts, tables or users: it stays in the log.
+    return c.json({ error: 'internal_error', message: 'Something went wrong on the server.' }, 500);
   });
 
   return app;

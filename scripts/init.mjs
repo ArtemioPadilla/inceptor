@@ -261,6 +261,9 @@ copy('.claude/checklists/governance.md');
 copy('.claude/checklists/forbidden-imports.json');
 copy('docs/decisions/TEMPLATE.md');
 copy('.github/workflows/ci.yml');
+// The secret check and the hook `npm install` puts in place.
+copy('scripts/check-secrets.mjs');
+copy('scripts/install-hooks.mjs');
 // The alarm for a red main. A generated project has no visual run to watch.
 copy('scripts/ci-alert.mjs');
 copy('.github/workflows/ci-alert.yml');
@@ -386,7 +389,10 @@ write('package.json', JSON.stringify({
     preview: 'astro preview',
     'check:astro': 'astro check',
     'check:budgets': 'node scripts/check-budgets.mjs',
-    check: 'npm-run-all --parallel check:astro type-check test --serial build check:budgets',
+    'check:secrets': 'node scripts/check-secrets.mjs --all',
+    // Tolerates a missing script: a Dockerfile often copies only package.json.
+    prepare: `node -e "import('./scripts/install-hooks.mjs').catch(() => {})"`,
+    check: 'npm-run-all --parallel check:astro type-check test check:secrets --serial build check:budgets',
     'type-check': 'tsc --noEmit',
     test: 'vitest run',
     format: 'prettier --write .',
@@ -543,7 +549,7 @@ write('.nvmrc', '22\n');
 write('public/robots.txt', site
   ? `User-agent: *\nAllow: /\n\n# Deploy base /${slug}/ (ASTRO_BASE in .github/workflows/deploy.yml)\nSitemap: ${site}/${slug}/sitemap-index.xml\n`
   : `User-agent: *\nAllow: /\n\n# TODO(agent): point at the production sitemap (deploy base included), e.g.\n# Sitemap: https://example.com/${slug}/sitemap-index.xml\n`);
-write('.gitignore', '.env\n.env.*\n!.env.example\nnode_modules/\ndist/\n.astro/\n*.log\nbrand-kit/\n/design-review/\n/design-review-*/\n/.inceptor/design-companion/\n');
+write('.gitignore', '.env\n.env.*\n!.env.example\n*.pem\n*.key\n*.p8\n*.p12\n*.pfx\n*.cer\n*.crt\n*.der\n*.jks\n*.keystore\n*.ppk\nid_rsa\nid_ed25519\nkaggle.json\nnode_modules/\ndist/\n.astro/\n*.log\nbrand-kit/\n/design-review/\n/design-review-*/\n/.inceptor/design-companion/\n');
 write('.env.example', `PUBLIC_REPO_SLUG=${repoSlug}\n${backend ? 'PUBLIC_API_BASE=\n' : ''}PUBLIC_BUILD_SHA=dev\nPUBLIC_VERSION=dev\n`);
 // public/ con un favicon mínimo
 write('public/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="${brandHex}"/></svg>\n`);
