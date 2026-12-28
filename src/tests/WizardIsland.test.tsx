@@ -6,6 +6,10 @@ import userEvent from '@testing-library/user-event';
 import WizardIsland from '../components/islands/WizardIsland';
 import type { WizardStep } from '../components/islands/WizardIsland';
 
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** The wizard ignores presses for a moment after a step changes (SETTLE_MS). */
+const settle = () => wait(320);
+
 // Helper: render wizard with three default steps
 function makeSteps(overrides: Partial<WizardStep>[] = []): WizardStep[] {
   return [
@@ -147,7 +151,10 @@ describe('WizardIsland — onSubmit', () => {
 
     // Navigate to last step
     await user.click(screen.getByRole('button', { name: /next/i }));
+    await settle();
     await user.click(screen.getByRole('button', { name: /next/i }));
+
+    await settle();
 
     // Should show Submit button now
     const submitBtn = screen.getByRole('button', { name: /submit/i });
@@ -225,7 +232,6 @@ describe('WizardIsland — keyboard shortcut', () => {
 function Field({ id, set }: { id: string; set: (id: string, d: Record<string, unknown>) => void }) {
   return <input aria-label={id} onChange={(e) => set(id, { text: e.target.value })} />;
 }
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 describe('WizardIsland — every step arrives', () => {
   it('submits what was typed on the last step too', async () => {
@@ -239,6 +245,7 @@ describe('WizardIsland — every step arrives', () => {
     await user.type(screen.getByLabelText('step1'), 'one');
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.type(await screen.findByLabelText('step2'), 'two');
+    await settle();
     await user.click(screen.getByRole('button', { name: 'Submit' }));
     await screen.findByText(/all done/i);
     expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
@@ -271,6 +278,31 @@ describe('WizardIsland — every step arrives', () => {
   });
 });
 
+describe('WizardIsland — a step that hides itself', () => {
+  it('gives way to the one after it, not to the first', async () => {
+    const user = userEvent.setup();
+    let hide = () => {};
+    const steps: WizardStep[] = [
+      { id: 'a', title: 'A' },
+      { id: 'b', title: 'B', condition: (d) => !('b' in d), validate: () => (hide(), true) },
+      { id: 'c', title: 'C' },
+    ];
+    render(
+      <WizardIsland steps={steps}>
+        {(id, set) => {
+          hide = () => set('b', {});
+          return <p>{id}</p>;
+        }}
+      </WizardIsland>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByRole('heading', { name: 'B' });
+    await settle();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByRole('heading', { name: 'C' })).toHaveFocus();
+  });
+});
+
 describe('WizardIsland — a burst of presses does one thing', () => {
   it.each([
     ['with no validation', undefined],
@@ -280,6 +312,19 @@ describe('WizardIsland — a burst of presses does one thing', () => {
     renderWizard(makeSteps([{ validate }, { validate }, { validate }]));
     await user.tripleClick(screen.getByRole('button', { name: 'Next' }));
     await wait(80);
+    expect(screen.getByTestId('step-step2')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['two Ctrl+Enter', (el: Element) => ctrlEnter(el)],
+    ['two taps that each count as one click', (el: Element) => fireEvent.click(el, { detail: 1 })],
+  ])('%s in a row move one step', async (_name, press) => {
+    renderWizard(makeSteps());
+    press(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByTestId('step-step2');
+    await wait(100);
+    press(screen.getByRole('button', { name: 'Next' }));
+    await wait(10);
     expect(screen.getByTestId('step-step2')).toBeInTheDocument();
   });
 
@@ -309,6 +354,7 @@ describe('WizardIsland — a burst of presses does one thing', () => {
     renderWizard(makeSteps([{}, { validate: () => wait(30).then(() => true) }]));
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await screen.findByTestId('step-step2');
+    await settle();
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('button', { name: /processing/i })).toHaveAttribute(
       'aria-disabled',
