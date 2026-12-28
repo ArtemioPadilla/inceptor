@@ -22,9 +22,9 @@ another debt takes it. `(waits: …)` names what it needs from outside.
 
 ### In and out
 
-What enters before the phase ends says what leaves, or why nothing does.
+What enters before the phase ends says what leaves, or why nothing does: "in #5, out #9" or "in #5, out nothing, because …".
 
-- 2026-12-27: in #484, a wizard that lost what people typed; out nothing, because it was one small PR and the first case of the pilot
+- 2026-12-27: in #484, a wizard that lost what people typed, out nothing, because it was one small PR and the first case of the pilot
 
 ## Implementation status (2026-12-01)
 
@@ -311,22 +311,11 @@ of hiding it. The positioning decision is fixed in
 differentiator *shown* not gated, depth *earned* via just-in-time disclosure —
 no upfront picker.** This epic turns that decision into shipped surface.
 
-- [ ] **Seeded example issue** — `create-inceptor-app` scaffolds one pre-written
-  GitHub issue (or local `examples/first-issue.md`) the loop can run against, so
-  a new user watches issue → prometeo → forja → centinela → PR without authoring
-  anything.
-- [ ] **`/how-it-works` walkthrough** — a page (or fold into `/showcase`) that
-  shows the sub-agent loop running on the seed; the live differentiator demo.
-  *(Open question in POSITIONING §6: route name vs. `/showcase`.)*
-- [ ] **FeedbackFAB live from second one** — confirm the FAB renders on the
-  scaffolded app's first run with no config; it's the cheapest user→issue demo.
-- [ ] **Governance dormant-but-visible** — TDD tiers / ethics checklist /
-  `risk:high` present and documented but off by default; a README one-liner
-  points at the enable path (not off-and-hidden).
-- [ ] **Just-in-time disclosure hooks** — surface each deeper layer when it
-  becomes relevant (`enable tdd-tier` after first bug; ethics + ADR flow on first
-  `risk:high`; a `TEACHING.md` door for coursework). *(Ergonomics open in
-  POSITIONING §6: CLI subcommand vs. doc-driven manual step.)*
+- [ ] **Seeded example issue** — a new project comes with one written issue the loop can run against
+- [ ] **`/how-it-works` walkthrough** — the page shows the loop running on that seeded issue
+- [ ] **FeedbackFAB live from second one** — it shows on a new project's first run with no setup
+- [ ] **Governance dormant-but-visible** — present and documented, off by default, with one README line on how to turn it on
+- [ ] **Just-in-time disclosure hooks** — each deeper layer shows up when it matters (POSITIONING §6 has the open question)
 - **No upfront picker** — explicitly *not* building a "lean/governed/teaching"
   init prompt; recorded here so it isn't re-proposed.
 
@@ -572,11 +561,7 @@ not optional disclosure.
   separate `contents: write` job; `PLAY_SERVICE_ACCOUNT_JSON` is now
   optional (Play upload skipped with a `::notice` when unset); own icon via
   the `TAURI_ICON_SOURCE` repository variable — see the spec's addendum
-- [ ] *(human-only, tracked but not "shippable" in the code sense)* One-time
-  keystore generation (+ Play Console service account setup, only if a
-  Play listing is wanted) — see the runbook; this repo's own signed
-  release (if any) needs the keystore done once by a human before
-  `tauri-android.yml`'s tag-push path can succeed
+- [ ] *(a person, once)* Create the Android keystore, and a Play account if a listing is wanted — see the runbook
 
 **Design spec:** `docs/superpowers/specs/2026-08-20-tauri-mobile-android-design.md`
 
@@ -723,8 +708,7 @@ to explore during that round.
   (`add-tauri --chrome overlay`) and the Android back handler; the generated desktop and Android
   Tauri configuration was verified in #397. Open: run them on a Mac and an Android device (#389);
   what native app menu Tauri 2 gives by default is still unchecked.
-- [ ] **Directions that need more than tokens** — the research taxonomy has 22 directions;
-  8 (kinetic type, 3D/WebGL, CJK-first, collage…) need components or assets, not tokens.
+- [ ] **Directions that need more than tokens** — 8 of the 22 in the taxonomy need components or assets (kinetic type, 3D, collage…)
 
 ## Epic 31 — Hardening and CI cost (Nov 2026)
 

@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 const MAX_NEXT = 10;
 const OLD_PR_DAYS = 7;
 const FIX_WINDOW = '90 days';
+const BUG_LABELS = ['bug', 'type:fix'];
 const DAY = 86_400_000;
 
 /** The lines of a heading's section, up to the next heading of its level or above. */
@@ -31,7 +32,7 @@ function section(lines, heading) {
 }
 
 export function parseNow(markdown) {
-  const now = section(markdown.split('\n'), '## Now');
+  const now = section(markdown.split(/\r?\n/), '## Now');
   if (!now) return { goal: null, next: [], problems: ['There is no `## Now` section.'] };
   const problems = [];
 
@@ -61,16 +62,24 @@ export function parseNow(markdown) {
     problems.push('No issue has the slot for technical debt: mark one with `(debt)`.');
 
   for (const line of section(now, '### In and out') ?? []) {
-    if (/^- /.test(line) && /\bin #\d+/.test(line) && !/\bout\b/.test(line))
+    if (
+      /^- /.test(line) &&
+      /\bin #\d+/.test(line) &&
+      !/[,;] out (#\d+|nothing, because \S)/.test(line)
+    )
       problems.push(`This entry does not say what leaves: ${line.slice(2)}`);
   }
   return { goal, next, problems };
 }
 
-/** The issues a body says it depends on, inline or under a heading. */
+/** The issues a body says it depends on: the rest of that line, or that section. */
 function dependsOn(body) {
-  const list = (body ?? '').match(/depends on:?\W*((?:#\d+(?:,| and|\s)*)+)/i)?.[1] ?? '';
-  return [...list.matchAll(/#(\d+)/g)].map((m) => Number(m[1]));
+  const lines = (body ?? '').split(/\r?\n/);
+  const at = lines.findIndex((l) => /^\W*depends on\b/i.test(l));
+  if (at < 0) return [];
+  const isHeading = /^#+ /.test(lines[at]);
+  const text = isHeading ? section(lines, lines[at]).join('\n') : lines[at];
+  return [...text.matchAll(/#(\d+)/g)].map((m) => Number(m[1]));
 }
 
 export function findStuck(next, open, today) {
@@ -93,9 +102,13 @@ export function findStuck(next, open, today) {
 
 export function mostFixed(log) {
   const fixes = new Map();
-  for (const file of log.split('\n').filter(Boolean)) {
-    if (/\.test\.|(^|\/)tests\/|\.md$|(^|\/)package(-lock)?\.json$/.test(file)) continue;
-    fixes.set(file, (fixes.get(file) ?? 0) + 1);
+  for (const commit of log.split('\0')) {
+    const [subject, ...files] = commit.split('\n').filter(Boolean);
+    if (!/^fix\b/.test(subject ?? '')) continue;
+    for (const file of files) {
+      if (/\.test\.|(^|\/)tests\/|\.md$|(^|\/)package(-lock)?\.json$/.test(file)) continue;
+      fixes.set(file, (fixes.get(file) ?? 0) + 1);
+    }
   }
   return [...fixes]
     .map(([file, n]) => ({ file, fixes: n }))
@@ -117,6 +130,16 @@ function ask(command, args) {
   }
 }
 
+/** A network that wants a sign-in answers with a page, not with a list. */
+function listOrNull(text) {
+  try {
+    const value = JSON.parse(text ?? '');
+    return Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 function main() {
   const at = process.argv.indexOf('--file');
   const { goal, next, problems } = parseNow(
@@ -124,15 +147,8 @@ function main() {
   );
   // One page: a project with a hundred open issues has a bigger problem than this list.
   const answer = ask('gh', ['api', 'repos/{owner}/{repo}/issues?state=open&per_page=100']);
-  const open = answer === null ? null : JSON.parse(answer);
-  const fixLog = ask('git', [
-    'log',
-    `--since=${FIX_WINDOW}`,
-    '--format=',
-    '--name-only',
-    '-E',
-    '--grep=^fix',
-  ]);
+  const open = listOrNull(answer);
+  const fixLog = ask('git', ['log', `--since=${FIX_WINDOW}`, '--format=%x00%s', '--name-only']);
 
   const show = (title, lines, none) => {
     console.log(`\n\x1b[1m${title}\x1b[0m`);
@@ -144,7 +160,7 @@ function main() {
   show(
     'Open bugs',
     (open ?? [])
-      .filter((i) => !i.pull_request && i.labels.some((l) => l.name === 'bug'))
+      .filter((i) => !i.pull_request && i.labels.some((l) => BUG_LABELS.includes(l.name)))
       .map((i) => `#${i.number} ${i.title}`),
     open ? 'none' : notLoaded,
   );
