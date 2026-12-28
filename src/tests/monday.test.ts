@@ -1,0 +1,183 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { findStuck, mostFixed, parseNow, type GitHubItem } from '../../scripts/monday.mjs';
+
+/**
+ * On Monday it is clear what comes next without opening the roadmap: one goal,
+ * at most ten issues in order, a fixed slot for debt, and a rule for what
+ * enters mid-phase (#469). The script says when the section breaks those rules,
+ * so editing the roadmap stays a docs-only change in CI.
+ */
+const NOW = `# Roadmap
+
+## Now
+
+**Goal:** Nobody loses what they typed.
+
+### Next, in order
+
+1. #12 Keep the draft
+2. #30 Upgrade the framework (debt)
+3. #31 Try it on a phone (waits: an iPhone)
+
+### In and out
+
+- 2026-01-05: in #12, out #9 (nobody asked for it)
+
+## Epic 1
+
+1. #99 Not part of the order
+`;
+
+const item = (number: number, title: string, extra: Partial<GitHubItem> = {}): GitHubItem => ({
+  number,
+  title,
+  body: '',
+  state: 'open',
+  created_at: '2026-01-10T00:00:00Z',
+  labels: [],
+  ...extra,
+});
+
+describe('parseNow', () => {
+  it('reads the goal and the order, and nothing below the section', () => {
+    expect(parseNow(NOW)).toEqual({
+      goal: 'Nobody loses what they typed.',
+      next: [
+        { number: 12, title: 'Keep the draft', debt: false, waits: null },
+        { number: 30, title: 'Upgrade the framework', debt: true, waits: null },
+        { number: 31, title: 'Try it on a phone', debt: false, waits: 'an iPhone' },
+      ],
+      problems: [],
+    });
+  });
+
+  it.each([
+    ['no goal', NOW.replace(/\*\*Goal.*\n/, ''), /goal/i],
+    [
+      'a goal of two sentences',
+      NOW.replace('they typed.', 'they typed. It is also fast.'),
+      /one sentence/,
+    ],
+    ['no slot for debt', NOW.replace(' (debt)', ''), /debt/],
+    [
+      'more than ten',
+      NOW.replace(
+        '\n### In and out',
+        Array.from({ length: 9 }, (_, i) => `${i + 4}. #${i + 40} More\n`).join('') +
+          '\n### In and out',
+      ),
+      /ten/,
+    ],
+    ['an entry with no exit', NOW.replace(', out #9 (nobody asked for it)', ''), /what leaves/],
+    ['no section', '# Roadmap\n', /## Now/],
+  ])('says so with %s', (_name, md, message) => {
+    expect(parseNow(md).problems.join('\n')).toMatch(message);
+  });
+});
+
+describe('findStuck', () => {
+  const today = new Date('2026-01-12T00:00:00Z');
+
+  it('names what waits on another issue, on something outside, or on a review', () => {
+    const stuck = findStuck(
+      parseNow(NOW).next,
+      [
+        item(12, 'Keep the draft', { body: '### Depends on\n\n#7, #8\n' }),
+        item(8, 'Storage'),
+        item(50, 'feat: old work', { pull_request: {}, created_at: '2026-01-01T00:00:00Z' }),
+        item(51, 'feat: new work', { pull_request: {} }),
+        item(52, 'Deploy is failing on main', { labels: [{ name: 'ci-alert' }] }),
+      ],
+      today,
+    ).join('\n');
+    expect(stuck).toMatch(/#12.*waits on #8/);
+    expect(stuck).not.toMatch(/#7/); // closed
+    expect(stuck).toMatch(/#31.*an iPhone/);
+    expect(stuck).toMatch(/#50.*11 days/);
+    expect(stuck).not.toMatch(/#51/);
+    expect(stuck).toMatch(/#52/);
+  });
+
+  it('reads the inline form too', () => {
+    const open = [item(12, 'a', { body: '**Depends on:** #8 and #9' }), item(9, 'b')];
+    expect(findStuck(parseNow(NOW).next.slice(0, 1), open, today).join()).toMatch(/waits on #9/);
+  });
+});
+
+describe('mostFixed', () => {
+  it('counts files, not tests or generated ones, and needs three fixes to call it', () => {
+    const log = [
+      'src/a.ts',
+      'src/a.ts',
+      'src/a.ts',
+      'src/a.test.ts',
+      'package-lock.json',
+      'src/b.ts',
+    ]
+      .join('\n')
+      .concat('\nsrc/tests/x.ts'.repeat(4), '\npackage-lock.json'.repeat(4));
+    expect(mostFixed(log)).toEqual([{ file: 'src/a.ts', fixes: 3 }]);
+  });
+});
+
+describe('npm run monday', () => {
+  let dir = '';
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), 'monday-'));
+    mkdirSync(join(dir, 'bin'));
+    writeFileSync(join(dir, 'now.md'), NOW);
+    execFileSync('git', ['init', '-q', dir]);
+  });
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  function monday(gh: string) {
+    writeFileSync(join(dir, 'bin/gh'), `#!/usr/bin/env bash\n${gh}\n`);
+    chmodSync(join(dir, 'bin/gh'), 0o755);
+    return spawnSync('node', [resolve('scripts/monday.mjs'), '--file', 'now.md'], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}` },
+    });
+  }
+
+  it('shows the goal, the bugs, the order, what is stuck and the files that break most', () => {
+    writeFileSync(
+      join(dir, 'open.json'),
+      JSON.stringify([
+        item(12, 'Keep the draft'),
+        item(31, 'Try it on a phone'),
+        item(60, 'The menu does not close', { labels: [{ name: 'bug' }] }),
+      ]),
+    );
+    const { stdout, status } = monday(`cat "${dir}/open.json"`);
+    expect(status).toBe(0);
+    const at = ['Goal', 'Open bugs', 'Next, in order', 'Stuck', 'Files fixed most'].map((h) =>
+      stdout.indexOf(h),
+    );
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(stdout).toContain('Nobody loses what they typed.');
+    expect(stdout).toMatch(/#60.*The menu does not close/);
+    expect(stdout).toMatch(/#30.*closed/); // not among the open ones: take it off the list
+    expect(stdout).not.toMatch(/could not load/i);
+  });
+
+  it('offline or signed out, it still shows what is local and names what it could not load', () => {
+    const { stdout, status } = monday('exit 1');
+    expect(status).toBe(0);
+    expect(stdout).toContain('Nobody loses what they typed.');
+    expect(stdout).toMatch(/1\. #12/);
+    expect(stdout).not.toMatch(/closed/);
+    expect(stdout).toMatch(/Could not load.*open bugs/i);
+  });
+
+  it('the command promises only what the script prints', () => {
+    const command = readFileSync('.claude/commands/monday.md', 'utf8');
+    expect(command).not.toMatch(/rejection|oldest issues/i);
+    for (const s of ['goal', 'open bugs', 'order', 'stuck', 'files']) expect(command).toContain(s);
+  });
+});
