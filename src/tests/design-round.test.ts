@@ -84,11 +84,10 @@ describe('create-inceptor-app design round', () => {
     }
   });
 
-  it('the generated CLAUDE.md starts the re-brand checklist with the design round', () => {
+  it('the generated CLAUDE.md asks for the design round before any page', () => {
     const md = readFileSync(join(out, 'CLAUDE.md'), 'utf8');
-    const checklist = md.slice(md.indexOf('Re-brand checklist'));
-    const first = checklist.match(/- \[[ x]\] [^\n]*/)?.[0] ?? '';
-    expect(first).toMatch(/design round/i);
+    const start = md.slice(md.indexOf('## Before the first feature'));
+    expect(start.slice(0, start.indexOf('\n## '))).toMatch(/`\/design`[\s\S]*before any page/);
     expect(md).toMatch(/dedalo \(design\)/);
   });
 });

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { accentHex, parseAccent, rebrandCss } from '../../scripts/accent.mjs';
+import { checkProject } from '../../scripts/check-project.mjs';
 import { parseAccentColor } from '@/lib/define-theme';
 
 /**
@@ -91,9 +92,13 @@ describe('create-inceptor-app --accent', () => {
     }
   });
 
-  it('ticks the brand-colour item of the re-brand checklist only when given', () => {
-    expect(rosa('CLAUDE.md')).toMatch(/- \[x\] `src\/styles\/global\.css` — brand colour/);
-    expect(plain('CLAUDE.md')).toMatch(/- \[ \] `src\/styles\/global\.css` — brand colour/);
+  it('doctor asks for the brand colour only when it was not given', () => {
+    const left = (name: string) =>
+      JSON.stringify(
+        checkProject({ root: join(dir, name), ask: () => ({ ok: false, body: null }) }),
+      );
+    expect(left('rosa-app')).not.toMatch(/favicon/);
+    expect(left('plain-app')).toMatch(/favicon/);
   });
 
   it('without --accent the generated project is unchanged', () => {
