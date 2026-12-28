@@ -131,6 +131,10 @@ describe('npm run monday', () => {
     mkdirSync(join(dir, 'bin'));
     writeFileSync(join(dir, 'now.md'), NOW);
     execFileSync('git', ['init', '-q', dir]);
+    const as = ['-c', 'user.name=t', '-c', 'user.email=t@example.com'];
+    execFileSync('git', [...as, 'commit', '-q', '--allow-empty', '-m', 'chore: start'], {
+      cwd: dir,
+    });
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 

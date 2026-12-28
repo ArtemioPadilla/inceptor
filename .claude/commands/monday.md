@@ -1,5 +1,5 @@
 ---
-description: Open PRs + in-progress branches + last week's rejections + top-3 oldest issues, then offer a numbered next action.
+description: What comes next, on one screen. The goal, open bugs, the order, what is stuck and the files that break most, then a numbered next action.
 ---
 
 Run `npm run monday` and surface the dashboard it prints.
@@ -8,7 +8,12 @@ Run `npm run monday` and surface the dashboard it prints.
 npm run monday
 ```
 
-After the script runs, present its sections as a numbered menu (1/2/3) and
-ask the user which item to act on. Do NOT automatically pick — the whole
-point of the Monday ritual is the dev consciously chooses where to spend
-the cycle.
+It prints the goal and the order from `## Now` in `ROADMAP.md`, the open bugs,
+what is stuck and why, and the files fixed most in the last 90 days. If it says
+that something could not be loaded, or that `## Now` breaks one of its rules, say
+so first.
+
+Then offer a numbered menu: the open bugs, the first issue in the order that is
+not stuck, and whatever is stuck and a person can unblock. Do NOT pick: the
+person chooses where the week goes. If they bring in something that is not in the
+order, ask what leaves, and write both under `### In and out`.

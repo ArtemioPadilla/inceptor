@@ -56,6 +56,7 @@ Read only what the task needs. `CLAUDE.md` has the rules that always apply.
 | Review a finished page               | `.claude/skills/design-review/`                                                                  |
 | Add an island or a dependency        | `performance-budgets.json` (the page's JavaScript limit), then "Island lifecycle" in `CLAUDE.md` |
 | Change a token, colour or font       | `scripts/design-dna.mjs` (`--help`); never hand-edit its block in `src/styles/global.css`        |
+| Choose what comes next               | `npm run monday`; the order is **Now**, at the top of `ROADMAP.md`                               |
 | Write an issue                       | `docs/templates/issue.md`: three sizes; `npm run new-issue -- small` prints one                  |
 | Plan, build or validate with agents  | `.claude/agents/`                                                                                |
 | Make a decision that is hard to undo | `docs/decisions/`                                                                                |

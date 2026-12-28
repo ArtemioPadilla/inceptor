@@ -56,7 +56,7 @@ To try a complete screen, follow [Build the budget demo](/docs/building/demo-pro
 | `npm run check`       | All gates: type-check + Astro check + tests + build |
 | `npm run test`        | Vitest unit tests                                   |
 | `npm run test:visual` | Playwright visual regression                        |
-| `npm run monday`      | Monday-morning dashboard                            |
+| `npm run monday`      | What comes next: goal, bugs, order, what is stuck   |
 | `npm run ship`        | Push current branch + open PR                       |
 | `npm run doctor`      | Preflight environment check                         |
 | `npm run docs`        | Open the docs INDEX                                 |
