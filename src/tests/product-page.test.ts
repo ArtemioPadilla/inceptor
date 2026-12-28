@@ -15,7 +15,7 @@ const PAGE = 'docs/PRODUCT.md';
 const COMMAND = '.claude/commands/product.md';
 const STEP = 'Say what it is and who it is for';
 const read = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
-const headings = (md: string) => [...md.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+const headings = (md: string) => [...md.matchAll(/^## (.+)$/gm)].map((m) => m[1] ?? '');
 const section = (md: string, title: string) =>
   md.split(/^## /m).find((part) => part.startsWith(`${title}\n`)) ?? '';
 
