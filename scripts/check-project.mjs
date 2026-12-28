@@ -133,7 +133,8 @@ function sectionsOf(page) {
     .forEach((line, n) => {
       const text = line.trim();
       if (/^## /.test(line)) sections[(title = text.slice(3).trim())] = [];
-      else if (title && text) sections[title].push({ text, where: `${PRODUCT}:${n + 1}  ${text}` });
+      else if (title && text)
+        sections[title].push({ text, where: `${PRODUCT}:${n + 1}  ${text.replace(/\s+/g, ' ')}` });
     });
   return sections;
 }

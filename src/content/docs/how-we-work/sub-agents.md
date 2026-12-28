@@ -84,11 +84,11 @@ orchestrator
 
 On REJECTED, the routing token drives what happens next:
 
-| Token | Meaning | Next step |
-|---|---|---|
-| `RETRY_FORJA` | Fixable code issue | Re-dispatch forja with centinela's diff |
-| `NEEDS_HUMAN` | Ambiguous / outside spec | Escalate to human |
-| `BLOCKED_UPSTREAM` | Dependency unresolved | Stop; fix the upstream issue first |
+| Token              | Meaning                  | Next step                               |
+| ------------------ | ------------------------ | --------------------------------------- |
+| `RETRY_FORJA`      | Fixable code issue       | Re-dispatch forja with centinela's diff |
+| `NEEDS_HUMAN`      | Ambiguous / outside spec | Escalate to human                       |
+| `BLOCKED_UPSTREAM` | Dependency unresolved    | Stop; fix the upstream issue first      |
 
 ## What each agent may write
 
