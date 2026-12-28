@@ -170,6 +170,9 @@ function CompletionScreen({ label }: { label: string }) {
   );
 }
 
+/** Right after a step changes, a press was meant for the step before it. */
+const SETTLE_MS = 300;
+
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function WizardIsland(props: WizardIslandProps) {
@@ -209,6 +212,7 @@ function WizardInner({
   // that follows the last keystroke or the last press.
   const latestData = React.useRef(wizardData);
   const busy = React.useRef(false);
+  const settling = React.useRef(false);
 
   /** Stable callback so steps can write their data into the bag. */
   const setStepData = React.useCallback((stepId: string, data: Record<string, unknown>) => {
@@ -221,13 +225,14 @@ function WizardInner({
   const visibleSteps = stepsFor(wizardData);
   const totalVisible = visibleSteps.length;
   const currentStep = visibleSteps[currentIndex];
+  const currentId = currentStep?.id;
 
   const isFirst = currentIndex === 0;
   const isLast = currentIndex === totalVisible - 1;
 
   /** Checks the current step, then moves to the next one or submits. One at a time. */
   async function advance() {
-    if (busy.current || !currentStep) return;
+    if (busy.current || settling.current || !currentStep) return;
     busy.current = true;
     setIsBusy(true);
     setStepError(null);
@@ -238,10 +243,12 @@ function WizardInner({
         return;
       }
       // Validation can write data, and data can reveal or hide steps.
-      const next = stepsFor(latestData.current);
-      const index = next.findIndex((s) => s.id === currentStep.id);
-      if (index < next.length - 1) {
-        setCurrentIndex(index + 1);
+      const shown = stepsFor(latestData.current);
+      const place = shown.findIndex((s) => s.id === currentStep.id);
+      // A step that has just hidden itself leaves its place to the one after it.
+      const target = place === -1 ? currentIndex : place + 1;
+      if (target < shown.length) {
+        setCurrentIndex(target);
         return;
       }
       await onSubmit?.(latestData.current);
@@ -263,12 +270,17 @@ function WizardInner({
 
   // Move focus to the heading when the step changes, not when the page opens.
   const headingRef = React.useRef<HTMLHeadingElement>(null);
-  const focusedIndex = React.useRef(currentIndex);
+  const shownId = React.useRef(currentId);
   React.useEffect(() => {
-    if (focusedIndex.current === currentIndex) return;
-    focusedIndex.current = currentIndex;
+    if (shownId.current === currentId) return;
+    shownId.current = currentId;
     headingRef.current?.focus();
-  }, [currentIndex]);
+    settling.current = true;
+    const timer = setTimeout(() => {
+      settling.current = false;
+    }, SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [currentId]);
 
   // Ctrl/Cmd+Enter does what the main button does. It listens on the wizard, not
   // on the page, so another wizard does not move, and a held key counts once.
@@ -359,7 +371,7 @@ function WizardInner({
 
           <button
             type="button"
-            // The second click of a double click lands on the next step's button.
+            // A slow double click outlasts SETTLE_MS, and the browser still counts it.
             onClick={(e) => {
               if (e.detail <= 1) void advance();
             }}
