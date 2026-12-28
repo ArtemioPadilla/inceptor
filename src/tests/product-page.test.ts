@@ -31,6 +31,7 @@ describe('the product page', () => {
       'Where it runs',
       'What it is not',
       'When to stop',
+      'What else matters',
       'Words',
       'Interview',
     ]);
@@ -57,6 +58,11 @@ describe('the product page', () => {
     expect(users).toMatch(/six at most/i);
     expect(users).toMatch(/runs by itself/i);
     expect(users).toMatch(/^\*\*Kept out:\*\*/m);
+  });
+
+  it('has a line for each thing somebody can leave without an answer', () => {
+    expect(section(page, 'When to stop').match(/^- \(open\) .+\?$/gm)).toHaveLength(2);
+    expect(section(page, 'What else matters')).toMatch(/^- \(open\) .+\?$/m);
   });
 });
 
@@ -94,6 +100,9 @@ describe('/product, the interview', () => {
     expect(command).toMatch(/`\(assumed: /);
     expect(command).toContain(PAGE);
     expect(command).toContain(TEMPLATE);
+    expect(command).toMatch(/half of a question[^.]*`\(open\)`/i);
+    // A translated mark would read as an answer.
+    expect(command).toMatch(/headings and the marks[^.]*in English/i);
   });
 });
 
@@ -126,10 +135,14 @@ describe('a new project', () => {
     writeFileSync(join(root, PAGE), text);
     return root;
   };
+  const HEAD = '| Who | What | How often | Device | Must not |\n| --- | --- | --- | --- | --- |\n';
+  const ROW = '| Clerk | sells | daily | phone | the payroll |\n';
+  const USERS = `${HEAD}${ROW}\n**Kept out:** the public.`;
   /** The page with each section answered, but for what `except` says. */
   const answered = (except: Record<string, string> = {}) =>
     `# Shop\n\n\`(open)\`: nobody has answered.\n\n${PRODUCT_SECTIONS.map(
-      (title) => `## ${title}\n\n${except[title] ?? 'It is answered.'}\n`,
+      (title) =>
+        `## ${title}\n\n${except[title] ?? (title === 'Users' ? USERS : 'It is answered.')}\n`,
     ).join('\n')}`;
 
   it('gets the page, with its own name, and the command that fills it in', () => {
@@ -172,6 +185,36 @@ describe('a new project', () => {
       state: 'left',
       lines: [expect.stringContaining('Users')],
     });
+  });
+
+  const template = read(TEMPLATE);
+  it.each<[string, string]>([
+    ['a mark in another case', answered({ Words: 'Lot: a batch. (Assumed: a guess)' })],
+    ['a mark with a note', answered({ Words: '(open: ask Ana)' })],
+    ['a mark after the log', `# Shop\n\n## Interview\n\n${answered({ Words: '(open)' })}`],
+    ['no user', answered({ Users: `${HEAD}\n**Kept out:** the public.` })],
+    [
+      'a blank cell',
+      answered({ Users: `${HEAD}| Clerk | sells | | phone | x |\n\n**Kept out:** x` }),
+    ],
+    ['nobody kept out', answered({ Users: `${HEAD}${ROW}` })],
+    ['an empty kept out', answered({ Users: `${HEAD}${ROW}\n**Kept out:**` })],
+    ['the hint alone', answered({ Words: '<!-- Five to ten words. -->' })],
+    ['the questions without their mark', template.replaceAll('(open) ', '')],
+  ])('%s is not an answer', (name, text) => {
+    const root = put(name.replaceAll(' ', '-'), text);
+    mkdirSync(dirname(join(root, TEMPLATE)), { recursive: true });
+    writeFileSync(join(root, TEMPLATE), template);
+    expect(step(root)).toMatchObject({ state: 'left' });
+  });
+
+  it('a first answer shows, and the rest is listed line by line', () => {
+    const root = put(
+      'begun',
+      template.replace(/^- \(open\) .+$/m, '- Neighbours see who watered.'),
+    );
+    expect(step(root)?.lines.join('\n')).not.toMatch(/nobody has filled/);
+    expect(step(root)?.lines.length).toBeGreaterThan(5);
   });
 
   it('is done when the person has answered or accepted everything', () => {
