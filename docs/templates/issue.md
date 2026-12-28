@@ -15,6 +15,9 @@ files it. Agents get the text printed, fill it in and file it with
 everyone finds the same section in every issue. A section with nothing to say
 gets "none", which tells the reader somebody thought about it.
 
+`prometeo` reads it before anything is built and lists what is still open. The
+answers go at the end of the issue, under `### Decisions`.
+
 This file is the only source: the script reads the blocks below, and a test
 keeps the web forms the same.
 

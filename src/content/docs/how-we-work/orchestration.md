@@ -14,7 +14,10 @@ critique and validate the work.
    directions and writes a spec. You pick one and approve the spec.
 2. **prometeo** reads the issue, its approved spec and `docs/lessons.md`, and
    returns an ordered, dependency-aware plan, with the hash of the approved
-   spec. You approve it.
+   spec. For each issue it says whether it is ready to build and lists up to
+   seven assumptions, each with a suggested answer. You answer and approve, and
+   the session writes your answers in the issue, under `### Decisions`, because
+   the next agents never see the chat.
 3. **forja** implements one issue on a feature branch with atomic commits.
 4. **momo** (pages only) looks at the screenshots of `npm run design:review`
    and returns ranked findings. It advises; it does not block.

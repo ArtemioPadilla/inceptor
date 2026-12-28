@@ -33,7 +33,7 @@ Claude orchestrates three sub-agents in sequence:
 
 | Agent | Role |
 |---|---|
-| `prometeo` | Plans: dependency graph, behavior contracts, Functional Triad classification |
+| `prometeo` | Says whether the issue is ready and what it assumes, then plans: dependency graph, behavior contracts, Functional Triad classification |
 | `forja` | Implements: writes the failing test first, then the code, with `Tdd-Red:` trailer |
 | `centinela` | Validates: build, type-check, tests, ethics checklist, forbidden-import scan |
 
