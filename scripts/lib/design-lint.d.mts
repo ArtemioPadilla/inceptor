@@ -42,7 +42,40 @@ export interface DesignSample {
   deepestBox?: { tag: string; depth: number; text: string } | null;
   /** Text left at opacity 0 (motion-hidden). */
   hiddenText?: { tag: string; text: string }[];
+  /** Surfaces with a backdrop blur (glass-budget), page coordinates; screen coordinates when pinned. */
+  glass?: {
+    selector: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    pinned: boolean;
+  }[];
+  /** Text cut off with no way to read it (text-clipped): the box that cuts it. */
+  clipped?: { selector: string; text: string; axis: 'x' | 'y'; px: number }[];
 }
+/** A neighbour's layout box: `[x, y, width, height]`. */
+export interface NeighbourBox {
+  name: string;
+  box: number[];
+}
+export function collectHoverTargets(limit: number): {
+  targets: { id: number; name: string }[];
+  skipped: number;
+};
+export function neighbourBoxes(args: { target: number; fresh: boolean }): NeighbourBox[];
+export function shiftedNeighbours(
+  before: NeighbourBox[],
+  during: NeighbourBox[],
+  after: NeighbourBox[],
+): { name: string; px: number }[];
+export function lintHoverSample(sample: {
+  url: string;
+  tried: number;
+  shifts: { target: string; state: 'hover' | 'focus'; moved: { name: string; px: number }[] }[];
+  unmeasured: string[];
+  skipped: number;
+}): { metrics: { targets: number; unmeasured: number }; findings: DesignFinding[] };
 export interface MotionSample {
   url: string;
   transitions: {
@@ -106,6 +139,8 @@ export const DEFAULT_THRESHOLDS: {
   boxDepthWarn: number;
   motionMaxMs: number;
   loopingAnimationsWarn: number;
+  glassSurfacesMax: number;
+  glassShareMax: number;
 };
 export const TEMPLATE_FINGERPRINT: {
   primaryHue: number;
@@ -138,14 +173,15 @@ export type DesignResult = {
   url: string;
   viewport: { width: number; height: number };
   theme: string;
-  /** A further pass: `motion` (reduced motion off), `narrow` (320 px, overflow only), `runtime` (moving scenes, console, requests) or `scroll` (five scroll stops). */
-  pass?: 'motion' | 'narrow' | 'runtime' | 'scroll';
+  /** A further pass: `hover` (hover and focus, desktop), `motion` (reduced motion off), `narrow` (320 px, overflow only), `runtime` (moving scenes, console, requests) or `scroll` (five scroll stops). */
+  pass?: 'hover' | 'motion' | 'narrow' | 'runtime' | 'scroll';
   findings: DesignFinding[];
 } & (
   | {
       metrics:
         | DesignMetrics
         | { transitions: number; animations: number }
+        | { targets: number; unmeasured: number }
         | { scenes: number; requests?: number };
       screenshot?: string;
       /** Of the moving scenes (runtime pass). */

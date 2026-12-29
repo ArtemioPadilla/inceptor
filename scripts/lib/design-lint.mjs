@@ -19,6 +19,10 @@
  * WCAG 2.2 2.5.8 (targets ≥ 24 px), Apple HIG / WCAG 2.5.5 (44 px on touch),
  * 45–75 characters per line (Bringhurst, Baymard), a type scale of six to
  * eight steps, a 4 px spacing grid. Each is overridable.
+ *
+ * Hover and focus need a pointer and a keyboard: `design-review.mjs` drives
+ * them, `collectHoverTargets` and `neighbourBoxes` read the page, and
+ * `shiftedNeighbours` and `lintHoverSample` judge what moved.
  */
 
 /** Rule thresholds. `lintDesignSample(sample, { thresholds })` overrides any. */
@@ -60,6 +64,9 @@ export const DEFAULT_THRESHOLDS = {
   motionMaxMs: 400,
   /** Different animations looping forever on one page before it feels restless (MOTION-3). */
   loopingAnimationsWarn: 3,
+  /** Glass has a performance budget (GLASS-5): blurred surfaces on one screen, and the share of it they cover. */
+  glassSurfacesMax: 3,
+  glassShareMax: 0.25,
 };
 
 /**
@@ -326,6 +333,132 @@ export function collectDesignSample() {
     }
   }
 
+  // Glass (GLASS-5): every surface that blurs what is behind it, in page
+  // coordinates; a fixed or stuck one stays on screen, so its box is the
+  // screen's. Read over the whole page, not the first MAX_ELEMENTS.
+  const everything = [...document.body.querySelectorAll('*')];
+  const shown = (el) =>
+    el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true;
+  const selectorOf = (el) => {
+    const id = el.id ? `#${el.id}` : '';
+    const cls =
+      typeof el.className === 'string' && el.className.trim()
+        ? `.${el.className.trim().split(/\s+/).slice(0, 3).join('.')}`
+        : '';
+    return `${el.tagName.toLowerCase()}${id}${cls}`;
+  };
+  const glass = [];
+  for (const el of everything) {
+    const cs = getComputedStyle(el);
+    const filter = cs.backdropFilter || cs.webkitBackdropFilter || '';
+    if (!(parseFloat(/blur\(([\d.]+)px\)/.exec(filter)?.[1]) > 0) || !shown(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    let pinned = false;
+    for (let a = el; a && a !== document.body && !pinned; a = a.parentElement) {
+      const position = getComputedStyle(a).position;
+      pinned = position === 'fixed' || (position === 'sticky' && r.top < window.innerHeight);
+    }
+    glass.push({
+      selector: selectorOf(el),
+      x: Math.round(r.left + window.scrollX),
+      y: Math.round(r.top + (pinned ? 0 : window.scrollY)),
+      width: Math.round(r.width),
+      height: Math.round(r.height),
+      pinned,
+    });
+  }
+
+  // Text cut off (A11Y-7): glyphs outside a box that hides its overflow, with
+  // no ellipsis, title, scrollbar or control to reach them.
+  const clipped = [];
+  const cutBoxes = new Set();
+  const range = document.createRange();
+  const NOT_READ =
+    '[aria-hidden="true"], [inert], [hidden], svg, select, textarea, script, style, noscript, [data-design-specimen], [data-transient-notice], [aria-roledescription="carousel"]';
+  for (const el of everything) {
+    if (clipped.length >= 20) break;
+    const words = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!words.length || el.closest(NOT_READ) || !shown(el)) continue;
+    const rects = words
+      .flatMap((n) => {
+        range.selectNodeContents(n);
+        return [...range.getClientRects()];
+      })
+      .filter((r) => r.width > 0.5 && r.height > 0.5);
+    if (!rects.length) continue;
+    const left = Math.min(...rects.map((r) => r.left));
+    const right = Math.max(...rects.map((r) => r.right));
+    const top = Math.min(...rects.map((r) => r.top));
+    const bottom = Math.max(...rects.map((r) => r.bottom));
+    // The font's content box is taller than a tight line: a few px hide no ink.
+    const slackY = Math.max(2, parseFloat(getComputedStyle(el).fontSize) * 0.25);
+    const reachable = { x: false, y: false };
+    let inline = true; // every box between the text and here is inline
+    let moved = false; // a transform placed it: a slide, a reveal or a marquee
+    let titled = false;
+    for (let box = el; box && box !== document.body; ) {
+      const cs = getComputedStyle(box);
+      titled ||= box.hasAttribute('title');
+      const flows = cs.display === 'inline' || cs.display === 'contents';
+      if (!flows) {
+        const scrolls = (v) => v === 'auto' || v === 'scroll';
+        const hides = (v) => v === 'hidden' || v === 'clip';
+        reachable.x ||= scrolls(cs.overflowX);
+        reachable.y ||= scrolls(cs.overflowY);
+        if (hides(cs.overflowX) || hides(cs.overflowY)) {
+          const r = box.getBoundingClientRect();
+          if (r.width < 2 || r.height < 2) break; // collapsed or visually hidden
+          const edge = (side) => parseFloat(cs[`border${side}Width`]) || 0;
+          const x0 = r.left + edge('Left');
+          const x1 = r.right - edge('Right');
+          const y0 = r.top + edge('Top');
+          const y1 = r.bottom - edge('Bottom');
+          // All of it off one side is off-screen content (a slide), not cut text.
+          const cutX =
+            !reachable.x &&
+            hides(cs.overflowX) &&
+            left < x1 &&
+            right > x0 &&
+            !(cs.textOverflow !== 'clip' && inline)
+              ? Math.max(right - x1, x0 - left)
+              : 0;
+          const cutY =
+            !reachable.y && hides(cs.overflowY) && bottom > y0 && cs.webkitLineClamp === 'none'
+              ? Math.max(bottom - y1, y0 - top)
+              : 0;
+          if (cutX > 2 || cutY > slackY) {
+            const expands =
+              box.id && document.querySelector(`[aria-controls~="${CSS.escape(box.id)}"]`);
+            if (!moved && !titled && !expands && !box.closest('[title]') && !cutBoxes.has(box)) {
+              cutBoxes.add(box);
+              clipped.push({
+                selector: selectorOf(box),
+                text: (el.textContent || '').trim().slice(0, 60),
+                axis: cutX > 2 ? 'x' : 'y',
+                px: Math.round(cutX > 2 ? cutX : cutY),
+              });
+            }
+            break;
+          }
+        }
+      }
+      inline &&= flows;
+      moved ||= cs.transform !== 'none' || cs.translate !== 'none';
+      if (cs.position === 'fixed') break;
+      let parent = box.parentElement;
+      // An absolute box escapes the clippers below its containing block.
+      if (cs.position === 'absolute') {
+        while (parent && parent !== document.body) {
+          const p = getComputedStyle(parent);
+          if (p.position !== 'static' || p.transform !== 'none') break;
+          parent = parent.parentElement;
+        }
+      }
+      box = parent;
+    }
+  }
+
   const rootCs = getComputedStyle(document.documentElement);
   const token = (name) => rootCs.getPropertyValue(name).trim();
   return {
@@ -358,6 +491,8 @@ export function collectDesignSample() {
     boxDepth: maxBoxDepth,
     deepestBox,
     hiddenText,
+    glass,
+    clipped,
   };
 }
 
@@ -411,6 +546,128 @@ export function collectMotionSample() {
     };
   });
   return { url: location.pathname, transitions, animations };
+}
+
+/**
+ * Runs in the page: one control of each style to hover and focus, marked
+ * `data-design-probe="<id>"`. `skipped` counts the styles past `limit`.
+ */
+export function collectHoverTargets(limit) {
+  const SEL =
+    'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=tab], [role=menuitem], [role=switch], [role=checkbox], [role=radio]';
+  const seen = new Set();
+  const targets = [];
+  let skipped = 0;
+  for (const el of document.querySelectorAll(SEL)) {
+    if (el.disabled || el.closest('[aria-hidden="true"], [inert], [data-transient-notice]'))
+      continue;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 1 || r.height <= 1) continue;
+    if (el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) === false)
+      continue;
+    const style = `${el.tagName}|${el.getAttribute('class')}|${el.parentElement?.getAttribute('class')}`;
+    if (seen.has(style)) continue;
+    seen.add(style);
+    if (targets.length >= limit) {
+      skipped++;
+      continue;
+    }
+    const label = (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40);
+    el.setAttribute('data-design-probe', String(targets.length));
+    targets.push({
+      id: targets.length,
+      name: `${el.tagName.toLowerCase()}${label ? ` "${label}"` : ''}`,
+    });
+  }
+  return { targets, skipped };
+}
+
+/**
+ * Runs in the page: the layout boxes of what surrounds a marked control (its
+ * siblings and those of every ancestor). `fresh` picks them; later calls read
+ * the same ones again. Offsets ignore transforms, so a lift, a scale or an
+ * arrow that slides moves nothing here; out-of-flow elements are left out.
+ */
+export function neighbourBoxes({ target, fresh }) {
+  if (fresh) {
+    const list = [];
+    let node = document.querySelector(`[data-design-probe="${target}"]`);
+    for (; node && node !== document.body; node = node.parentElement) {
+      for (const el of node.parentElement.children) {
+        if (el === node || !(el instanceof HTMLElement)) continue;
+        const position = getComputedStyle(el).position;
+        if (position === 'absolute' || position === 'fixed') continue;
+        if (el.offsetWidth && el.offsetHeight) list.push(el);
+      }
+    }
+    window.__designNeighbours = list.slice(0, 200);
+  }
+  return window.__designNeighbours.map((el) => {
+    let x = 0;
+    let y = 0;
+    for (let at = el; at; ) {
+      x += at.offsetLeft;
+      y += at.offsetTop;
+      at = at.offsetParent;
+      if (at) {
+        x += at.clientLeft;
+        y += at.clientTop;
+      }
+    }
+    const label = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+    return {
+      name: `${el.tagName.toLowerCase()}${label ? ` "${label}"` : ''}`,
+      box: [x, y, el.offsetWidth, el.offsetHeight],
+    };
+  });
+}
+
+/**
+ * Pure: the neighbours that moved or resized with the hover or focus and went
+ * back without it. What stays where it went moved for its own reasons.
+ */
+export function shiftedNeighbours(before, during, after) {
+  const far = (a, b) => Math.max(...a.box.map((v, i) => Math.abs(v - b.box[i])));
+  return during.flatMap((now, i) => {
+    const px = Math.min(far(now, before[i]), far(now, after[i]));
+    return px >= 1 ? [{ name: now.name, px }] : [];
+  });
+}
+
+/** Findings from the hover and focus pass (MOTION-9). */
+export function lintHoverSample(sample) {
+  const findings = [];
+  const add = (rule, severity, message, evidence) =>
+    findings.push({ rule, severity, message, evidence });
+  const { shifts, unmeasured, skipped } = sample;
+  if (shifts.length) {
+    const one = (s) =>
+      `${s.target} (${s.state}) moves ${s.moved
+        .slice(0, 2)
+        .map((m) => `${m.name} ${m.px}px`)
+        .join(', ')}`;
+    add(
+      'hover-shift',
+      'warn',
+      `${shifts.length} hover or focus state(s) move their neighbours: ${shifts.slice(0, 5).map(one).join('; ')}.`,
+      shifts.slice(0, 20),
+    );
+  }
+  if (unmeasured.length || skipped) {
+    const parts = [
+      ...(unmeasured.length
+        ? [`${unmeasured.length} could not be tried (${unmeasured.slice(0, 5).join(', ')})`]
+        : []),
+      ...(skipped ? [`${skipped} more style(s) were past the limit`] : []),
+    ];
+    add(
+      'hover-unmeasured',
+      'warn',
+      `Hover and focus not checked on every control: ${parts.join('; ')}.`,
+      unmeasured,
+    );
+  }
+  return { metrics: { targets: sample.tried, unmeasured: unmeasured.length }, findings };
 }
 
 /**
@@ -546,6 +803,34 @@ export function spacingUnitPx(value) {
 function hueOf(color) {
   const m = /oklch\(\s*[\d.]+%?\s+[\d.]+\s+([\d.]+)/i.exec(color ?? '');
   return m ? Number(m[1]) : null;
+}
+
+/**
+ * The most glass one screenful shows, at any scroll position: how many blurred
+ * surfaces, and the share of the screen they cover (overlaps count twice, as
+ * the GPU pays twice).
+ */
+function worstGlass(surfaces, { width, height }) {
+  const tops = surfaces.flatMap((s) =>
+    s.pinned ? [0] : [s.y, s.y + s.height, s.y - height + 1, s.y + s.height - height],
+  );
+  let count = 0;
+  let share = 0;
+  for (const top of new Set(tops.map((y) => Math.max(0, y)))) {
+    let seen = 0;
+    let area = 0;
+    for (const s of surfaces) {
+      const y = s.pinned ? s.y : s.y - top;
+      const w = Math.min(width, s.x + s.width) - Math.max(0, s.x);
+      const h = Math.min(height, y + s.height) - Math.max(0, y);
+      if (w <= 0 || h <= 0) continue;
+      seen++;
+      area += w * h;
+    }
+    count = Math.max(count, seen);
+    share = Math.max(share, area / (width * height));
+  }
+  return { count, share };
 }
 
 /**
@@ -782,6 +1067,26 @@ export function lintDesignSample(sample, { thresholds = {} } = {}) {
       'warn',
       `${sample.hiddenText.length} text element(s) sit at opacity 0 with reduced motion on: an entrance that never runs must not hide content.`,
       sample.hiddenText.slice(0, 8),
+    );
+  }
+  const glass = worstGlass(sample.glass ?? [], sample.viewport);
+  if (glass.count > t.glassSurfacesMax || glass.share > t.glassShareMax) {
+    add(
+      'glass-budget',
+      'warn',
+      `Too much glass for one screen: ${glass.count} blurred surfaces covering ${Math.round(glass.share * 100)}% of it (GLASS-5 allows ${t.glassSurfacesMax} and ${t.glassShareMax * 100}%).`,
+      sample.glass.slice(0, 10),
+    );
+  }
+  if (sample.clipped?.length) {
+    add(
+      'text-clipped',
+      'warn',
+      `${sample.clipped.length} text block(s) cut off with no ellipsis or way to read the rest: ${sample.clipped
+        .slice(0, 5)
+        .map((c) => `${c.selector} "${c.text}" (${c.px}px)`)
+        .join('; ')}.`,
+      sample.clipped,
     );
   }
   if (sample.overflowX > 1) {
