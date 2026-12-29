@@ -19,6 +19,9 @@ const empty: DataTableUrlState = {
   columnSizing: {},
 };
 
+/** Every name that `serializeToUrlParams` can write. */
+const PARAMS = ['q', 'sort', 'hide', 'w'];
+
 function prefix(key: string | undefined, name: string): string {
   return key ? `${key}.${name}` : name;
 }
@@ -179,6 +182,14 @@ export function useDataTableUrlState(
   // which matters now that @types/node is installed.
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Gone before the wait ended: by then the address may be the next page's.
+  React.useEffect(
+    () => () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+    },
+    [],
+  );
+
   const write = React.useCallback(
     (next: Partial<DataTableUrlState>) => {
       setState((prev) => {
@@ -192,12 +203,17 @@ export function useDataTableUrlState(
       // Debounce: avoid flooding history on rapid keystrokes in the filter input.
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = setTimeout(() => {
-        const params = serializeToUrlParams(stateRef.current, key);
+        // Only this table's part: the rest of the address belongs to somebody else.
+        const params = new URLSearchParams(window.location.search);
+        for (const name of PARAMS) params.delete(prefix(key, name));
+        serializeToUrlParams(stateRef.current, key).forEach((value, name) =>
+          params.set(name, value),
+        );
         const qs = params.toString();
-        const url = window.location.pathname + (qs ? '?' + qs : '');
+        const url = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
         // replaceState keeps the back button sane — one entry per "resting" state,
         // not one entry per keystroke.
-        window.history.replaceState({}, '', url);
+        window.history.replaceState(window.history.state, '', url);
       }, 150);
     },
     [enabled, key],
