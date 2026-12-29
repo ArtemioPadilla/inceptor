@@ -895,7 +895,7 @@ Baseline: `docs/foundation/accessibility.md`.
 
 **Rule.** Text 4.5:1 (large 3:1) in light and dark, including on tints and images; a control's only boundary 3:1.
 **Why.** WCAG 2.2 AA (1.4.3, 1.4.11), as `docs/foundation/accessibility.md` sets it; review checklists test it ([OneRedOak](https://raw.githubusercontent.com/OneRedOak/claude-code-workflows/main/design-review/design-review-agent.md)).
-**Check.** `ux:check`; `a11y`; manual over images.
+**Check.** `ux:check`; `a11y`; manual over images; `design:review → contrast` (error: rendered text, axe-core), `contrast-unmeasured` (taste: text on an image or gradient).
 
 ### A11Y-3 · Focus is always visible
 
