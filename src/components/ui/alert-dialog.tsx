@@ -2,6 +2,7 @@ import * as React from 'react';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 
 import { cn } from '@/lib/utils';
+import { BackCloses } from './back-closes';
 
 // Alert dialog built on Base UI's AlertDialog primitive (NOT Radix). Use for
 // destructive-action confirmations — unlike Dialog, it can't be dismissed by
@@ -26,6 +27,8 @@ const AlertDialogContent = React.forwardRef<
       {...props}
     >
       {children}
+      {/* Back is "cancel": the choice that changes nothing. */}
+      <BackCloses Close={BaseAlertDialog.Close} />
     </BaseAlertDialog.Popup>
   </BaseAlertDialog.Portal>
 ));

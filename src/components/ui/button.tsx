@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { Loader2Icon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
@@ -63,25 +64,44 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  /**
+   * The action is running. Unlike `disabled`, the button keeps the focus (which a
+   * failed action would otherwise have lost) and says it is busy; it cannot be
+   * activated again. Change its label too: "Send" → "Sending…".
+   */
+  pending?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, pending, onClick, children, ...props }, ref) => {
     if (asChild) {
       return (
         <Slot
           ref={ref as React.Ref<HTMLElement>}
           className={cn(buttonVariants({ variant, size, className }))}
           {...(props as React.HTMLAttributes<HTMLElement>)}
-        />
+          onClick={onClick as React.MouseEventHandler<HTMLElement> | undefined}
+        >
+          {children}
+        </Slot>
       );
     }
     return (
       <button
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(
+          buttonVariants({ variant, size, className }),
+          pending && 'cursor-progress opacity-(--state-disabled) active:not-disabled:scale-100',
+        )}
         ref={ref}
         {...props}
-      />
+        aria-disabled={pending || props['aria-disabled']}
+        aria-busy={pending || props['aria-busy']}
+        // preventDefault also stops the form: Enter in a field "clicks" its submit button.
+        onClick={pending ? (e) => e.preventDefault() : onClick}
+      >
+        {pending && <Loader2Icon className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+        {children}
+      </button>
     );
   },
 );

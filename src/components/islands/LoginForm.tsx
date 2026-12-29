@@ -139,7 +139,7 @@ function LoginFormInner({
           <p className="text-sm text-destructive">{errorMsg}</p>
         )}
 
-        <FormSubmit className="w-full" disabled={status === 'submitting'}>
+        <FormSubmit className="w-full" pending={status === 'submitting'}>
           {status === 'submitting' ? 'Signing in…' : 'Sign in'}
         </FormSubmit>
 

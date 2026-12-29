@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { UploadCloudIcon, FileIcon, XIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAnnouncer } from './use-announcer';
+import { useFocusAfterRemoval } from './use-focus-after-removal';
 
 /**
  * FileUpload — dropzone + file input + token list (Cloudscape gap roadmap
@@ -25,6 +27,24 @@ function formatSize(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+/** What the file picker would offer for `accept`; drag and drop does not ask it. */
+function matches(file: File, accept: string): boolean {
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return accept
+    .toLowerCase()
+    .split(',')
+    .map((rule) => rule.trim())
+    .filter(Boolean)
+    .some((rule) =>
+      rule.startsWith('.')
+        ? name.endsWith(rule)
+        : rule.endsWith('/*')
+          ? type.startsWith(rule.slice(0, -1))
+          : type === rule,
+    );
+}
+
 export function FileUpload({
   files,
   onChange,
@@ -36,28 +56,40 @@ export function FileUpload({
 }: FileUploadProps) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = React.useState(false);
+  const [rejected, setRejected] = React.useState<string | null>(null);
+  const root = React.useRef<HTMLDivElement>(null);
+  const zone = React.useRef<HTMLDivElement>(null);
+  const removing = useFocusAfterRemoval(root, '[data-remove]', () => zone.current);
+  const [status, announce] = useAnnouncer();
 
-  function accept_(incoming: FileList | null) {
+  function accept_(incoming: FileList | File[] | null) {
     if (!incoming) return;
     const next: File[] = [];
+    const problems: string[] = [];
     for (const f of Array.from(incoming)) {
-      if (maxSize && f.size > maxSize) {
-        onError?.(`"${f.name}" exceeds the ${formatSize(maxSize)} limit.`);
-        continue;
-      }
-      next.push(f);
+      if (accept && !matches(f, accept)) {
+        problems.push(`"${f.name}" is not a file of an accepted type.`);
+      } else if (maxSize && f.size > maxSize) {
+        problems.push(`"${f.name}" exceeds the ${formatSize(maxSize)} limit.`);
+      } else next.push(f);
     }
+    problems.forEach((problem) => onError?.(problem));
+    // Whoever takes `onError` shows the message; without it, a file vanished in silence.
+    setRejected(onError || !problems.length ? null : problems.join(' '));
     if (next.length === 0) return;
+    announce(next.map((f) => `${f.name} added`).join(', '));
     onChange(multiple ? [...files, ...next] : next.slice(0, 1));
   }
 
   function remove(idx: number) {
+    announce(`${files[idx]!.name} removed`);
     onChange(files.filter((_, i) => i !== idx));
   }
 
   return (
-    <div className={cn('space-y-2', className)}>
+    <div ref={root} className={cn('space-y-2', className)}>
       <div
+        ref={zone}
         role="button"
         tabIndex={0}
         // Named by its visible copy ("Drag … here or browse"), not an aria-label
@@ -121,7 +153,11 @@ export function FileUpload({
               <button
                 type="button"
                 aria-label={`Remove ${f.name}`}
-                onClick={() => remove(i)}
+                data-remove
+                onClick={(e) => {
+                  removing(e.currentTarget);
+                  remove(i);
+                }}
                 className="-my-1 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <XIcon className="h-3.5 w-3.5" />
@@ -130,6 +166,12 @@ export function FileUpload({
           ))}
         </ul>
       )}
+      {rejected && (
+        <p role="alert" className="text-sm text-destructive">
+          {rejected}
+        </p>
+      )}
+      {status}
     </div>
   );
 }

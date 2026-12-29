@@ -3,6 +3,8 @@ import { XIcon, PlusIcon } from 'lucide-react';
 import { FieldFilterControl, defaultOperatorsForFieldType } from '@/components/ui/field-type/filter-control';
 import type { FieldType } from '@/lib/field-type';
 import { cn } from '@/lib/utils';
+import { useAnnouncer } from './use-announcer';
+import { useFocusAfterRemoval } from './use-focus-after-removal';
 
 /**
  * PropertyFilter — token-based structured filtering (Cloudscape gap roadmap
@@ -116,15 +118,27 @@ export function PropertyFilter({
   function addToken() {
     if (!current || value.trim() === '') return;
     onChange([...tokens, { property: current.key, operator: op, value: value.trim() }]);
+    announce(`${current.label} filter added`);
     setValue('');
   }
 
+  const root = React.useRef<HTMLDivElement>(null);
+  const valueField = () =>
+    root.current!.querySelector<HTMLElement>(
+      '[aria-label="Filter value"], [data-value] input, [data-value] button',
+    );
+  const removing = useFocusAfterRemoval(root, '[data-remove]', valueField);
+  const [status, announce] = useAnnouncer();
+
   function removeToken(i: number) {
+    const gone = properties.find((p) => p.key === tokens[i]!.property)?.label ?? tokens[i]!.property;
+    announce(`${gone} filter removed`);
     onChange(tokens.filter((_, idx) => idx !== i));
   }
 
   return (
-    <div className={cn('space-y-2', className)}>
+    <div ref={root} className={cn('space-y-2', className)}>
+      {status}
       <div
         className="flex flex-wrap items-center gap-2 rounded-md border border-input bg-background p-2 focus-within:ring-2 focus-within:ring-ring"
         role="group"
@@ -143,7 +157,11 @@ export function PropertyFilter({
               <button
                 type="button"
                 aria-label={`Remove filter ${label} ${OP_LABEL[t.operator]} ${t.value}`}
-                onClick={() => removeToken(i)}
+                data-remove
+                onClick={(e) => {
+                  removing(e.currentTarget);
+                  removeToken(i);
+                }}
                 className="-my-1.5 ml-0.5 inline-flex size-6 items-center justify-center rounded-full hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <XIcon className="h-3 w-3" />
@@ -183,7 +201,7 @@ export function PropertyFilter({
             // rather than a synthetic keydown wrapper here (which would
             // need its own role+tabIndex to stay accessible — simpler to
             // not introduce one).
-            <div className="flex flex-1 items-center">
+            <div data-value className="flex flex-1 items-center">
               <FieldFilterControl
                 fieldType={current.fieldType}
                 value={value}
@@ -221,7 +239,12 @@ export function PropertyFilter({
       {tokens.length > 0 && (
         <button
           type="button"
-          onClick={() => onChange([])}
+          onClick={() => {
+            // This button leaves with the filters.
+            valueField()?.focus();
+            announce('All filters removed');
+            onChange([]);
+          }}
           className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
         >
           Clear all filters

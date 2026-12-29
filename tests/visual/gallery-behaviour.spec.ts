@@ -53,3 +53,49 @@ test('with reduced motion a toast does not slide', async ({ page }) => {
   await trigger.click();
   await expect(page.locator('.bui-toast').first()).toHaveCSS('transition-property', 'opacity');
 });
+
+test('removing a tag leaves the focus on the next one', async ({ page }) => {
+  await page.goto('/gallery/advanced/');
+  const remove = page.getByRole('button', { name: /^Remove (?!filter)/ }).first();
+  await ready(page, remove);
+  const tags = remove.locator('xpath=../..').getByRole('button', { name: /^Remove/ });
+  const count = await tags.count();
+  await remove.focus();
+  await page.keyboard.press('Enter');
+  await expect(tags).toHaveCount(count - 1);
+  await expect(page.locator(':focus')).toHaveCount(1);
+  await expect(page.locator('body:focus')).toHaveCount(0);
+});
+
+test('on a phone, the system close gesture closes the sheet', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  // Stands in for the gesture, which a test cannot make: Escape would close the sheet
+  // without any of our code.
+  await page.addInitScript(() => {
+    const open: { onclose: (() => void) | null }[] = [];
+    Object.assign(window, {
+      CloseWatcher: class {
+        onclose: (() => void) | null = null;
+        constructor() {
+          open.push(this);
+        }
+        destroy() {}
+      },
+      gestureBack: () => open.at(-1)?.onclose?.(),
+    });
+  });
+  await page.goto('/gallery/advanced/');
+  const trigger = page.getByRole('button', { name: 'Open from below' }).first();
+  await ready(page, trigger);
+  await trigger.click();
+  const sheet = page.getByRole('dialog', { name: 'Filters' });
+  await expect(sheet).toBeVisible();
+  await page.evaluate(() => (window as unknown as { gestureBack: () => void }).gestureBack());
+  await expect(sheet).toBeHidden();
+  await context.close();
+});

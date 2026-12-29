@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 
 import { cn } from '@/lib/utils';
+import { BackCloses } from './back-closes';
 
 // Dialog built on Base UI primitives instead of the Radix UI dialog package.
 // Exposes a shadcn-compatible API so consumers don't need to learn a new surface.
@@ -55,6 +56,7 @@ const DialogContent = React.forwardRef<
       {...props}
     >
       {children}
+      <BackCloses Close={BaseDialog.Close} />
     </BaseDialog.Popup>
   </BaseDialog.Portal>
 ));
