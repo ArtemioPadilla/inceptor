@@ -394,6 +394,7 @@ for (const f of [
   '.claude/skills/criteria-check/SKILL.md',
   '.claude/skills/design-direction/SKILL.md',
   '.claude/skills/frontend-craft/SKILL.md',
+  '.claude/skills/frontend-craft/figures.md',
   '.claude/skills/ux-patterns/SKILL.md',
   '.claude/skills/design-review/SKILL.md',
   '.claude/skills/test-design/SKILL.md',
