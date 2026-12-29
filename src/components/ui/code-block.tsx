@@ -50,7 +50,7 @@ function CodeBlockHeader({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="code-block-header"
       className={cn(
-        'flex min-w-0 items-center gap-2 border-b border-border py-1 ps-4 pe-2 text-muted-foreground',
+        'flex min-w-0 flex-wrap items-center gap-x-2 border-b border-border py-1 ps-4 pe-2 text-muted-foreground',
         className,
       )}
       {...props}
@@ -62,7 +62,7 @@ function CodeBlockTitle({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="code-block-title"
-      className={cn('min-w-0 truncate py-1 font-medium text-foreground', className)}
+      className={cn('min-w-0 flex-1 truncate py-1 font-medium text-foreground', className)}
       {...props}
     />
   );
@@ -74,6 +74,8 @@ function CodeBlockActions({ className, ...props }: React.ComponentProps<'div'>) 
       data-slot="code-block-actions"
       className={cn(
         'ms-auto flex shrink-0 items-center justify-end gap-2 [[data-slot=code-block]>&]:absolute [[data-slot=code-block]>&]:end-2 [[data-slot=code-block]>&]:top-2 [[data-slot=code-block]>&]:z-10',
+        // A failed copy takes a row of its own: the code to select by hand stays in sight.
+        'has-[[data-slot=code-block-copy-error]]:basis-full [[data-slot=code-block]>&]:has-[[data-slot=code-block-copy-error]]:static [[data-slot=code-block]>&]:has-[[data-slot=code-block-copy-error]]:px-2 [[data-slot=code-block]>&]:has-[[data-slot=code-block-copy-error]]:pt-2',
         className,
       )}
       {...props}
@@ -141,8 +143,9 @@ function CodeBlockCopyButton({
       </span>
       {state === 'failed' && (
         <span
+          data-slot="code-block-copy-error"
           aria-hidden="true"
-          className="max-w-56 rounded-sm bg-surface-container-low text-xs text-destructive"
+          className="min-w-0 text-end text-xs text-destructive"
         >
           {failedLabel}
         </span>
