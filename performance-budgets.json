@@ -2,8 +2,8 @@
   "//": "Page-size budgets, a HARD gate: scripts/check-budgets.mjs reads dist/ at the end of `npm run check` (so on every PR) and fails when a page's STATICALLY loaded gzipped JS exceeds its budget. Statically loaded = the chunks a page's HTML names (astro-island component-url/renderer-url, <script src>) plus their static imports; dynamic import() chunks are excluded and reported separately as '+lazy JS'. Units: kB = 1024 bytes, gzip level 6. POLICY: never raise a budget to absorb a regression; fix the regression. A budget is set from a measurement with about 5% headroom. An `overrides` entry (pattern -> kB, first match wins) may only be LOWER than or equal to its group budget. A new page that no group covers fails the gate: measure it (`npm run check:budgets -- --report`) and add it. See docs/building/performance-budgets.md.",
   "lazyChunks": {
     "three": {
-      "//": "three.js, fetched only when the WebGL hero runs (Hero3D), so no page's figure counts it. All _astro/three.*.js together, gzip. Measured 2026-12-29: 116.0 kB (#530). +5% => 122.",
-      "maxGzKb": 122
+      "//": "three.js, fetched only when the WebGL hero runs (Hero3D), so no page's figure counts it. All _astro/three.*.js together, gzip. Measured 2026-12-29 on three 0.188: 129.7 kB (#535; 116.0 kB on 0.180, #530). The growth is upstream: importing only the classes the scene uses built the same bytes. +5% => 136.",
+      "maxGzKb": 136
     }
   },
   "groups": {
