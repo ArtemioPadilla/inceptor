@@ -3,7 +3,8 @@
  * Page-size budget gate (#351). Runs after `astro build` in `npm run check`
  * (so on every PR, inside the existing Build & Check job): it reads `dist/`, measures the STATICALLY loaded gzipped JS
  * of every built page (scripts/lib/bundle-graph.mjs), and fails when a page
- * exceeds the budget of its path group in `performance-budgets.json`.
+ * exceeds the budget of its path group in `performance-budgets.json`. A chunk
+ * fetched on demand is in no page's figure: `lazyChunks` there limits it by name.
  *
  * Never raise a budget to absorb a regression
  * (docs/building/performance-budgets.md). A budget is only ever set from a measurement taken after the
@@ -17,7 +18,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { budgetFor, evaluate, groupFor, listPages, measurePage } from './lib/bundle-graph.mjs';
+import {
+  budgetFor,
+  evaluate,
+  groupFor,
+  listPages,
+  measureLazyChunk,
+  measurePage,
+} from './lib/bundle-graph.mjs';
 
 const kb = (bytes) => (bytes / 1024).toFixed(1).padStart(7);
 
@@ -56,9 +64,29 @@ export function run({
   log(
     '  static JS is gated; JS+CSS (transfer) and +lazy JS (worst case if every lazy chunk loaded) are information.',
   );
+  const lazy = Object.entries(budgets.lazyChunks ?? {}).map(([name, { maxGzKb }]) => ({
+    name,
+    maxGzKb,
+    ...measureLazyChunk(dist, name),
+  }));
+  for (const l of lazy) {
+    log(`  lazy chunk ${l.name}.*: ${kb(l.gz).trim()} kB gz, limit ${l.maxGzKb} kB`);
+  }
 
   if (report) return 0;
   const { failures, warnings } = evaluate(measurements, budgets);
+  for (const l of lazy) {
+    if (l.files === 0) {
+      failures.push(
+        `lazy chunk ${l.name}.*: no built chunk has this name — fix or remove the limit`,
+      );
+    } else if (l.gz / 1024 > l.maxGzKb) {
+      failures.push(
+        `lazy chunk ${l.name}.*: ${kb(l.gz).trim()} kB gz is over its limit of ${l.maxGzKb} kB. ` +
+          'Fix the regression; never raise a budget to absorb it.',
+      );
+    }
+  }
   for (const w of warnings) log(`  WARN ${w}`);
   if (failures.length > 0) {
     error(`\ncheck-budgets failed:\n  - ${failures.join('\n  - ')}`);
