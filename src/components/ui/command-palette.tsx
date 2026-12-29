@@ -14,6 +14,8 @@ import { Kbd } from '@/components/ui/kbd';
 // rest. Arrow keys move through the results; a query with no match says how to
 // recover instead of ending in a dead end.
 export interface CommandItem {
+  /** Tells apart two items with the same label. */
+  id?: string;
   label: string;
   hint?: string;
   onSelect?: () => void;
@@ -22,6 +24,15 @@ export interface CommandItem {
 interface CommandPaletteProps {
   items: CommandItem[];
   placeholder?: string;
+  /** What the person has typed, also when it goes back to empty. */
+  onQueryChange?: (query: string) => void;
+  /**
+   * Results found somewhere else for what is typed (a search index, a server), shown
+   * as they come: they are not filtered by their label.
+   */
+  results?: CommandItem[];
+  /** Where that search stands ("Searching…", "Could not search"). Replaces "No results". */
+  note?: string;
   /** Labels of items to surface before the user types (popular or recommended). */
   suggested?: string[];
   /** localStorage key that remembers the last items run; omit to keep recents for this visit only. */
@@ -41,12 +52,23 @@ function CommandPalette({
   shortcut = true,
   open: controlledOpen,
   onOpenChange,
+  onQueryChange,
+  results = [],
+  note,
   finalFocus,
 }: CommandPaletteProps) {
   const [uncontrolled, setUncontrolled] = React.useState(false);
   const open = controlledOpen ?? uncontrolled;
   const setOpen = onOpenChange ?? setUncontrolled;
-  const [query, setQuery] = React.useState('');
+  const [query, setQueryState] = React.useState('');
+  const box = React.useRef<HTMLInputElement>(null);
+  // Enter was pressed before the results came: the first one runs when it does.
+  const waiting = React.useRef(false);
+  const setQuery = (next: string) => {
+    waiting.current = false;
+    setQueryState(next);
+    onQueryChange?.(next);
+  };
   const [recent, setRecent] = React.useState<string[]>([]);
 
   // Storage can be blocked or corrupt: recents then last for this visit only.
@@ -96,9 +118,8 @@ function CommandPalette({
     return () => document.removeEventListener('keydown', onKey);
   }, [open, shortcut, setOpen]);
 
-  const filtered = query
-    ? items.filter((i) => i.label.toLowerCase().includes(query.toLowerCase()))
-    : items;
+  const word = query.trim().toLowerCase();
+  const filtered = query ? items.filter((i) => i.label.toLowerCase().includes(word)) : items;
   // Before typing: recents first, then suggestions, then everything else.
   const byLabel = new Map(items.map((i) => [i.label, i]));
   const recents = query ? [] : recent.flatMap((l) => byLabel.get(l) ?? []).slice(0, 5);
@@ -108,22 +129,36 @@ function CommandPalette({
     : suggested.flatMap((l) => (shown.has(l) ? [] : (byLabel.get(l) ?? [])));
   suggestions.forEach((i) => shown.add(i.label));
   const rest = query ? filtered : items.filter((i) => !shown.has(i.label));
+  const elsewhere = query ? results : [];
+
+  const run = (item: CommandItem) => {
+    // Only a command can be offered again: a result belongs to what was typed.
+    if (byLabel.has(item.label)) remember(item.label);
+    item.onSelect?.();
+    setOpen(false);
+    setQuery('');
+  };
+
+  React.useEffect(() => {
+    if (!waiting.current || !elsewhere[0]) return;
+    waiting.current = false;
+    run(elsewhere[0]);
+  });
 
   const renderItem = (item: CommandItem) => (
-    <li key={item.label}>
+    <li key={item.id ?? item.label}>
       <button
         type="button"
         data-command
         className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent"
-        onClick={() => {
-          remember(item.label);
-          item.onSelect?.();
-          setOpen(false);
-          setQuery('');
-        }}
+        onClick={() => run(item)}
       >
-        {item.label}
-        {item.hint && <span className="font-mono text-xs text-muted-foreground">{item.hint}</span>}
+        <span className="truncate">{item.label}</span>
+        {item.hint && (
+          <span className="shrink-99 truncate font-mono text-xs text-muted-foreground">
+            {item.hint}
+          </span>
+        )}
       </button>
     </li>
   );
@@ -143,7 +178,14 @@ function CommandPalette({
     );
 
   return (
-    <BaseDialog.Root open={open} onOpenChange={setOpen}>
+    <BaseDialog.Root
+      open={open}
+      onOpenChange={setOpen}
+      // Once it is out of sight, so the list does not change while it closes.
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) setQuery('');
+      }}
+    >
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-black/60 transition-opacity data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
         <BaseDialog.Popup
@@ -158,10 +200,18 @@ function CommandPalette({
             <SearchIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
             {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
             <input
+              ref={box}
               autoFocus
               aria-label="Search commands"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                // While composing (Japanese, dead keys) Enter picks the text.
+                if (e.key !== 'Enter' || !query || e.nativeEvent.isComposing) return;
+                const first = filtered[0] ?? elsewhere[0];
+                if (first) run(first);
+                else waiting.current = true;
+              }}
               placeholder={placeholder}
               className="h-12 w-full bg-transparent text-sm outline-hidden placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-md"
             />
@@ -171,13 +221,22 @@ function CommandPalette({
             {group('Recent', recents)}
             {group('Suggested', suggestions)}
             {group('Commands', rest, recents.length + suggestions.length ? 'All commands' : '')}
-            {query && filtered.length === 0 && (
+            {group('Pages', elsewhere)}
+            {query && note && (
+              <div role="status" className="px-4 py-3 text-sm text-muted-foreground">
+                {note}
+              </div>
+            )}
+            {query && !note && filtered.length + elsewhere.length === 0 && (
               <div role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">
                 No results for “{query}”.{' '}
                 <button
                   type="button"
                   className="rounded-md font-medium text-foreground underline outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                  onClick={() => setQuery('')}
+                  onClick={() => {
+                    setQuery('');
+                    box.current?.focus();
+                  }}
                 >
                   Clear the search
                 </button>

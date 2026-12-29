@@ -29,6 +29,7 @@ another debt takes it. `(waits: …)` names what it needs from outside.
 What enters before the phase ends says what leaves, or why nothing does: "in #5, out #9" or "in #5, out nothing, because …".
 
 - 2026-12-27: in #484, a wizard that lost what people typed, out nothing, because it was one small PR and the first case of the pilot
+- 2026-12-29: in #503, #504 and #505, mistakes that the table of states found on the published site, out nothing, because each is one small PR
 
 ## Implementation status (2026-12-01)
 

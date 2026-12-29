@@ -466,7 +466,7 @@ position (`FLOW-9`).
 **Why.** Recognition over recall (heuristic #6). Success fell from 51% on the first query to 32% and 18% later ([NN/g](https://www.nngroup.com/articles/search-visible-and-simple/)); large retailers show recent and trending queries on click ([CMR](https://cmr.berkeley.edu/2025/10/when-the-search-bar-knows-what-you-want/)).
 **Check.** `spec` (focus, typing and zero-results states); manual: focus as a new and a returning user.
 **Nuance.** Recent searches on focus rest on vendor guidance ([Algolia](https://www.algolia.com/doc/ui-libraries/autocomplete/guides/adding-recent-searches)). Popular items are weaker: unrelated suggestions were used 7 times in 60 ([NN/g](https://www.nngroup.com/articles/enriched-site-search-suggestions/)); keep them if they test well. Unprompted history drew criticism for Google ([Search Engine Land](https://searchengineland.com/google-home-page-search-box-now-shows-recent-searches-default-287154)): say where history is stored and let users clear it.
-**In the scaffold.** `CommandPalette` takes `suggested` and `recentKey`: Recent and Suggested show before the first keystroke; arrow keys move through results; a query with no match offers a way out.
+**In the scaffold.** `CommandPalette` takes `suggested` and `recentKey`: Recent and Suggested show before the first keystroke; arrow keys move through results; Enter runs the first one; a query with no match offers a way out. `results` and `note` show what a search somewhere else finds, and where it stands.
 
 ### SRCH-2 · A visible field, not an icon
 

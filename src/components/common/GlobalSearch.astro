@@ -46,6 +46,8 @@ const { lang = 'en' } = Astro.props;
   const launcher = document.getElementById('global-search-trigger');
   const host = document.getElementById('global-search-root');
   const status = document.getElementById('global-search-status');
+  const SEEN =
+    'fixed right-4 top-16 z-50 rounded-md border border-border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md';
   let mounted = false;
   let loading = false;
 
@@ -56,6 +58,7 @@ const { lang = 'en' } = Astro.props;
       return;
     }
     loading = true;
+    status.className = 'sr-only';
     status.textContent = status.dataset.loading ?? '';
     try {
       const { mountGlobalSearch } = await import('@/components/islands/mount-global-search');
@@ -63,7 +66,9 @@ const { lang = 'en' } = Astro.props;
       mounted = true;
       status.textContent = '';
     } catch {
+      // Whoever pressed the button sees it too, not only a screen reader.
       status.textContent = status.dataset.failed ?? '';
+      status.className = SEEN;
     } finally {
       loading = false;
     }
