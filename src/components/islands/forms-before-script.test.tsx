@@ -43,6 +43,10 @@ describe.each(FORMS)('%s', (_, form) => {
     // A disabled submit button also stops Enter in a field.
     expect(submit.disabled).toBe(true);
     expect(document.querySelector('form noscript')?.textContent).toMatch(/JavaScript/);
+    // With JavaScript on and the script blocked, this is what is left to say it.
+    expect(screen.getByText(/form is not ready/)).toBeInTheDocument();
+    // Some browsers bring the button back as it was before a reload.
+    expect(submit.form?.method).toBe('post');
 
     const host = document.getElementById('root')!;
     const complain = vi.spyOn(console, 'error');
@@ -50,6 +54,7 @@ describe.each(FORMS)('%s', (_, form) => {
       root = hydrateRoot(host, form);
     });
     expect(document.querySelector('form [type="submit"]')).toBeEnabled();
+    expect(screen.queryByText(/form is not ready/)).not.toBeInTheDocument();
     expect(complain).not.toHaveBeenCalled();
   });
 });
@@ -78,6 +83,24 @@ describe('after sending', () => {
     await user.type(screen.getByLabelText(/email/i), 'ada@example.com{Enter}');
     await vi.waitFor(() => expect(sent()).toHaveTextContent(/subscribed/i));
     expect(sent()).toHaveFocus();
+  });
+
+  it('leaves the focus with somebody who is already writing somewhere else', async () => {
+    vi.stubEnv('PUBLIC_NEWSLETTER_ENDPOINT', 'https://x.example/f');
+    let answer: (r: Response) => void = () => {};
+    vi.stubGlobal('fetch', () => new Promise((resolve) => (answer = resolve)));
+    const user = userEvent.setup();
+    render(
+      <>
+        <NewsletterForm />
+        <input aria-label="Elsewhere" />
+      </>,
+    );
+    await user.type(screen.getByLabelText(/email/i), 'ada@example.com{Enter}');
+    await user.type(screen.getByLabelText('Elsewhere'), 'Hello');
+    answer(new Response('{}'));
+    await vi.waitFor(() => expect(sent()).toHaveTextContent(/subscribed/i));
+    expect(screen.getByLabelText('Elsewhere')).toHaveFocus();
   });
 
   it('the login form does too', async () => {

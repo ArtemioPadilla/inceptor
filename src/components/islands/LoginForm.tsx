@@ -14,14 +14,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDone,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
+  FormSubmit,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -72,12 +73,9 @@ function LoginFormInner({
 
   if (status === 'success') {
     return (
-      <div
-        role="status"
-        className="rounded-lg border border-border bg-muted p-4 text-sm text-foreground"
-      >
+      <FormDone className="rounded-lg border border-border bg-muted p-4">
         This is a demo: the fields are valid, but nobody was signed in.
-      </div>
+      </FormDone>
     );
   }
 
@@ -87,7 +85,12 @@ function LoginFormInner({
           the browser's (and jsdom's) native constraint validation for
           type="email" silently blocks the submit event before React ever
           sees it, so our own FormMessage never renders. */}
-      <form onSubmit={form.handleSubmit(handleLogin)} noValidate className="space-y-4">
+      <form
+        method="post"
+        onSubmit={form.handleSubmit(handleLogin)}
+        noValidate
+        className="space-y-4"
+      >
         <h2 className="text-lg font-semibold text-foreground">{heading}</h2>
 
         <FormField
@@ -136,9 +139,9 @@ function LoginFormInner({
           <p className="text-sm text-destructive">{errorMsg}</p>
         )}
 
-        <Button type="submit" className="w-full" disabled={status === 'submitting'}>
+        <FormSubmit className="w-full" disabled={status === 'submitting'}>
           {status === 'submitting' ? 'Signing in…' : 'Sign in'}
-        </Button>
+        </FormSubmit>
 
         {signUpHref && (
           <p className="text-center text-sm text-muted-foreground">

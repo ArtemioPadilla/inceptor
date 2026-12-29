@@ -2,15 +2,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
   FormDescription,
+  FormDone,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
+  FormSubmit,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { ContactSchema, type ContactValues } from '@/schemas/contact';
@@ -60,9 +61,9 @@ function ContactFormInner() {
 
   if (status === 'success') {
     return (
-      <div className="rounded-lg border border-success/40 bg-success/10 p-4 text-sm text-foreground">
+      <FormDone className="rounded-lg border border-success/40 bg-success/10 p-4">
         Thanks — your message is on its way. I'll get back to you soon.
-      </div>
+      </FormDone>
     );
   }
 
@@ -75,6 +76,7 @@ function ContactFormInner() {
           type="email" silently blocks the submit event before React ever
           sees it, so our own FormMessage never renders. */}
       <form
+        method="post"
         onSubmit={form.handleSubmit(onSubmit)}
         noValidate
         className="relative space-y-4 max-w-md"
@@ -144,9 +146,9 @@ function ContactFormInner() {
           </div>
         )}
 
-        <Button type="submit" disabled={status === 'submitting'}>
+        <FormSubmit disabled={status === 'submitting'}>
           {status === 'submitting' ? 'Sending…' : 'Send'}
-        </Button>
+        </FormSubmit>
       </form>
     </Form>
   );
