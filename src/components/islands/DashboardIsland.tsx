@@ -12,7 +12,7 @@ import { Gauge } from '@/components/ui/charts/gauge';
 import { BarList } from '@/components/ui/bar-list';
 import { DataTable } from '@/components/ui/data-table';
 import type { ColumnDef } from '@tanstack/react-table';
-import { githubIssuesUrl } from '@/lib/api';
+import { boundedRead, githubIssuesUrl, READ_LIMIT_MS, readProblem } from '@/lib/api';
 import { useRetry } from '@/lib/use-retry';
 import { AlertTriangleIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -64,7 +64,9 @@ function useGitHubIssues(state: 'open' | 'closed') {
   return useQuery<GitHubIssue[]>({
     queryKey: ['issues', REPO, state],
     queryFn: async () => {
-      const res = await fetch(githubIssuesUrl(REPO, state, 100));
+      const res = await fetch(githubIssuesUrl(REPO, state, 100), {
+        signal: AbortSignal.timeout(READ_LIMIT_MS),
+      });
       if (!res.ok) {
         // Parse the rate-limit reset epoch from the header when present.
         // The header value is a Unix timestamp in seconds (string).
@@ -78,6 +80,7 @@ function useGitHubIssues(state: 'open' | 'closed') {
     // load so users see data immediately while the network request completes.
     meta: { persist: true },
     staleTime: 60_000,
+    ...boundedRead,
   });
 }
 
@@ -186,7 +189,7 @@ function GenericErrorCard({
 }) {
   return (
     <Callout variant="error" title="Could not load issues">
-      <p>{error.message}</p>
+      <p>{readProblem(error)}</p>
       {/* Invalidating with a partial key refreshes both open + closed queries. */}
       <Button
         type="button"

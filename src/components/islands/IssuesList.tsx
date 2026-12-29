@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import QueryProvider from './QueryProvider';
 import ErrorBoundary from './ErrorBoundary';
 import { Button } from '@/components/ui/button';
-import { githubIssuesUrl } from '@/lib/api';
+import { boundedRead, githubIssuesUrl, READ_LIMIT_MS, readProblem } from '@/lib/api';
 import { useRetry } from '@/lib/use-retry';
 
 interface GitHubIssue {
@@ -29,7 +29,9 @@ function IssuesListInner() {
   const { data, isLoading, error } = useQuery<GitHubIssue[]>({
     queryKey,
     queryFn: async () => {
-      const res = await fetch(githubIssuesUrl(REPO, 'open', 30));
+      const res = await fetch(githubIssuesUrl(REPO, 'open', 30), {
+        signal: AbortSignal.timeout(READ_LIMIT_MS),
+      });
       if (!res.ok) throw new Error(`GitHub API ${res.status}`);
       const json = (await res.json()) as GitHubIssue[];
       // Filter out PRs (the issues API includes them with .pull_request)
@@ -39,6 +41,7 @@ function IssuesListInner() {
     // served from the persisted cache before the network round-trip completes.
     meta: { persist: true },
     staleTime: 60_000,
+    ...boundedRead,
   });
   const { root, failed, pending, retry } = useRetry(error, () =>
     queryClient.invalidateQueries({ queryKey }),
@@ -46,7 +49,7 @@ function IssuesListInner() {
 
   return (
     <div ref={root} tabIndex={-1} className="space-y-3 rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-      {failed && <IssuesError message={failed.message} pending={pending} onRetry={retry} />}
+      {failed && <IssuesError message={readProblem(failed)} pending={pending} onRetry={retry} />}
       {!failed && isLoading && <IssuesSkeleton />}
       {!failed && !isLoading && !data?.length && <IssuesEmpty />}
       {data && data.length > 0 && <Issues data={data} />}
