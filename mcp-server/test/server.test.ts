@@ -58,6 +58,15 @@ describe('inceptor-mcp-server', () => {
     expect(payload.items.some((i) => typeof i.category === 'string')).toBe(true);
   });
 
+  it('list_components says what each component is for and what not', async () => {
+    const result = await client.callTool({ name: 'list_components', arguments: {} });
+    const { items } = JSON.parse(textOf(result as any)) as {
+      items: Array<{ name: string; description: string }>;
+    };
+    const silent = items.filter((i) => !/Use for: .+\. Not for: .+\.$/.test(i.description));
+    expect(silent.map((i) => i.name)).toEqual([]);
+  });
+
   it('list_components filters by category', async () => {
     const all = JSON.parse(textOf((await client.callTool({ name: 'list_components', arguments: {} })) as any));
     const someCategory = all.items.find((i: { category: string | null }) => i.category)?.category as string;
