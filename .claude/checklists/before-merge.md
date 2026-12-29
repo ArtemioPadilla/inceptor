@@ -30,6 +30,9 @@ network opens the one marked Network.
 
 Something you could not try goes in the pull request, under "Not verified".
 
+Before a release that matters there is more: half an hour without a script, and then
+somebody else at the keyboard: `docs/runbooks/try-it.md`. Not for every pull request.
+
 ## Keeping it short
 
 Nine lines at most. A new one comes from a mistake that got through, with its issue.
