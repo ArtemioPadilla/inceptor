@@ -53,6 +53,7 @@ Read only what the task needs. `CLAUDE.md` has the rules that always apply.
 | Change how a page looks              | `DESIGN.md`, the approved spec in `docs/design/`, `.claude/skills/frontend-craft/`               |
 | Decide how it should look            | `.claude/skills/design-direction/`, `docs/design/directions.md`                                  |
 | Build a form, search, settings, flow | `.claude/skills/ux-patterns/`, `docs/design/ux-ui-playbook.md` (by rule ID)                      |
+| Write a test                         | `.claude/skills/test-design/`: which cases, from the shape of the problem                        |
 | Review a finished page               | `.claude/skills/design-review/`                                                                  |
 | Add an island or a dependency        | `performance-budgets.json` (the page's JavaScript limit), then "Island lifecycle" in `CLAUDE.md` |
 | Change a token, colour or font       | `scripts/design-dna.mjs` (`--help`); never hand-edit its block in `src/styles/global.css`        |

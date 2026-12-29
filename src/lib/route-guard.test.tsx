@@ -92,9 +92,33 @@ describe('<RouteGuard>', () => {
     expect(screen.getByText('no')).toBeInTheDocument();
   });
 
+  // Three rows of the decision table in the test-design skill that had no test (#495).
+  it.each([
+    ['the right role and every flag', 'admin', { paid: true, verified: true }, 'secret'],
+    ['the right role and one false flag', 'admin', { paid: true, verified: false }, 'no'],
+    ['the wrong role and every flag', 'viewer', { paid: true, verified: true }, 'no'],
+  ])('with %s', (_, role, flags, shown) => {
+    const { container } = render(
+      <RouteGuard
+        user={{ id: 'u9', roles: [role], flags }}
+        allow={['admin']}
+        requireFlags={['paid', 'verified']}
+        fallback="no"
+      >
+        secret
+      </RouteGuard>,
+    );
+    expect(container).toHaveTextContent(new RegExp(`^${shown}$`));
+  });
+
   it('requireFlags denies when a flag is absent, even with the right role', () => {
     render(
-      <RouteGuard user={viewer} allow={['viewer']} requireFlags={['verified']} fallback={<p>verify first</p>}>
+      <RouteGuard
+        user={viewer}
+        allow={['viewer']}
+        requireFlags={['verified']}
+        fallback={<p>verify first</p>}
+      >
         <p>secret</p>
       </RouteGuard>,
     );
