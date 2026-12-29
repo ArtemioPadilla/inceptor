@@ -19,7 +19,9 @@ const Checkbox = React.forwardRef<
       // The target is 24 px at every density (VIS-9) and the box drawn in it is
       // smaller. The negative margin leaves the box about where it would sit alone.
       'group/checkbox peer -m-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm',
-      'focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-(--state-disabled)',
+      // Drawn inside the target: around the box, with the gap a ring offset leaves.
+      'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+      'disabled:cursor-not-allowed disabled:opacity-(--state-disabled)',
       className,
     )}
     {...props}
@@ -27,9 +29,7 @@ const Checkbox = React.forwardRef<
     <span
       aria-hidden="true"
       className={cn(
-        'flex size-4 items-center justify-center rounded-sm border border-primary ring-offset-background',
-        'group-focus-visible/checkbox:ring-2 group-focus-visible/checkbox:ring-ring group-focus-visible/checkbox:ring-offset-2',
-        'group-has-[:focus-visible]/checkbox:ring-2 group-has-[:focus-visible]/checkbox:ring-ring group-has-[:focus-visible]/checkbox:ring-offset-2',
+        'flex size-4 items-center justify-center rounded-sm border border-primary',
         'group-data-[checked]/checkbox:bg-primary group-data-[checked]/checkbox:text-primary-foreground',
         'group-data-[indeterminate]/checkbox:bg-primary group-data-[indeterminate]/checkbox:text-primary-foreground',
       )}
