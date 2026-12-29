@@ -1,79 +1,51 @@
 // @vitest-environment jsdom
 /**
- * The WebGL hero moves once and then holds still (#529). Cases are state
- * transitions of its loop: running, off screen, hidden tab, at rest, and
- * reduced motion turned on. jsdom draws nothing, so three.js, the frame clock
- * and the observers are stand-ins: what is checked is who asks for frames.
+ * The WebGL hero, run (#529, #535). Cases are state transitions of the island:
+ * not started, running, off screen, hidden tab, at rest, context lost and
+ * restored, unmounted. jsdom draws nothing, so the renderer, the frame clock
+ * and the observers are stand-ins. The scene itself is built with the installed
+ * three.js, so a removed or deprecated API shows up here.
  */
+import { readFileSync } from 'node:fs';
 import { render } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import Hero3D from './Hero3D';
 
 const drawn = vi.hoisted(() => ({
   renderers: 0,
   renders: 0,
-  group: null as null | { rotation: { x: number; y: number } },
+  disposed: 0,
+  lost: false,
+  refuse: false,
+  scene: null as null | import('three').Scene,
 }));
 
-vi.mock('three', () => {
-  const vector = () => ({ x: 0, y: 0, z: 0, set() {} });
-  class Thing {
-    position = vector();
-    rotation = vector();
-    color = { setHex() {} };
-    material: unknown;
-    aspect = 1;
-    constructor(_geometry?: unknown, material?: unknown) {
-      this.material = material;
-    }
-    add() {}
-    lookAt() {}
-    setViewOffset() {}
-    updateProjectionMatrix() {}
-    dispose() {}
-  }
-  class Group extends Thing {
-    constructor() {
-      super();
-      drawn.group = this;
-    }
-  }
-  class WebGLRenderer {
+vi.mock('three', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('three')>()),
+  WebGLRenderer: class {
     domElement = document.createElement('canvas');
     constructor() {
+      if (drawn.refuse) throw new Error('no WebGL');
       drawn.renderers++;
     }
     setPixelRatio() {}
     setSize() {}
-    render() {
+    render(scene: import('three').Scene) {
       drawn.renders++;
+      drawn.scene = scene;
     }
     getContext() {
-      return { isContextLost: () => false };
+      return { isContextLost: () => drawn.lost };
     }
-    dispose() {}
-  }
-  return {
-    WebGLRenderer,
-    Group,
-    Scene: Thing,
-    PerspectiveCamera: Thing,
-    AmbientLight: Thing,
-    DirectionalLight: Thing,
-    BoxGeometry: Thing,
-    EdgesGeometry: Thing,
-    MeshStandardMaterial: Thing,
-    LineBasicMaterial: Thing,
-    Mesh: Thing,
-    LineSegments: Thing,
-    Clock: class {
-      getElapsedTime() {
-        return 0;
-      }
-    },
-  };
-});
+    dispose() {
+      drawn.disposed++;
+    }
+  },
+}));
+
+/** The group of plates: the only child of the scene that is not a light. */
+const stack = () => drawn.scene?.children.find((child) => child.type === 'Group');
 
 const frames = new Map<number, FrameRequestCallback>();
 let now = 0;
@@ -88,6 +60,7 @@ function run(ms: number) {
   }
 }
 
+let observing = 0;
 let onScreen: (visible: boolean) => void;
 let resized: () => void;
 let reduceMotion: (on: boolean) => void;
@@ -97,10 +70,16 @@ function hideTab(hidden: boolean) {
   document.dispatchEvent(new Event('visibilitychange'));
 }
 
+// The first import of the real three.js is slow: not inside a test's waitFor.
+beforeAll(async () => {
+  await import('three');
+});
+
 beforeEach(() => {
-  drawn.renderers = 0;
-  drawn.renders = 0;
-  drawn.group = null;
+  Object.assign(drawn, { renderers: 0, renders: 0, disposed: 0, scene: null });
+  drawn.lost = false;
+  drawn.refuse = false;
+  observing = 0;
   frames.clear();
   now = 0;
   tabHidden = false;
@@ -116,8 +95,12 @@ beforeEach(() => {
       constructor(cb: (entries: { isIntersecting: boolean }[]) => void) {
         onScreen = (visible) => cb([{ isIntersecting: visible }]);
       }
-      observe() {}
-      disconnect() {}
+      observe() {
+        observing++;
+      }
+      disconnect() {
+        observing--;
+      }
     },
   );
   vi.stubGlobal(
@@ -126,8 +109,12 @@ beforeEach(() => {
       constructor(cb: () => void) {
         resized = cb;
       }
-      observe() {}
-      disconnect() {}
+      observe() {
+        observing++;
+      }
+      disconnect() {
+        observing--;
+      }
     },
   );
   const query = Object.assign(new EventTarget(), { matches: false });
@@ -170,7 +157,7 @@ describe('Hero3D comes to rest', () => {
     run(500);
     window.dispatchEvent(new MouseEvent('pointermove', { clientX: 900, clientY: 700 }));
     run(4500);
-    expect(drawn.group?.rotation).toMatchObject({ x: 0, y: -0.54 });
+    expect(stack()?.rotation).toMatchObject({ x: 0, y: -0.54 });
     window.dispatchEvent(new MouseEvent('pointermove', { clientX: 10, clientY: 10 }));
     expect(frames.size).toBe(0);
   });
@@ -211,7 +198,7 @@ describe('Hero3D stops when nobody sees it', () => {
     run(10_000);
     onScreen(true);
     run(100);
-    expect(drawn.group?.rotation.y).toBe(-0.54);
+    expect(stack()?.rotation.y).toBe(-0.54);
     expect(frames.size).toBe(0);
   });
 
@@ -232,7 +219,7 @@ describe('Hero3D and the preference not to move', () => {
     run(1000);
     reduceMotion(true);
     expect(frames.size).toBe(0);
-    expect(drawn.group?.rotation.y).toBe(-0.54);
+    expect(stack()?.rotation.y).toBe(-0.54);
     reduceMotion(false);
     onScreen(true);
     expect(frames.size).toBe(0);
@@ -250,5 +237,117 @@ describe('Hero3D and the preference not to move', () => {
     expect(drawn.renderers).toBe(0);
     expect(frames.size).toBe(0);
     expect(container.querySelector('canvas')).toBeNull();
+  });
+});
+
+describe('Hero3D starts', () => {
+  it('runs on three.js 0.188, types included, and building the scene warns nothing', async () => {
+    const warn = vi.spyOn(console, 'warn');
+    await mount();
+    run(5000);
+    expect((await import('three')).REVISION).toBe('188');
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+    expect(pkg.dependencies.three).toMatch(/^\^0\.188\./);
+    expect(pkg.devDependencies['@types/three']).toMatch(/^\^0\.188\./);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('adds one canvas that is hidden from readers, and marks the hero once drawn', async () => {
+    const { container, section } = await mount();
+    const canvases = container.querySelectorAll('canvas');
+    expect(canvases).toHaveLength(1);
+    expect(canvases[0]?.getAttribute('aria-hidden')).toBe('true');
+    expect(drawn.renders).toBe(1);
+    expect(section.dataset.webgl).toBe('on');
+    expect(stack()?.children).toHaveLength(5);
+  });
+
+  it('without WebGL nothing replaces the CSS picture', async () => {
+    drawn.refuse = true;
+    const { container } = render(
+      <section className="hm">
+        <Hero3D />
+      </section>,
+    );
+    await new Promise((r) => setTimeout(r, 20));
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(container.querySelector<HTMLElement>('.hm')?.dataset.webgl).toBeUndefined();
+    expect(frames.size).toBe(0);
+  });
+
+  it('on a GPU drawn by the CPU it does not start', async () => {
+    delete (window as Window & { __forceWebgl?: boolean }).__forceWebgl;
+    const { container } = render(<Hero3D />);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(drawn.renderers).toBe(0);
+    expect(container.querySelector('canvas')).toBeNull();
+  });
+});
+
+describe('Hero3D when the GPU drops the context', () => {
+  const contextEvent = (container: HTMLElement, type: string) =>
+    container.querySelector('canvas')!.dispatchEvent(new Event(type));
+
+  it('gives the CSS picture back, and takes it again once restored', async () => {
+    const { container, section } = await mount();
+    run(5000);
+    drawn.lost = true;
+    contextEvent(container, 'webglcontextlost');
+    expect(section.dataset.webgl).toBeUndefined();
+    resized(); // a redraw on a lost context must not hide the CSS picture
+    expect(section.dataset.webgl).toBeUndefined();
+    drawn.lost = false;
+    contextEvent(container, 'webglcontextrestored');
+    expect(section.dataset.webgl).toBe('on');
+    expect(frames.size).toBe(0);
+  });
+});
+
+describe('Hero3D cleans up on unmount', () => {
+  it('releases the renderer, every geometry and material, the canvas and the frame', async () => {
+    const view = await mount();
+    run(1000);
+    const resources = new Set<import('three').BufferGeometry | import('three').Material>();
+    drawn.scene?.traverse((node) => {
+      const mesh = node as Partial<import('three').Mesh>;
+      if (mesh.geometry) resources.add(mesh.geometry);
+      if (mesh.material) resources.add(mesh.material as import('three').Material);
+    });
+    let released = 0;
+    resources.forEach((r) =>
+      (r as import('three').Material).addEventListener('dispose', () => released++),
+    );
+    expect(resources.size).toBeGreaterThan(0);
+
+    view.unmount();
+
+    expect(released).toBe(resources.size);
+    expect(drawn.disposed).toBe(1);
+    expect(view.container.querySelector('canvas')).toBeNull();
+    expect(frames.size).toBe(0);
+    expect(observing).toBe(0);
+  });
+
+  it('listens to nothing afterwards: tab, motion preference and theme draw nothing', async () => {
+    const view = await mount();
+    const { section } = view;
+    view.unmount();
+    const before = drawn.renders;
+    expect(section.dataset.webgl).toBeUndefined();
+    hideTab(true);
+    hideTab(false);
+    reduceMotion(true);
+    document.documentElement.classList.toggle('dark');
+    await new Promise((r) => setTimeout(r, 0)); // a MutationObserver reports late
+    document.documentElement.classList.remove('dark');
+    expect(drawn.renders).toBe(before);
+    expect(frames.size).toBe(0);
+  });
+
+  it('unmounted before three.js arrives, it creates no renderer', async () => {
+    const view = render(<Hero3D />);
+    view.unmount();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(drawn.renderers).toBe(0);
   });
 });
