@@ -24,6 +24,7 @@
  *                        scroll, and each [data-scroll-scene] at five points of
  *                        its way through the screen; desktop and a phone held
  *                        sideways (844x390), motion allowed
+ *   --no-hover           skip the hover and focus pass (desktop)
  *   --no-motion          skip the motion pass (reduced motion off, desktop)
  *   --no-runtime         skip the runtime pass (moving scenes, console, requests)
  *   --allow-hosts <list> third-party hosts the page may call (default api.github.com)
@@ -31,8 +32,10 @@
  *   --strict             exit 1 when any `error` finding remains
  *
  * At each width and theme (reduced motion on) it takes a screenshot, lints
- * what the browser computed and measures text contrast (axe-core). Besides
- * those, a motion pass reads how every control transitions with motion allowed
+ * what the browser computed (cut text, too much glass, among others) and
+ * measures text contrast (axe-core). Besides those, a hover pass puts the
+ * pointer and then the keyboard focus on one control of each style and reports
+ * those that move their neighbours (MOTION-9), a motion pass reads how every control transitions with motion allowed
  * (playbook MOTION-2, MOTION-5), and a 320 px pass checks only that nothing
  * scrolls sideways on the narrowest phones (VIS-10). A runtime pass scrolls
  * the page with motion allowed, in each theme: it photographs every WebGL
@@ -49,11 +52,15 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   collectDesignSample,
+  collectHoverTargets,
   collectMotionSample,
   formatDesignReport,
   lintContrast,
   lintDesignSample,
+  lintHoverSample,
   lintMotionSample,
+  neighbourBoxes,
+  shiftedNeighbours,
 } from './lib/design-lint.mjs';
 import {
   DEFAULT_ALLOWED_HOSTS,
@@ -97,6 +104,7 @@ export function parseArgs(argv) {
     out: flag('out', 'design-review'),
     touchTarget,
     states: argv.includes('--states'),
+    hover: !argv.includes('--no-hover'),
     motion: !argv.includes('--no-motion'),
     narrow: !argv.includes('--no-narrow'),
     runtime: !argv.includes('--no-runtime'),
@@ -195,6 +203,7 @@ async function main() {
         await context.close();
       }
     }
+    if (opts.hover) results.push(...(await hoverPass(browser, opts)));
     if (opts.motion) results.push(...(await motionPass(browser, opts)));
     if (opts.narrow) results.push(...(await narrowPass(browser, opts)));
     if (opts.runtime) results.push(...(await runtimePass(browser, opts, out)));
@@ -222,6 +231,85 @@ const HIDE_TRANSIENT = '[data-transient-notice]{display:none!important}';
 
 const urlOf = (opts, path) => `${opts.base}${path.startsWith('/') ? path : `/${path}`}`;
 const DESKTOP = { width: 1440, height: 900 };
+
+/** Control styles tried per page: past this a page is a catalogue, and the report says so. */
+const HOVER_LIMIT = 60;
+
+/**
+ * Desktop, light: hover and then focus one control of each style, and read
+ * whether what surrounds it moved (MOTION-9). Transitions are off, so the end
+ * state is there at the next frame.
+ */
+async function hoverPass(browser, opts) {
+  const context = await browser.newContext({
+    viewport: DESKTOP,
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+  });
+  const page = await context.newPage();
+  const rows = [];
+  const settle = () =>
+    page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 30))),
+    );
+  const away = () => page.mouse.move(DESKTOP.width - 1, DESKTOP.height - 1);
+  for (const path of opts.pages) {
+    const row = { url: path, viewport: DESKTOP, theme: 'light', pass: 'hover' };
+    try {
+      const url = urlOf(opts, path);
+      const response = await page.goto(url, { waitUntil: 'load', timeout: 30_000 });
+      if (!response?.ok() && !url.startsWith('file:'))
+        throw new Error(response ? `HTTP ${response.status()}` : 'No HTTP response');
+      await page.evaluate(() => document.fonts?.ready);
+      await page.addStyleTag({
+        content: `${HIDE_TRANSIENT}*,*::before,*::after{transition:none!important}`,
+      });
+      await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {});
+      const { targets, skipped } = await page.evaluate(collectHoverTargets, HOVER_LIMIT);
+      // A key press first: focus() then matches :focus-visible, as Tab would.
+      await page.keyboard.press('Shift');
+      const shifts = [];
+      const unmeasured = [];
+      for (const { id, name } of targets) {
+        const control = page.locator(`[data-design-probe="${id}"]`);
+        const boxes = (fresh) => page.evaluate(neighbourBoxes, { target: id, fresh });
+        try {
+          await control.scrollIntoViewIfNeeded({ timeout: 1_000 });
+          await away();
+          for (const [state, enter, leave] of [
+            ['hover', () => control.hover({ timeout: 1_000 }), away],
+            ['focus', () => control.focus({ timeout: 1_000 }), () => control.blur()],
+          ]) {
+            await settle();
+            const before = await boxes(true);
+            await enter();
+            await settle();
+            const during = await boxes(false);
+            await leave();
+            await settle();
+            const moved = shiftedNeighbours(before, during, await boxes(false));
+            if (moved.length) shifts.push({ target: name, state, moved });
+          }
+          await page.keyboard.press('Escape'); // close what a hover or focus opened
+        } catch {
+          unmeasured.push(name); // covered, still moving or gone
+        }
+      }
+      rows.push({
+        ...row,
+        ...lintHoverSample({ url: path, tried: targets.length, shifts, unmeasured, skipped }),
+      });
+    } catch (err) {
+      rows.push({
+        ...row,
+        failure: { stage: 'hover', message: err.message.split('\n')[0] },
+        findings: [],
+      });
+    }
+  }
+  await context.close();
+  return rows;
+}
 
 /** Motion allowed, desktop, light: how controls transition and what loops (MOTION-2, -3, -5). */
 async function motionPass(browser, opts) {

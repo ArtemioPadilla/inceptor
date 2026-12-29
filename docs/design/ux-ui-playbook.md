@@ -875,9 +875,9 @@ The evidence is guideline consensus; no A/B data on single rules was found.
 
 ### MOTION-9 · Hover only where there is hover
 
-**Rule.** A hover that moves something is gated to devices that hover (`@media (hover: hover) and (pointer: fine)`; Tailwind v4's `hover:` already is). Move a child (an icon, an arrow), not the target under the pointer, so the hit area does not slide away.
+**Rule.** A hover that moves something is gated to devices that hover (`@media (hover: hover) and (pointer: fine)`; Tailwind v4's `hover:` already is). Move a child (an icon, an arrow), not the target under the pointer, so the hit area does not slide away. No hover or focus moves what is around it: no border, padding or font weight that appears only then.
 **Why.** Touch fires `:hover` on tap and leaves it stuck; a moving target makes the pointer flicker on its edge ([emilkowalski/skills](https://github.com/emilkowalski/skills); [Tailwind](https://tailwindcss.com/docs/hover-focus-and-other-states#hover-focus-and-active)).
-**Check.** `design:slop` `ungated-hover-motion`; `momo`.
+**Check.** `design:slop` `ungated-hover-motion`; `design:review` `hover-shift` (and `hover-unmeasured` for controls it could not try); `momo`.
 
 ### MOTION-10 · Stagger lightly, never in the way
 
@@ -938,9 +938,9 @@ Baseline: `docs/foundation/accessibility.md`.
 
 ### A11Y-7 · Reflow, zoom and text spacing
 
-**Rule.** Works at 320 px, at 200% text and with 1.4.12 spacing. Never disable zoom.
+**Rule.** Works at 320 px, at 200% text and with 1.4.12 spacing. No text is cut off without an ellipsis or a way to read the rest. Never disable zoom.
 **Why.** WCAG 1.4.10, 1.4.4, 1.4.12 ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html); [W3C](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)).
-**Check.** `design:review → overflow-x`; manual.
+**Check.** `design:review` `overflow-x`, `text-clipped`; manual.
 
 ### A11Y-8 · What leaves hands on the focus
 
@@ -981,9 +981,9 @@ research (linked at the top of this file).
 
 ### GLASS-5 · Glass has a performance budget
 
-**Rule.** Keep blur radii at 24 px or less and glass surfaces small; none on long scrolling lists; never animate the blur. Test scrolling on a low-end phone. Don't give a glass element's ancestor `opacity` below 1, a `filter`, a mask or a blend mode: it becomes the backdrop root and the blur stops working.
+**Rule.** Keep blur radii at 24 px or less and glass surfaces small: on one screen, at most 3 blurred surfaces covering at most 25% of it. None on long scrolling lists; never animate the blur. Test scrolling on a low-end phone. Don't give a glass element's ancestor `opacity` below 1, a `filter`, a mask or a blend mode: it becomes the backdrop root and the blur stops working.
 **Why.** One Firefox bug measured about 24 ms of GPU per frame with the blur on against about 2 ms off; Microsoft calls Acrylic GPU-intensive; Android added a setting to turn blur off ([MDN: backdrop-filter](https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter)).
-**Check.** manual (performance panel) | momo.
+**Check.** `design:review` `glass-budget` (count and area) | manual (performance panel) | momo.
 
 ### GLASS-6 · Refraction is decoration, and Apple's assets are Apple's
 

@@ -28,7 +28,12 @@ npm run design:review -- --pages /,/the-page/ --out design-review --strict
   and leading, 24 px targets, 44 px touch targets on phones, sideways scroll,
   heading order, primary actions, spacing between small targets on phones,
   boxes nested three deep, text left hidden under reduced motion, and whether
-  the page still wears the scaffold's identity (`template-look`). axe-core
+  the page still wears the scaffold's identity (`template-look`), text cut off
+  with no way to read it (`text-clipped`) and more blurred surface on a screen
+  than GLASS-5 allows (`glass-budget`). A hover pass, at desktop width, hovers
+  and focuses one control of each style and reports those that move their
+  neighbours (`hover-shift`), and the controls it could not try
+  (`hover-unmeasured`, never read as a pass). axe-core
   measures text contrast in every theme and width (`contrast`, an error;
   `contrast-unmeasured` lists text on images or gradients to check by eye). Two more
   passes follow: one with motion allowed, which reads how each control
