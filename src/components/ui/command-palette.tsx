@@ -34,6 +34,9 @@ const LABELS = {
   clear: 'Clear the search',
 };
 
+const isShortcut = (e: { metaKey: boolean; ctrlKey: boolean; key: string }) =>
+  (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k';
+
 interface CommandPaletteProps {
   labels?: Partial<typeof LABELS>;
   items: CommandItem[];
@@ -111,8 +114,16 @@ function CommandPalette({
     if (recentKey) storage(() => localStorage.setItem(recentKey, JSON.stringify(next)));
   };
 
-  // One handler for the whole popup: arrows cycle through the box and the results.
+  // One handler for the whole popup: ⌘K / Ctrl+K closes it, and arrows cycle through
+  // the box and the results.
   const moveFocus = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (isShortcut(e)) {
+      // Not to the page's shortcuts: a second search would open on top of this one.
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      return;
+    }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     const els = Array.from(
       e.currentTarget.querySelectorAll<HTMLElement>('input, button[data-command]'),
@@ -125,7 +136,8 @@ function CommandPalette({
   React.useEffect(() => {
     if (!shortcut) return;
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      // `defaultPrevented`: another palette or search on the page took it.
+      if (isShortcut(e) && !e.defaultPrevented) {
         e.preventDefault();
         setOpen(!open);
       }
