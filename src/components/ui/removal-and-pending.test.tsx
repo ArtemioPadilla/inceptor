@@ -349,3 +349,21 @@ describe('what centinela found', () => {
     expect(said()).toMatch(/all filters removed/i);
   });
 });
+
+// The second time the same file was refused, the words did not change, so a screen
+// reader heard nothing (#532).
+describe('FileUpload refusing the same file again', () => {
+  it('announces the explanation every time', () => {
+    render(<FileUpload files={[]} onChange={vi.fn()} maxSize={10} />);
+    const zone = screen.getByRole('button', { name: /drag/i });
+    const big = new File(['x'.repeat(20)], 'big.txt', { type: 'text/plain' });
+    const said = [1, 2, 3].map(() => {
+      fireEvent.drop(zone, { dataTransfer: { files: [big] } });
+      return screen.getByRole('alert').textContent;
+    });
+    // An alert is read when its words change: each drop differs from the one before.
+    expect(said[1]).not.toBe(said[0]);
+    expect(said[2]).not.toBe(said[1]);
+    said.forEach((words) => expect(words?.trim()).toBe('"big.txt" exceeds the 10 B limit.'));
+  });
+});
