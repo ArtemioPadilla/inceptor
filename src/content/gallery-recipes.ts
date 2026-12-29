@@ -359,4 +359,62 @@ export default function Wrapped() {
   );
 }`,
   },
+
+  field: {
+    lang: 'tsx',
+    code: `import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
+
+export function EmailField({ error }: { error?: string }) {
+  return (
+    <Field>
+      <FieldLabel>Email</FieldLabel>
+      <FieldControl type="email" name="email" autoComplete="email" />
+      <FieldDescription>For the receipt.</FieldDescription>
+      <FieldError>{error}</FieldError>
+    </Field>
+  );
+}`,
+  },
+
+  'input-group': {
+    lang: 'tsx',
+    code: `import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@/components/ui/input-group';
+
+export function Price() {
+  return (
+    <InputGroup>
+      <InputGroupInput aria-label="Price in MXN" inputMode="decimal" />
+      <InputGroupAddon align="inline-end">
+        <InputGroupText>MXN</InputGroupText>
+      </InputGroupAddon>
+    </InputGroup>
+  );
+}`,
+  },
+
+  'code-block': {
+    lang: 'tsx',
+    code: `import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+} from '@/components/ui/code-block';
+
+export function Command() {
+  return (
+    <CodeBlock>
+      <CodeBlockActions>
+        <CodeBlockCopyButton value="npm run check" />
+      </CodeBlockActions>
+      <CodeBlockContent aria-label="Command">npm run check</CodeBlockContent>
+    </CodeBlock>
+  );
+}`,
+  },
 };
