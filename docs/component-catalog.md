@@ -5,7 +5,7 @@
 
 Generated from [`src/content/gallery.ts`](../src/content/gallery.ts). Every entry here is rendered live at `/gallery`.
 
-**Total:** 25 gallery entries across 15 categories.
+**Total:** 28 gallery entries across 15 categories.
 
 **Legend**
 
@@ -26,6 +26,8 @@ Generated from [`src/content/gallery.ts`](../src/content/gallery.ts). Every entr
 | Component | Status | Summary | Source |
 |---|---|---|---|
 | **Form controls** | ✅ stable | Select, Checkbox, Radio group, Switch, Slider, Textarea — every input on Base UI primitives. | [`src/components/ui/`](../src/components/ui/) |
+| **Field** | ✅ stable | Label, control, hint and error tied together, on Base UI Field. Use for: a control that needs a name, help or a message. Not for: a form already built with the react-hook-form parts of Form. | [`src/components/ui/field.tsx`](../src/components/ui/field.tsx) |
+| **Input group** | ✅ stable | A prefix, unit, icon or button inside the border of an input or textarea. Use for: https://, a currency, a search icon, clear or copy. Not for: two values that people type, or a prefix they must change. | [`src/components/ui/input-group.tsx`](../src/components/ui/input-group.tsx) |
 
 ## 3. Advanced inputs
 
@@ -101,6 +103,7 @@ Generated from [`src/content/gallery.ts`](../src/content/gallery.ts). Every entr
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
+| **Code block** | ✅ stable | Code to read and copy, with a title and numbered or marked lines. Use for: commands, snippets and short changes. Not for: a word inside a sentence, editing code, or syntax highlighting. | [`src/components/ui/code-block.tsx`](../src/components/ui/code-block.tsx) |
 | **Extras & data-viz** | ✅ stable | Tree view, Timeline, Bar list, Sparkline, Gauge. | [`src/components/ui/`](../src/components/ui/) |
 
 ## 14. Inceptor reporting
@@ -117,4 +120,4 @@ Generated from [`src/content/gallery.ts`](../src/content/gallery.ts). Every entr
 
 ---
 
-_Last generated: 2026-12-24. Run `npm run gen:catalog` to refresh._
+_Last generated: 2026-12-29. Run `npm run gen:catalog` to refresh._

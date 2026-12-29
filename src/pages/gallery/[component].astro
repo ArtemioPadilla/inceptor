@@ -38,6 +38,9 @@ import ShowcaseErrorBoundary from '../../components/islands/ShowcaseErrorBoundar
 import ShowcaseSplitter from '../../components/islands/ShowcaseSplitter';
 import ShowcaseActionBar from '../../components/islands/ShowcaseActionBar';
 import ShowcaseDownloadTrigger from '../../components/islands/ShowcaseDownloadTrigger';
+import ShowcaseField from '../../components/islands/ShowcaseField';
+import ShowcaseInputGroup from '../../components/islands/ShowcaseInputGroup';
+import ShowcaseCodeBlock from '../../components/islands/ShowcaseCodeBlock';
 
 export async function getStaticPaths() {
   return galleryManifest.map((entry) => ({
@@ -166,6 +169,9 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
           {entry.island === 'ShowcaseSplitter' && <ShowcaseSplitter client:visible />}
           {entry.island === 'ShowcaseActionBar' && <ShowcaseActionBar client:visible />}
           {entry.island === 'ShowcaseDownloadTrigger' && <ShowcaseDownloadTrigger client:visible />}
+          {entry.island === 'ShowcaseField' && <ShowcaseField client:visible />}
+          {entry.island === 'ShowcaseInputGroup' && <ShowcaseInputGroup client:visible />}
+          {entry.island === 'ShowcaseCodeBlock' && <ShowcaseCodeBlock client:visible />}
         </div>
         <div data-example-theme="dark" class="dark rounded-lg border border-border bg-background p-6 text-foreground">
           <p class="mb-4 text-xs uppercase tracking-wide text-muted-foreground">Dark</p>
@@ -195,6 +201,9 @@ const propsTables = extractPropsForSource(entry.source, repoRoot);
           {entry.island === 'ShowcaseSplitter' && <ShowcaseSplitter client:visible />}
           {entry.island === 'ShowcaseActionBar' && <ShowcaseActionBar client:visible />}
           {entry.island === 'ShowcaseDownloadTrigger' && <ShowcaseDownloadTrigger client:visible />}
+          {entry.island === 'ShowcaseField' && <ShowcaseField client:visible />}
+          {entry.island === 'ShowcaseInputGroup' && <ShowcaseInputGroup client:visible />}
+          {entry.island === 'ShowcaseCodeBlock' && <ShowcaseCodeBlock client:visible />}
         </div>
       </div>
     </section>

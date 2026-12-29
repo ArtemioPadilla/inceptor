@@ -145,6 +145,40 @@ export const galleryManifest: GalleryEntry[] = [
     category: 'compound',
     island: 'ShowcaseForm',
   },
+  // Form and code pieces (#534)
+  {
+    slug: 'field',
+    name: 'Field',
+    summary:
+      'Label, control, hint and error tied together, on Base UI Field. Use for: a control that needs a name, help or a message. Not for: a form already built with the react-hook-form parts of Form.',
+    searchTerms: ['FieldSet', 'FieldGroup', 'FieldError'],
+    source: 'src/components/ui/field.tsx',
+    status: 'stable',
+    category: 'forms',
+    island: 'ShowcaseField',
+  },
+  {
+    slug: 'input-group',
+    name: 'Input group',
+    summary:
+      'A prefix, unit, icon or button inside the border of an input or textarea. Use for: https://, a currency, a search icon, clear or copy. Not for: two values that people type, or a prefix they must change.',
+    searchTerms: ['InputGroupAddon', 'InputGroupButton'],
+    source: 'src/components/ui/input-group.tsx',
+    status: 'stable',
+    category: 'forms',
+    island: 'ShowcaseInputGroup',
+  },
+  {
+    slug: 'code-block',
+    name: 'Code block',
+    summary:
+      'Code to read and copy, with a title and numbered or marked lines. Use for: commands, snippets and short changes. Not for: a word inside a sentence, editing code, or syntax highlighting.',
+    searchTerms: ['CodeBlockCopyButton', 'Snippet'],
+    source: 'src/components/ui/code-block.tsx',
+    status: 'stable',
+    category: 'extras',
+    island: 'ShowcaseCodeBlock',
+  },
   // Navigation & menus — combobox/command/nav-menu/menubar/stepper
   {
     slug: 'navigation',
