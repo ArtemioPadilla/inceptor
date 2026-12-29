@@ -415,6 +415,10 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* A paragraph should not end on a lone word. */
+  p {
+    text-wrap: pretty;
+  }
 }
 
 /*

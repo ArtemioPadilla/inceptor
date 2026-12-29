@@ -8,6 +8,7 @@ in specs and findings.
 - The look comes from the design DNA and the approved spec. These rules hold whatever the look is.
 - A spec may override a rule only if it names the rule and says why. `A11Y-*` rules never lose.
 - IDs are stable: new rules go at the end of their section; a retired rule keeps its number, marked retired.
+- Print one rule instead of reading the file: `npm run design:rule -- SLOP-2`.
 - **Why** links the evidence. **Nuance** marks weak evidence, our own inferences and common misuse. The research (December 2026) lives in the scaffold's repository, under [`docs/design/research/`](https://github.com/ArtemioPadilla/inceptor/tree/main/docs/design/research) (`ux-ui-diversity/`, `glass-and-platforms/`).
 
 ## How rules are checked

@@ -8,7 +8,8 @@ description: Research-backed UX rules for the flow you are building (search, for
 Beauty without usability is decoration. Before you build a flow, find its
 section in `docs/design/ux-ui-playbook.md`, apply the rules, and cite their
 IDs (`SRCH-1`, `INPUT-1`…) in the spec, the plan or the PR, so a reviewer can
-check them one by one.
+check them one by one. One rule by its ID:
+`npm run design:rule -- SRCH-1`.
 
 | You are building…                                     | Read                                                                  |
 | ----------------------------------------------------- | --------------------------------------------------------------------- |
