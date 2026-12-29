@@ -39,6 +39,8 @@ For each line, ask what you would see if it were not true, and go and look there
   would fail without the change. A test with the right name proves nothing.
 - "Reusable", "accessible" or "documented" is met when you name the caller, the
   keyboard path or the page, and it is right.
+- A number is met when you ran what measures it and saw that it fails past the limit.
+  "Not measured" is **untested**, with what it needs.
 - A list ("A + B + C") is several criteria. Mark each.
 
 Then go the other way: read the diff and list what it does that nobody asked for.

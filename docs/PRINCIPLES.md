@@ -252,7 +252,11 @@ not on a list.
 - `.claude/checklists/before-merge.md`: before merging something people see or touch
 - `.claude/checklists/new-project.md`: once, before the first feature
 
-`docs/runbooks/device-checklist.md` is not one of these: it is a script to follow with
+`.claude/checklists/quality-numbers.md` is not one of these: it is a menu for whoever
+plans, with the quality requirements that people only miss when they are gone. Each one
+chosen carries a number, the limit that fails and what measures it.
+
+`docs/runbooks/device-checklist.md` is not one of these either: it is a script to follow with
 a real phone or Mac in your hand, one block for each open question.
 
 **Enforced by:** `src/tests/checklists.test.ts` for the shape. Nobody yet for whether

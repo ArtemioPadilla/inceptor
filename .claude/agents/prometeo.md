@@ -92,6 +92,11 @@ words, then list what forja would have to assume.
   empty cell with a guess: each one is an assumption of the list above. When
   more than seven are left, the issue is not ready. With no spec, the answered
   table goes in the issue, with the other decisions.
+- **Quality numbers**: walk through `.claude/checklists/quality-numbers.md` and
+  propose up to three, each with its number, the limit that fails and the test or
+  command that measures it, or `Not measured: needs …`. Each takes one of the seven
+  places above, because the human accepts or changes the number. If none applies,
+  say why in one line.
 - **Who can do what once this merges**: a person and a new ability, not a file.
   For maintenance, what stops going wrong.
 - **Most expensive criterion**: which one, why, and a cheaper version that keeps
@@ -112,7 +117,8 @@ Otherwise it is `Ready: no, missing …`:
 
 Never answer an assumption for the human. Once they reply, the orchestrator
 writes the answers in the issue's text under `### Decisions` and corrects any
-criterion they change, before forja starts: forja and centinela never see the
+criterion they change; an accepted number is added to the criteria, whole. All of
+it before forja starts: forja and centinela never see the
 chat.
 
 ### 5. Build the dependency graph
@@ -187,6 +193,8 @@ After #003 completes, the following can run in parallel:
 - **Who can do what once this merges**: <person> can <new ability>
 - **Assumptions**: "none", or up to seven:
   1. <question> Suggested: <answer>, because <reason>
+- **Quality numbers**: "none: <why>", or up to three:
+  - <what, with a number and its unit>. Fails: <limit>. Measured by: <test file or command>
 - **States and events**: "none: nobody operates it", or the table, with its empty cells
 - **Most expensive criterion**: <number>, because <reason>. Cheaper: <version>
 - **Effort**: S | **Risk**: high (touches build pipeline)
