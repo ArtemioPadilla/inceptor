@@ -62,8 +62,14 @@ function ToastList() {
                   {toast.description}
                 </BaseToast.Description>
               )}
+              {toast.actionProps && (
+                <BaseToast.Action className="mt-1 inline-flex min-h-6 w-fit items-center rounded-md border border-current px-2 text-sm font-medium outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />
+              )}
             </div>
-            <BaseToast.Close className="absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-hidden focus:ring-2 group-hover:opacity-100 pointer-coarse:opacity-100">
+            <BaseToast.Close
+              aria-label="Close notification"
+              className="absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-hidden focus:ring-2 group-hover:opacity-100 pointer-coarse:opacity-100"
+            >
               <XIcon className="h-4 w-4" />
             </BaseToast.Close>
           </BaseToast.Root>

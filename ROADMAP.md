@@ -29,6 +29,7 @@ What enters before the phase ends says what leaves, or why nothing does: "in #5,
 
 - 2026-12-27: in #484, a wizard that lost what people typed, out nothing, because it was one small PR and the first case of the pilot
 - 2026-12-29: in #503, #504 and #505, mistakes that the table of states found on the published site, out nothing, because each is one small PR
+- 2026-12-29: in #511, eight things in the gallery that did not do what they showed, out nothing, because the maintainer asked for them in one PR
 
 ## Implementation status (2026-12-01)
 

@@ -408,12 +408,14 @@
         "light": {
           "destructive": "oklch(0.577 0.245 27.325)",
           "destructive-foreground": "oklch(0.985 0 0)",
-          "foreground": "oklch(0.145 0 0)"
+          "foreground": "oklch(0.145 0 0)",
+          "ring": "oklch(0.6 0.13 230)"
         },
         "dark": {
           "destructive": "oklch(0.704 0.191 22.216)",
           "destructive-foreground": "oklch(0.145 0.02 25)",
-          "foreground": "oklch(0.985 0 0)"
+          "foreground": "oklch(0.985 0 0)",
+          "ring": "oklch(0.78 0.155 230)"
         }
       }
     },

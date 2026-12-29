@@ -343,35 +343,27 @@ export function DataTable<TData, TValue>({
   // useDataTableUrlState reads from URLSearchParams on mount and writes back
   // on change (debounced, via replaceState). When syncToUrl is false it's a
   // no-op that returns the empty state so all other logic below is unchanged.
-  const [urlState, writeUrl] = useDataTableUrlState(urlEnabled, urlKey);
+  const [, writeUrl, address] = useDataTableUrlState(urlEnabled, urlKey);
 
-  // Seed each piece of table state from the URL (if enabled) or from the prop.
-  // urlState defaults to empty strings/arrays/objects when URL sync is off, so
-  // the prop values take precedence via the fallback expressions below.
-  const [globalFilter, setGlobalFilter] = React.useState(
-    urlEnabled && urlState.globalFilter ? urlState.globalFilter : initialGlobalFilter,
-  );
-  const [sorting, setSorting] = React.useState<SortingState>(
-    urlEnabled && urlState.sorting.length > 0 ? urlState.sorting : [],
-  );
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>(
-    urlEnabled && Object.keys(urlState.columnVisibility).length > 0
-      ? urlState.columnVisibility
-      : initialColumnVisibility,
-  );
-  const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>(
-    urlEnabled ? urlState.columnSizing : {},
-  );
+  // Seeded from the props, as the server renders it. What the address says is
+  // applied after hydration (below).
+  const [globalFilter, setGlobalFilter] = React.useState(initialGlobalFilter);
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>(initialColumnVisibility);
+  const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({});
 
-  // Mirror URL state changes (driven by popstate / back-forward) back into the
-  // local React state so the table re-renders with the restored values.
+  // On load the address only adds to what the props (or storage) say; going back
+  // or forward restores exactly what it says.
   React.useEffect(() => {
-    if (!urlEnabled) return;
-    setGlobalFilter(urlState.globalFilter);
-    setSorting(urlState.sorting);
-    setColumnVisibility(urlState.columnVisibility);
-    setColumnSizing(urlState.columnSizing);
-  }, [urlEnabled, urlState]);
+    if (!address) return;
+    const { state, onLoad } = address;
+    if (!onLoad || state.globalFilter) setGlobalFilter(state.globalFilter);
+    if (!onLoad || state.sorting.length) setSorting(state.sorting);
+    if (!onLoad || Object.keys(state.columnVisibility).length)
+      setColumnVisibility(state.columnVisibility);
+    if (!onLoad || Object.keys(state.columnSizing).length) setColumnSizing(state.columnSizing);
+  }, [address]);
 
   // Wrapped state-setter helpers that also write to the URL when sync is on.
   const onGlobalFilter = (v: string) => {
@@ -419,7 +411,6 @@ export function DataTable<TData, TValue>({
   // restored value on first paint, so it takes precedence over localStorage.
   React.useEffect(() => {
     if (!persistColumnVisibility) return;
-    if (urlEnabled && Object.keys(urlState.columnVisibility).length > 0) return;
     try {
       const raw = localStorage.getItem(persistColumnVisibility);
       if (!raw) return;
@@ -550,6 +541,8 @@ export function DataTable<TData, TValue>({
   // Bumped by the ErrorState's Retry action to force a re-fetch without
   // requiring sort/filter state to actually change.
   const [retryNonce, setRetryNonce] = React.useState(0);
+  // Whether there is a table on screen worth keeping while the next one comes.
+  const answered = React.useRef(false);
 
   React.useEffect(() => {
     if (!isServerDriven || !request) return;
@@ -559,11 +552,13 @@ export function DataTable<TData, TValue>({
       request({ sorting, globalFilter, columnFilters })
         .then((result) => {
           if (cancelled) return;
+          answered.current = true;
           setRequestState({ data: result.data, total: result.total, isLoading: false, error: null });
         })
         .catch((err: unknown) => {
           if (cancelled) return;
           const normalized = err instanceof Error ? err : new Error(String(err));
+          answered.current = false;
           setRequestState({ data: [], total: 0, isLoading: false, error: normalized });
         });
     }, requestDebounceMs);
@@ -731,6 +726,62 @@ export function DataTable<TData, TValue>({
   // We must NOT show this while virtualItems are momentarily 0 during initial
   // measurement — so we gate on the actual model row count, not the virtual window.
   const isDataEmpty = rows.length === 0;
+  const refetching = isServerDriven && listing.status === 'loading';
+  const resized = Object.keys(columnSizing).length > 0;
+
+  /** The widths on screen, so that fixing the layout does not make columns jump. */
+  const measure = (handle: HTMLElement): ColumnSizingState => {
+    const cells = handle.closest('tr')!.children;
+    return Object.fromEntries(
+      (table.getHeaderGroups().at(-1)?.headers ?? []).map((h, i) => [
+        h.column.id,
+        columnSizing[h.column.id] ??
+          (Math.round((cells[i] as HTMLElement).getBoundingClientRect().width) || h.getSize()),
+      ]),
+    );
+  };
+
+  // TanStack fills in 20 and no ceiling: a column under 40px cannot be drawn.
+  const limits = ({ columnDef }: Column<TData, unknown>) => ({
+    min: Math.max(40, columnDef.minSize ?? 0),
+    max: Math.min(1000, columnDef.maxSize ?? 1000),
+  });
+
+  const resizeTo = (base: ColumnSizingState, column: Column<TData, unknown>, width: number) => {
+    const { min, max } = limits(column);
+    onColumnSizing({ ...base, [column.id]: Math.min(max, Math.max(min, width)) });
+  };
+
+  // Until somebody sets one, the width is whatever auto layout drew: read it when the
+  // handle takes the focus, which is when it is announced.
+  const [drawn, setDrawn] = React.useState<ColumnSizingState>({});
+
+  const spoken = (column: Column<TData, unknown>, size: number) => {
+    const { min, max } = limits(column);
+    const now = Math.round(columnSizing[column.id] ?? drawn[column.id] ?? size);
+    return {
+      'aria-valuemin': min,
+      'aria-valuemax': max,
+      'aria-valuenow': now,
+      'aria-valuetext': `${now} pixels`,
+    };
+  };
+
+  const startResize = (e: React.PointerEvent<HTMLElement>, column: Column<TData, unknown>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const handle = e.currentTarget;
+    const base = measure(handle);
+    const from = e.clientX;
+    const move = (ev: PointerEvent) => resizeTo(base, column, base[column.id]! + ev.clientX - from);
+    const end = () => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('lostpointercapture', end);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('lostpointercapture', end);
+    handle.setPointerCapture?.(e.pointerId);
+  };
 
   return (
     <div className="space-y-3">
@@ -784,7 +835,7 @@ export function DataTable<TData, TValue>({
        * path's always-rendered table + unconditional "No results." text —
        * client-array consumers are unaffected (isServerDriven is false).
        */}
-      {isServerDriven && listing.status === 'loading' ? (
+      {isServerDriven && listing.status === 'loading' && !answered.current ? (
         <div className="space-y-2 rounded-md border border-border p-3" role="status" aria-label="Loading">
           <Skeleton className="h-8 w-full" />
           <Skeleton className="h-8 w-full" />
@@ -810,7 +861,7 @@ export function DataTable<TData, TValue>({
         />
       ) : isServerDriven && listing.status === 'empty-zero' ? (
         <EmptyState title="No items yet" description="Items you add will appear here." />
-      ) : isServerDriven && listing.status === 'empty-filtered' ? (
+      ) : isServerDriven && listing.status === 'empty-filtered' && !enableColumnFilters ? (
         <EmptyState title="No results" description="Try a different search term." />
       ) : (
         <>
@@ -828,7 +879,17 @@ export function DataTable<TData, TValue>({
          * scroll is managed by parentRef above. Rendering the table directly
          * inside lets the virtualizer measure the true offset of each row.
          */}
-        <table className="w-full caption-bottom text-sm">
+        <table
+          className={cn(
+            'w-full caption-bottom text-sm transition-opacity',
+            refetching && 'opacity-60',
+            resized && '[&_td]:overflow-hidden [&_td]:text-ellipsis [&_th]:overflow-hidden',
+          )}
+          // Auto layout treats a width as a hint. Once somebody has set one, the
+          // table has to obey it.
+          style={resized ? { tableLayout: 'fixed', width: table.getTotalSize() } : undefined}
+          aria-busy={refetching || undefined}
+        >
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow
@@ -856,9 +917,14 @@ export function DataTable<TData, TValue>({
                     <TableHead
                       key={header.id}
                       style={{ width: header.getSize(), ...pinStyle }}
-                      className="relative select-none whitespace-nowrap"
+                      className={cn(
+                        'relative select-none whitespace-nowrap',
+                        header.column.getCanResize() && 'pr-7',
+                      )}
                       aria-sort={header.column.getCanSort() ? ariaSortValue : undefined}
                       data-pinned={pinnedSide || undefined}
+                      // The header is named after its column, not after the controls in it.
+                      aria-label={header.column.getCanResize() ? headerLabel : undefined}
                     >
                       <div className="flex items-center justify-between gap-1">
                         {header.isPlaceholder ? null : (
@@ -909,17 +975,36 @@ export function DataTable<TData, TValue>({
                           </button>
                         )}
                       </div>
-                      {/* Column resize handle — drag to resize column width */}
+                      {/* Column resize handle: drag it, or focus it and use the arrows */}
                       {header.column.getCanResize() && (
+                        // A focusable separator is a widget in ARIA (window splitter).
+                        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
                         <div
-                          onMouseDown={header.getResizeHandler()}
-                          onTouchStart={header.getResizeHandler()}
+                          role="separator"
+                          aria-orientation="vertical"
+                          aria-label={`Resize ${headerLabel} column`}
+                          {...spoken(header.column, header.getSize())}
+                          onFocus={(e) => {
+                            const width = e.currentTarget.closest('th')!.getBoundingClientRect().width;
+                            if (width) setDrawn((d) => ({ ...d, [header.column.id]: width }));
+                          }}
+                          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+                          tabIndex={0}
+                          onPointerDown={(e) => startResize(e, header.column)}
+                          onKeyDown={(e) => {
+                            const step = { ArrowLeft: -16, ArrowRight: 16 }[e.key];
+                            if (!step) return;
+                            e.preventDefault();
+                            const base = measure(e.currentTarget.closest('th')!);
+                            resizeTo(base, header.column, base[header.column.id]! + step);
+                          }}
                           className={cn(
-                            'absolute right-0 top-0 h-full w-1 cursor-col-resize touch-none select-none',
-                            'bg-border opacity-0 hover:opacity-100',
-                            header.column.getIsResizing() && 'bg-primary opacity-100',
+                            'absolute right-0 top-0 h-full w-6 cursor-col-resize touch-none select-none outline-hidden',
+                            'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                            'after:absolute after:inset-y-0 after:right-0 after:w-1 after:bg-border after:opacity-0',
+                            'hover:after:opacity-100 focus-visible:after:bg-primary focus-visible:after:opacity-100',
+                            'active:after:bg-primary active:after:opacity-100',
                           )}
-                          aria-hidden="true"
                         />
                       )}
                     </TableHead>
@@ -966,7 +1051,7 @@ export function DataTable<TData, TValue>({
                   colSpan={tableColumns.length}
                   className="h-24 text-center text-muted-foreground"
                 >
-                  No results.
+                  {refetching ? 'Loading…' : 'No results.'}
                 </td>
               </tr>
             ) : (

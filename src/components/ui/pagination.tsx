@@ -16,7 +16,7 @@ function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
 }
 
 function PaginationContent({ className, ...props }: React.ComponentProps<'ul'>) {
-  return <ul className={cn('flex flex-row items-center gap-1', className)} {...props} />;
+  return <ul className={cn('flex flex-row flex-wrap items-center justify-center gap-1', className)} {...props} />;
 }
 
 interface PaginationLinkProps extends React.ComponentProps<'a'> {

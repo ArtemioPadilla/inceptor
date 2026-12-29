@@ -190,6 +190,9 @@ function CommandPalette({
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-black/60 transition-opacity data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
         <BaseDialog.Popup
+          // Not `autoFocus`: the input would take the focus before the dialog
+          // had noted where it was, and closing would leave it on the page.
+          initialFocus={box}
           finalFocus={finalFocus}
           onKeyDown={moveFocus}
           className={cn(
@@ -199,10 +202,8 @@ function CommandPalette({
         >
           <div className="flex items-center gap-2 border-b border-border px-3">
             <SearchIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-            {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
             <input
               ref={box}
-              autoFocus
               aria-label="Search commands"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
