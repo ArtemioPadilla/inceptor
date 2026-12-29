@@ -5,7 +5,12 @@ import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ActionBar } from './action-bar';
-import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogTrigger } from './alert-dialog';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from './alert-dialog';
 import { Button } from './button';
 import { CommandPalette } from './command-palette';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from './dialog';
@@ -49,7 +54,11 @@ describe('a pending button', () => {
 
   it('works like any button when it is not', async () => {
     const click = vi.fn();
-    render(<Button pending={false} onClick={click}>Send</Button>);
+    render(
+      <Button pending={false} onClick={click}>
+        Send
+      </Button>,
+    );
     await userEvent.click(screen.getByRole('button'));
     expect(click).toHaveBeenCalledOnce();
     expect(screen.getByRole('button')).not.toHaveAttribute('aria-busy');
@@ -92,7 +101,10 @@ describe('removing something does not drop the focus', () => {
 
   it('files: the next one, then the drop zone', async () => {
     function Files() {
-      const [files, setFiles] = React.useState([new File(['1'], 'a.txt'), new File(['2'], 'b.txt')]);
+      const [files, setFiles] = React.useState([
+        new File(['1'], 'a.txt'),
+        new File(['2'], 'b.txt'),
+      ]);
       return <FileUpload files={files} onChange={setFiles} multiple />;
     }
     render(<Files />);
@@ -109,7 +121,11 @@ describe('removing something does not drop the focus', () => {
         { property: 'name', operator: '=', value: 'x' },
       ]);
       return (
-        <PropertyFilter properties={[{ key: 'name', label: 'Name' }]} tokens={tokens} onChange={setTokens} />
+        <PropertyFilter
+          properties={[{ key: 'name', label: 'Name' }]}
+          tokens={tokens}
+          onChange={setTokens}
+        />
       );
     }
     render(<Filters />);
@@ -125,7 +141,9 @@ describe('removing something does not drop the focus', () => {
         { id: '1', type: 'info', content: 'one' },
         { id: '2', type: 'info', content: 'two' },
       ]);
-      return <Flashbar items={items} onDismiss={(id) => setItems((i) => i.filter((x) => x.id !== id))} />;
+      return (
+        <Flashbar items={items} onDismiss={(id) => setItems((i) => i.filter((x) => x.id !== id))} />
+      );
     }
     render(<Flashes />);
     const dismiss = () => screen.getAllByRole('button', { name: 'Dismiss notification' });
@@ -159,7 +177,9 @@ describe('removing something does not drop the focus', () => {
 describe('a rejected file', () => {
   const big = new File(['x'.repeat(20)], 'big.txt', { type: 'text/plain' });
   const drop = (file: File) =>
-    fireEvent.drop(screen.getByRole('button', { name: /browse/ }), { dataTransfer: { files: [file] } });
+    fireEvent.drop(screen.getByRole('button', { name: /browse/ }), {
+      dataTransfer: { files: [file] },
+    });
 
   it('says why when nobody else does', () => {
     const change = vi.fn();
@@ -273,7 +293,11 @@ describe('the system back gesture closes what is on top', () => {
 });
 
 describe('what centinela found', () => {
-  const said = () => screen.getAllByRole('status').map((n) => n.textContent).join('|');
+  const said = () =>
+    screen
+      .getAllByRole('status')
+      .map((n) => n.textContent)
+      .join('|');
 
   it('says it again when the same thing happens again', async () => {
     const user = userEvent.setup();

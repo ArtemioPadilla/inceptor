@@ -14,7 +14,9 @@ type Watcher = { onclose: (() => void) | null; destroy: () => void };
 export function BackCloses({
   Close,
 }: {
-  Close: React.ElementType<React.ButtonHTMLAttributes<HTMLButtonElement> & { ref?: React.Ref<HTMLButtonElement> }>;
+  Close: React.ElementType<
+    React.ButtonHTMLAttributes<HTMLButtonElement> & { ref?: React.Ref<HTMLButtonElement> }
+  >;
 }) {
   const close = React.useRef<HTMLButtonElement>(null);
 

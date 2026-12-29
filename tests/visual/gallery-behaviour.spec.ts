@@ -68,7 +68,11 @@ test('removing a tag leaves the focus on the next one', async ({ page }) => {
 });
 
 test('on a phone, the system close gesture closes the sheet', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
   const page = await context.newPage();
   // Stands in for the gesture, which a test cannot make: Escape would close the sheet
   // without any of our code.
