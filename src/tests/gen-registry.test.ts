@@ -15,7 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { generateRegistry } from '../../scripts/gen-registry.ts';
+import { generateCommittedRegistry, generateRegistry } from '../../scripts/gen-registry.ts';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const repoRoot = join(__dirname, '../..');
@@ -205,7 +205,7 @@ describe('registry.json generation (Epic 26)', () => {
   });
 
   it('the committed registry.json is up to date with gallery.ts', async () => {
-    const generated = await generateRegistry();
+    const generated = await generateCommittedRegistry();
     const committedRaw = readFileSync(registryPath, 'utf-8');
     const committed = JSON.parse(committedRaw);
 

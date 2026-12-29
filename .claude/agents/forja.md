@@ -68,7 +68,9 @@ Decide:
 
 Make the changes. Prefer CLI tools over manual edits where they exist:
 
-- `npx shadcn@latest add <component>` — never copy-paste shadcn manually
+- `npx shadcn@latest add <component>` — never copy-paste shadcn manually. It
+  brings Base UI (`style: "base-vega"`). Answer No when it asks to overwrite a
+  file, change `from "cn"` to `from "@/lib/utils"` and `npm uninstall cn`
 - `npx astro add <integration>` — let it update `astro.config.mjs`
 - `npm install <pkg> --save` or `--save-dev`
 

@@ -7,6 +7,9 @@
  * https://ui.shadcn.com/docs/registry/registry-item-json) from the single
  * source of truth: src/content/gallery.ts (the galleryManifest array).
  *
+ * The committed file is the same index the web serves: one item per gallery
+ * entry plus the extra blocks, each with its complete source closure.
+ *
  * Mirrors the pattern established by scripts/gen-component-catalog.ts:
  *   - Node >=22 --experimental-strip-types imports gallery.ts directly, no
  *     build step, no jiti/tsx/esbuild dependency.
@@ -570,11 +573,42 @@ export async function generateInstallItems() {
   });
 }
 
+/** The index the web publishes at /registry.json and /r/registry.json. */
+export async function generateCatalog(homepage = 'https://artemiop.com') {
+  return {
+    $schema: 'https://ui.shadcn.com/schema/registry.json',
+    name: 'inceptor',
+    homepage,
+    items: (await generateInstallItems()).map(({ $schema: _schema, files, ...item }) => ({
+      ...item,
+      files: files.map(({ content: _content, ...file }) => file),
+    })),
+  };
+}
+
+/**
+ * The same index as the committed registry.json, which mcp-server reads without
+ * the root node_modules. Package ranges are left out so that a version bump does
+ * not make the file stale; mcp-server adds them back from package.json.
+ */
+export async function generateCommittedRegistry() {
+  const catalog = await generateCatalog();
+  const names = (deps: string[]) => deps.map((dep) => dep.slice(0, dep.lastIndexOf('@')));
+  return {
+    ...catalog,
+    items: catalog.items.map((item) => ({
+      ...item,
+      dependencies: names(item.dependencies),
+      devDependencies: names(item.devDependencies),
+    })),
+  };
+}
+
 // When run directly (not imported by the test), write the file.
 const isMain = process.argv[1] === fileURLToPath(import.meta.url);
 if (isMain) {
   const outPath = join(repoRoot, 'registry.json');
-  const registry = await generateRegistry();
+  const registry = await generateCommittedRegistry();
   writeFileSync(outPath, `${JSON.stringify(registry, null, 2)}\n`, 'utf-8');
   console.log(`gen:registry: wrote ${outPath} (${registry.items.length} items)`);
 }
