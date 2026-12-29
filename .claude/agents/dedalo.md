@@ -132,7 +132,13 @@ reasoning in the spec. A browser preference never changes the spec's status.
 Copy `docs/design/TEMPLATE.md` to `docs/design/YYYY-MM-DD-<slug>.md` and fill
 it in. `## Design DNA` records the chosen direction, seed and axis values (the
 exact `npm run design:dna -- … --write` command `forja` will run); `## UX
-rules` lists the playbook IDs the layout depends on. Leave `status: proposed`. Only the human approves: never set the
+rules` lists the playbook IDs the layout depends on.
+
+For each piece that somebody operates, fill in `## States and events` (the
+`ux-patterns` skill says how). Never fill in an empty cell with a guess: list it
+under `## Open items` with the answer you suggest, and ask the human.
+
+Leave `status: proposed`. Only the human approves: never set the
 status to approved yourself, and never describe a direction as chosen that
 the human did not choose.
 

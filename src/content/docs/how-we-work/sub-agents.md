@@ -19,7 +19,8 @@ decision and not from the template's defaults.
   density, motion, neutrals, texture, colour harmony and hue, all
   contrast-checked), sketch three to six directions as self-contained HTML under
   `docs/design/sketches/`, lay out each one's strength and cost, and write the
-  chosen direction and its DNA into a spec from `docs/design/TEMPLATE.md`
+  chosen direction and its DNA into a spec from `docs/design/TEMPLATE.md`, with a
+  table of states and events where an empty cell is a question for you
 - **Does not:** write product code, or approve its own spec (a human sets
   `status: approved`)
 - **Invoked when:** the work adds or restyles a page, a layout or the brand

@@ -87,6 +87,11 @@ words, then list what forja would have to assume.
   it twice or by another way in, when it is wrong, slow or not allowed, and when
   they stop half way. A small issue with one reading has none, and that is a good
   answer.
+- **States and events**: for a piece that somebody operates, fill in the table of
+  the `ux-patterns` skill from the issue, the spec and the code. Never fill in an
+  empty cell with a guess: each one is an assumption of the list above. When
+  more than seven are left, the issue is not ready. With no spec, the answered
+  table goes in the issue, with the other decisions.
 - **Who can do what once this merges**: a person and a new ability, not a file.
   For maintenance, what stops going wrong.
 - **Most expensive criterion**: which one, why, and a cheaper version that keeps
@@ -182,6 +187,7 @@ After #003 completes, the following can run in parallel:
 - **Who can do what once this merges**: <person> can <new ability>
 - **Assumptions**: "none", or up to seven:
   1. <question> Suggested: <answer>, because <reason>
+- **States and events**: "none: nobody operates it", or the table, with its empty cells
 - **Most expensive criterion**: <number>, because <reason>. Cheaper: <version>
 - **Effort**: S | **Risk**: high (touches build pipeline)
 - **Prerequisites**: clean working tree

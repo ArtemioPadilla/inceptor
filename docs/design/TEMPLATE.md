@@ -78,9 +78,29 @@ comments.
 ## Primary task and acceptance
 
 <!-- Describe the entry point and the expected result. Cover keyboard order,
-     mobile and desktop composition, and the relevant loading, empty, error
-     and recovery states. Link the compared sketches by stable option ID.
+     mobile and desktop composition, and what shows on a first visit, with
+     nothing to show and with far more than expected. Link the compared sketches by stable option ID.
      Record the user's reasoning and any open decisions. -->
+
+## States and events
+
+<!-- One table for each piece that somebody operates: a form, a wizard, a table with
+     filters, a dialog. For a page that is only read, delete the table and write "none:
+     it is only read". Each cell says what the person sees and what is kept of theirs, or
+     "cannot happen", with the reason. An empty cell is a question that nobody has
+     answered: leave it empty and copy it to Open items. The spec is approved once none
+     is left. How to fill it in: the ux-patterns skill. -->
+
+| What happens                        | Idle | Busy | Failed | Done |
+| ----------------------------------- | ---- | ---- | ------ | ---- |
+| Click or tap                        |      |      |        |      |
+| Double click                        |      |      |        |      |
+| Keyboard: Enter, Escape, Tab        |      |      |        |      |
+| Back, close or reload               |      |      |        |      |
+| A late answer, to an older question |      |      |        |      |
+| No answer, or no connection         |      |      |        |      |
+| The session expired                 |      |      |        |      |
+| An error comes back                 |      |      |        |      |
 
 ## UX rules
 
@@ -103,6 +123,6 @@ comments.
 
 ## Open items
 
-<!-- Decisions still the human's, assets still missing, things not verified. -->
+<!-- Decisions still the human's (each empty cell of States and events is one), assets still missing, things not verified. -->
 
 - …
