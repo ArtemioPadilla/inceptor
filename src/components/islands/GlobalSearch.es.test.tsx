@@ -1,0 +1,45 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GlobalSearchInner } from './GlobalSearch';
+
+// The search button spoke Spanish on /es/ and the dialog it opened did not (#517).
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+  document.documentElement.lang = '';
+});
+
+const open = async (lang: string) => {
+  vi.stubEnv('DEV', false);
+  document.documentElement.lang = lang;
+  const search = vi.fn(async () => ({ results: [] }));
+  const user = userEvent.setup();
+  render(<GlobalSearchInner loadIndex={async () => ({ search })} go={vi.fn()} />);
+  await user.click(screen.getByRole('button', { name: lang === 'es' ? /^buscar/i : /^search/i }));
+  return user;
+};
+
+describe('the search on /es/', () => {
+  it('speaks Spanish: field, commands, notes and the way out of nothing', async () => {
+    const user = await open('es');
+    const box = await screen.findByRole('textbox', { name: 'Buscar comandos' });
+    expect(box.getAttribute('placeholder')).toBe('Busca páginas o escribe un comando…');
+    const commands = screen.getByRole('list', { name: 'Comandos' });
+    expect(within(commands).getByText('Inicio')).toBeTruthy();
+    expect(within(commands).getByText('Galería')).toBeTruthy();
+    await user.type(box, 'z');
+    expect(await screen.findByText('Escribe una letra más para buscar en las páginas.')).toBeTruthy();
+    await user.type(box, 'qx');
+    expect(await screen.findByText(/No hay resultados para “zqx”/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Borrar la búsqueda' })).toBeTruthy();
+  });
+
+  it('stays in English elsewhere', async () => {
+    await open('en');
+    expect(await screen.findByRole('textbox', { name: 'Search commands' })).toBeTruthy();
+    expect(screen.getByRole('list', { name: 'Commands' })).toBeTruthy();
+  });
+});
