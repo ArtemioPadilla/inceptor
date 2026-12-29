@@ -16,7 +16,7 @@ test('dragging a column edge changes its width', async ({ page }) => {
   await page.goto('/gallery/data-table/');
   const handle = page.getByRole('separator', { name: 'Resize Name column' }).first();
   await ready(page, handle);
-  const header = page.locator('th', { has: handle });
+  const header = handle.locator('xpath=ancestor::th');
   const before = (await header.boundingBox())!.width;
   const grip = (await handle.boundingBox())!;
   await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);

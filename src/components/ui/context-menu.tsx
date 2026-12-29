@@ -7,7 +7,16 @@ import { cn } from '@/lib/utils';
 // right-click / long-press.
 const ContextMenu = BaseContextMenu.Root;
 const ContextMenuTrigger = BaseContextMenu.Trigger;
-const ContextMenuGroup = BaseContextMenu.Group;
+// Base UI's group label throws outside a group, so a label only becomes one inside.
+const InGroup = React.createContext(false);
+
+function ContextMenuGroup(props: React.ComponentProps<typeof BaseContextMenu.Group>) {
+  return (
+    <InGroup.Provider value={true}>
+      <BaseContextMenu.Group {...props} />
+    </InGroup.Provider>
+  );
+}
 
 const ContextMenuContent = React.forwardRef<
   React.ComponentRef<typeof BaseContextMenu.Popup>,
@@ -52,13 +61,14 @@ ContextMenuItem.displayName = 'ContextMenuItem';
 const ContextMenuLabel = React.forwardRef<
   React.ComponentRef<typeof BaseContextMenu.GroupLabel>,
   React.ComponentPropsWithoutRef<typeof BaseContextMenu.GroupLabel>
->(({ className, ...props }, ref) => (
-  <BaseContextMenu.GroupLabel
-    ref={ref}
-    className={cn('px-2 py-1.5 text-xs font-semibold text-muted-foreground', className)}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const classes = cn('px-2 py-1.5 text-xs font-semibold text-muted-foreground', className);
+  return React.useContext(InGroup) ? (
+    <BaseContextMenu.GroupLabel ref={ref} className={classes} {...props} />
+  ) : (
+    <div ref={ref} className={classes as string} {...(props as React.ComponentProps<'div'>)} />
+  );
+});
 ContextMenuLabel.displayName = 'ContextMenuLabel';
 
 function ContextMenuSeparator({ className }: { className?: string }) {

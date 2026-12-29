@@ -512,6 +512,12 @@
   .bui-toast[data-index='4'] {
     opacity: 0;
   }
+  /* Reduced motion: it appears where it will rest, and only fades. */
+  @media (prefers-reduced-motion: reduce) {
+    .bui-toast {
+      transition: opacity var(--duration-dialog) var(--ease-out);
+    }
+  }
 }
 
 /* Staggered hero entrance — CSS-only, respects reduced-motion. */

@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ColumnDef } from '@tanstack/react-table';
 import * as React from 'react';
@@ -131,7 +139,7 @@ describe('a server-driven table that asks again', () => {
     );
     const filter = (await screen.findAllByRole('textbox', { name: /name/i }))[0]!;
     fireEvent.change(filter, { target: { value: 'zzz' } });
-    expect(await screen.findByText('No results')).toBeInTheDocument();
+    expect(await screen.findByText('No results.')).toBeInTheDocument();
     expect(filter).toBeInTheDocument();
   });
 });

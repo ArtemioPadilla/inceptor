@@ -110,6 +110,12 @@ export function parseFromUrlParams(
   return { globalFilter: q, sorting, columnVisibility, columnSizing };
 }
 
+/** What the address said: on load it only adds, on back and forward it replaces. */
+export interface AddressRead {
+  state: DataTableUrlState;
+  onLoad: boolean;
+}
+
 /**
  * Reads DataTable state from URLSearchParams on mount, writes back on changes
  * (debounced 150ms via replaceState — no full reload, no pushState spam), and
@@ -122,17 +128,25 @@ export function parseFromUrlParams(
 export function useDataTableUrlState(
   enabled: boolean,
   key: string | undefined,
-): [DataTableUrlState, (next: Partial<DataTableUrlState>) => void] {
-  // Parse initial state from the URL synchronously so the table hydrates with
-  // the correct values on first render, avoiding a visible filter/sort reset.
-  const initial = React.useMemo(() => {
-    if (!enabled || typeof window === 'undefined') return empty;
-    return parseFromUrlParams(new URLSearchParams(window.location.search), key);
+): [DataTableUrlState, (next: Partial<DataTableUrlState>) => void, AddressRead | null] {
+  // The first render is the server's, which has no address to read: reading it
+  // here broke hydration on every shared link. The address applies right after.
+  const [state, setState] = React.useState<DataTableUrlState>(empty);
+  // The last state the address dictated (on load, or by back and forward), apart
+  // from what was written to it: only this one is applied to the table.
+  const [address, setAddress] = React.useState<AddressRead | null>(null);
+
+  React.useEffect(() => {
+    if (!enabled) return;
+    const read = parseFromUrlParams(new URLSearchParams(window.location.search), key);
+    if (!serializeToUrlParams(read, key).toString()) return;
+    // Deliberately after hydration: the server had no address to render from.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setState(read);
+    setAddress({ state: read, onLoad: true });
     // key intentionally excluded — we only want this on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled]);
-
-  const [state, setState] = React.useState<DataTableUrlState>(initial);
 
   // Keep a ref so the debounced write closure always has the latest merged state
   // without needing to be re-created on every state update. Updating
@@ -153,6 +167,7 @@ export function useDataTableUrlState(
         key,
       );
       setState(next);
+      setAddress({ state: next, onLoad: false });
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -188,5 +203,5 @@ export function useDataTableUrlState(
     [enabled, key],
   );
 
-  return [state, write];
+  return [state, write, address];
 }

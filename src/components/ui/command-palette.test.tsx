@@ -75,7 +75,7 @@ describe('CommandPalette while typing', () => {
     const user = userEvent.setup();
     setup();
     const box = screen.getByRole('textbox', { name: 'Search commands' });
-    box.focus();
+    await waitFor(() => expect(document.activeElement).toBe(box));
     await user.keyboard('{ArrowDown}');
     expect(document.activeElement?.textContent).toBe('Go to dashboard');
     await user.keyboard('{ArrowDown}');
