@@ -40,6 +40,7 @@ const clean = shell(
    .sr{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap}
    .track{width:200px;overflow:hidden;white-space:nowrap}.track>div{transform:translateX(-30px)}
    .tight{overflow:hidden;line-height:1;font-size:40px}
+   .hidden-input{position:fixed;width:14px;height:14px;clip-path:inset(50%)}
    .glass{backdrop-filter:blur(8px);width:100px;height:60px}
    .solid{backdrop-filter:blur(0px);width:100px;height:60px}`,
   `<p><button class="lift">Lifts <i>-&gt;</i></button> <span>beside it</span></p>
@@ -50,6 +51,7 @@ const clean = shell(
    <span class="sr">Only for screen readers, never on screen</span>
    <div class="track"><div>A moving row of words that runs past both edges</div></div>
    <div class="tight">Typography jg</div>
+   <p><input class="hidden-input" type="range" aria-label="Volume behind a custom thumb"></p>
    ${'<div class="glass">g</div>'.repeat(3)}${'<div class="solid">s</div>'.repeat(3)}`,
 );
 
