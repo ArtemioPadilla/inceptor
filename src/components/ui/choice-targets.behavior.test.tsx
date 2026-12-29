@@ -40,3 +40,20 @@ describe('choice controls are 24 px to hit', () => {
     for (const star of screen.getAllByRole('radio')) expect(star).toHaveClass('min-h-6', 'min-w-6');
   });
 });
+
+// The keyboard spec reads the ring of the focused element: drawn on the box
+// inside it, the control counts as having none.
+describe('the focus ring of a choice control', () => {
+  it.each([
+    ['checkbox', <Checkbox key="c" />],
+    [
+      'radio',
+      <RadioGroup key="r">
+        <RadioGroupItem value="a" />
+      </RadioGroup>,
+    ],
+  ])('%s: on the element that takes the focus', (role, element) => {
+    render(element);
+    expect(screen.getByRole(role)).toHaveClass('focus-visible:outline-2');
+  });
+});
