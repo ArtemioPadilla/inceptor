@@ -94,9 +94,17 @@ describe('HeroMedia is token-only, accessible and calm', () => {
     expect(media).toMatch(
       /\.hm-veil\s*\{\s*background:\s*linear-gradient\(\s*180deg,\s*var\(--background\)/,
     );
-    expect(media).toMatch(
-      /\.hm-veil\s*\{\s*background:\s*linear-gradient\(\s*90deg,\s*var\(--background\) 0%,\s*var\(--background\) 40%/,
+    // From `lg` the picture is behind the text: solid up to where the text column
+    // ends (container margin, its padding, `max-w-xl`), at every width.
+    const flat = media.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')');
+    expect(flat).toContain(
+      '--hm-text-end: calc(max(0px, 50% - var(--container-6xl) / 2) + var(--spacing) * 5 + var(--container-xl));',
     );
+    expect(flat).toContain(
+      'linear-gradient(90deg, var(--background) var(--hm-text-end), transparent calc(var(--hm-text-end) + 10rem))',
+    );
+    expect(media).toMatch(/class="pointer-events-auto max-w-xl"/);
+    expect(media).toMatch(/mx-auto max-w-6xl px-5/);
     expect(media).toMatch(/aria-hidden="true"/);
   });
 
