@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { InfoIcon, CheckCircleIcon, AlertTriangleIcon, XCircleIcon, XIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useFocusAfterRemoval } from './use-focus-after-removal';
 
 /**
  * Flashbar — stacked, dismissible PAGE-LEVEL notifications (Cloudscape gap
@@ -41,9 +42,19 @@ export interface FlashbarProps {
 }
 
 export function Flashbar({ items, onDismiss, className }: FlashbarProps) {
-  if (items.length === 0) return null;
+  const root = React.useRef<HTMLDivElement>(null);
+  // With none left, the place where they were keeps the focus: Tab goes on from there.
+  const removing = useFocusAfterRemoval(root, '[data-remove]', () => root.current);
+  const [held, setHeld] = React.useState(false);
+
+  if (items.length === 0 && !held) return null;
   return (
-    <div className={cn('flex flex-col gap-2', className)} aria-label="Notifications">
+    <div
+      ref={root}
+      tabIndex={held ? -1 : undefined}
+      className={cn('flex flex-col gap-2 outline-hidden', className)}
+      aria-label={items.length ? 'Notifications' : undefined}
+    >
       {items.map((item) => {
         const { box, Icon } = STYLES[item.type];
         const dismissible = item.dismissible ?? true;
@@ -68,7 +79,12 @@ export function Flashbar({ items, onDismiss, className }: FlashbarProps) {
               <button
                 type="button"
                 aria-label="Dismiss notification"
-                onClick={() => onDismiss?.(item.id)}
+                data-remove
+                onClick={(e) => {
+                  removing(e.currentTarget);
+                  setHeld(true);
+                  onDismiss?.(item.id);
+                }}
                 className="shrink-0 rounded-md p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <XIcon className="h-4 w-4" />

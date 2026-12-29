@@ -103,7 +103,7 @@ function NewsletterFormInner() {
             <input type="text" tabIndex={-1} autoComplete="off" {...form.register('website')} />
           </label>
         </div>
-        <FormSubmit disabled={status === 'submitting'}>
+        <FormSubmit pending={status === 'submitting'}>
           {status === 'submitting' ? 'Subscribing…' : 'Subscribe'}
         </FormSubmit>
       </form>

@@ -3,6 +3,7 @@ import { Drawer as BaseDrawer } from '@base-ui/react/drawer';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
+import { BackCloses } from './back-closes';
 
 type Side = 'top' | 'right' | 'bottom' | 'left';
 
@@ -101,6 +102,7 @@ const SheetContent = React.forwardRef<
           >
             {children}
           </BaseDrawer.Content>
+          <BackCloses Close={BaseDrawer.Close} />
         </BaseDrawer.Popup>
       </BaseDrawer.Viewport>
     </BaseDrawer.Portal>

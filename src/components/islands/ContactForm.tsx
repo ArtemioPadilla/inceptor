@@ -146,7 +146,7 @@ function ContactFormInner() {
           </div>
         )}
 
-        <FormSubmit disabled={status === 'submitting'}>
+        <FormSubmit pending={status === 'submitting'}>
           {status === 'submitting' ? 'Sending…' : 'Send'}
         </FormSubmit>
       </form>

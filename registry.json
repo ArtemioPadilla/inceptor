@@ -36,6 +36,7 @@
       ],
       "dependencies": [
         "class-variance-authority",
+        "lucide-react",
         "react"
       ],
       "registryDependencies": [],

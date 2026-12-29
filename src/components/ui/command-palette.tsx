@@ -4,6 +4,7 @@ import { SearchIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { Kbd } from '@/components/ui/kbd';
+import { BackCloses } from '@/components/ui/back-closes';
 
 // Command palette (⌘K) — a searchable action launcher built on Base UI Dialog
 // with a manually-filtered list. Opens on ⌘K / Ctrl+K, or control externally.
@@ -245,6 +246,7 @@ function CommandPalette({
               </div>
             )}
           </div>
+          <BackCloses Close={BaseDialog.Close} />
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>
