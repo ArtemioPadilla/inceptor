@@ -235,11 +235,15 @@ const uid = `hm-${kind}`;
   }
   @media (min-width: 64rem) {
     .hm-veil {
+      /* Where the text column ends: 40% of the width fell short of it below 1440px,
+         and the lead ran over the picture. */
+      --hm-text-end: calc(
+        max(0px, 50% - var(--container-6xl) / 2) + var(--spacing) * 5 + var(--container-xl)
+      );
       background: linear-gradient(
         90deg,
-        var(--background) 0%,
-        var(--background) 40%,
-        transparent 68%
+        var(--background) var(--hm-text-end),
+        transparent calc(var(--hm-text-end) + 10rem)
       );
     }
   }
