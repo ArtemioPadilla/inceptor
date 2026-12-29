@@ -975,6 +975,7 @@ export function DataTable<TData, TValue>({
                           }}
                           className={cn(
                             'absolute right-0 top-0 h-full w-6 cursor-col-resize touch-none select-none outline-hidden',
+                            'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                             'after:absolute after:inset-y-0 after:right-0 after:w-1 after:bg-border after:opacity-0',
                             'hover:after:opacity-100 focus-visible:after:bg-primary focus-visible:after:opacity-100',
                             'active:after:bg-primary active:after:opacity-100',
