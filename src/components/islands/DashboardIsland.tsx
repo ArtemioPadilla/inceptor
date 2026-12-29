@@ -13,7 +13,9 @@ import { BarList } from '@/components/ui/bar-list';
 import { DataTable } from '@/components/ui/data-table';
 import type { ColumnDef } from '@tanstack/react-table';
 import { githubIssuesUrl } from '@/lib/api';
+import { useRetry } from '@/lib/use-retry';
 import { AlertTriangleIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 // The repo whose GitHub Issues drive the live data on the dashboard.
 const REPO = 'ArtemioPadilla/inceptor';
@@ -115,10 +117,12 @@ function KpiSkeleton() {
  */
 function RateLimitErrorCard({
   error,
+  pending,
   onRetry,
 }: {
   error: GitHubApiError;
-  onRetry: () => void;
+  pending: boolean;
+  onRetry: (button: Element) => void;
 }) {
   // Compute reset minutes at render time, not at throw time, so the countdown
   // reflects how long the user has already been on the page.
@@ -156,13 +160,16 @@ function RateLimitErrorCard({
           </p>
         </div>
       </div>
-      <button
+      <Button
         type="button"
-        onClick={onRetry}
-        className="inline-flex items-center rounded-md border border-warning/40 bg-warning/10 px-3 py-1 text-xs font-medium text-foreground hover:bg-warning/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        variant="outline"
+        size="sm"
+        data-retry
+        pending={pending}
+        onClick={(e) => onRetry(e.currentTarget)}
       >
         Retry
-      </button>
+      </Button>
     </div>
   );
 }
@@ -170,22 +177,28 @@ function RateLimitErrorCard({
 /** Generic error fallback for non-rate-limit failures. */
 function GenericErrorCard({
   error,
+  pending,
   onRetry,
 }: {
   error: Error;
-  onRetry: () => void;
+  pending: boolean;
+  onRetry: (button: Element) => void;
 }) {
   return (
     <Callout variant="error" title="Could not load issues">
       <p>{error.message}</p>
       {/* Invalidating with a partial key refreshes both open + closed queries. */}
-      <button
+      <Button
         type="button"
-        onClick={onRetry}
-        className="mt-3 inline-flex items-center rounded-md border border-destructive/40 bg-destructive/20 px-3 py-1 text-xs font-medium text-destructive hover:bg-destructive/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-destructive"
+        variant="outline"
+        size="sm"
+        data-retry
+        pending={pending}
+        onClick={(e) => onRetry(e.currentTarget)}
+        className="mt-3"
       >
         Retry
-      </button>
+      </Button>
     </Callout>
   );
 }
@@ -195,19 +208,23 @@ function DashboardInner() {
   const { data: openItems, isLoading: openLoading, error: openError } = useGitHubIssues('open');
   const { data: closedItems, isLoading: closedLoading } = useGitHubIssues('closed');
 
-  const handleRetry = () => {
-    queryClient.invalidateQueries({ queryKey: ['issues', REPO] });
-  };
+  // A partial key refreshes both the open and the closed query.
+  const { root, failed, pending, retry } = useRetry(openError, () =>
+    queryClient.invalidateQueries({ queryKey: ['issues', REPO] }),
+  );
 
-  if (openError) {
+  if (failed) {
     const isRateLimit =
-      openError instanceof GitHubApiError &&
-      (openError.status === 403 || openError.status === 429);
+      failed instanceof GitHubApiError && (failed.status === 403 || failed.status === 429);
 
-    return isRateLimit ? (
-      <RateLimitErrorCard error={openError as GitHubApiError} onRetry={handleRetry} />
-    ) : (
-      <GenericErrorCard error={openError as Error} onRetry={handleRetry} />
+    return (
+      <div ref={root} tabIndex={-1}>
+        {isRateLimit ? (
+          <RateLimitErrorCard error={failed} pending={pending} onRetry={retry} />
+        ) : (
+          <GenericErrorCard error={failed} pending={pending} onRetry={retry} />
+        )}
+      </div>
     );
   }
 
@@ -312,7 +329,11 @@ function DashboardInner() {
   const bothEmpty = !loading && openIssues.length === 0 && closedIssuesCount === 0;
 
   return (
-    <div className="space-y-8">
+    <div
+      ref={root}
+      tabIndex={-1}
+      className="space-y-8 rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+    >
       {/* KPIs — Skeleton while loading, real values after */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Key metrics">
         <KpiCard>
