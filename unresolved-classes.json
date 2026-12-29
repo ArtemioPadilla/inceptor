@@ -1,0 +1,12 @@
+{
+  "//": "Classes that may have no CSS, each with its reason. npm run check:classes reads this.",
+  "allow": {
+    "block-preview-toggle": "script hook: BlockPreviewToggle.astro finds its own roots with it",
+    "toggle-btn": "script hook: the preview/code buttons of BlockPreviewToggle.astro",
+    "toggle-panel": "script hook: the panels of BlockPreviewToggle.astro",
+    "copy-snippet": "script hook: CodeSnippet.astro binds its copy buttons with it",
+    "prose": "dead class in the blog post page, being fixed by #530: remove this entry with that fix",
+    "prose-neutral": "dead class in the blog post page, being fixed by #530: remove this entry with that fix",
+    "dark:prose-invert": "dead class in the blog post page, being fixed by #530: remove this entry with that fix"
+  }
+}
