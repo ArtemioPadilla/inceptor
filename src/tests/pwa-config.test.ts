@@ -33,4 +33,18 @@ describe('astro.config.mjs PWA setup', () => {
     expect(config).toContain('github-api');
     expect(config).toMatch(/StaleWhileRevalidate/);
   });
+
+  // #530: three.js is 480 kB that only the WebGL hero uses.
+  it('keeps three.js out of the precache', () => {
+    expect(config).toMatch(/globIgnores:\s*\[[^\]]*'_astro\/three\.\*\.js'/);
+  });
+
+  it('caches three.js when it is used, so a hero seen once works offline', () => {
+    expect(config).toMatch(/handler:\s*'CacheFirst',\s*options:\s*\{\s*cacheName:\s*'three'/);
+  });
+
+  it('finds the cached copy of three.js whatever the server says it varies on', () => {
+    // `Vary: Origin` (astro preview sends it) hid the copy from the module request.
+    expect(config).toMatch(/cacheName:\s*'three',[^\n]*\n?[\s\S]{0,200}?ignoreVary:\s*true/);
+  });
 });
