@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { ReactElement } from 'react';
+import { act } from 'react';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import ContactForm from './ContactForm';
+import LoginForm from './LoginForm';
+import NewsletterForm from './NewsletterForm';
+import ShowcaseFieldType from './ShowcaseFieldType';
+import ShowcaseForm from './ShowcaseForm';
+
+/**
+ * A form is in the HTML before its script runs. Sent then, the browser puts what was
+ * written, a password too, in the address of the page (#505).
+ */
+const FORMS: [string, ReactElement][] = [
+  ['ContactForm', <ContactForm />],
+  ['NewsletterForm', <NewsletterForm />],
+  ['LoginForm', <LoginForm />],
+  ['ShowcaseForm', <ShowcaseForm />],
+  ['ShowcaseFieldType', <ShowcaseFieldType />],
+];
+
+let root: Root | undefined;
+afterEach(() => {
+  act(() => root?.unmount());
+  root = undefined;
+  document.body.innerHTML = '';
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe.each(FORMS)('%s', (_, form) => {
+  it('cannot be sent until its script is ready, and says why', async () => {
+    document.body.innerHTML = `<div id="root">${renderToString(form)}</div>`;
+    const submit = document.querySelector<HTMLButtonElement>('form [type="submit"]')!;
+    // A disabled submit button also stops Enter in a field.
+    expect(submit.disabled).toBe(true);
+    expect(document.querySelector('form noscript')?.textContent).toMatch(/JavaScript/);
+
+    const host = document.getElementById('root')!;
+    const complain = vi.spyOn(console, 'error');
+    await act(async () => {
+      root = hydrateRoot(host, form);
+    });
+    expect(document.querySelector('form [type="submit"]')).toBeEnabled();
+    expect(complain).not.toHaveBeenCalled();
+  });
+});
+
+describe('after sending', () => {
+  const sent = () => screen.getByRole('status');
+
+  it('the contact form announces it and keeps the focus', async () => {
+    vi.stubEnv('PUBLIC_CONTACT_ENDPOINT', 'https://x.example/f');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}')));
+    const user = userEvent.setup();
+    render(<ContactForm />);
+    await user.type(screen.getByLabelText(/name/i), 'Ada Lovelace');
+    await user.type(screen.getByLabelText(/email/i), 'ada@example.com');
+    await user.type(screen.getByLabelText(/message/i), 'This is a long enough message.');
+    await user.click(screen.getByRole('button', { name: /send/i }));
+    await vi.waitFor(() => expect(sent()).toHaveTextContent(/on its way/));
+    expect(sent()).toHaveFocus();
+  });
+
+  it('the newsletter form does too', async () => {
+    vi.stubEnv('PUBLIC_NEWSLETTER_ENDPOINT', 'https://x.example/f');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}')));
+    const user = userEvent.setup();
+    render(<NewsletterForm />);
+    await user.type(screen.getByLabelText(/email/i), 'ada@example.com{Enter}');
+    await vi.waitFor(() => expect(sent()).toHaveTextContent(/subscribed/i));
+    expect(sent()).toHaveFocus();
+  });
+
+  it('the login form does too', async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    await user.type(screen.getByLabelText('Email'), 'ada@example.com');
+    await user.type(screen.getByLabelText('Password'), 'long enough password{Enter}');
+    await vi.waitFor(() => expect(sent()).toHaveTextContent(/nobody was signed in/));
+    expect(sent()).toHaveFocus();
+  });
+});
+
+it('every island sends its form with FormSubmit, which waits for the script', () => {
+  const dir = join(process.cwd(), 'src/components/islands');
+  const plain = readdirSync(dir)
+    .filter((f) => f.endsWith('.tsx') && !f.includes('.test.'))
+    .filter((f) => {
+      const source = readFileSync(join(dir, f), 'utf8');
+      return source.includes('<form') && !source.includes('<FormSubmit');
+    });
+  expect(plain).toEqual([]);
+});
