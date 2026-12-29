@@ -11,7 +11,7 @@
  * Exit 1: unresolved classes. Exit 2: no build, or a bad allow file.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { classTokens, cssClasses } from './lib/unresolved-classes.mjs';
 
 const ALLOW_FILE = 'unresolved-classes.json';
@@ -19,6 +19,8 @@ const SOURCE = /\.(astro|tsx|jsx|ts|md|mdx)$/;
 const SKIPPED = /(?:^|\/)(?:tests|__tests__)\/|\.(?:test|spec)\.[jt]sx?$|\.d\.ts$/;
 /** Tailwind's markers: they only get a selector when a variant uses them. */
 const MARKER = /^(?:group|peer)(?:\/[\w-]+)?$/;
+/** The design DNA styles this hook only when its depth floats the header. */
+const DNA_HOOKS = new Set(['glass-bar']);
 
 function fail(message) {
   console.error(`✗ check:classes: ${message}`);
@@ -64,7 +66,7 @@ const built = builtClasses();
 const used = new Set();
 const unresolved = [];
 for (const file of files('src', SOURCE)) {
-  const rel = relative(process.cwd(), join(process.cwd(), file)).replaceAll('\\', '/');
+  const rel = file.replaceAll('\\', '/');
   if (SKIPPED.test(rel)) continue;
   const text = readFileSync(file, 'utf8');
   // A component no page uses still ships its own <style> when one does.
@@ -72,7 +74,7 @@ for (const file of files('src', SOURCE)) {
     [...text.matchAll(/^<style\b[^>]*>([\s\S]*?)<\/style>/gm)].map((m) => m[1]).join('\n'),
   );
   for (const { name, line } of classTokens(rel, text)) {
-    if (built.has(name) || own.has(name) || MARKER.test(name)) continue;
+    if (built.has(name) || own.has(name) || MARKER.test(name) || DNA_HOOKS.has(name)) continue;
     if (Object.hasOwn(allowed, name)) used.add(name);
     else unresolved.push(`  ${rel}:${line}  ${name}`);
   }
