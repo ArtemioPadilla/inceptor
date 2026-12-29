@@ -67,6 +67,7 @@ describe('the agents use it', () => {
     const check = words('.claude/skills/criteria-check/SKILL.md');
     expect(check).toMatch(/A number is met when you ran what measures it/);
     expect(check).toMatch(/"Not measured" is \*\*untested\*\*/);
+    expect(words('.github/PULL_REQUEST_TEMPLATE.md')).toMatch(/untested \(what it would take\)/);
   });
 });
 
