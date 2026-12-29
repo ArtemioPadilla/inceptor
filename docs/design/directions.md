@@ -396,4 +396,5 @@ Every family is OFL-1.1, self-hosted from Fontsource (no request to Google Fonts
 | `young-rethink` | Young Serif | Rethink Sans | JetBrains Mono | soft craft serif over a humane sans: natural, made by hand |
 
 Avoid as a primary face without a stated reason: Inter, Roboto, Open Sans, Lato, Arial, Space
-Grotesk, Poppins, Montserrat, Playfair Display (the faces AI output converges on, 2025–2026).
+Grotesk, Poppins, Montserrat, Playfair Display, Geist, Plus Jakarta Sans (the faces AI output
+converges on, 2025–2026).
