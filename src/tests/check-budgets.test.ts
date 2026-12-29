@@ -389,4 +389,38 @@ describe('scripts/check-budgets.mjs (CLI)', () => {
     expect(r.status).toBe(0);
     expect(r.stdout).toMatch(/\/auth\/signin\//);
   });
+
+  // #530: a chunk fetched by import() is in no page's static JS, so it could
+  // grow without anyone seeing it.
+  describe('lazyChunks: a written limit for an on-demand chunk', () => {
+    const three = (maxGzKb: number) => ({
+      ...generous,
+      lazyChunks: { three: { maxGzKb } },
+    });
+    const addThree = () => {
+      write('_astro/three.module.AAA.js', `export const a="${noise('t', 4000)}";`);
+      write('_astro/three.core.BBB.js', `export const b="${noise('u', 4000)}";`);
+    };
+
+    it('exits 0 while the chunks named after it fit', () => {
+      addThree();
+      const r = run(three(100));
+      expect(r.status).toBe(0);
+      expect(r.stdout).toMatch(/three\.\*.*limit 100 kB/);
+    });
+
+    it('exits 1 when they grow past it, adding their sizes up', () => {
+      addThree();
+      // Each file alone is under 4 kB gz; together they are over it.
+      const r = run(three(4));
+      expect(r.status).toBe(1);
+      expect(r.stderr).toMatch(/three\.\*.*over its limit of 4 kB/);
+    });
+
+    it('exits 1 when no chunk has the name, so a renamed chunk is not left ungated', () => {
+      const r = run(three(100));
+      expect(r.status).toBe(1);
+      expect(r.stderr).toMatch(/three\.\*.*no built chunk/);
+    });
+  });
 });
