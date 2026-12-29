@@ -171,7 +171,7 @@ function RateLimitErrorCard({
         pending={pending}
         onClick={(e) => onRetry(e.currentTarget)}
       >
-        Retry
+        {pending ? 'Retrying…' : 'Retry'}
       </Button>
     </div>
   );
@@ -200,7 +200,7 @@ function GenericErrorCard({
         onClick={(e) => onRetry(e.currentTarget)}
         className="mt-3"
       >
-        Retry
+        {pending ? 'Retrying…' : 'Retry'}
       </Button>
     </Callout>
   );
