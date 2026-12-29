@@ -58,3 +58,42 @@ describe('the search on /es/', () => {
     expect(screen.getByRole('list', { name: 'Commands' })).toBeTruthy();
   });
 });
+
+// The page search on /es/ covers the Spanish pages only, and said "no results" for
+// words that the English docs have (#524).
+describe('no results on /es/', () => {
+  const nothing = async (lang: string, search = async () => ({ results: [] })) => {
+    vi.stubEnv('DEV', false);
+    document.documentElement.lang = lang;
+    const user = userEvent.setup();
+    render(<GlobalSearchInner loadIndex={async () => ({ search })} go={go} />);
+    await user.click(screen.getByRole('button', { name: lang === 'es' ? /^buscar/i : /^search/i }));
+    await user.type(await screen.findByRole('textbox'), 'theming');
+    return user;
+  };
+  const english = () => screen.queryByRole('button', { name: 'Ver la documentación en inglés' });
+
+  it('says only the Spanish pages were searched and offers the English ones', async () => {
+    go.mockClear();
+    const user = await nothing('es');
+    expect(
+      await screen.findByText(/No hay resultados para “theming” en las páginas en español/),
+    ).toBeTruthy();
+    await user.click(english()!);
+    expect(go).toHaveBeenCalledWith('/docs/');
+  });
+
+  it('does not offer it when the search could not look', async () => {
+    await nothing('es', async () => {
+      throw new Error('offline');
+    });
+    expect(await screen.findByText(/no se pudo buscar en las páginas/i)).toBeTruthy();
+    expect(english()).toBeNull();
+  });
+
+  it('does not offer it in English', async () => {
+    await nothing('en');
+    expect(await screen.findByText(/No results for “theming”\./)).toBeTruthy();
+    expect(english()).toBeNull();
+  });
+});
