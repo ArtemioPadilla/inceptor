@@ -7,7 +7,13 @@
  * painted with the design tokens, so one file follows the project's hue,
  * neutrals, shape and both themes. Text always sits on a veil of the page
  * background (as in HeroGraphic), so contrast is the DNA's 4.5:1 whatever the
- * picture does. Motion runs only under `prefers-reduced-motion: no-preference`.
+ * picture does.
+ *
+ * Motion (MOTION-4): it runs only under `prefers-reduced-motion: no-preference`,
+ * once, and is over within 5 s. No animation has a `to` frame or a fill, so
+ * what stays is the element's own style: the same composed picture as without
+ * motion. The DNA's `still` motion sets `--hero-motion: none` and switches all
+ * of them off.
  *
  * kinds:
  *  - exploded: layers of a product pulled apart in 3D (CSS transforms)
@@ -319,14 +325,10 @@ const uid = `hm-${kind}`;
   }
   @media (prefers-reduced-motion: no-preference) {
     .hm-stack {
-      animation: hm-breathe 7s ease-in-out infinite;
+      animation: var(--hero-motion, hm-breathe) 4.5s ease-in-out;
     }
   }
   @keyframes hm-breathe {
-    0%,
-    100% {
-      --hm-gap: 16px;
-    }
     50% {
       --hm-gap: 62px;
     }
@@ -387,14 +389,15 @@ const uid = `hm-${kind}`;
   }
   @media (prefers-reduced-motion: no-preference) {
     .hm-floor {
-      animation: hm-scroll 2.4s linear infinite;
+      animation: var(--hero-motion, hm-scroll) 4.5s ease-out;
     }
   }
+  /* Two cells of the floor (56px each) toward the sun, slowing to a stop. */
   @keyframes hm-scroll {
-    to {
+    from {
       background-position:
-        0 56px,
-        0 56px;
+        0 -112px,
+        0 -112px;
     }
   }
 
@@ -429,19 +432,19 @@ const uid = `hm-${kind}`;
   }
   @media (prefers-reduced-motion: no-preference) {
     .hm-ring {
-      animation: hm-spin 40s linear infinite;
+      animation: var(--hero-motion, hm-spin) 4.5s ease-out;
     }
+    /* Each ring arrives from its own angle. */
     .hm-r2 {
-      animation-duration: 26s;
-      animation-direction: reverse;
+      --hm-turn: 70deg;
     }
     .hm-r3 {
-      animation-duration: 60s;
+      --hm-turn: -25deg;
     }
   }
   @keyframes hm-spin {
-    to {
-      transform: rotate(360deg);
+    from {
+      transform: rotate(var(--hm-turn, -40deg));
     }
   }
 
@@ -533,7 +536,7 @@ const uid = `hm-${kind}`;
   }
   @media (prefers-reduced-motion: no-preference) {
     .hm-pin {
-      animation: hm-pulse 2.4s ease-in-out infinite;
+      animation: var(--hero-motion, hm-pulse) 2.2s ease-in-out 2;
       transform-box: fill-box;
       transform-origin: center;
     }
@@ -601,10 +604,10 @@ const uid = `hm-${kind}`;
   }
   @media (prefers-reduced-motion: no-preference) {
     .hm-chip {
-      animation: hm-float 5s ease-in-out infinite;
+      animation: var(--hero-motion, hm-float) 4s ease-in-out;
     }
     .hm-c2 {
-      animation-delay: -2s;
+      animation-delay: 0.5s;
     }
   }
   @keyframes hm-float {

@@ -37,7 +37,10 @@ const BUTTON =
 
     <BlockInstall item="hero-media" />
 
-    <div class="mt-10 space-y-10">
+    {
+      /* This site's own DNA is `still`, which holds the hero; show the movement here anyway. */
+    }
+    <div class="mt-10 space-y-10" style="--hero-motion: initial">
       {
         kinds.map(([kind, note]) => (
           <section aria-labelledby={`hero-${kind}`}>

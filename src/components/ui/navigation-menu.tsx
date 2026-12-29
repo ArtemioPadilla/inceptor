@@ -14,9 +14,9 @@ const NavigationMenu = React.forwardRef<
     {children}
     <BaseNavigationMenu.Portal>
       <BaseNavigationMenu.Positioner sideOffset={8} className="z-50">
-        <BaseNavigationMenu.Popup className="origin-[var(--transform-origin)] rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] text-popover-foreground shadow-md transition-[opacity,scale] duration-(--duration-menu) ease-out data-[ending-style]:duration-(--duration-exit) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0">
+        <BaseNavigationMenu.Popup className="origin-[var(--transform-origin)] rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] text-popover-foreground shadow-md transition-[opacity,scale] duration-(--duration-menu) ease-out data-[ending-style]:duration-(--duration-exit) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-[opacity]">
           {/* design-slop-ignore layout-transition: the viewport resizes between panels of different sizes. */}
-          <BaseNavigationMenu.Viewport className="relative h-[var(--popup-height)] w-[var(--popup-width)] overflow-hidden transition-[width,height] duration-(--duration-menu)" />
+          <BaseNavigationMenu.Viewport className="relative h-[var(--popup-height)] w-[var(--popup-width)] overflow-hidden transition-[width,height] duration-(--duration-menu) motion-reduce:transition-none" />
         </BaseNavigationMenu.Popup>
       </BaseNavigationMenu.Positioner>
     </BaseNavigationMenu.Portal>
@@ -28,7 +28,11 @@ const NavigationMenuList = React.forwardRef<
   React.ComponentRef<typeof BaseNavigationMenu.List>,
   React.ComponentPropsWithoutRef<typeof BaseNavigationMenu.List>
 >(({ className, ...props }, ref) => (
-  <BaseNavigationMenu.List ref={ref} className={cn('flex items-center gap-1', className)} {...props} />
+  <BaseNavigationMenu.List
+    ref={ref}
+    className={cn('flex items-center gap-1', className)}
+    {...props}
+  />
 ));
 NavigationMenuList.displayName = 'NavigationMenuList';
 
@@ -49,7 +53,7 @@ const NavigationMenuTrigger = React.forwardRef<
     {...props}
   >
     {children}
-    <ChevronDownIcon className="h-3.5 w-3.5 transition-transform data-[popup-open]:rotate-180" />
+    <ChevronDownIcon className="h-3.5 w-3.5 transition-transform data-[popup-open]:rotate-180 motion-reduce:transition-none" />
   </BaseNavigationMenu.Trigger>
 ));
 NavigationMenuTrigger.displayName = 'NavigationMenuTrigger';
