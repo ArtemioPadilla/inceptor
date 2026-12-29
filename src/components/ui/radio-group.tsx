@@ -28,7 +28,9 @@ const RadioGroupItem = React.forwardRef<
     className={cn(
       // A 24 px target (VIS-9) around a smaller circle, as in checkbox.tsx.
       'group/radio peer -m-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full',
-      'focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-(--state-disabled)',
+      // Drawn inside the target: around the box, with the gap a ring offset leaves.
+      'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+      'disabled:cursor-not-allowed disabled:opacity-(--state-disabled)',
       className,
     )}
     {...props}
@@ -36,9 +38,7 @@ const RadioGroupItem = React.forwardRef<
     <span
       aria-hidden="true"
       className={cn(
-        'flex size-4 items-center justify-center rounded-full border border-primary ring-offset-background',
-        'group-focus-visible/radio:ring-2 group-focus-visible/radio:ring-ring group-focus-visible/radio:ring-offset-2',
-        'group-has-[:focus-visible]/radio:ring-2 group-has-[:focus-visible]/radio:ring-ring group-has-[:focus-visible]/radio:ring-offset-2',
+        'flex size-4 items-center justify-center rounded-full border border-primary',
         'group-data-[checked]/radio:bg-primary',
       )}
     >
