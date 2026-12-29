@@ -108,6 +108,7 @@ const form = useForm<Schema>({ resolver: zodResolver(schema) });
         </FormItem>
       )}
     />
+    <FormSubmit>Send</FormSubmit>
   </form>
 </Form>
 ```
@@ -123,6 +124,10 @@ const form = useForm<Schema>({ resolver: zodResolver(schema) });
 - `FormMessage` renders react-hook-form's validation error automatically —
   don't also manually render `formState.errors.field?.message` next to it,
   you'll get the message twice.
+- Send the form with `<FormSubmit>`, not with a plain `<Button type="submit">`: it
+  stays off until the script is ready. Before that, the browser would send the form its
+  own way and put what was written in the address of the page. When the form goes away,
+  put `<FormDone>` in its place: it takes the focus and is read out.
 - `useFormField()` throws if called outside a `<FormField>` — that's
   intentional, it's the guard against a missing context provider.
 

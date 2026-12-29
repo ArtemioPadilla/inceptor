@@ -10,8 +10,8 @@ describe('ShowcaseForm island', () => {
     expect(source).toMatch(/from ['"]@\/components\/ui\/input['"]/);
   });
 
-  it('imports Button from @/components/ui/button', () => {
-    expect(source).toMatch(/from ['"]@\/components\/ui\/button['"]/);
+  it('sends with FormSubmit, not with a plain Button', () => {
+    expect(source).toMatch(/<FormSubmit>/);
   });
 
   it('uses zod-backed schema from the Spec-DD layer (src/schemas/)', () => {

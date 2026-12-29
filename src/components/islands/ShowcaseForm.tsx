@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
@@ -10,6 +9,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormSubmit,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 
@@ -37,6 +37,7 @@ export default function ShowcaseForm() {
     <ErrorBoundary name="ShowcaseForm">
     <Form {...form}>
       <form
+        method="post"
         onSubmit={form.handleSubmit(onSubmit)}
         className="space-y-4 max-w-sm"
       >
@@ -80,7 +81,7 @@ export default function ShowcaseForm() {
           )}
         />
 
-        <Button type="submit">Sign in</Button>
+        <FormSubmit>Sign in</FormSubmit>
       </form>
     </Form>
     </ErrorBoundary>

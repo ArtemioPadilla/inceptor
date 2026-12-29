@@ -2,8 +2,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
+import {
+  Form,
+  FormControl,
+  FormDone,
+  FormField,
+  FormItem,
+  FormMessage,
+  FormSubmit,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { NewsletterSchema, type NewsletterValues } from '@/schemas/contact';
 import { formEndpoint } from '@/lib/api';
@@ -51,11 +58,7 @@ function NewsletterFormInner() {
   }
 
   if (status === 'success') {
-    return (
-      <p className="text-sm text-success">
-        Subscribed. Thanks!
-      </p>
-    );
+    return <FormDone className="text-success">Subscribed. Thanks!</FormDone>;
   }
 
   return (
@@ -65,6 +68,7 @@ function NewsletterFormInner() {
           type="email" silently blocks the submit event before React ever
           sees it, so our own FormMessage never renders. */}
       <form
+        method="post"
         onSubmit={form.handleSubmit(onSubmit)}
         noValidate
         className="flex flex-col gap-2 sm:flex-row sm:items-start"
@@ -99,9 +103,9 @@ function NewsletterFormInner() {
             <input type="text" tabIndex={-1} autoComplete="off" {...form.register('website')} />
           </label>
         </div>
-        <Button type="submit" disabled={status === 'submitting'}>
+        <FormSubmit disabled={status === 'submitting'}>
           {status === 'submitting' ? 'Subscribing…' : 'Subscribe'}
-        </Button>
+        </FormSubmit>
       </form>
     </Form>
   );

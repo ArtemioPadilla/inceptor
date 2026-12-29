@@ -237,9 +237,8 @@ export default function App() {
     code: `import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Form, FormField } from '@/components/ui/form';
+import { Form, FormField, FormSubmit } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 
 const schema = z.object({ email: z.string().email() });
 
@@ -248,7 +247,7 @@ export default function Subscribe() {
   return (
     <Form {...form} onSubmit={form.handleSubmit(console.log)}>
       <FormField name="email" render={({ field }) => <Input {...field} />} />
-      <Button type="submit">Subscribe</Button>
+      <FormSubmit>Subscribe</FormSubmit>
     </Form>
   );
 }`,

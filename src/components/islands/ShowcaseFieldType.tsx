@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
 import { DescriptionItem, DescriptionList } from '@/components/ui/description-list';
 import { FieldFormItem } from '@/components/ui/field-type/form-item';
-import { Form } from '@/components/ui/form';
+import { Form, FormSubmit } from '@/components/ui/form';
 import {
   PropertyFilter,
   filterByTokens,
@@ -190,6 +190,7 @@ export default function ShowcaseFieldType() {
             </h3>
             <Form {...form}>
               <form
+                method="post"
                 onSubmit={form.handleSubmit(onSubmit)}
                 className="space-y-4 rounded-lg border border-border p-4"
               >
@@ -197,9 +198,7 @@ export default function ShowcaseFieldType() {
                 <FieldFormItem control={form.control} name="status" fieldType={fieldDefs.status} />
                 <FieldFormItem control={form.control} name="category" fieldType={fieldDefs.category} />
                 <FieldFormItem control={form.control} name="createdAt" fieldType={fieldDefs.createdAt} />
-                <Button type="submit" size="sm">
-                  Save (console.log only)
-                </Button>
+                <FormSubmit size="sm">Save (console.log only)</FormSubmit>
               </form>
             </Form>
           </div>
