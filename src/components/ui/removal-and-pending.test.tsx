@@ -271,3 +271,57 @@ describe('the system back gesture closes what is on top', () => {
     expect(Watcher.live).toHaveLength(0);
   });
 });
+
+describe('what centinela found', () => {
+  const said = () => screen.getAllByRole('status').map((n) => n.textContent).join('|');
+
+  it('says it again when the same thing happens again', async () => {
+    const user = userEvent.setup();
+    function Filters() {
+      const [tokens, setTokens] = React.useState<FilterToken[]>([]);
+      return (
+        <PropertyFilter
+          properties={[{ key: 'name', label: 'Name' }]}
+          tokens={tokens}
+          onChange={setTokens}
+        />
+      );
+    }
+    render(<Filters />);
+    const box = screen.getByRole('textbox', { name: 'Filter value' });
+    await user.type(box, 'a{Enter}');
+    const region = screen.getByText('Name filter added');
+    let changes = 0;
+    new MutationObserver(() => changes++).observe(region, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    // The same words twice must still be a change, or the screen reader stays quiet.
+    await user.type(box, 'b{Enter}');
+    await waitFor(() => expect(changes).toBe(1));
+    await user.type(box, 'c{Enter}');
+    await waitFor(() => expect(changes).toBe(2));
+    expect(region.textContent!.trim()).toBe('Name filter added');
+  });
+
+  it('"Clear all filters" says so and leaves the focus in the value field', async () => {
+    const user = userEvent.setup();
+    function Filters() {
+      const [tokens, setTokens] = React.useState<FilterToken[]>([
+        { property: 'name', operator: '=', value: 'a' },
+      ]);
+      return (
+        <PropertyFilter
+          properties={[{ key: 'name', label: 'Name' }]}
+          tokens={tokens}
+          onChange={setTokens}
+        />
+      );
+    }
+    render(<Filters />);
+    await user.click(screen.getByRole('button', { name: 'Clear all filters' }));
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Filter value' }));
+    expect(said()).toMatch(/all filters removed/i);
+  });
+});
