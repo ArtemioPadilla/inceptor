@@ -1870,6 +1870,11 @@
       ],
       "files": [
         {
+          "path": "src/components/blocks/hero-geometry.ts",
+          "type": "registry:file",
+          "target": "src/components/blocks/hero-geometry.ts"
+        },
+        {
           "path": "src/components/blocks/HeroMedia.astro",
           "type": "registry:file",
           "target": "src/components/blocks/HeroMedia.astro"
