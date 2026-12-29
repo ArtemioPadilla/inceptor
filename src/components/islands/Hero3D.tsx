@@ -10,18 +10,26 @@ import ErrorBoundary from './ErrorBoundary';
  * Cost control, because three.js is the heaviest thing a landing can load:
  *  - hydrated `client:visible`, and `three` is a dynamic import inside the
  *    effect, so it is never in a page's static JS (scripts/check-budgets.mjs);
- *  - nothing loads for people who ask for reduced motion, without WebGL, or
+ *  - nothing loads for people who ask for reduced motion, in a project whose
+ *    DNA motion is `still` (`--hero-motion: none`), without WebGL, or
  *    when the CPU would draw it (17 fps at best, measured; 8 on a dense
  *    screen): the CSS exploded view underneath stays as the picture;
  *  - once a frame is drawn, the hero section gets `data-webgl="on"` and
  *    HeroMedia hides that CSS view, so there is one picture at a time;
- *  - the loop pauses when the hero scrolls out of view or the tab is hidden;
+ *  - the model opens once and is at rest REST_MS after its first frame
+ *    (MOTION-4); no frame is requested after that, off screen or in a hidden
+ *    tab. Reduced motion turned on meanwhile jumps to the resting pose;
  *  - everything (renderer, geometries, observers, listeners) is released on
  *    unmount (createDisposer).
  * Colours are the design tokens, resolved at mount, so it follows the hue and
  * the theme; a theme change re-reads them.
  */
 const LAYERS = 5;
+/** Under the 5 s that moving content may run without a way to pause it. */
+const REST_MS = 4500;
+/** The composed pose it ends on: turned to show three faces, layers apart. */
+const REST_TURN = -0.54;
+const REST_GAP = 0.7;
 
 /**
  * A design token as 0xRRGGBB. The browser resolves `var(--x)` (including
@@ -67,7 +75,9 @@ function Hero3DInner() {
   React.useEffect(() => {
     const el = host.current;
     if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduced.matches) return;
+    if (getComputedStyle(el).getPropertyValue('--hero-motion').trim() === 'none') return;
     if (drawnBySoftware()) return;
     const d = createDisposer();
     let cancelled = false;
@@ -76,7 +86,7 @@ function Hero3DInner() {
     });
 
     void import('three').then((THREE) => {
-      if (cancelled) return;
+      if (cancelled || reduced.matches) return;
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
       try {
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -123,6 +133,48 @@ function Hero3DInner() {
         plates.push({ mesh, edges });
       }
 
+      // How far through its one movement it is: 0 at the first frame, 1 at rest.
+      let progress = 0;
+      let visible = true;
+      let raf = 0;
+      let startedAt: number | null = null;
+      // The CSS exploded view leaves only when there is a frame to replace it,
+      // and comes back if the GPU drops the context.
+      const section = el.closest<HTMLElement>('.hm');
+      const showCssView = () => {
+        if (section) delete section.dataset.webgl;
+      };
+
+      /** Draws one frame now. It never asks for another: `schedule` does. */
+      const draw = () => {
+        const eased = 1 - (1 - progress) ** 3;
+        const gap = REST_GAP * (0.5 + 0.5 * eased);
+        plates.forEach(({ mesh }, i) => {
+          mesh.position.y = (i - (LAYERS - 1) / 2) * gap;
+        });
+        group.rotation.y = REST_TURN * eased;
+        renderer.render(scene, camera);
+        if (section && !section.dataset.webgl && !renderer.getContext().isContextLost()) {
+          section.dataset.webgl = 'on';
+        }
+      };
+      const stop = () => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      };
+      const schedule = () => {
+        if (raf || progress >= 1 || !visible || document.hidden) return;
+        raf = requestAnimationFrame(frame);
+      };
+      // Clock time, not frames seen: coming back late finds it already at rest.
+      const frame = (now: number) => {
+        raf = 0;
+        startedAt ??= now;
+        progress = Math.min((now - startedAt) / REST_MS, 1);
+        draw();
+        schedule();
+      };
+
       const paint = () => {
         const ink = tokenToHex(el, '--primary', 0x3b82f6);
         const soft = tokenToHex(el, '--brand-2', 0x93c5fd);
@@ -137,7 +189,11 @@ function Hero3DInner() {
         });
       };
       paint();
-      const mo = new MutationObserver(paint); // theme toggle flips <html class="dark">
+      // theme toggle flips <html class="dark">; at rest nothing else would redraw
+      const mo = new MutationObserver(() => {
+        paint();
+        draw();
+      });
       mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
       d.add(() => mo.disconnect());
 
@@ -150,52 +206,38 @@ function Hero3DInner() {
         camera.updateProjectionMatrix();
       };
       size();
-      const ro = new ResizeObserver(size);
+      const ro = new ResizeObserver(() => {
+        size();
+        draw(); // resizing clears the canvas
+      });
       ro.observe(el);
       d.add(() => ro.disconnect());
 
-      let px = 0;
-      let py = 0;
-      d.on(window, 'pointermove', (e) => {
-        px = (e.clientX / window.innerWidth - 0.5) * 2;
-        py = (e.clientY / window.innerHeight - 0.5) * 2;
-      });
-
-      let visible = true;
+      const resume = () => {
+        if (visible && !document.hidden) schedule();
+        else stop();
+      };
       const io = new IntersectionObserver(([entry]) => {
         visible = entry?.isIntersecting ?? true;
+        resume();
       });
       io.observe(el);
       d.add(() => io.disconnect());
+      d.on(document, 'visibilitychange', resume);
+      d.on(reduced, 'change', () => {
+        if (!reduced.matches) return;
+        stop();
+        progress = 1;
+        draw();
+      });
 
-      // The CSS exploded view leaves only when there is a frame to replace it,
-      // and comes back if the GPU drops the context.
-      const section = el.closest<HTMLElement>('.hm');
-      const showCssView = () => {
-        if (section) delete section.dataset.webgl;
-      };
       d.on(renderer.domElement, 'webglcontextlost', showCssView);
+      d.on(renderer.domElement, 'webglcontextrestored', draw);
       d.add(showCssView);
 
-      let raf = 0;
-      const clock = new THREE.Clock();
-      const frame = () => {
-        raf = requestAnimationFrame(frame);
-        if (!visible || document.hidden) return;
-        const t = clock.getElapsedTime();
-        const gap = 0.35 + (Math.sin(t * 0.9) * 0.5 + 0.5) * 0.7;
-        plates.forEach(({ mesh }, i) => {
-          mesh.position.y = (i - (LAYERS - 1) / 2) * gap;
-        });
-        group.rotation.y += (-0.6 + px * 0.35 - group.rotation.y) * 0.04 + 0.0025;
-        group.rotation.x += (py * 0.12 - group.rotation.x) * 0.05;
-        renderer.render(scene, camera);
-        if (section && !section.dataset.webgl && !renderer.getContext().isContextLost()) {
-          section.dataset.webgl = 'on';
-        }
-      };
-      frame();
-      d.add(() => cancelAnimationFrame(raf));
+      draw();
+      schedule();
+      d.add(stop);
       d.add(() => {
         disposables.forEach((x) => x.dispose());
         renderer.dispose();

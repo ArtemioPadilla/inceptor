@@ -1054,7 +1054,7 @@ export function dnaBlock(dna, { faces = '' } = {}) {
     '    }',
     '  }',
     axes.motion === 'still'
-      ? '  :root {\n    --scroll-moment: none;\n  }\n  .rise,\n  .float-slow,\n  .spin-slow {\n    animation: none;\n  }'
+      ? '  :root {\n    --scroll-moment: none;\n    --hero-motion: none;\n  }\n  .rise,\n  .float-slow,\n  .spin-slow {\n    animation: none;\n  }'
       : '',
     '}',
     // Liquid glass floats above the content (Apple HIG): the header becomes an

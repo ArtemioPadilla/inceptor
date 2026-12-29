@@ -772,6 +772,7 @@ body {
   }
   :root {
     --scroll-moment: none;
+    --hero-motion: none;
   }
   .rise,
   .float-slow,
