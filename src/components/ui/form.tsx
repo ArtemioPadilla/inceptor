@@ -105,6 +105,7 @@ const FormItem = React.forwardRef<
     <FormItemContext.Provider value={{ id }}>
       <Field.Root
         ref={ref}
+        data-slot="form-item"
         className={cn('space-y-2', className)}
         {...props}
       />
@@ -124,6 +125,7 @@ const FormLabel = React.forwardRef<
   return (
     <Label
       ref={ref}
+      data-slot="form-label"
       htmlFor={formItemId}
       className={cn(error && 'text-destructive', className)}
       {...props}
@@ -167,6 +169,7 @@ const FormDescription = React.forwardRef<
   return (
     <Field.Description
       ref={ref}
+      data-slot="form-description"
       id={formDescriptionId}
       className={cn('text-sm text-muted-foreground', className)}
       {...props}
@@ -190,6 +193,7 @@ const FormMessage = React.forwardRef<
   return (
     <p
       ref={ref}
+      data-slot="form-message"
       id={formMessageId}
       className={cn('text-sm font-medium text-destructive', className)}
       {...props}

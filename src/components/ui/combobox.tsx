@@ -59,7 +59,7 @@ function Combobox({
                   className="relative flex cursor-pointer select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
                 >
                   <span className="absolute left-2 flex h-4 w-4 items-center justify-center">
-                    <BaseCombobox.ItemIndicator>
+                    <BaseCombobox.ItemIndicator data-slot="combobox-item-indicator">
                       <CheckIcon className="h-4 w-4" />
                     </BaseCombobox.ItemIndicator>
                   </span>
