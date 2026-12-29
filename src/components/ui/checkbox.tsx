@@ -16,30 +16,39 @@ const Checkbox = React.forwardRef<
     data-slot="checkbox"
     ref={ref}
     className={cn(
-      'peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background',
-      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-      'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2',
-      'disabled:cursor-not-allowed disabled:opacity-(--state-disabled)',
-      'data-[checked]:bg-primary data-[checked]:text-primary-foreground',
-      'data-[indeterminate]:bg-primary data-[indeterminate]:text-primary-foreground',
+      // The target is 24 px at every density (VIS-9) and the box drawn in it is
+      // smaller. The negative margin leaves the box about where it would sit alone.
+      'group/checkbox peer -m-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm',
+      'focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-(--state-disabled)',
       className,
     )}
     {...props}
   >
-    <BaseCheckbox.Indicator
-      data-slot="checkbox-indicator"
-      className="flex items-center justify-center text-current"
-      render={(indicatorProps, state) => (
-        <span {...indicatorProps}>
-          {/* Show Minus for indeterminate, Check for checked */}
-          {state.indeterminate ? (
-            <MinusIcon className="h-3.5 w-3.5" />
-          ) : (
-            <CheckIcon className="h-3.5 w-3.5" />
-          )}
-        </span>
+    <span
+      aria-hidden="true"
+      className={cn(
+        'flex size-4 items-center justify-center rounded-sm border border-primary ring-offset-background',
+        'group-focus-visible/checkbox:ring-2 group-focus-visible/checkbox:ring-ring group-focus-visible/checkbox:ring-offset-2',
+        'group-has-[:focus-visible]/checkbox:ring-2 group-has-[:focus-visible]/checkbox:ring-ring group-has-[:focus-visible]/checkbox:ring-offset-2',
+        'group-data-[checked]/checkbox:bg-primary group-data-[checked]/checkbox:text-primary-foreground',
+        'group-data-[indeterminate]/checkbox:bg-primary group-data-[indeterminate]/checkbox:text-primary-foreground',
       )}
-    />
+    >
+      <BaseCheckbox.Indicator
+        data-slot="checkbox-indicator"
+        className="flex items-center justify-center text-current"
+        render={(indicatorProps, state) => (
+          <span {...indicatorProps}>
+            {/* Show Minus for indeterminate, Check for checked */}
+            {state.indeterminate ? (
+              <MinusIcon className="h-3.5 w-3.5" />
+            ) : (
+              <CheckIcon className="h-3.5 w-3.5" />
+            )}
+          </span>
+        )}
+      />
+    </span>
   </BaseCheckbox.Root>
 ));
 Checkbox.displayName = 'Checkbox';

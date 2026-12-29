@@ -26,21 +26,29 @@ const RadioGroupItem = React.forwardRef<
     data-slot="radio-group-item"
     ref={ref}
     className={cn(
-      'aspect-square h-4 w-4 rounded-full border border-primary text-primary ring-offset-background',
-      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-      'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2',
-      'disabled:cursor-not-allowed disabled:opacity-(--state-disabled)',
-      'data-[checked]:bg-primary',
+      // A 24 px target (VIS-9) around a smaller circle, as in checkbox.tsx.
+      'group/radio peer -m-1 inline-flex size-6 shrink-0 items-center justify-center rounded-full',
+      'focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-(--state-disabled)',
       className,
     )}
     {...props}
   >
-    <BaseRadio.Indicator
-      data-slot="radio-group-indicator"
-      className="flex items-center justify-center"
+    <span
+      aria-hidden="true"
+      className={cn(
+        'flex size-4 items-center justify-center rounded-full border border-primary ring-offset-background',
+        'group-focus-visible/radio:ring-2 group-focus-visible/radio:ring-ring group-focus-visible/radio:ring-offset-2',
+        'group-has-[:focus-visible]/radio:ring-2 group-has-[:focus-visible]/radio:ring-ring group-has-[:focus-visible]/radio:ring-offset-2',
+        'group-data-[checked]/radio:bg-primary',
+      )}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground" />
-    </BaseRadio.Indicator>
+      <BaseRadio.Indicator
+        data-slot="radio-group-indicator"
+        className="flex items-center justify-center"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground" />
+      </BaseRadio.Indicator>
+    </span>
   </BaseRadio.Root>
 ));
 RadioGroupItem.displayName = 'RadioGroupItem';
