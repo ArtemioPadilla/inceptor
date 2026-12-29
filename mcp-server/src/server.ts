@@ -87,8 +87,8 @@ export function createServer(): McpServer {
     {
       title: 'Get component',
       description:
-        'Return one registry item\'s full detail — title, description, dependencies, registryDependencies, ' +
-        'cssVars, and the real contents of every file it references. Use the `name` returned by list_components.',
+        'Return one registry item\'s full detail — title, description, dependencies, devDependencies, ' +
+        'and the real contents of every file it needs. Use the `name` returned by list_components.',
       inputSchema: {
         name: z.string().describe('The registry item name, e.g. "dialog" or "data-table".'),
       },

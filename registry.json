@@ -8,1217 +8,1721 @@
       "type": "registry:ui",
       "title": "Primitives",
       "description": "Button, Input, Label, Card, Table, Badge — every primitive in one place, every variant on screen.",
+      "dependencies": [
+        "class-variance-authority",
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
+          "path": "src/components/ui/badge.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/badge.tsx"
+        },
+        {
           "path": "src/components/ui/button.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/input.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/label.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/button.tsx"
         },
         {
           "path": "src/components/ui/card.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/card.tsx"
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/input.tsx"
+        },
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/label.tsx"
         },
         {
           "path": "src/components/ui/table.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/table.tsx"
         },
         {
-          "path": "src/components/ui/badge.tsx",
-          "type": "registry:ui"
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      ],
-      "dependencies": [
-        "class-variance-authority",
-        "lucide-react",
-        "react"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "background": "oklch(1 0 0)",
-          "destructive": "oklch(0.577 0.245 27.325)",
-          "destructive-foreground": "oklch(0.985 0 0)",
-          "foreground": "oklch(0.145 0 0)",
-          "input": "oklch(0.6 0 0)",
-          "primary": "oklch(0.5 0.123 230)",
-          "primary-foreground": "oklch(0.99 0 0)",
-          "ring": "oklch(0.6 0.13 230)",
-          "secondary": "oklch(0.97 0 0)",
-          "secondary-foreground": "oklch(0.205 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "card": "oklch(1 0 0)",
-          "card-foreground": "oklch(0.145 0 0)",
-          "muted": "oklch(0.97 0 0)"
-        },
-        "dark": {
-          "background": "oklch(0.145 0 0)",
-          "destructive": "oklch(0.704 0.191 22.216)",
-          "destructive-foreground": "oklch(0.145 0.02 25)",
-          "foreground": "oklch(0.985 0 0)",
-          "input": "oklch(0.58 0 0)",
-          "primary": "oklch(0.78 0.155 230)",
-          "primary-foreground": "oklch(0.2 0.03 230)",
-          "ring": "oklch(0.78 0.155 230)",
-          "secondary": "oklch(0.269 0 0)",
-          "secondary-foreground": "oklch(0.985 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "card": "oklch(0.205 0 0)",
-          "card-foreground": "oklch(0.985 0 0)",
-          "muted": "oklch(0.269 0 0)"
-        }
-      }
+      ]
     },
     {
       "name": "form-controls",
       "type": "registry:ui",
       "title": "Form controls",
       "description": "Select, Checkbox, Radio group, Switch, Slider, Textarea — every input on Base UI primitives.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
-          "path": "src/components/ui/select.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/checkbox.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/checkbox.tsx"
         },
         {
-          "path": "src/components/ui/checkbox.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/input.tsx"
+        },
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/label.tsx"
         },
         {
           "path": "src/components/ui/radio-group.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/radio-group.tsx"
         },
         {
-          "path": "src/components/ui/switch.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/slider.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/select.tsx"
         },
         {
           "path": "src/components/ui/slider-field.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/slider-field.tsx"
+        },
+        {
+          "path": "src/components/ui/slider.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/slider.tsx"
+        },
+        {
+          "path": "src/components/ui/switch.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/switch.tsx"
         },
         {
           "path": "src/components/ui/textarea.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "@base-ui/react",
-        "lucide-react",
-        "react"
-      ],
-      "registryDependencies": [
-        "primitives"
-      ],
-      "cssVars": {
-        "light": {
-          "accent": "oklch(0.96 0.02 230)",
-          "accent-foreground": "oklch(0.3 0.06 230)",
-          "background": "oklch(1 0 0)",
-          "input": "oklch(0.6 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "popover-foreground": "oklch(0.145 0 0)",
-          "ring": "oklch(0.6 0.13 230)",
-          "primary": "oklch(0.5 0.123 230)",
-          "primary-foreground": "oklch(0.99 0 0)",
-          "secondary": "oklch(0.97 0 0)"
+          "type": "registry:file",
+          "target": "src/components/ui/textarea.tsx"
         },
-        "dark": {
-          "accent": "oklch(0.28 0.04 230)",
-          "accent-foreground": "oklch(0.92 0.05 230)",
-          "background": "oklch(0.145 0 0)",
-          "input": "oklch(0.58 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "popover-foreground": "oklch(0.985 0 0)",
-          "ring": "oklch(0.78 0.155 230)",
-          "primary": "oklch(0.78 0.155 230)",
-          "primary-foreground": "oklch(0.2 0.03 230)",
-          "secondary": "oklch(0.269 0 0)"
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "advanced",
       "type": "registry:ui",
       "title": "Advanced inputs",
       "description": "Toggle, Toggle group, Number field, Toolbar, Sheet, Rating, Tag input, Input OTP.",
-      "files": [
-        {
-          "path": "src/components/ui/toggle.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/toggle-group.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/number-field.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/toolbar.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/sheet.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/rating.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/tag-input.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/input-otp.tsx",
-          "type": "registry:ui"
-        }
-      ],
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
+        "clsx",
         "lucide-react",
-        "react"
+        "tailwind-merge"
       ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "accent": "oklch(0.96 0.02 230)",
-          "accent-foreground": "oklch(0.3 0.06 230)",
-          "input": "oklch(0.6 0 0)",
-          "ring": "oklch(0.6 0.13 230)",
-          "background": "oklch(1 0 0)",
-          "foreground": "oklch(0.145 0 0)",
-          "muted": "oklch(0.97 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "border": "oklch(0.922 0 0)",
-          "card": "oklch(1 0 0)",
-          "primary": "oklch(0.5 0.123 230)",
-          "secondary": "oklch(0.97 0 0)",
-          "secondary-foreground": "oklch(0.205 0 0)"
+      "devDependencies": [
+        "@types/react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/back-closes.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/back-closes.tsx"
         },
-        "dark": {
-          "accent": "oklch(0.28 0.04 230)",
-          "accent-foreground": "oklch(0.92 0.05 230)",
-          "input": "oklch(0.58 0 0)",
-          "ring": "oklch(0.78 0.155 230)",
-          "background": "oklch(0.145 0 0)",
-          "foreground": "oklch(0.985 0 0)",
-          "muted": "oklch(0.269 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "border": "oklch(1 0 0 / 12%)",
-          "card": "oklch(0.205 0 0)",
-          "primary": "oklch(0.78 0.155 230)",
-          "secondary": "oklch(0.269 0 0)",
-          "secondary-foreground": "oklch(0.985 0 0)"
+        {
+          "path": "src/components/ui/input-otp.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/input-otp.tsx"
+        },
+        {
+          "path": "src/components/ui/number-field.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/number-field.tsx"
+        },
+        {
+          "path": "src/components/ui/rating.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/rating.tsx"
+        },
+        {
+          "path": "src/components/ui/sheet.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/sheet.tsx"
+        },
+        {
+          "path": "src/components/ui/tag-input.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/tag-input.tsx"
+        },
+        {
+          "path": "src/components/ui/toggle-group.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/toggle-group.tsx"
+        },
+        {
+          "path": "src/components/ui/toggle.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/toggle.tsx"
+        },
+        {
+          "path": "src/components/ui/toolbar.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/toolbar.tsx"
+        },
+        {
+          "path": "src/components/ui/use-announcer.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/use-announcer.tsx"
+        },
+        {
+          "path": "src/components/ui/use-focus-after-removal.ts",
+          "type": "registry:file",
+          "target": "src/components/ui/use-focus-after-removal.ts"
+        },
+        {
+          "path": "src/lib/disposer.ts",
+          "type": "registry:file",
+          "target": "src/lib/disposer.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "input-primitives",
       "type": "registry:ui",
       "title": "Input & utility primitives",
       "description": "Date picker, Date range picker, Time picker, Color picker, Editable, Password input, Clipboard, Toggle group (segmented).",
+      "dependencies": [
+        "@base-ui/react",
+        "@zag-js/editable",
+        "@zag-js/react",
+        "class-variance-authority",
+        "clsx",
+        "lucide-react",
+        "react-day-picker",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
-          "path": "src/components/ui/date-picker.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/button.tsx"
         },
         {
           "path": "src/components/ui/calendar.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/time-picker.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/color-picker.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/editable.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/password-input.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/calendar.tsx"
         },
         {
           "path": "src/components/ui/clipboard.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "@zag-js/editable",
-        "@zag-js/react",
-        "lucide-react",
-        "react",
-        "react-day-picker"
-      ],
-      "registryDependencies": [
-        "overlays",
-        "primitives"
-      ],
-      "cssVars": {
-        "light": {
-          "muted-foreground": "oklch(0.49 0 0)",
-          "accent": "oklch(0.96 0.02 230)",
-          "accent-foreground": "oklch(0.3 0.06 230)",
-          "foreground": "oklch(0.145 0 0)",
-          "primary": "oklch(0.5 0.123 230)",
-          "primary-foreground": "oklch(0.99 0 0)",
-          "background": "oklch(1 0 0)",
-          "input": "oklch(0.6 0 0)",
-          "ring": "oklch(0.6 0.13 230)",
-          "border": "oklch(0.922 0 0)"
+          "type": "registry:file",
+          "target": "src/components/ui/clipboard.tsx"
         },
-        "dark": {
-          "muted-foreground": "oklch(0.715 0 0)",
-          "accent": "oklch(0.28 0.04 230)",
-          "accent-foreground": "oklch(0.92 0.05 230)",
-          "foreground": "oklch(0.985 0 0)",
-          "primary": "oklch(0.78 0.155 230)",
-          "primary-foreground": "oklch(0.2 0.03 230)",
-          "background": "oklch(0.145 0 0)",
-          "input": "oklch(0.58 0 0)",
-          "ring": "oklch(0.78 0.155 230)",
-          "border": "oklch(1 0 0 / 12%)"
+        {
+          "path": "src/components/ui/color-picker.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/color-picker.tsx"
+        },
+        {
+          "path": "src/components/ui/date-picker.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/date-picker.tsx"
+        },
+        {
+          "path": "src/components/ui/editable.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/editable.tsx"
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/input.tsx"
+        },
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/label.tsx"
+        },
+        {
+          "path": "src/components/ui/password-input.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/password-input.tsx"
+        },
+        {
+          "path": "src/components/ui/popover.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/popover.tsx"
+        },
+        {
+          "path": "src/components/ui/time-picker.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/time-picker.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
       "description": "Modal dialog on Base UI primitive — accessible, dismissible by ESC + backdrop.",
-      "files": [
-        {
-          "path": "src/components/ui/dialog.tsx",
-          "type": "registry:ui"
-        }
-      ],
       "dependencies": [
         "@base-ui/react",
-        "react"
+        "clsx",
+        "tailwind-merge"
       ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "muted-foreground": "oklch(0.49 0 0)"
+      "devDependencies": [
+        "@types/react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/back-closes.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/back-closes.tsx"
         },
-        "dark": {
-          "muted-foreground": "oklch(0.715 0 0)"
+        {
+          "path": "src/components/ui/dialog.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/dialog.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown menu",
       "description": "Anchored menu on Base UI Menu primitive with align/side props.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
           "path": "src/components/ui/dropdown-menu.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "@base-ui/react",
-        "lucide-react",
-        "react"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "accent": "oklch(0.96 0.02 230)",
-          "accent-foreground": "oklch(0.3 0.06 230)",
-          "muted": "oklch(0.97 0 0)",
-          "popover-foreground": "oklch(0.145 0 0)"
+          "type": "registry:file",
+          "target": "src/components/ui/dropdown-menu.tsx"
         },
-        "dark": {
-          "accent": "oklch(0.28 0.04 230)",
-          "accent-foreground": "oklch(0.92 0.05 230)",
-          "muted": "oklch(0.269 0 0)",
-          "popover-foreground": "oklch(0.985 0 0)"
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
       "description": "Tabbed panels on Base UI Tabs primitive.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
           "path": "src/components/ui/tabs.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "@base-ui/react",
-        "react"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "background": "oklch(1 0 0)",
-          "foreground": "oklch(0.145 0 0)",
-          "muted": "oklch(0.97 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "ring": "oklch(0.6 0.13 230)"
+          "type": "registry:file",
+          "target": "src/components/ui/tabs.tsx"
         },
-        "dark": {
-          "background": "oklch(0.145 0 0)",
-          "foreground": "oklch(0.985 0 0)",
-          "muted": "oklch(0.269 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "ring": "oklch(0.78 0.155 230)"
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
       "description": "Transient notification using Base UI Toast primitive + createToastManager.",
-      "files": [
-        {
-          "path": "src/components/ui/toast.tsx",
-          "type": "registry:ui"
-        }
-      ],
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
+        "clsx",
         "lucide-react",
-        "react"
+        "tailwind-merge"
       ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "destructive": "oklch(0.577 0.245 27.325)",
-          "destructive-foreground": "oklch(0.985 0 0)",
-          "foreground": "oklch(0.145 0 0)",
-          "ring": "oklch(0.6 0.13 230)"
+      "devDependencies": [
+        "@types/react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/toast.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/toast.tsx"
         },
-        "dark": {
-          "destructive": "oklch(0.704 0.191 22.216)",
-          "destructive-foreground": "oklch(0.145 0.02 25)",
-          "foreground": "oklch(0.985 0 0)",
-          "ring": "oklch(0.78 0.155 230)"
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "form",
       "type": "registry:ui",
       "title": "Form",
       "description": "Compound form on Base UI Field + react-hook-form + Zod. Single island because compound state.",
-      "files": [
-        {
-          "path": "src/components/ui/form.tsx",
-          "type": "registry:ui"
-        }
-      ],
       "dependencies": [
         "@base-ui/react",
-        "react",
-        "react-hook-form"
+        "class-variance-authority",
+        "clsx",
+        "lucide-react",
+        "react-hook-form",
+        "tailwind-merge"
       ],
-      "registryDependencies": [
-        "primitives"
+      "devDependencies": [
+        "@types/react"
       ],
-      "cssVars": {
-        "light": {
-          "border": "oklch(0.922 0 0)",
-          "destructive": "oklch(0.577 0.245 27.325)",
-          "foreground": "oklch(0.145 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "popover": "oklch(1 0 0)",
-          "popover-foreground": "oklch(0.145 0 0)"
+      "files": [
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/button.tsx"
         },
-        "dark": {
-          "border": "oklch(1 0 0 / 12%)",
-          "destructive": "oklch(0.704 0.191 22.216)",
-          "foreground": "oklch(0.985 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "popover": "oklch(0.25 0 0)",
-          "popover-foreground": "oklch(0.985 0 0)"
+        {
+          "path": "src/components/ui/form.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/form.tsx"
+        },
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/label.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "navigation",
       "type": "registry:ui",
       "title": "Navigation & menus",
       "description": "Combobox, Command palette (⌘K), Navigation menu, Menubar, Stepper.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
+          "path": "src/components/ui/back-closes.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/back-closes.tsx"
+        },
+        {
           "path": "src/components/ui/combobox.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/combobox.tsx"
         },
         {
           "path": "src/components/ui/command-palette.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/command-palette.tsx"
         },
         {
-          "path": "src/components/ui/navigation-menu.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/kbd.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/kbd.tsx"
         },
         {
           "path": "src/components/ui/menubar.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/menubar.tsx"
+        },
+        {
+          "path": "src/components/ui/navigation-menu.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/navigation-menu.tsx"
         },
         {
           "path": "src/components/ui/stepper.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "@base-ui/react",
-        "lucide-react",
-        "react"
-      ],
-      "registryDependencies": [
-        "feedback"
-      ],
-      "cssVars": {
-        "light": {
-          "accent": "oklch(0.96 0.02 230)",
-          "accent-foreground": "oklch(0.3 0.06 230)",
-          "background": "oklch(1 0 0)",
-          "input": "oklch(0.6 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "popover-foreground": "oklch(0.145 0 0)",
-          "ring": "oklch(0.6 0.13 230)",
-          "border": "oklch(0.922 0 0)",
-          "foreground": "oklch(0.145 0 0)",
-          "card": "oklch(1 0 0)",
-          "primary": "oklch(0.5 0.123 230)",
-          "primary-foreground": "oklch(0.99 0 0)"
+          "type": "registry:file",
+          "target": "src/components/ui/stepper.tsx"
         },
-        "dark": {
-          "accent": "oklch(0.28 0.04 230)",
-          "accent-foreground": "oklch(0.92 0.05 230)",
-          "background": "oklch(0.145 0 0)",
-          "input": "oklch(0.58 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "popover-foreground": "oklch(0.985 0 0)",
-          "ring": "oklch(0.78 0.155 230)",
-          "border": "oklch(1 0 0 / 12%)",
-          "foreground": "oklch(0.985 0 0)",
-          "card": "oklch(0.205 0 0)",
-          "primary": "oklch(0.78 0.155 230)",
-          "primary-foreground": "oklch(0.2 0.03 230)"
+        {
+          "path": "src/lib/mod-key.ts",
+          "type": "registry:file",
+          "target": "src/lib/mod-key.ts"
+        },
+        {
+          "path": "src/lib/use-client-preference.ts",
+          "type": "registry:file",
+          "target": "src/lib/use-client-preference.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "overlays",
       "type": "registry:ui",
       "title": "Overlays",
       "description": "Tooltip, Popover, Alert dialog, Hover card, Context menu — all on Base UI portals.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
-          "path": "src/components/ui/tooltip.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/popover.tsx",
-          "type": "registry:ui"
-        },
-        {
           "path": "src/components/ui/alert-dialog.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/alert-dialog.tsx"
         },
         {
-          "path": "src/components/ui/hover-card.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/back-closes.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/back-closes.tsx"
         },
         {
           "path": "src/components/ui/context-menu.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "@base-ui/react",
-        "react"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "popover-foreground": "oklch(0.145 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "accent": "oklch(0.96 0.02 230)",
-          "accent-foreground": "oklch(0.3 0.06 230)",
-          "border": "oklch(0.922 0 0)"
+          "type": "registry:file",
+          "target": "src/components/ui/context-menu.tsx"
         },
-        "dark": {
-          "popover-foreground": "oklch(0.985 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "accent": "oklch(0.28 0.04 230)",
-          "accent-foreground": "oklch(0.92 0.05 230)",
-          "border": "oklch(1 0 0 / 12%)"
+        {
+          "path": "src/components/ui/hover-card.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/hover-card.tsx"
+        },
+        {
+          "path": "src/components/ui/popover.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/popover.tsx"
+        },
+        {
+          "path": "src/components/ui/tooltip.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/tooltip.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "disclosure",
       "type": "registry:ui",
       "title": "Disclosure & layout",
       "description": "Accordion, Collapsible, Avatar, Skeleton, Separator, Scroll area, Aspect ratio.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
           "path": "src/components/ui/accordion.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/collapsible.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/avatar.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/skeleton.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/separator.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/scroll-area.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/accordion.tsx"
         },
         {
           "path": "src/components/ui/aspect-ratio.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "@base-ui/react",
-        "lucide-react",
-        "react"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "border": "oklch(0.922 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "ring": "oklch(0.6 0.13 230)",
-          "muted": "oklch(0.97 0 0)"
+          "type": "registry:file",
+          "target": "src/components/ui/aspect-ratio.tsx"
         },
-        "dark": {
-          "border": "oklch(1 0 0 / 12%)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "ring": "oklch(0.78 0.155 230)",
-          "muted": "oklch(0.269 0 0)"
+        {
+          "path": "src/components/ui/avatar.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/avatar.tsx"
+        },
+        {
+          "path": "src/components/ui/collapsible.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/collapsible.tsx"
+        },
+        {
+          "path": "src/components/ui/scroll-area.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/scroll-area.tsx"
+        },
+        {
+          "path": "src/components/ui/separator.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/separator.tsx"
+        },
+        {
+          "path": "src/components/ui/skeleton.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/skeleton.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "feedback",
       "type": "registry:ui",
       "title": "Navigation & feedback",
       "description": "Breadcrumb, Pagination, Alert, Spinner, Meter, Kbd, Description list, Empty state, Error state.",
-      "files": [
-        {
-          "path": "src/components/ui/breadcrumb.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/pagination.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/alert.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/spinner.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/meter.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/kbd.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/description-list.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/empty-state.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/error-state.tsx",
-          "type": "registry:ui"
-        }
-      ],
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
+        "clsx",
         "lucide-react",
-        "react"
+        "react-day-picker",
+        "tailwind-merge",
+        "zod"
       ],
-      "registryDependencies": [
-        "primitives"
+      "devDependencies": [
+        "@types/react"
       ],
-      "cssVars": {
-        "light": {
-          "foreground": "oklch(0.145 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "background": "oklch(1 0 0)",
-          "border": "oklch(0.922 0 0)",
-          "destructive": "oklch(0.577 0.245 27.325)",
-          "primary": "oklch(0.5 0.123 230)",
-          "secondary": "oklch(0.97 0 0)",
-          "muted": "oklch(0.97 0 0)"
+      "files": [
+        {
+          "path": "src/components/ui/alert.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/alert.tsx"
         },
-        "dark": {
-          "foreground": "oklch(0.985 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "background": "oklch(0.145 0 0)",
-          "border": "oklch(1 0 0 / 12%)",
-          "destructive": "oklch(0.704 0.191 22.216)",
-          "primary": "oklch(0.78 0.155 230)",
-          "secondary": "oklch(0.269 0 0)",
-          "muted": "oklch(0.269 0 0)"
+        {
+          "path": "src/components/ui/badge.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/badge.tsx"
+        },
+        {
+          "path": "src/components/ui/breadcrumb.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/breadcrumb.tsx"
+        },
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/button.tsx"
+        },
+        {
+          "path": "src/components/ui/description-list.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/description-list.tsx"
+        },
+        {
+          "path": "src/components/ui/empty-state.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/empty-state.tsx"
+        },
+        {
+          "path": "src/components/ui/error-state.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/error-state.tsx"
+        },
+        {
+          "path": "src/components/ui/field-type/display.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/field-type/display.tsx"
+        },
+        {
+          "path": "src/components/ui/kbd.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/kbd.tsx"
+        },
+        {
+          "path": "src/components/ui/meter.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/meter.tsx"
+        },
+        {
+          "path": "src/components/ui/pagination.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/pagination.tsx"
+        },
+        {
+          "path": "src/components/ui/spinner.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/spinner.tsx"
+        },
+        {
+          "path": "src/i18n/en.ts",
+          "type": "registry:file",
+          "target": "src/i18n/en.ts"
+        },
+        {
+          "path": "src/i18n/es.ts",
+          "type": "registry:file",
+          "target": "src/i18n/es.ts"
+        },
+        {
+          "path": "src/i18n/index.ts",
+          "type": "registry:file",
+          "target": "src/i18n/index.ts"
+        },
+        {
+          "path": "src/lib/field-type.ts",
+          "type": "registry:file",
+          "target": "src/lib/field-type.ts"
+        },
+        {
+          "path": "src/lib/format-date.ts",
+          "type": "registry:file",
+          "target": "src/lib/format-date.ts"
+        },
+        {
+          "path": "src/lib/mod-key.ts",
+          "type": "registry:file",
+          "target": "src/lib/mod-key.ts"
+        },
+        {
+          "path": "src/lib/use-client-preference.ts",
+          "type": "registry:file",
+          "target": "src/lib/use-client-preference.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "field-type",
       "type": "registry:ui",
       "title": "fieldType",
       "description": "One field definition (money, status, date, select…) drives DataTable cell rendering, PropertyFilter widgets, Form fields, and description-list rows — instead of wiring each surface by hand.",
-      "files": [
-        {
-          "path": "src/lib/field-type.ts",
-          "type": "registry:file",
-          "target": "src/lib/field-type.ts"
-        }
-      ],
       "dependencies": [
         "react-day-picker",
         "zod"
       ],
-      "registryDependencies": [],
-      "cssVars": {}
+      "devDependencies": [],
+      "files": [
+        {
+          "path": "src/i18n/en.ts",
+          "type": "registry:file",
+          "target": "src/i18n/en.ts"
+        },
+        {
+          "path": "src/i18n/es.ts",
+          "type": "registry:file",
+          "target": "src/i18n/es.ts"
+        },
+        {
+          "path": "src/i18n/index.ts",
+          "type": "registry:file",
+          "target": "src/i18n/index.ts"
+        },
+        {
+          "path": "src/lib/field-type.ts",
+          "type": "registry:file",
+          "target": "src/lib/field-type.ts"
+        },
+        {
+          "path": "src/lib/format-date.ts",
+          "type": "registry:file",
+          "target": "src/lib/format-date.ts"
+        }
+      ]
     },
     {
       "name": "data-table",
       "type": "registry:ui",
       "title": "DataTable",
       "description": "Generic <DataTable> on TanStack Table + Virtual. Sort, filter, column visibility/pinning, resizing, virtualization, URL state sync, row selection + ActionBar, per-column filters, expandable rows, summary row, localStorage-persisted visibility, and a server-driven `request` contract wired through useListing.",
+      "dependencies": [
+        "@base-ui/react",
+        "@tanstack/react-table",
+        "@tanstack/react-virtual",
+        "class-variance-authority",
+        "clsx",
+        "lucide-react",
+        "react-day-picker",
+        "tailwind-merge",
+        "zod"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
+          "path": "src/components/ui/action-bar.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/action-bar.tsx"
+        },
+        {
+          "path": "src/components/ui/badge.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/badge.tsx"
+        },
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/button.tsx"
+        },
+        {
+          "path": "src/components/ui/checkbox.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/checkbox.tsx"
+        },
+        {
           "path": "src/components/ui/data-table.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/data-table.tsx"
+        },
+        {
+          "path": "src/components/ui/download-trigger.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/download-trigger.tsx"
+        },
+        {
+          "path": "src/components/ui/dropdown-menu.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/dropdown-menu.tsx"
+        },
+        {
+          "path": "src/components/ui/empty-state.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/empty-state.tsx"
+        },
+        {
+          "path": "src/components/ui/error-state.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/error-state.tsx"
+        },
+        {
+          "path": "src/components/ui/field-type/display.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/field-type/display.tsx"
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/input.tsx"
+        },
+        {
+          "path": "src/components/ui/skeleton.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/skeleton.tsx"
+        },
+        {
+          "path": "src/components/ui/spinner.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/spinner.tsx"
+        },
+        {
+          "path": "src/components/ui/table.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/table.tsx"
         },
         {
           "path": "src/components/ui/use-data-table-url-state.ts",
-          "type": "registry:hook"
-        }
-      ],
-      "dependencies": [
-        "@tanstack/react-table",
-        "@tanstack/react-virtual",
-        "lucide-react",
-        "react"
-      ],
-      "registryDependencies": [
-        "action-bar",
-        "disclosure",
-        "download-trigger",
-        "dropdown-menu",
-        "feedback",
-        "form-controls",
-        "primitives"
-      ],
-      "cssVars": {
-        "light": {
-          "accent": "oklch(0.96 0.02 230)",
-          "accent-foreground": "oklch(0.3 0.06 230)",
-          "background": "oklch(1 0 0)",
-          "border": "oklch(0.922 0 0)",
-          "foreground": "oklch(0.145 0 0)",
-          "input": "oklch(0.6 0 0)",
-          "muted": "oklch(0.97 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "primary": "oklch(0.5 0.123 230)",
-          "ring": "oklch(0.6 0.13 230)"
+          "type": "registry:file",
+          "target": "src/components/ui/use-data-table-url-state.ts"
         },
-        "dark": {
-          "accent": "oklch(0.28 0.04 230)",
-          "accent-foreground": "oklch(0.92 0.05 230)",
-          "background": "oklch(0.145 0 0)",
-          "border": "oklch(1 0 0 / 12%)",
-          "foreground": "oklch(0.985 0 0)",
-          "input": "oklch(0.58 0 0)",
-          "muted": "oklch(0.269 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "primary": "oklch(0.78 0.155 230)",
-          "ring": "oklch(0.78 0.155 230)"
+        {
+          "path": "src/i18n/en.ts",
+          "type": "registry:file",
+          "target": "src/i18n/en.ts"
+        },
+        {
+          "path": "src/i18n/es.ts",
+          "type": "registry:file",
+          "target": "src/i18n/es.ts"
+        },
+        {
+          "path": "src/i18n/index.ts",
+          "type": "registry:file",
+          "target": "src/i18n/index.ts"
+        },
+        {
+          "path": "src/lib/field-type.ts",
+          "type": "registry:file",
+          "target": "src/lib/field-type.ts"
+        },
+        {
+          "path": "src/lib/format-date.ts",
+          "type": "registry:file",
+          "target": "src/lib/format-date.ts"
+        },
+        {
+          "path": "src/lib/use-listing.ts",
+          "type": "registry:file",
+          "target": "src/lib/use-listing.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "kpis",
       "type": "registry:ui",
       "title": "KPI primitives",
       "description": "Tremor-Raw-style: KpiCard, Metric, ProgressBar, Tracker, Callout, Divider. CSS-var-themed, dark-mode-flip.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
-          "path": "src/components/ui/kpi-card.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/metric.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/progress-bar.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/tracker.tsx",
-          "type": "registry:ui"
-        },
-        {
           "path": "src/components/ui/callout.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/callout.tsx"
         },
         {
           "path": "src/components/ui/divider.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "react"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "border": "oklch(0.922 0 0)",
-          "card": "oklch(1 0 0)",
-          "card-foreground": "oklch(0.145 0 0)",
-          "destructive": "oklch(0.577 0.245 27.325)",
-          "foreground": "oklch(0.145 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "primary": "oklch(0.5 0.123 230)",
-          "muted": "oklch(0.97 0 0)",
-          "success": "oklch(0.52 0.13 150)",
-          "warning": "oklch(0.53 0.14 55)"
+          "type": "registry:file",
+          "target": "src/components/ui/divider.tsx"
         },
-        "dark": {
-          "border": "oklch(1 0 0 / 12%)",
-          "card": "oklch(0.205 0 0)",
-          "card-foreground": "oklch(0.985 0 0)",
-          "destructive": "oklch(0.704 0.191 22.216)",
-          "foreground": "oklch(0.985 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "primary": "oklch(0.78 0.155 230)",
-          "muted": "oklch(0.269 0 0)",
-          "success": "oklch(0.75 0.15 150)",
-          "warning": "oklch(0.8 0.15 75)"
+        {
+          "path": "src/components/ui/kpi-card.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/kpi-card.tsx"
+        },
+        {
+          "path": "src/components/ui/metric.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/metric.tsx"
+        },
+        {
+          "path": "src/components/ui/progress-bar.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/progress-bar.tsx"
+        },
+        {
+          "path": "src/components/ui/tracker.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/tracker.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "charts",
       "type": "registry:ui",
       "title": "Charts",
       "description": "Themed Recharts wrappers (Line, Bar, Area, Donut). Colors come from --chart-1..5 CSS vars.",
+      "dependencies": [
+        "clsx",
+        "recharts",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
           "path": "src/components/ui/charts/area-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/charts/area-chart.tsx"
         },
         {
           "path": "src/components/ui/charts/bar-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/charts/bar-chart.tsx"
         },
         {
           "path": "src/components/ui/charts/chart-colors.ts",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/charts/chart-colors.ts"
         },
         {
           "path": "src/components/ui/charts/donut-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/charts/donut-chart.tsx"
         },
         {
           "path": "src/components/ui/charts/gauge.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/charts/gauge.tsx"
         },
         {
           "path": "src/components/ui/charts/index.ts",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/charts/index.ts"
         },
         {
           "path": "src/components/ui/charts/line-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/charts/line-chart.tsx"
         },
         {
           "path": "src/components/ui/charts/sparkline.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/charts/sparkline.tsx"
         },
         {
           "path": "src/components/ui/charts/use-mounted.ts",
-          "type": "registry:hook"
-        }
-      ],
-      "dependencies": [
-        "react",
-        "recharts"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "foreground": "oklch(0.145 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)"
+          "type": "registry:file",
+          "target": "src/components/ui/charts/use-mounted.ts"
         },
-        "dark": {
-          "foreground": "oklch(0.985 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)"
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "motion",
       "type": "registry:component",
       "title": "Motion (lazy)",
       "description": "LazyMotion + domAnimation pattern with strict mode. Motion code is in a separate lazy chunk.",
+      "dependencies": [
+        "motion"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
-          "path": "src/components/islands/MotionDemo.tsx",
-          "type": "registry:component"
-        }
-      ],
-      "dependencies": [
-        "motion",
-        "react"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "accent": "oklch(0.96 0.02 230)",
-          "background": "oklch(1 0 0)",
-          "border": "oklch(0.922 0 0)",
-          "card": "oklch(1 0 0)",
-          "card-foreground": "oklch(0.145 0 0)",
-          "foreground": "oklch(0.145 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "ring": "oklch(0.6 0.13 230)"
+          "path": "src/components/islands/ErrorBoundary.tsx",
+          "type": "registry:file",
+          "target": "src/components/islands/ErrorBoundary.tsx"
         },
-        "dark": {
-          "accent": "oklch(0.28 0.04 230)",
-          "background": "oklch(0.145 0 0)",
-          "border": "oklch(1 0 0 / 12%)",
-          "card": "oklch(0.205 0 0)",
-          "card-foreground": "oklch(0.985 0 0)",
-          "foreground": "oklch(0.985 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "ring": "oklch(0.78 0.155 230)"
+        {
+          "path": "src/components/islands/MotionDemo.tsx",
+          "type": "registry:file",
+          "target": "src/components/islands/MotionDemo.tsx"
+        },
+        {
+          "path": "src/lib/report-issue.ts",
+          "type": "registry:file",
+          "target": "src/lib/report-issue.ts"
         }
-      }
+      ]
     },
     {
       "name": "pwa",
       "type": "registry:component",
       "title": "PWA prompts",
       "description": "InstallButton + UpdateToast — driven by virtual:pwa-register events through Nano Stores.",
+      "dependencies": [
+        "@nanostores/react",
+        "@vite-pwa/astro",
+        "nanostores"
+      ],
+      "devDependencies": [],
       "files": [
         {
           "path": "src/components/islands/InstallButton.tsx",
-          "type": "registry:component"
+          "type": "registry:file",
+          "target": "src/components/islands/InstallButton.tsx"
         },
         {
           "path": "src/components/islands/UpdateToast.tsx",
-          "type": "registry:component"
-        }
-      ],
-      "dependencies": [
-        "@nanostores/react"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "primary": "oklch(0.5 0.123 230)",
-          "primary-foreground": "oklch(0.99 0 0)",
-          "ring": "oklch(0.6 0.13 230)",
-          "border": "oklch(0.922 0 0)",
-          "card": "oklch(1 0 0)",
-          "card-foreground": "oklch(0.145 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)"
+          "type": "registry:file",
+          "target": "src/components/islands/UpdateToast.tsx"
         },
-        "dark": {
-          "primary": "oklch(0.78 0.155 230)",
-          "primary-foreground": "oklch(0.2 0.03 230)",
-          "ring": "oklch(0.78 0.155 230)",
-          "border": "oklch(1 0 0 / 12%)",
-          "card": "oklch(0.205 0 0)",
-          "card-foreground": "oklch(0.985 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)"
+        {
+          "path": "src/lib/pwa-register.ts",
+          "type": "registry:file",
+          "target": "src/lib/pwa-register.ts"
+        },
+        {
+          "path": "src/stores/install.ts",
+          "type": "registry:file",
+          "target": "src/stores/install.ts"
+        },
+        {
+          "path": "src/types/vite-pwa.d.ts",
+          "type": "registry:file",
+          "target": "src/types/vite-pwa.d.ts"
         }
-      }
+      ]
     },
     {
       "name": "extras",
       "type": "registry:ui",
       "title": "Extras & data-viz",
       "description": "Tree view, Timeline, Bar list, Sparkline, Gauge.",
+      "dependencies": [
+        "clsx",
+        "lucide-react",
+        "recharts",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
-          "path": "src/components/ui/tree-view.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/timeline.tsx",
-          "type": "registry:ui"
-        },
-        {
           "path": "src/components/ui/bar-list.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/bar-list.tsx"
         },
         {
-          "path": "src/components/ui/charts/sparkline.tsx",
-          "type": "registry:ui"
+          "path": "src/components/ui/charts/chart-colors.ts",
+          "type": "registry:file",
+          "target": "src/components/ui/charts/chart-colors.ts"
         },
         {
           "path": "src/components/ui/charts/gauge.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "lucide-react",
-        "react",
-        "recharts"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "accent": "oklch(0.96 0.02 230)",
-          "accent-foreground": "oklch(0.3 0.06 230)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "primary": "oklch(0.5 0.123 230)",
-          "ring": "oklch(0.6 0.13 230)",
-          "background": "oklch(1 0 0)",
-          "border": "oklch(0.922 0 0)",
-          "foreground": "oklch(0.145 0 0)"
+          "type": "registry:file",
+          "target": "src/components/ui/charts/gauge.tsx"
         },
-        "dark": {
-          "accent": "oklch(0.28 0.04 230)",
-          "accent-foreground": "oklch(0.92 0.05 230)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "primary": "oklch(0.78 0.155 230)",
-          "ring": "oklch(0.78 0.155 230)",
-          "background": "oklch(0.145 0 0)",
-          "border": "oklch(1 0 0 / 12%)",
-          "foreground": "oklch(0.985 0 0)"
+        {
+          "path": "src/components/ui/charts/sparkline.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/charts/sparkline.tsx"
+        },
+        {
+          "path": "src/components/ui/charts/use-mounted.ts",
+          "type": "registry:file",
+          "target": "src/components/ui/charts/use-mounted.ts"
+        },
+        {
+          "path": "src/components/ui/timeline.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/timeline.tsx"
+        },
+        {
+          "path": "src/components/ui/tree-view.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/tree-view.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "gen-ai",
       "type": "registry:ui",
       "title": "Generative AI",
       "description": "Chat thread (stick-to-bottom scroll), prompt input, streaming + thinking states, AI output label (disclosure), citations, and response feedback.",
+      "dependencies": [
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
           "path": "src/components/ui/ai/ai-feedback.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/ai/ai-feedback.tsx"
         },
         {
           "path": "src/components/ui/ai/ai-output-label.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/ai/ai-output-label.tsx"
         },
         {
           "path": "src/components/ui/ai/chat-message.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/ai/chat-message.tsx"
         },
         {
           "path": "src/components/ui/ai/citation.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/ai/citation.tsx"
         },
         {
           "path": "src/components/ui/ai/prompt-input.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/ai/prompt-input.tsx"
         },
         {
           "path": "src/components/ui/ai/streaming-text.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "lucide-react",
-        "react"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "accent": "oklch(0.96 0.02 230)",
-          "background": "oklch(1 0 0)",
-          "destructive": "oklch(0.577 0.245 27.325)",
-          "foreground": "oklch(0.145 0 0)",
-          "input": "oklch(0.6 0 0)",
-          "muted": "oklch(0.97 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "primary": "oklch(0.5 0.123 230)",
-          "ring": "oklch(0.6 0.13 230)",
-          "border": "oklch(0.922 0 0)",
-          "primary-foreground": "oklch(0.99 0 0)"
+          "type": "registry:file",
+          "target": "src/components/ui/ai/streaming-text.tsx"
         },
-        "dark": {
-          "accent": "oklch(0.28 0.04 230)",
-          "background": "oklch(0.145 0 0)",
-          "destructive": "oklch(0.704 0.191 22.216)",
-          "foreground": "oklch(0.985 0 0)",
-          "input": "oklch(0.58 0 0)",
-          "muted": "oklch(0.269 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "primary": "oklch(0.78 0.155 230)",
-          "ring": "oklch(0.78 0.155 230)",
-          "border": "oklch(1 0 0 / 12%)",
-          "primary-foreground": "oklch(0.2 0.03 230)"
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "error-boundary",
       "type": "registry:component",
       "title": "ErrorBoundary",
       "description": "Throw an error inside an island — get a pre-filled GitHub issue with stack trace, component path, URL, and UA.",
+      "dependencies": [],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
           "path": "src/components/islands/ErrorBoundary.tsx",
-          "type": "registry:component"
-        }
-      ],
-      "dependencies": [
-        "react"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "destructive": "oklch(0.577 0.245 27.325)"
+          "type": "registry:file",
+          "target": "src/components/islands/ErrorBoundary.tsx"
         },
-        "dark": {
-          "destructive": "oklch(0.704 0.191 22.216)"
+        {
+          "path": "src/lib/report-issue.ts",
+          "type": "registry:file",
+          "target": "src/lib/report-issue.ts"
         }
-      }
+      ]
     },
     {
       "name": "splitter",
       "type": "registry:ui",
       "title": "Splitter",
       "description": "Resizable master-detail panes on @zag-js/splitter (ADR 0009 — Base UI ships no equivalent). Drag or arrow-key resize, per-panel min/max size.",
-      "files": [
-        {
-          "path": "src/components/ui/splitter.tsx",
-          "type": "registry:ui"
-        }
-      ],
       "dependencies": [
         "@zag-js/react",
         "@zag-js/splitter",
+        "clsx",
         "lucide-react",
-        "react"
+        "tailwind-merge"
       ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "background": "oklch(1 0 0)",
-          "border": "oklch(0.922 0 0)",
-          "foreground": "oklch(0.145 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "primary": "oklch(0.5 0.123 230)",
-          "ring": "oklch(0.6 0.13 230)"
+      "devDependencies": [
+        "@types/react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/splitter.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/splitter.tsx"
         },
-        "dark": {
-          "background": "oklch(0.145 0 0)",
-          "border": "oklch(1 0 0 / 12%)",
-          "foreground": "oklch(0.985 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "primary": "oklch(0.78 0.155 230)",
-          "ring": "oklch(0.78 0.155 230)"
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "action-bar",
       "type": "registry:ui",
       "title": "Action Bar",
       "description": "Bottom-anchored, dismissible bulk-action toolbar — the \"N items selected\" pattern. Data-source agnostic: plugs into DataTable row selection or any other list.",
+      "dependencies": [
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
           "path": "src/components/ui/action-bar.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "lucide-react",
-        "react"
-      ],
-      "registryDependencies": [],
-      "cssVars": {
-        "light": {
-          "accent": "oklch(0.96 0.02 230)",
-          "accent-foreground": "oklch(0.3 0.06 230)",
-          "border": "oklch(0.922 0 0)",
-          "card": "oklch(1 0 0)",
-          "card-foreground": "oklch(0.145 0 0)",
-          "muted-foreground": "oklch(0.49 0 0)",
-          "ring": "oklch(0.6 0.13 230)"
+          "type": "registry:file",
+          "target": "src/components/ui/action-bar.tsx"
         },
-        "dark": {
-          "accent": "oklch(0.28 0.04 230)",
-          "accent-foreground": "oklch(0.92 0.05 230)",
-          "border": "oklch(1 0 0 / 12%)",
-          "card": "oklch(0.205 0 0)",
-          "card-foreground": "oklch(0.985 0 0)",
-          "muted-foreground": "oklch(0.715 0 0)",
-          "ring": "oklch(0.78 0.155 230)"
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      }
+      ]
     },
     {
       "name": "download-trigger",
       "type": "registry:ui",
       "title": "Download Trigger",
       "description": "Icon/label button with a loading state while an async export function runs, then downloads the resolved Blob. Standalone — pairs with DataTable's `onExport` prop but composes into any export flow.",
+      "dependencies": [
+        "class-variance-authority",
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
       "files": [
         {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/button.tsx"
+        },
+        {
           "path": "src/components/ui/download-trigger.tsx",
-          "type": "registry:ui"
+          "type": "registry:file",
+          "target": "src/components/ui/download-trigger.tsx"
+        },
+        {
+          "path": "src/components/ui/spinner.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/spinner.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
         }
-      ],
+      ]
+    },
+    {
+      "name": "feedback-fab",
+      "type": "registry:component",
+      "title": "FeedbackFAB",
+      "description": "Local diagnostics and a pre-filled GitHub issue form.",
+      "dependencies": [],
+      "devDependencies": [],
+      "files": [
+        {
+          "path": "src/components/common/FeedbackFAB.astro",
+          "type": "registry:file",
+          "target": "src/components/common/FeedbackFAB.astro"
+        }
+      ]
+    },
+    {
+      "name": "slider-field",
+      "type": "registry:ui",
+      "title": "SliderField",
+      "description": "Slider with a precise numeric input.",
       "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/input.tsx"
+        },
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/label.tsx"
+        },
+        {
+          "path": "src/components/ui/slider-field.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/slider-field.tsx"
+        },
+        {
+          "path": "src/components/ui/slider.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/slider.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:ui",
+      "title": "CommandPalette",
+      "description": "Keyboard command dialog with suggestions and recent items.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
         "lucide-react",
-        "react"
+        "tailwind-merge"
       ],
-      "registryDependencies": [
-        "feedback",
-        "primitives"
+      "devDependencies": [
+        "@types/react"
       ],
-      "cssVars": {}
+      "files": [
+        {
+          "path": "src/components/ui/back-closes.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/back-closes.tsx"
+        },
+        {
+          "path": "src/components/ui/command-palette.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/command-palette.tsx"
+        },
+        {
+          "path": "src/components/ui/kbd.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/kbd.tsx"
+        },
+        {
+          "path": "src/lib/mod-key.ts",
+          "type": "registry:file",
+          "target": "src/lib/mod-key.ts"
+        },
+        {
+          "path": "src/lib/use-client-preference.ts",
+          "type": "registry:file",
+          "target": "src/lib/use-client-preference.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "app-layout-block",
+      "type": "registry:block",
+      "title": "App Layout variants",
+      "description": "Both sidebar examples and their shared app layout.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
+      "files": [
+        {
+          "path": "src/components/islands/AppLayoutIsland.tsx",
+          "type": "registry:file",
+          "target": "src/components/islands/AppLayoutIsland.tsx"
+        },
+        {
+          "path": "src/components/islands/BlockAppLayoutVariants.tsx",
+          "type": "registry:file",
+          "target": "src/components/islands/BlockAppLayoutVariants.tsx"
+        },
+        {
+          "path": "src/components/islands/ErrorBoundary.tsx",
+          "type": "registry:file",
+          "target": "src/components/islands/ErrorBoundary.tsx"
+        },
+        {
+          "path": "src/lib/report-issue.ts",
+          "type": "registry:file",
+          "target": "src/lib/report-issue.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "login-block",
+      "type": "registry:block",
+      "title": "Login block",
+      "description": "Branded form with validation and password visibility.",
+      "dependencies": [
+        "@base-ui/react",
+        "@hookform/resolvers",
+        "class-variance-authority",
+        "clsx",
+        "lucide-react",
+        "react-hook-form",
+        "tailwind-merge",
+        "zod"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
+      "files": [
+        {
+          "path": "src/components/islands/ErrorBoundary.tsx",
+          "type": "registry:file",
+          "target": "src/components/islands/ErrorBoundary.tsx"
+        },
+        {
+          "path": "src/components/islands/LoginForm.tsx",
+          "type": "registry:file",
+          "target": "src/components/islands/LoginForm.tsx"
+        },
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/button.tsx"
+        },
+        {
+          "path": "src/components/ui/form.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/form.tsx"
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/input.tsx"
+        },
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/label.tsx"
+        },
+        {
+          "path": "src/components/ui/password-input.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/password-input.tsx"
+        },
+        {
+          "path": "src/lib/report-issue.ts",
+          "type": "registry:file",
+          "target": "src/lib/report-issue.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
+        },
+        {
+          "path": "src/schemas/login.ts",
+          "type": "registry:file",
+          "target": "src/schemas/login.ts"
+        }
+      ]
+    },
+    {
+      "name": "settings-block",
+      "type": "registry:block",
+      "title": "Settings block",
+      "description": "Profile, notification, appearance and danger-zone tabs.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/react"
+      ],
+      "files": [
+        {
+          "path": "src/components/islands/ErrorBoundary.tsx",
+          "type": "registry:file",
+          "target": "src/components/islands/ErrorBoundary.tsx"
+        },
+        {
+          "path": "src/components/islands/SettingsDemo.tsx",
+          "type": "registry:file",
+          "target": "src/components/islands/SettingsDemo.tsx"
+        },
+        {
+          "path": "src/components/ui/alert-dialog.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/alert-dialog.tsx"
+        },
+        {
+          "path": "src/components/ui/avatar.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/avatar.tsx"
+        },
+        {
+          "path": "src/components/ui/back-closes.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/back-closes.tsx"
+        },
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/button.tsx"
+        },
+        {
+          "path": "src/components/ui/card.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/card.tsx"
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/input.tsx"
+        },
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/label.tsx"
+        },
+        {
+          "path": "src/components/ui/radio-group.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/radio-group.tsx"
+        },
+        {
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/select.tsx"
+        },
+        {
+          "path": "src/components/ui/separator.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/separator.tsx"
+        },
+        {
+          "path": "src/components/ui/slider.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/slider.tsx"
+        },
+        {
+          "path": "src/components/ui/switch.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/switch.tsx"
+        },
+        {
+          "path": "src/components/ui/tabs.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/tabs.tsx"
+        },
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/textarea.tsx"
+        },
+        {
+          "path": "src/lib/report-issue.ts",
+          "type": "registry:file",
+          "target": "src/lib/report-issue.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:file",
+          "target": "src/lib/utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "marketing-blocks",
+      "type": "registry:block",
+      "title": "Marketing blocks",
+      "description": "Astro components and graphics for a static landing.",
+      "dependencies": [],
+      "devDependencies": [],
+      "files": [
+        {
+          "path": "src/assets/blocks/hero-accents.svg",
+          "type": "registry:file",
+          "target": "src/assets/blocks/hero-accents.svg"
+        },
+        {
+          "path": "src/assets/blocks/hero-lines.svg",
+          "type": "registry:file",
+          "target": "src/assets/blocks/hero-lines.svg"
+        },
+        {
+          "path": "src/components/blocks/CtaBand.astro",
+          "type": "registry:file",
+          "target": "src/components/blocks/CtaBand.astro"
+        },
+        {
+          "path": "src/components/blocks/HeroGraphic.astro",
+          "type": "registry:file",
+          "target": "src/components/blocks/HeroGraphic.astro"
+        },
+        {
+          "path": "src/components/blocks/HighlightHeadline.astro",
+          "type": "registry:file",
+          "target": "src/components/blocks/HighlightHeadline.astro"
+        },
+        {
+          "path": "src/components/blocks/LevelLadder.astro",
+          "type": "registry:file",
+          "target": "src/components/blocks/LevelLadder.astro"
+        },
+        {
+          "path": "src/components/blocks/PairedCards.astro",
+          "type": "registry:file",
+          "target": "src/components/blocks/PairedCards.astro"
+        },
+        {
+          "path": "src/components/blocks/PrinciplesPanel.astro",
+          "type": "registry:file",
+          "target": "src/components/blocks/PrinciplesPanel.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-media",
+      "type": "registry:block",
+      "title": "Hero media",
+      "description": "Token-based hero pictures with optional lazy WebGL.",
+      "dependencies": [
+        "three"
+      ],
+      "devDependencies": [
+        "@types/react",
+        "@types/three"
+      ],
+      "files": [
+        {
+          "path": "src/components/blocks/HeroMedia.astro",
+          "type": "registry:file",
+          "target": "src/components/blocks/HeroMedia.astro"
+        },
+        {
+          "path": "src/components/blocks/HighlightHeadline.astro",
+          "type": "registry:file",
+          "target": "src/components/blocks/HighlightHeadline.astro"
+        },
+        {
+          "path": "src/components/islands/ErrorBoundary.tsx",
+          "type": "registry:file",
+          "target": "src/components/islands/ErrorBoundary.tsx"
+        },
+        {
+          "path": "src/components/islands/Hero3D.tsx",
+          "type": "registry:file",
+          "target": "src/components/islands/Hero3D.tsx"
+        },
+        {
+          "path": "src/lib/disposer.ts",
+          "type": "registry:file",
+          "target": "src/lib/disposer.ts"
+        },
+        {
+          "path": "src/lib/report-issue.ts",
+          "type": "registry:file",
+          "target": "src/lib/report-issue.ts"
+        }
+      ]
     }
   ]
 }

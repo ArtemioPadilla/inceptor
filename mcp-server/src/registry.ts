@@ -18,6 +18,7 @@ export const repoRoot = join(__dirname, '..', '..');
 export interface RegistryFile {
   path: string;
   type: string;
+  target: string;
 }
 
 export interface RegistryItem {
@@ -27,8 +28,7 @@ export interface RegistryItem {
   description: string;
   files: RegistryFile[];
   dependencies: string[];
-  registryDependencies: string[];
-  cssVars: Record<string, unknown>;
+  devDependencies: string[];
 }
 
 export interface Registry {
@@ -40,11 +40,24 @@ export interface Registry {
 
 let cachedRegistry: Registry | undefined;
 
-/** Reads and caches registry.json from the repo root. Throws if it hasn't been generated (`npm run gen:registry`). */
+const readJson = (name: string) => JSON.parse(readFileSync(join(repoRoot, name), 'utf-8'));
+
+/**
+ * Reads and caches registry.json from the repo root: the index the web serves,
+ * without package ranges, which come from package.json as they do on the web.
+ * Throws if it hasn't been generated (`npm run gen:registry`).
+ */
 export function loadRegistry(): Registry {
   if (!cachedRegistry) {
-    const raw = readFileSync(join(repoRoot, 'registry.json'), 'utf-8');
-    cachedRegistry = JSON.parse(raw) as Registry;
+    const registry = readJson('registry.json') as Registry;
+    const pkg = readJson('package.json') as Record<string, Record<string, string>>;
+    const ranges = { ...pkg.devDependencies, ...pkg.dependencies };
+    const pinned = (deps: string[]) => deps.map((dep) => `${dep}@${ranges[dep]}`);
+    for (const item of registry.items) {
+      item.dependencies = pinned(item.dependencies);
+      item.devDependencies = pinned(item.devDependencies);
+    }
+    cachedRegistry = registry;
   }
   return cachedRegistry;
 }

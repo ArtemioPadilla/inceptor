@@ -1,34 +1,40 @@
 ---
 title: Adding a component
-description: 'Two paths: shadcn CLI for primitive-free, hand-write for interactive Base UI.'
+description: 'Two paths: the shadcn CLI, or a hand-written Base UI wrapper.'
 ---
 
-There are two paths depending on whether the component needs an interactive
-primitive (popover, focus trap, portal, etc.).
+There are two paths.
 
-## Path A — CLI (primitive-free components)
+## Path A — CLI
 
-Use this for: `button`, `input`, `label`, `card`, `table`, `badge`, and any component
-that is pure styling with no interaction primitive.
+Use this first: the component is owned source, ready to adapt.
 
 ```bash
-npx shadcn@latest add <name> --yes
+npx shadcn@latest add <name>
 ```
 
-The CLI places the component in `src/components/ui/<name>.tsx` and updates
-`components.json`. After running, check for Radix imports immediately:
+`components.json` sets `style: "base-vega"`, so the CLI brings Base UI code,
+for interactive components too. After running it:
+
+1. **Answer No when it asks to overwrite a file.** `dialog` also brings
+   `button.tsx`; the one here carries changes of its own.
+2. **Point `cn` at this repo.** The items import it from shadcn's `cn` package:
+   change that to `from "@/lib/utils"`, then `npm uninstall cn`.
+3. **Fit the design rules.** `npm run design:slop` rejects `transition-all`, and
+   `animate-in` / `zoom-in-95` classes do nothing here (`tw-animate-css` is not
+   installed): use the motion tokens, as `dialog.tsx` does.
+4. **Check for Radix.** Some items wrap another library: `command` uses `cmdk`,
+   which depends on Radix (use `CommandPalette` instead).
 
 ```bash
-grep -r '@radix-ui' src/components/ui/
+grep -r '@radix-ui' src/components/ui/ package.json
+npm ls @radix-ui/react-dialog   # must be empty
 ```
 
-**Any hit means the component pulled in a Radix primitive.** The default shadcn
-registry is Radix-based. If you see a Radix import, discard the file and use Path B.
+## Path B — Hand-written with Base UI
 
-## Path B — Hand-written with Base UI (interactive primitives)
-
-Use this for: `dialog`, `dropdown-menu`, `tabs`, `toast`, `form`, and any component
-that requires a focus trap, portal, controlled open/close, or keyboard navigation primitive.
+Use this when the CLI item does not fit: it needs another library, or the API
+has to match one already here.
 
 **Why Base UI instead of Radix?** We chose `@base-ui/react` as our
 primitive layer. Mixing Radix and Base UI in a single component is forbidden

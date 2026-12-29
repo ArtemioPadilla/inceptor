@@ -23,7 +23,8 @@ and it is intentionally excluded from the root `npm run check` pipeline (see
 
 ### `list_components`
 
-Lists every item in `registry.json`, optionally filtered by gallery category
+Lists every item in `registry.json` (the same items the web serves under
+`/r/`), optionally filtered by gallery category
 (`primitives`, `forms`, `advanced`, `navmenu`, `compound`, `overlays`,
 `disclosure`, `feedback`, `data`, `charts`, `motion`, `pwa`, `extras`,
 `gen-ai`, `inceptor` — see `src/content/gallery.ts`'s `categoryOrder`).
@@ -36,15 +37,17 @@ Returns `{ count, items: [{ name, title, description, type, category, fileCount 
 
 ### `get_component`
 
-Returns one registry item's full detail — `dependencies`,
-`registryDependencies`, `cssVars`, and every referenced file's **real
-content** read off disk (not a summary).
+Returns one registry item's full detail: `dependencies` and `devDependencies`
+with the version ranges of the root `package.json`, and every file the item
+needs (shared imports included) with its **real content** read off disk. Items
+use the theme tokens of `src/styles/global.css`.
 
 ```json
 { "name": "dialog" }
 ```
 
-Returns the registry item plus `files: [{ path, type, content }]`.
+Returns the registry item plus `files: [{ path, type, target, content }]`. An
+unknown name returns an error that lists the known ones.
 
 ## Running it
 
