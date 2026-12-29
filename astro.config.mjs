@@ -90,12 +90,25 @@ export default defineConfig({
       generateSW: {
         // Precache all static assets produced by the Astro build
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webp,woff2}'],
-        globIgnores: ['looks/*/*.html'],
+        // three.js is 480 kB that only the WebGL hero uses: not for every visitor
+        // (cached below once used; size limit in performance-budgets.json).
+        globIgnores: ['looks/*/*.html', '_astro/three.*.js'],
         // Fall back to index for any navigation that doesn't match a static file
         navigateFallback: BASE,
         // Never fall back for API routes — they must not serve the SPA shell
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
+          {
+            // The name carries a content hash, so a cached copy never goes stale.
+            urlPattern: /\/_astro\/three\.[^/]+\.js$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'three',
+              expiration: { maxEntries: 4 },
+              // A hashed file is the same file for every request that asks for it.
+              matchOptions: { ignoreVary: true },
+            },
+          },
           {
             // GitHub REST API — stale-while-revalidate so the dashboard works offline
             urlPattern: /^https:\/\/api\.github\.com\/.*$/,

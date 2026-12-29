@@ -10,6 +10,7 @@ import ErrorBoundary from './ErrorBoundary';
  * Cost control, because three.js is the heaviest thing a landing can load:
  *  - hydrated `client:visible`, and `three` is a dynamic import inside the
  *    effect, so it is never in a page's static JS (scripts/check-budgets.mjs);
+ *    the service worker does not precache it either, only keeps it once used;
  *  - nothing loads for people who ask for reduced motion, in a project whose
  *    DNA motion is `still` (`--hero-motion: none`), without WebGL, or
  *    when the CPU would draw it (17 fps at best, measured; 8 on a dense
@@ -69,6 +70,27 @@ function drawnBySoftware(): boolean {
   return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
 }
 
+/**
+ * The service worker does not precache three.js; it caches it when a page it
+ * controls asks for it. On a first visit it is not in control yet, so put the
+ * chunk in that cache here, or the hero is gone offline. `ready` never
+ * resolves on a site with no service worker. Name: astro.config.mjs.
+ */
+function keepThreeForOffline() {
+  void navigator.serviceWorker?.ready
+    .then(async () => {
+      const urls = performance
+        .getEntriesByType('resource')
+        .map((entry) => entry.name)
+        .filter((url) => /\/_astro\/three\.[^/]+\.js$/.test(url));
+      if (!urls.length) return;
+      const cache = await caches.open('three');
+      for (const url of urls) if (!(await cache.match(url))) await cache.add(url);
+      for (const old of await cache.keys()) if (!urls.includes(old.url)) await cache.delete(old);
+    })
+    .catch(() => {}); // storage refused or full: the CSS picture is the fallback
+}
+
 function Hero3DInner() {
   const host = React.useRef<HTMLDivElement>(null);
 
@@ -85,7 +107,8 @@ function Hero3DInner() {
       cancelled = true;
     });
 
-    void import('three').then((THREE) => {
+    const scene3d = import('three').then((THREE) => {
+      keepThreeForOffline();
       if (cancelled || reduced.matches) return;
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
       try {
@@ -244,6 +267,8 @@ function Hero3DInner() {
         renderer.domElement.remove();
       });
     });
+    // Offline and never seen: the CSS exploded view stays.
+    scene3d.catch(() => {});
 
     return d.dispose;
   }, []);
