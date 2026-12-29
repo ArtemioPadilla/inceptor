@@ -153,9 +153,10 @@ function CommandPalette({
         className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent"
         onClick={() => run(item)}
       >
-        <span className="truncate">{item.label}</span>
+        {/* The name comes first: a long hint gives way, a short name is never cut. */}
+        <span className="max-w-3/4 shrink-0 truncate">{item.label}</span>
         {item.hint && (
-          <span className="shrink-99 truncate font-mono text-xs text-muted-foreground">
+          <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
             {item.hint}
           </span>
         )}
