@@ -23,7 +23,7 @@ describe('PrivacyToast', () => {
   });
 
   it('respects prefers-reduced-motion', () => {
-    expect(source).toMatch(/motion-reduce:motion-none/);
+    expect(source).toMatch(/motion-reduce:animate-none/);
   });
 
   it('is not a third-party tracker — no network calls or external scripts', () => {
