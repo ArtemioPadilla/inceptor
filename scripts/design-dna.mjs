@@ -1800,7 +1800,8 @@ export function directionsDoc() {
   lines.push(
     '',
     'Avoid as a primary face without a stated reason: Inter, Roboto, Open Sans, Lato, Arial, Space',
-    'Grotesk, Poppins, Montserrat, Playfair Display (the faces AI output converges on, 2025–2026).',
+    'Grotesk, Poppins, Montserrat, Playfair Display, Geist, Plus Jakarta Sans (the faces AI output',
+    'converges on, 2025–2026).',
     '',
   );
   return lines.join('\n');
