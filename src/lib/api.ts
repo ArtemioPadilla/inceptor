@@ -64,3 +64,21 @@ export function formEndpoint(dedicated: string | undefined, backendPath: string)
   if (apiEnabled) return apiUrl(backendPath);
   return '';
 }
+
+/** How long a read may take before it counts as failed. No wait is endless. */
+export const READ_LIMIT_MS = 15_000;
+
+/**
+ * Query options for a read with that limit. Pass `AbortSignal.timeout(READ_LIMIT_MS)`
+ * to `fetch`. Reaching the limit is the answer, so it is not tried again on its own.
+ * `always`: offline, TanStack would pause the request with no error and no data, which
+ * reads as "there is nothing".
+ */
+export const boundedRead = {
+  networkMode: 'always' as const,
+  retry: (failures: number, error: Error) => failures < 1 && error.name !== 'TimeoutError',
+};
+
+/** What to tell a person about a read that failed. */
+export const readProblem = (error: Error): string =>
+  error.name === 'TimeoutError' ? 'GitHub did not answer in time' : error.message;
