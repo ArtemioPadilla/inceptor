@@ -15,8 +15,8 @@ Closes #
 
 <!--
 One line for each criterion of the issue, from centinela's table: met, dropped
-(why) or postponed (#N), and where it was checked: in a browser, in a simulation
-or by reading. Never tick what nobody looked at.
+(why), postponed (#N) or untested (what it would take), and where it was checked: in
+a browser, in a simulation or by reading. Never tick what nobody looked at.
 -->
 
 ## TDD evidence

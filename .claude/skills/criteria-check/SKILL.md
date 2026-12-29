@@ -39,6 +39,9 @@ For each line, ask what you would see if it were not true, and go and look there
   would fail without the change. A test with the right name proves nothing.
 - "Reusable", "accessible" or "documented" is met when you name the caller, the
   keyboard path or the page, and it is right.
+- A number is met when you ran what measures it and saw that it fails past the limit,
+  in a temporary copy if you cannot change the code. "Not measured" is **untested**,
+  with what it needs.
 - A list ("A + B + C") is several criteria. Mark each.
 
 Then go the other way: read the diff and list what it does that nobody asked for.
@@ -77,5 +80,5 @@ the real thing running, in a **simulation** (jsdom, a stub, a fake server), or b
 - An **extra** the person using it would notice, or a new dependency: `NEEDS_HUMAN`.
   Any other goes in the PR under "Decided without asking".
 
-Every criterion ends met, dropped with a reason, or postponed with an issue
-number. The table goes in the PR under `## Criteria`.
+Every criterion ends met, dropped with a reason, postponed with an issue number, or
+untested with what it would take. The table goes in the PR under `## Criteria`.
