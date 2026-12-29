@@ -14,7 +14,7 @@ rely on a number from it.
 ## 1. Policy: references inform; they are not traced
 
 - **Take principles, structure and evidence.** A reference can teach a move (a two-colour palette with one saturated accent, a type-led hero, navigation grouped by job), a method (a scoring rubric, a flow list) or a finding (a number from a study).
-- **Never copy another product's layout, illustrations, copy, logos or assets.** No fonts, code, 3D models or images taken from a reference site. A page that could be mistaken for the reference has gone too far.
+- **Never copy another product's layout, illustrations, copy, logos or assets.** No fonts, code, 3D models or images taken from a reference site (shader code under a licence that allows it: section 7). A page that could be mistaken for the reference has gone too far.
 - **No committed screenshots of other sites** unless the licence allows it, and none of the galleries below does. Link to the page instead. Never hotlink an image.
 - **Galleries show a range of solutions; they are not something to clone.** What wins awards clusters around a few tropes. Copying "what wins" reproduces the convergence this project is trying to escape (`SLOP-13`).
 - **Credit sources in specs.** A spec names the reference behind each decision it borrowed.
@@ -173,3 +173,37 @@ Research on generation and critique (figures cited in the playbook):
 6. **Date it** in the commit or the line ("checked 2027-03"). Re-check numbers and prices before relying on them.
 7. **A visual reference for one project** goes in that project's spec as a design move card (section 1), not here. A persuasive pattern also goes through `docs/ETHICS.md`.
 8. **If it changes a rule**, update the rule in the playbook and cite the source there.
+
+## 7. Third-party shader code: licence first, then credit
+
+A shader (GLSL, WGSL, TSL) found on a site, in a repository or in a post is
+somebody's code. Copy or adapt one only after all of this:
+
+1. **Read its licence where the code is** (file header, repository `LICENSE`, the
+   author's page). No stated licence means no right to copy it. A non-commercial
+   (NC) term rules it out for a template or a product that may be sold; a
+   share-alike (SA) term binds your version too, so a human decides. Shadertoy
+   shaders are CC BY-NC-SA 3.0 unless the author says otherwise (from memory:
+   the terms page refused our check, so read it before you rely on this).
+2. **Put the credit at the top of the file that holds the shader**, with `/*!`
+   so a minifier keeps it:
+
+   ```ts
+   /*!
+    * <title> by <author>
+    * Source: <link to the original>   Retrieved: <date>
+    * Licence: <name> <link>
+    * Copyright (c) <year> <holder> (and the licence text, when it asks for it)
+    * Changes: <what you changed>
+    */
+   ```
+
+3. **Credit every author.** A noise function or a palette pasted inside the
+   shader has its own author and licence.
+4. **Ship the notice.** A licence that travels with copies (MIT, BSD, Apache,
+   CC BY) applies to the built site: check the credit survives the build, or
+   list it on a credits page. Name it in the spec too.
+
+Writing your own shader from the description of a technique is not copying.
+Translating or retuning somebody's lines is: credit it as above.
+

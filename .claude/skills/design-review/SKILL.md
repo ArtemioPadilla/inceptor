@@ -12,6 +12,7 @@ Two layers, in this order. Only the first one blocks.
 ```bash
 npm run design:slop                       # source: tokens only, no generic tells
 npm run build && npm run preview &        # serve the production build on :4321
+npm run check:classes                     # class names that produce no CSS
 npm run design:review -- --pages /,/the-page/ --out design-review --strict
 # add --states for focus and hover screenshots of the first three Tab stops
 # add --scroll when a scene is tied to the scroll: five moments, desktop and 844x390
@@ -49,7 +50,8 @@ npm run design:review -- --pages /,/the-page/ --out design-review --strict
   Execution failures exit nonzero in every mode. Run the spec's primary task
   with keyboard and verify that its empty and recovery states work.
 - Each rule maps to a `VIS-*` / `SLOP-*` / `MOTION-*` rule in
-  `docs/design/ux-ui-playbook.md`; the report says how to fix it.
+  `docs/design/ux-ui-playbook.md`; the report says how to fix it. Read one with
+  `npm run design:rule -- A11Y-2`, not the whole playbook.
 - Accessibility has its own gates (`npm run a11y`, contrast tests); they are
   never waived for a look.
 
@@ -69,9 +71,24 @@ design-review-2` for the new run) so it reports what was fixed, what
 
 ## 3. Fix rounds
 
-Fix the deterministic errors, then the critic's Blocker and High findings
-that the human agrees with. Re-run both layers. Stop after two rounds and
-report what is left: endless polishing is a cost too.
+Fix in this order. At each step, fix the shared cause (a token, a component)
+before the single page.
+
+1. What stops someone using the page: a failed load, `console-error`,
+   `canvas-blank`, `broken-image`, `overflow-x`, text that never appears.
+2. What shuts people out: `contrast`, `target-size`, headings, focus and the
+   keyboard.
+3. The other errors: `raw-color`, `remote-font`, `placeholder-copy` and the rest.
+4. The critic's Blocker and High findings that the human agrees with.
+5. Warnings in files you touched. Taste findings only when the human asks.
+
+Re-run both layers. Stop after two rounds and report what is left: endless
+polishing is a cost too.
+
+**A page needs nothing** when no error is left, each warning in a file you
+touched has a written reason, the critic reports no Blocker or High, and the
+spec's primary task works. Then change nothing and say so: a change made to
+have something to show is a new risk with no gain.
 
 ## Report
 

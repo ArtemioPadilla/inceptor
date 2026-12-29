@@ -46,6 +46,7 @@
     "design:companion": "node scripts/design-companion.mjs",
     "design:dna": "node scripts/design-dna.mjs",
     "design:review": "node scripts/design-review.mjs",
+    "design:rule": "node scripts/design-rule.mjs",
     "design:slop": "node scripts/design-slop.mjs",
     "design:matrix": "node scripts/design-matrix.mjs",
     "gen:catalog": "node --experimental-strip-types scripts/gen-component-catalog.ts",
