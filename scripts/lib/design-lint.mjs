@@ -574,12 +574,32 @@ export function collectHoverTargets(limit) {
     }
     const label = (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40);
     el.setAttribute('data-design-probe', String(targets.length));
+    // A native input hidden behind a custom control takes focus, never the pointer.
+    const cs = getComputedStyle(el);
     targets.push({
       id: targets.length,
       name: `${el.tagName.toLowerCase()}${label ? ` "${label}"` : ''}`,
+      pointer: cs.clipPath !== 'inset(50%)' && cs.clip !== 'rect(0px, 0px, 0px, 0px)',
     });
   }
   return { targets, skipped };
+}
+
+/**
+ * Runs in the page: scrolls a marked control to the middle of the screen and
+ * returns the point to put the pointer on, or null when something covers it.
+ * The pointer is moved there once, without retries: a hover that pushes its own
+ * control away is the fault, not a reason to give up.
+ */
+export function hoverPoint(target) {
+  const el = document.querySelector(`[data-design-probe="${target}"]`);
+  el?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  const r = el?.getClientRects()[0];
+  if (!r) return null;
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const hit = document.elementFromPoint(x, y);
+  return hit && (el.contains(hit) || hit.closest('label')?.control === el) ? { x, y } : null;
 }
 
 /**
