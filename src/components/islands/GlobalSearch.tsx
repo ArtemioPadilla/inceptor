@@ -196,6 +196,16 @@ export function GlobalSearchInner({
     return many.replace('{shown}', String(MOST_PAGES)).replace('{total}', String(known.total));
   })();
 
+  // The index of /es/ has the Spanish pages only, and there are few: say where the
+  // rest is when nothing was found there (not when nobody could look).
+  const elsewhere =
+    words === es.search && known && !known.failed && known.total === 0
+      ? {
+          label: words.otherPages,
+          onSelect: () => go(`${(import.meta.env.BASE_URL ?? '/').replace(/\/$/, '')}/docs/`),
+        }
+      : undefined;
+
   // Once opened, the palette stays mounted (closing it keeps its state clean).
   const [opened, setOpened] = React.useState(false);
   if (open && !opened) setOpened(true); // derived state: set during render, not in an effect
@@ -253,6 +263,7 @@ export function GlobalSearchInner({
             onQueryChange={setQuery}
             results={known?.pages ?? []}
             note={note}
+            noResultsAction={elsewhere}
             placeholder={words.placeholder}
             // We manage open state here so we can control the ⌘K binding. Disable
             // the built-in ⌘K inside CommandPalette to avoid double-registration.

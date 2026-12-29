@@ -48,6 +48,8 @@ interface CommandPaletteProps {
    * as they come: they are not filtered by their label.
    */
   results?: CommandItem[];
+  /** A way onward, offered when nothing matches (another language, the docs). */
+  noResultsAction?: CommandItem;
   /** Where that search stands ("Searching…", "Could not search"). Replaces "No results". */
   note?: string;
   /** Labels of items to surface before the user types (popular or recommended). */
@@ -72,6 +74,7 @@ function CommandPalette({
   onQueryChange,
   results = [],
   note,
+  noResultsAction,
   finalFocus,
   labels,
 }: CommandPaletteProps) {
@@ -274,6 +277,16 @@ function CommandPalette({
                 >
                   {text.clear}
                 </button>
+                {noResultsAction && (
+                  <button
+                    type="button"
+                    data-command
+                    className="mx-auto mt-2 flex min-h-8 items-center rounded-md px-2 font-medium text-foreground underline outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => run(noResultsAction)}
+                  >
+                    {noResultsAction.label}
+                  </button>
+                )}
               </div>
             )}
           </div>
