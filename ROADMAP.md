@@ -32,6 +32,7 @@ What enters before the phase ends says what leaves, or why nothing does: "in #5,
 - 2026-12-29: in #517, the search dialog of /es/ in Spanish, out nothing, because #459 left it half done
 - 2026-12-29: in #521, updates and Dependabot for the optional servers, out nothing, because known advisories were open
 - 2026-12-29: in #527, a test that opens every demo and three interaction rules, out nothing, because the maintainer asked for them after #515
+- 2026-12-29: in #529 to #533 and #522, fixes and review tools from reading nineteen other projects, out nothing, because the maintainer asked for them in one PR
 
 ## Implementation status (2026-12-01)
 
