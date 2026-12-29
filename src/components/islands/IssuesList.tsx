@@ -141,7 +141,7 @@ function IssuesError({
         onClick={(e) => onRetry(e.currentTarget)}
         className="mt-2"
       >
-        Retry
+        {pending ? 'Retrying…' : 'Retry'}
       </Button>
     </div>
   );
