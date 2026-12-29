@@ -232,6 +232,7 @@ describe('create-inceptor-app with a hero', () => {
   it('the page uses the hero the DNA chose, and the block files exist', () => {
     expect(read('terrain', 'src/pages/index.astro')).toContain('<HeroMedia kind="terrain"');
     expect(existsSync(join(dir, 'terrain', 'src/components/blocks/HeroMedia.astro'))).toBe(true);
+    expect(existsSync(join(dir, 'terrain', 'src/components/blocks/hero-geometry.ts'))).toBe(true);
     expect(read('lines', 'src/pages/index.astro')).toContain('<HeroGraphic');
     expect(existsSync(join(dir, 'lines', 'src/assets/blocks/hero-lines.svg'))).toBe(true);
     expect(JSON.parse(read('terrain', 'design/dna.json')).axes.hero).toBe('terrain');
