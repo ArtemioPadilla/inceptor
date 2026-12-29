@@ -124,6 +124,15 @@ export function measurePage(dist, file) {
   return { route: routeOf(file), file, jsGz, cssGz, totalGz: jsGz + cssGz, withLazyGz, chunks };
 }
 
+/** Every built chunk called `<name>.*.js`, however a page reaches it: how many, and their gz sum. */
+export function measureLazyChunk(dist, name) {
+  const files = readdirSync(join(dist, '_astro')).filter(
+    (file) => file.startsWith(`${name}.`) && file.endsWith('.js'),
+  );
+  const size = files.reduce((sum, file) => sum + gz(readChunk(dist, file)), 0);
+  return { files: files.length, gz: size };
+}
+
 const normalise = (route) => (route.length > 1 ? route.replace(/\/+$/, '') : route);
 
 /**

@@ -18,7 +18,10 @@ export interface BudgetGroup {
 }
 export interface Budgets {
   groups: Record<string, BudgetGroup>;
+  /** Limits for chunks fetched on demand, keyed by chunk name (`<name>.*.js`). */
+  lazyChunks?: Record<string, { maxGzKb: number }>;
 }
+export function measureLazyChunk(dist: string, name: string): { files: number; gz: number };
 export function routeOf(file: string): string;
 export function listPages(dist: string): { route: string; file: string }[];
 export function directEntries(html: string): string[];

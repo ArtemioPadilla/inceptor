@@ -28,6 +28,14 @@ page transfers up front) and **+lazy JS** (the worst case if every lazy chunk
 loaded). Watch +lazy JS when you "fix" a regression: moving weight behind a
 lazy boundary lowers the gated figure but not the worst case.
 
+## Chunks fetched on demand
+
+A heavy library behind `import()` is in no page's figure, so it can grow
+unnoticed. `lazyChunks` in `performance-budgets.json` gives it a limit by chunk
+name: every `dist/_astro/<name>.*.js`, gzipped and added up. Today that is
+`three`, for the WebGL hero. The service worker does not precache it
+(`astro.config.mjs`): it is cached once used.
+
 ## What fails the gate
 
 - A page over its group budget, or over a tighter per-page `overrides` entry.
@@ -37,6 +45,7 @@ lazy boundary lowers the gated figure but not the worst case.
 - A budget entry or override that matches no built page, so a stale entry
   cannot leave a family ungated.
 - An override that is looser than its group.
+- A `lazyChunks` entry over its limit, or one that matches no built chunk.
 
 Patterns are an exact route (`/looks`), a family (`/gallery/*`, which also
 covers `/gallery` itself) or a prefix (`/demos/data*`). Trailing slashes never
