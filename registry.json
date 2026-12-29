@@ -846,6 +846,11 @@
           "target": "src/components/ui/input.tsx"
         },
         {
+          "path": "src/components/ui/popover.tsx",
+          "type": "registry:file",
+          "target": "src/components/ui/popover.tsx"
+        },
+        {
           "path": "src/components/ui/skeleton.tsx",
           "type": "registry:file",
           "target": "src/components/ui/skeleton.tsx"
@@ -864,6 +869,11 @@
           "path": "src/components/ui/use-data-table-url-state.ts",
           "type": "registry:file",
           "target": "src/components/ui/use-data-table-url-state.ts"
+        },
+        {
+          "path": "src/components/ui/use-focus-after-removal.ts",
+          "type": "registry:file",
+          "target": "src/components/ui/use-focus-after-removal.ts"
         },
         {
           "path": "src/i18n/en.ts",
