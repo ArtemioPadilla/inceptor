@@ -297,7 +297,7 @@ clears 4.5:1 in both themes (`src/tests/design-dna.test.ts`).
   `--states`, focus and hover screenshots. Local only, never CI. Interactive
   checks with Playwright CLI or MCP: `docs/design/playwright-agents.md`.
 - Skills in `.claude/skills/`: `criteria-check`, `design-direction`, `frontend-craft`,
-  `ux-patterns`, `design-review`. Rules with IDs: `docs/design/ux-ui-playbook.md`;
+  `ux-patterns`, `design-review`, `test-design`. Rules with IDs: `docs/design/ux-ui-playbook.md`;
   inspiration policy: `docs/design/references.md`; research:
   `docs/design/research/ux-ui-diversity/` and
   `docs/design/research/glass-and-platforms/` (Liquid Glass, Material 3

@@ -384,6 +384,7 @@ for (const f of [
   '.claude/skills/frontend-craft/SKILL.md',
   '.claude/skills/ux-patterns/SKILL.md',
   '.claude/skills/design-review/SKILL.md',
+  '.claude/skills/test-design/SKILL.md',
 ]) copy(f);
 for (const f of [
   'docs/design/companion.md',
@@ -767,6 +768,7 @@ never push to main, every PR passes \`npm run check\`.
   \`frontend-craft\` (tokens only, every state, no generic tells),
   \`ux-patterns\` (rule IDs from \`docs/design/ux-ui-playbook.md\`),
   \`design-review\` (deterministic checks, then the \`momo\` critic),
+  \`test-design\` (which cases to test, from the shape of the problem),
   \`criteria-check\` (each criterion of the issue, before you call it done).
 - Checks, local only (never in CI): \`npm run design:slop\` scans the source;
   \`npm run design:review\` renders pages at 390, 768 and 1440 px in light and

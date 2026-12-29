@@ -46,7 +46,8 @@ describe('from the shape of the problem to the cases', () => {
     const table = rows(section('Pick the technique'));
     expect(table.map((cells) => cells[1])).toEqual(TECHNIQUES);
     for (const cells of table) for (const cell of cells) expect(cell).not.toBe('');
-    for (const technique of TECHNIQUES) expect(section(technique), technique).not.toBe('');
+    for (const technique of TECHNIQUES)
+      expect(section(technique), technique).toMatch(/`(src|docs)\/[^`]+\.\w+`/);
   });
 
   it('every file it names exists', () => {
@@ -85,6 +86,7 @@ describe('the examples are true', () => {
       'one false': [['paid', 'verified'], { paid: true, verified: false }],
       'one missing': [['paid', 'verified'], { paid: true }],
     };
+    expect(cases.map((c) => `${c[0]}, ${c[1]}`)).toContain('no, all true');
     for (const [role = '', flags = '', result] of cases) {
       const [requireFlags, own] = FLAGS[flags]!;
       const user =
@@ -110,7 +112,7 @@ describe('what already broke is tried first', () => {
     const list = part.match(/^- .+(?:\n {2}.+)*/gm) ?? [];
     expect(list.length).toBeGreaterThanOrEqual(6);
     expect(list.length).toBeLessThanOrEqual(12);
-    for (const item of list) expect(item).toMatch(/\(#\d+\)|`src\//);
+    for (const item of list) expect(item).toMatch(/#\d+|`src\//);
   });
 });
 
@@ -148,7 +150,9 @@ describe('a new project', () => {
   it('gets the skill, and its CLAUDE.md says so', () => {
     expect(existsSync(join(app, SKILL))).toBe(true);
     expect(read(join(app, 'CLAUDE.md'))).toMatch(/`test-design`/);
-    // The files of the examples stay in the template: the skill says so.
-    expect(read(join(app, SKILL))).toMatch(/your project may not have/i);
+    // The files of the examples stay behind. init puts the new name where it says
+    // "Inceptor", so the skill must not use it.
+    expect(read(join(app, SKILL))).toMatch(/are the template's\. Your project may not have/);
+    expect(skill).not.toMatch(/inceptor/i);
   });
 });

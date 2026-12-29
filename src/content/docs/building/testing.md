@@ -6,6 +6,10 @@ description: Unit tests with Vitest, visual regression with Playwright.
 This scaffold uses two test layers: **Vitest** for source-level and behavior tests,
 **Playwright** for visual regression and end-to-end accessibility checks.
 
+Which cases to write comes first: the `test-design` skill
+([`.claude/skills/test-design/`](https://github.com/ArtemioPadilla/inceptor/blob/main/.claude/skills/test-design/SKILL.md))
+goes from the shape of the problem to a list of cases.
+
 ## Vitest — unit and source-text tests
 
 Test files live next to the source they test (for component behavior tests) or in

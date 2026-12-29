@@ -154,16 +154,19 @@ For `tdd-tier:strict` issues, follow red→green→refactor:
 
 1. Read prometeo's `## Behavior contracts` section (1-3 user-observable
    behaviors that must hold).
-2. Write a failing test that asserts those behaviors. Test file lives next
+2. Read `.claude/skills/test-design/SKILL.md` and pick the technique that fits the
+   problem. The example in the issue is one case, not the list. If none fits, say
+   so and list the cases you chose and why.
+3. Write a failing test that asserts those behaviors. Test file lives next
    to the source it tests (`src/components/ui/<name>.test.tsx` for behavior
    tests via React Testing Library).
-3. Commit ONLY the test:
+4. Commit ONLY the test:
    ```
    test(scope): red for <behavior> (#N)
    ```
    Run `vitest --run` to confirm RED.
-4. Write the minimum implementation that makes the test pass.
-5. Commit the implementation WITH a `Tdd-Red:` trailer pointing back to the
+5. Write the minimum implementation that makes the test pass.
+6. Commit the implementation WITH a `Tdd-Red:` trailer pointing back to the
    red commit's SHA:
    ```
    feat(scope): green for <behavior> (#N)
@@ -172,11 +175,11 @@ For `tdd-tier:strict` issues, follow red→green→refactor:
 
    Tdd-Red: 0a1b2c3
    ```
-6. Refactor while the tests are green: remove the duplication this change made
+7. Refactor while the tests are green: remove the duplication this change made
    and fix names that no longer say what the code does, only in files the issue
    already touches. Commit it apart as `refactor(scope): …`. Nothing to clean up
    is a fine answer; debt outside the issue goes in **Open questions**.
-7. If you wrote the test and the fix in a single working tree (legitimate
+8. If you wrote the test and the fix in a single working tree (legitimate
    for trivial regression fixes), use `Tdd-Red-Verified: inline` instead —
    declares the test was written and verified red before the fix.
 
@@ -218,6 +221,10 @@ phase-N/issue-NNN-slug
 - [x] Criterion 1 — ran it: `foo.behavior.test.tsx` (simulation)
 - [x] Criterion 2 — read it, did not run it: needs a browser
 - [ ] Criterion 3 — BLOCKED: <one-sentence reason>
+
+## Test cases
+
+- <technique>: <the cases, one at a limit and one that fails> — `foo.behavior.test.tsx`
 
 ## Handoff notes for centinela
 
