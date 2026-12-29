@@ -8,6 +8,7 @@ export interface DesignReviewOptions {
   out: string;
   states: boolean;
   motion: boolean;
+  hover: boolean;
   narrow: boolean;
   runtime: boolean;
   scroll: boolean;
