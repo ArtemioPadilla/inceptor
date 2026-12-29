@@ -53,3 +53,31 @@ test('with reduced motion a toast does not slide', async ({ page }) => {
   await trigger.click();
   await expect(page.locator('.bui-toast').first()).toHaveCSS('transition-property', 'opacity');
 });
+
+test('removing a tag leaves the focus on the next one', async ({ page }) => {
+  await page.goto('/gallery/advanced/');
+  const remove = page.getByRole('button', { name: /^Remove (?!filter)/ }).first();
+  await ready(page, remove);
+  const tags = remove.locator('xpath=../..').getByRole('button', { name: /^Remove/ });
+  const count = await tags.count();
+  await remove.focus();
+  await page.keyboard.press('Enter');
+  await expect(tags).toHaveCount(count - 1);
+  await expect(page.locator(':focus')).toHaveCount(1);
+  await expect(page.locator('body:focus')).toHaveCount(0);
+});
+
+test('on a phone, the system close gesture closes the sheet', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto('/gallery/advanced/');
+  const trigger = page.getByRole('button', { name: 'Open from below' }).first();
+  await ready(page, trigger);
+  await trigger.click();
+  const sheet = page.getByRole('dialog', { name: 'Filters' });
+  await expect(sheet).toBeVisible();
+  // Chromium sends Escape through the same close request as Android's back.
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await context.close();
+});
