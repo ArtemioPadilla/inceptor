@@ -95,6 +95,35 @@ describe('inceptor-mcp-server', () => {
     expect(textOf(result as any)).toMatch(/No registry item named/);
   });
 
+  it('offers the blocks, shared files and package ranges the web serves', async () => {
+    // The root test suite holds registry.json equal to the web's index. This
+    // package is tested without the root node_modules, so it cannot rebuild it.
+    const list = await client.callTool({ name: 'list_components', arguments: {} });
+    const names = (list.structuredContent as { items: { name: string }[] }).items.map(
+      (item) => item.name,
+    );
+    expect(names).toEqual(
+      expect.arrayContaining(['slider-field', 'command-palette', 'login-block', 'feedback-fab']),
+    );
+
+    const slider = await client.callTool({ name: 'get_component', arguments: { name: 'slider-field' } });
+    const detail = slider.structuredContent as { files: { path: string }[]; dependencies: string[] };
+    expect(detail.files.map((file) => file.path)).toEqual(
+      expect.arrayContaining([
+        'src/components/ui/slider-field.tsx',
+        'src/components/ui/slider.tsx',
+        'src/lib/utils.ts',
+      ]),
+    );
+    expect(detail.dependencies).toContainEqual(expect.stringMatching(/^tailwind-merge@\^?\d/));
+
+    for (const name of names) {
+      const result = await client.callTool({ name: 'get_component', arguments: { name } });
+      const { dependencies } = result.structuredContent as { dependencies: string[] };
+      for (const dep of dependencies) expect(dep, name).toMatch(/.@\^?~?\d/);
+    }
+  });
+
   it('declares what it returns, and returns the same data as structured content', async () => {
     const { tools } = await client.listTools();
     for (const tool of tools) expect(tool.outputSchema?.type, tool.name).toBe('object');
