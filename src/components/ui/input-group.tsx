@@ -45,7 +45,8 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
         'has-[>textarea]:h-auto has-[>[data-align^=block]]:h-auto has-[>[data-align^=block]]:flex-col',
         'has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-ring has-[[data-slot=input-group-control]:focus-visible]:ring-offset-2',
         'has-[[data-slot=input-group-control][aria-invalid=true]]:border-destructive',
-        'has-[[data-slot=input-group-control]:disabled]:opacity-(--state-disabled)',
+        // The control fades by itself. Fading the group too would leave its text unreadable.
+        'has-[[data-slot=input-group-control]:disabled]:bg-muted',
         className,
       )}
       {...props}
@@ -136,9 +137,9 @@ function InputGroupText({ className, ...props }: React.ComponentProps<'span'>) {
   );
 }
 
-// The group draws the border, the ring and the disabled state: the control draws none.
+// The group draws the border and the ring: the control draws none.
 const controlClasses =
-  'min-w-0 flex-1 border-0 bg-transparent ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0 disabled:opacity-100';
+  'min-w-0 flex-1 border-0 bg-transparent ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0';
 
 // Field.Control around our own Input: inside a `Field` it takes its name, hint and
 // error; outside one it is just the input.
