@@ -337,6 +337,7 @@ for (const f of [
   'scripts/ci-changes.mjs',
   '.claude/hooks/ci-push-guard.mjs',
   '.claude/hooks/guard-paths.mjs',
+  '.claude/hooks/design-slop-on-edit.mjs',
   '.claude/ownership.json',
   '.claude/settings.json',
   '.claude/settings.example.json',
