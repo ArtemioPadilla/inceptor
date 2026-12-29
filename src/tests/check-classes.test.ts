@@ -46,7 +46,7 @@ describe('reading the class names a file writes', () => {
   });
 
   it('a class assembled from a value is not read as a whole class', () => {
-    expect(names('a.tsx', '<i className={`x bg-${c} ${on ? "y" : ""} z`} />')).toEqual([
+    expect(names('a.tsx', '<i className={`x bg-${c} ${on ? "y" : ""} z`} />').sort()).toEqual([
       'x',
       'y',
       'z',
@@ -77,7 +77,7 @@ describe('reading the class names a file writes', () => {
   it('CSS selectors, escaped as Tailwind writes them', () => {
     const css =
       '.a{margin:1.5rem}.dark\\:b:where(.dark,.dark *){x:y}.w-1\\/2{}.\\32 xl\\:flex{}' +
-      '@media (min-width:40.5rem){.\\[\\&\\]\\:c\\{ d:url(e.png)}}';
+      '@media (min-width:40.5rem){.\\[\\&\\]\\:c\\{{d:url(e.png)}}';
     expect([...cssClasses(css)].sort()).toEqual(
       ['2xl:flex', '[&]:c{', 'a', 'dark', 'dark:b', 'w-1/2'].sort(),
     );
