@@ -30,6 +30,8 @@ import * as ContextMenu from './context-menu';
 import * as Dialog from './dialog';
 import * as Dropdown from './dropdown-menu';
 import { EmptyState } from './empty-state';
+import * as Form from './form';
+import { useForm } from 'react-hook-form';
 import * as HoverCard from './hover-card';
 import { Input } from './input';
 import { InputOTP } from './input-otp';
@@ -402,6 +404,39 @@ describe('data-slot names shadcn selects', () => {
     const { getByRole } = render(<Combobox items={['a']} />);
     await userEvent.type(getByRole('combobox'), 'z');
     expect(missing('combobox-empty')).toEqual([]);
+  });
+
+  it('combobox: the mark of the chosen item', async () => {
+    const { getByRole } = render(<Combobox items={['a']} value="a" />);
+    await userEvent.click(getByRole('combobox'));
+    await userEvent.keyboard('{ArrowDown}');
+    expect(missing('combobox-item-indicator')).toEqual([]);
+  });
+
+  it('form: the item and its label, description and message', () => {
+    function Demo() {
+      const form = useForm({ defaultValues: { name: '' } });
+      return (
+        <Form.Form {...form}>
+          <Form.FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <Form.FormItem>
+                <Form.FormLabel>Name</Form.FormLabel>
+                <Form.FormControl>
+                  <Input {...field} />
+                </Form.FormControl>
+                <Form.FormDescription>Yours</Form.FormDescription>
+                <Form.FormMessage>Required</Form.FormMessage>
+              </Form.FormItem>
+            )}
+          />
+        </Form.Form>
+      );
+    }
+    render(<Demo />);
+    expect(missing('form-item form-label form-description form-message input')).toEqual([]);
   });
 
   it('command palette: the box, the list and the commands', () => {
