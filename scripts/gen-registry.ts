@@ -137,8 +137,8 @@ const MANUAL_FILES: Record<string, string[]> = {
     'charts/gauge.tsx',
   ],
   pwa: ['InstallButton.tsx', 'UpdateToast.tsx'],
-  // data-table's URL-state hook is a distinct file closely coupled to it.
-  'data-table': ['data-table.tsx', 'use-data-table-url-state.ts'],
+  // data-table's two hooks are distinct files closely coupled to it.
+  'data-table': ['data-table.tsx', 'use-data-table-url-state.ts', 'use-focus-after-removal.ts'],
   // Universal input & utility primitives (ROADMAP Epic 21). calendar.tsx has
   // no gallery entry of its own — it's the rendering engine date-picker.tsx
   // composes DatePicker/DateRangePicker from — so, like data-table's coupled

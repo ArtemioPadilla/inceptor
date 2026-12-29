@@ -51,7 +51,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { useFocusAfterRemoval } from './use-focus-after-removal';
+import { useFocusAfterRemoval } from '@/components/ui/use-focus-after-removal';
+import { Popover, PopoverContent } from '@/components/ui/popover';
 import { useDataTableUrlState } from '@/components/ui/use-data-table-url-state';
 import { useListing } from '@/lib/use-listing';
 import type { FieldType } from '@/lib/field-type';
@@ -265,6 +266,10 @@ function saveChange(key: string, before: VisibilityState, after: VisibilityState
     /* storage blocked or full */
   }
 }
+
+/** What a column is called: its header text, or else its id. */
+const columnName = <TData,>(column: Column<TData, unknown>): string =>
+  typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id;
 
 // SortIcon renders a plain SVG caret — no framer-motion, no JS animation library.
 // Direction is derived from the column's current sort state.
@@ -779,9 +784,32 @@ export function DataTable<TData, TValue>({
     onColumnSizing({ ...base, [column.id]: Math.min(max, Math.max(min, width)) });
   };
 
-  // Until somebody sets one, the width is whatever auto layout drew: read it when the
-  // handle takes the focus, which is when it is announced.
+  // Until somebody sets one, the width is whatever auto layout drew. A handle can be
+  // read without ever having the focus, so it is read whenever it can have changed.
   const [drawn, setDrawn] = React.useState<ColumnSizingState>({});
+  const [tableElement, setTableElement] = React.useState<HTMLTableElement | null>(null);
+  const columnsShown = table
+    .getVisibleLeafColumns()
+    .map((column) => column.id)
+    .join();
+  React.useLayoutEffect(() => {
+    if (!tableElement) return;
+    const cells = Array.from(tableElement.querySelectorAll<HTMLElement>('th[data-column]'));
+    const read = () => {
+      const next = Object.fromEntries(
+        cells.flatMap((cell) => {
+          const width = Math.round(cell.getBoundingClientRect().width);
+          return width ? [[cell.dataset.column!, width]] : [];
+        }),
+      );
+      setDrawn((last) => (JSON.stringify(last) === JSON.stringify(next) ? last : next));
+    };
+    read();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(read);
+    cells.forEach((cell) => observer.observe(cell));
+    return () => observer.disconnect();
+  }, [tableElement, columnsShown]);
 
   const spoken = (column: Column<TData, unknown>, size: number) => {
     const { min, max } = limits(column);
@@ -794,13 +822,33 @@ export function DataTable<TData, TValue>({
     };
   };
 
+  const stepWidth = (handle: HTMLElement, column: Column<TData, unknown>, by: number) => {
+    const base = measure(handle);
+    resizeTo(base, column, base[column.id]! + by);
+  };
+
+  // A click on a handle, with no drag, offers buttons: nobody has to drag (WCAG 2.5.7).
+  const dragged = React.useRef(false);
+  const [stepper, setStepper] = React.useState<{
+    id: string;
+    handle: HTMLElement;
+    open: boolean;
+  } | null>(null);
+  const stepping = stepper ? table.getColumn(stepper.id) : undefined;
+
   const startResize = (e: React.PointerEvent<HTMLElement>, column: Column<TData, unknown>) => {
     if (e.button !== 0) return;
     e.preventDefault();
     const handle = e.currentTarget;
     const base = measure(handle);
     const from = e.clientX;
-    const move = (ev: PointerEvent) => resizeTo(base, column, base[column.id]! + ev.clientX - from);
+    dragged.current = false;
+    const move = (ev: PointerEvent) => {
+      // A hand that shakes while clicking is not a drag.
+      if (!dragged.current && Math.abs(ev.clientX - from) <= 3) return;
+      dragged.current = true;
+      resizeTo(base, column, base[column.id]! + ev.clientX - from);
+    };
     const end = () => {
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('lostpointercapture', end);
@@ -920,6 +968,7 @@ export function DataTable<TData, TValue>({
          * inside lets the virtualizer measure the true offset of each row.
          */}
         <table
+          ref={setTableElement}
           className={cn(
             'w-full caption-bottom text-sm transition-opacity',
             refetching && 'opacity-60',
@@ -949,10 +998,7 @@ export function DataTable<TData, TValue>({
                   // columns so they stay visible during horizontal scroll.
                   const pinnedSide = header.column.getIsPinned();
                   const pinStyle = getPinStyle(header.column, 20);
-                  const headerLabel =
-                    typeof header.column.columnDef.header === 'string'
-                      ? header.column.columnDef.header
-                      : header.column.id;
+                  const headerLabel = columnName(header.column);
                   return (
                     <TableHead
                       key={header.id}
@@ -963,6 +1009,7 @@ export function DataTable<TData, TValue>({
                       )}
                       aria-sort={header.column.getCanSort() ? ariaSortValue : undefined}
                       data-pinned={pinnedSide || undefined}
+                      data-column={header.column.getCanResize() ? header.column.id : undefined}
                       // The header is named after its column, not after the controls in it.
                       aria-label={header.column.getCanResize() ? headerLabel : undefined}
                     >
@@ -1015,7 +1062,7 @@ export function DataTable<TData, TValue>({
                           </button>
                         )}
                       </div>
-                      {/* Column resize handle: drag it, or focus it and use the arrows */}
+                      {/* Resize handle: drag it, click it, or focus it and use the arrows */}
                       {header.column.getCanResize() && (
                         // A focusable separator is a widget in ARIA (window splitter).
                         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
@@ -1024,19 +1071,19 @@ export function DataTable<TData, TValue>({
                           aria-orientation="vertical"
                           aria-label={`Resize ${headerLabel} column`}
                           {...spoken(header.column, header.getSize())}
-                          onFocus={(e) => {
-                            const width = e.currentTarget.closest('th')!.getBoundingClientRect().width;
-                            if (width) setDrawn((d) => ({ ...d, [header.column.id]: width }));
-                          }}
                           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
                           tabIndex={0}
                           onPointerDown={(e) => startResize(e, header.column)}
+                          onClick={(e) => {
+                            if (dragged.current) return;
+                            const handle = e.currentTarget;
+                            setStepper({ id: header.column.id, handle, open: true });
+                          }}
                           onKeyDown={(e) => {
                             const step = { ArrowLeft: -16, ArrowRight: 16 }[e.key];
                             if (!step) return;
                             e.preventDefault();
-                            const base = measure(e.currentTarget.closest('th')!);
-                            resizeTo(base, header.column, base[header.column.id]! + step);
+                            stepWidth(e.currentTarget, header.column, step);
                           }}
                           className={cn(
                             'absolute right-0 top-0 h-full w-6 cursor-col-resize touch-none select-none outline-hidden',
@@ -1168,6 +1215,50 @@ export function DataTable<TData, TValue>({
         </>
       )}
       </div>
+
+      {stepper && stepping && (
+        <Popover
+          open={stepper.open}
+          onOpenChange={(open) => setStepper({ ...stepper, open })}
+        >
+          <PopoverContent
+            anchor={stepper.handle}
+            // The handle moves with each step; the buttons stay under the pointer.
+            disableAnchorTracking
+            finalFocus={() => stepper.handle}
+            aria-label={`Resize ${columnName(stepping)} column`}
+            className="flex w-auto items-center gap-2 p-2"
+          >
+            {(() => {
+              const { min, max } = limits(stepping);
+              const now = spoken(stepping, stepping.getSize())['aria-valuenow'];
+              const button = (label: string, by: number, atLimit: boolean) => (
+                <button
+                  type="button"
+                  aria-disabled={atLimit || undefined}
+                  onClick={() => stepWidth(stepper.handle, stepping, by)}
+                  className={cn(
+                    'inline-flex min-h-8 items-center rounded-md border border-input bg-background px-3 text-sm',
+                    'hover:bg-accent hover:text-accent-foreground aria-disabled:opacity-(--state-disabled)',
+                    'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+                  )}
+                >
+                  {label}
+                </button>
+              );
+              return (
+                <>
+                  {button('Narrower', -16, now <= min)}
+                  <span role="status" className="min-w-[5rem] text-center text-xs tabular-nums">
+                    {now} pixels
+                  </span>
+                  {button('Wider', 16, now >= max)}
+                </>
+              );
+            })()}
+          </PopoverContent>
+        </Popover>
+      )}
 
       {/* Bulk-action toolbar (Epic 22's ActionBar) — only rendered when rows
        * are selectable and 1+ are currently selected. */}

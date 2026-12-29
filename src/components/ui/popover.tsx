@@ -10,10 +10,23 @@ const PopoverClose = BasePopover.Close;
 
 const PopoverContent = React.forwardRef<
   React.ComponentRef<typeof BasePopover.Popup>,
-  React.ComponentPropsWithoutRef<typeof BasePopover.Popup> & { sideOffset?: number; align?: 'start' | 'center' | 'end' }
->(({ className, sideOffset = 8, align = 'center', children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof BasePopover.Popup> & {
+    sideOffset?: number;
+    align?: 'start' | 'center' | 'end';
+    /** What to place it by, when it is not opened by a `PopoverTrigger`. */
+    anchor?: React.ComponentPropsWithoutRef<typeof BasePopover.Positioner>['anchor'];
+    /** Stay where it opened, also when the anchor moves. */
+    disableAnchorTracking?: boolean;
+  }
+>(({ className, sideOffset = 8, align = 'center', anchor, disableAnchorTracking, children, ...props }, ref) => (
   <BasePopover.Portal>
-    <BasePopover.Positioner sideOffset={sideOffset} align={align} className="z-50">
+    <BasePopover.Positioner
+      sideOffset={sideOffset}
+      align={align}
+      anchor={anchor}
+      disableAnchorTracking={disableAnchorTracking}
+      className="z-50"
+    >
       <BasePopover.Popup
         ref={ref}
         className={cn(
