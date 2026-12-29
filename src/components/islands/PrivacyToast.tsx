@@ -22,7 +22,7 @@ const ACK_KEY = 'inceptor:privacy-ack';
  * - The dismiss button is a real <button> and is keyboard-focusable.
  * - The entrance animation is CSS-only (tailwindcss-motion) and is
  *   automatically suppressed under `prefers-reduced-motion: reduce` via the
- *   `motion-reduce:motion-none` utility.
+ *   `motion-reduce:animate-none` utility.
  */
 function PrivacyToastInner() {
   // Start hidden; reveal only after we confirm (client-side) it wasn't acked.
@@ -57,7 +57,7 @@ function PrivacyToastInner() {
       role="status"
       aria-live="polite"
       data-transient-notice=""
-      className="fixed bottom-4 left-4 z-50 max-w-xs rounded-lg border border-border bg-card text-card-foreground px-4 py-3 shadow-lg backdrop-blur-sm motion-preset-slide-up-md motion-duration-300 motion-reduce:motion-none"
+      className="fixed bottom-4 left-4 z-50 max-w-xs rounded-lg border border-border bg-card text-card-foreground px-4 py-3 shadow-lg backdrop-blur-sm motion-preset-slide-up-md motion-duration-300 motion-reduce:animate-none"
     >
       <p className="text-sm text-foreground">
         Diagnostics are captured locally and only sent if you open an issue.
