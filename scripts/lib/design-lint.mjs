@@ -389,9 +389,10 @@ export function collectMotionSample() {
     transitions.push({
       tag: el.tagName.toLowerCase(),
       name: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40),
+      // A trigger (`dialog-trigger`, `sheet-trigger`) is a control of the page, not the surface.
       surface: Boolean(
         el.closest(
-          '[role=dialog], [role=alertdialog], [data-slot*=sheet], [data-slot*=dialog], [data-slot*=toast]',
+          '[role=dialog], [role=alertdialog], :is([data-slot*=sheet], [data-slot*=dialog], [data-slot*=toast]):not([data-slot$=-trigger])',
         ),
       ),
       properties: props,
