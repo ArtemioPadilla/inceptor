@@ -8,7 +8,13 @@
     "noEmit": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "types": ["node"]
+    "types": ["node"],
+    // ../src/schemas is shared with the site and lives outside this package, so
+    // Node and tsc would look for its "zod" from the repo root. tsx and tsc both
+    // read this: they use the copy installed here.
+    "paths": { "zod": ["./node_modules/zod"] }
   },
-  "include": ["src/**/*", "../src/schemas/**/*"]
+  "include": ["src/**/*", "../src/schemas/**/*"],
+  // The schemas' tests belong to the site's suite, which has vitest at the root.
+  "exclude": ["../src/schemas/**/*.test.ts"]
 }
