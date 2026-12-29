@@ -55,6 +55,7 @@ import {
   collectHoverTargets,
   collectMotionSample,
   formatDesignReport,
+  hoverPoint,
   lintContrast,
   lintDesignSample,
   lintHoverSample,
@@ -270,14 +271,16 @@ async function hoverPass(browser, opts) {
       await page.keyboard.press('Shift');
       const shifts = [];
       const unmeasured = [];
-      for (const { id, name } of targets) {
+      for (const { id, name, pointer } of targets) {
         const control = page.locator(`[data-design-probe="${id}"]`);
         const boxes = (fresh) => page.evaluate(neighbourBoxes, { target: id, fresh });
         try {
-          await control.scrollIntoViewIfNeeded({ timeout: 1_000 });
           await away();
+          const point = await page.evaluate(hoverPoint, id);
+          if (pointer && !point) unmeasured.push(name);
+          const hover = () => page.mouse.move(point.x, point.y);
           for (const [state, enter, leave] of [
-            ['hover', () => control.hover({ timeout: 1_000 }), away],
+            ...(pointer && point ? [['hover', hover, away]] : []),
             ['focus', () => control.focus({ timeout: 1_000 }), () => control.blur()],
           ]) {
             await settle();
@@ -292,7 +295,7 @@ async function hoverPass(browser, opts) {
           }
           await page.keyboard.press('Escape'); // close what a hover or focus opened
         } catch {
-          unmeasured.push(name); // covered, still moving or gone
+          if (!unmeasured.includes(name)) unmeasured.push(name); // gone or not focusable
         }
       }
       rows.push({

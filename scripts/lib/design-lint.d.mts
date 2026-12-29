@@ -60,9 +60,10 @@ export interface NeighbourBox {
   box: number[];
 }
 export function collectHoverTargets(limit: number): {
-  targets: { id: number; name: string }[];
+  targets: { id: number; name: string; pointer: boolean }[];
   skipped: number;
 };
+export function hoverPoint(target: number): { x: number; y: number } | null;
 export function neighbourBoxes(args: { target: number; fresh: boolean }): NeighbourBox[];
 export function shiftedNeighbours(
   before: NeighbourBox[],
