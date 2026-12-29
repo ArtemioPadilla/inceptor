@@ -77,6 +77,14 @@ For other components, use the command on the [gallery](/gallery/) or
 [block](/blocks/) page from your project's root. The registry bundles the source
 files, local imports, and npm dependencies.
 
+To list every item and install by name, add the namespace to `components.json`:
+
+```json
+"registries": { "@inceptor": "https://artemiop.com/inceptor/r/{name}.json" }
+```
+
+Then `npx shadcn@4.24.1 list @inceptor`, or `add @inceptor/slider-field`.
+
 ### Prepare an external Astro project
 
 Use Node 22.23.4 or newer with Astro, React, TypeScript, and Tailwind 4. Configure
