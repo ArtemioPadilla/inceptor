@@ -172,11 +172,11 @@ run, and a project may keep any of them on purpose (`design/slop.json`).
 
 **Rule.** No purple, violet or indigo gradients into pink, blue or cyan unless the spec chose one. No gradient text.
 **Why.** "Purple gradients on white backgrounds" is the first default Anthropic names ([Anthropic](https://claude.com/blog/improving-frontend-design-through-skills)); impeccable refuses gradient text ([impeccable](https://github.com/pbakaus/impeccable/blob/main/.claude/skills/impeccable/reference/craft-floor.md)).
-**Check.** `design:slop → ai-gradient` (warn); gradient text: `momo`.
+**Check.** `design:slop → ai-gradient`, `gradient-text` (warn).
 
 ### SLOP-3 · The main face is a decision
 
-**Rule.** A font stack does not lead with Inter, Roboto, Open Sans, Lato, Arial, Helvetica, Poppins, Montserrat, Space Grotesk, Playfair Display or `system-ui`.
+**Rule.** A font stack does not lead with Inter, Roboto, Open Sans, Lato, Arial, Helvetica, Poppins, Montserrat, Space Grotesk, Playfair Display, Geist, Plus Jakarta Sans or `system-ui`.
 **Why.** Anthropic names most as the unguided default ([Anthropic](https://claude.com/blog/improving-frontend-design-through-skills)); 860 SaaS pages list Inter and Geist as most popular ([SaaS Landing Page](https://saaslandingpage.com/)).
 **Check.** `design:slop → default-font` (warn).
 **Nuance.** Fine as fallbacks. Poppins, Montserrat and Playfair are listed by impression. A real brand font stays, with an ignore comment.
