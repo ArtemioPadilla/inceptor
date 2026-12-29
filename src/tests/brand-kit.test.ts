@@ -155,9 +155,11 @@ describe('npm run brand:kit', () => {
 });
 
 describe('init.mjs: generated projects can build their own kit', () => {
-  let out: string;
+  let made = '';
+  let out = '';
   beforeAll(() => {
-    out = join(mkdtempSync(join(tmpdir(), 'init-brand-kit-')), 'app');
+    made = mkdtempSync(join(tmpdir(), 'init-brand-kit-'));
+    out = join(made, 'app');
     execFileSync(
       'node',
       ['scripts/init.mjs', '--name', 'Casa Abierta', '--out', out, '--look', 'bold'],
@@ -167,7 +169,7 @@ describe('init.mjs: generated projects can build their own kit', () => {
       },
     );
   }, 60_000);
-  afterAll(() => rmSync(join(out, '..'), { recursive: true, force: true }));
+  afterAll(() => rmSync(made, { recursive: true, force: true }));
 
   it('copies the script, writes a config for the project and wires the command', () => {
     expect(existsSync(join(out, 'scripts/brand-kit.mjs'))).toBe(true);

@@ -3,6 +3,10 @@ title: Testing — Vitest + Playwright
 description: Unit tests with Vitest, visual regression with Playwright.
 ---
 
+What each check catches, when it runs and what nobody tests is on one page,
+[`docs/testing/strategy.md`](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/testing/strategy.md).
+This one is about the tools.
+
 This scaffold uses two test layers: **Vitest** for source-level and behavior tests,
 **Playwright** for visual regression and end-to-end accessibility checks.
 

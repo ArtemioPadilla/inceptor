@@ -927,6 +927,39 @@ function rewriteCi() {
 }
 rewriteCi();
 
+// What is tested, with only the checks this project has: last, once they are all written.
+// A row that names a script, a workflow or a file that is not here goes, and so do the
+// sentences about the template's own (`change` stops if one of them is reworded).
+copy('docs/testing/strategy.md');
+{
+  const { scripts } = JSON.parse(readFileSync(dst('package.json'), 'utf8'));
+  const here = (cited) => {
+    const npm = cited.match(/^npm run ([\w:-]+)/)?.[1];
+    if (npm) return npm in scripts;
+    if (/^[\w-]+\.yml$/.test(cited)) return existsSync(dst(`.github/workflows/${cited}`));
+    return !/^\.?[\w-]+\/[\w./-]*$/.test(cited) || existsSync(dst(cited));
+  };
+  const page = dst('docs/testing/strategy.md');
+  const server =
+    archetype === 'static' ? '' : '| `server/` | the same as `npm test`, in the job `server tests` | the real services it sends messages to |\n';
+  writeFileSync(
+    page,
+    readFileSync(page, 'utf8')
+      .replace(/^\| `mcp-server\/test\/`.*\n/m, server)
+      .replace(/^\| .*\n/gm, (row) =>
+        [...row.matchAll(/`([^`]+)`/g)].every(([, cited]) => here(cited)) ? row : '',
+      )
+      .replace(/ \((?:#\d+(?:, )?)+\)/g, ''),
+  );
+}
+change('docs/testing/strategy.md', [
+  [',\nand with which tool, in `src/content/docs/building/testing.md`', ''],
+  ['## Which check catches what, once a week or by hand\n\nA pull request does not wait for these, so what only they see can be published. Before\nmerging a change that people see, somebody runs the first one on its branch.', '## Which check catches what, by hand\n\nA pull request does not wait for these, so what only they see can be published.'],
+  ['\n`cd.yml` is an example for other hosts and `claude.yml` answers issues. They check nothing.\n', ''],
+  [' `visual.yml` tries\n   each test up to three times: one that needed the second is one of these.', ''],
+  [' The ones we had are in `src/tests/source-only-tests.json`, and that list only gets\n   shorter. If yours runs the text in another way, say how: `// runs the code: …`.', ''],
+]);
+
 // Apply the design DNA last: global.css is final (accent, look) and the
 // layout exists. The template's node_modules holds every catalogue font, so
 // the metric-matched fallback faces are computed here.

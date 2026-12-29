@@ -196,22 +196,19 @@ describe('docs and agent wiring', () => {
 });
 
 describe('create-inceptor-app ships the guardrails', () => {
-  let dir: string;
+  let made = '';
+  let dir = '';
   let stdout: string;
   const gen = (rel: string) => readFileSync(join(dir, rel), 'utf8');
 
   beforeAll(() => {
-    dir = mkdtempSync(join(tmpdir(), 'init-cost-'));
-    stdout = execFileSync(
-      'node',
-      ['scripts/init.mjs', '--name', 'cost-probe', '--out', dir + '/app'],
-      {
-        encoding: 'utf8',
-      },
-    );
-    dir = join(dir, 'app');
+    made = mkdtempSync(join(tmpdir(), 'init-cost-'));
+    dir = join(made, 'app');
+    stdout = execFileSync('node', ['scripts/init.mjs', '--name', 'cost-probe', '--out', dir], {
+      encoding: 'utf8',
+    });
   });
-  afterAll(() => rmSync(join(dir, '..'), { recursive: true, force: true }));
+  afterAll(() => rmSync(made, { recursive: true, force: true }));
 
   it('copies AGENTS.md, the runbook, scripts, hook and settings example', () => {
     for (const f of [

@@ -94,7 +94,7 @@ describe('scripts/ci-changes.mjs against a real diff', () => {
     const dir = mkdtempSync(join(tmpdir(), 'ci-changes-'));
     try {
       const git = (...a: string[]) =>
-        void execFileSync('git', ['-c', 'user.email=a@b.c', '-c', 'user.name=t', ...a], {
+        void execFileSync('git', ['-c', 'user.email=t@example.com', '-c', 'user.name=t', ...a], {
           cwd: dir,
           stdio: 'ignore',
         });

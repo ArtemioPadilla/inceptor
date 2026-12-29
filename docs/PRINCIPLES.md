@@ -215,9 +215,8 @@ also run in CI. The checklist answers and the `risk:high` ADR:
 | 6 | Keyboard nav + visible focus | Playwright tab-walk on `/gallery/` | 100% reachable + `:focus-visible` ring |
 | 7 | Theme-toggle zero-flash on Slow 3G | Playwright with network throttling | 0 FOUC frames |
 
-Visual-regression CI (`tests/__screenshots__/`) and `ux:check` are **separate
-gates** with a shared Playwright runner — visual catches *unintended* change,
-ux:check catches *intentional* harm.
+What each check catches, when it runs and what nobody tests:
+[`docs/testing/strategy.md`](./testing/strategy.md).
 
 **Enforced by:** `npm run ux:check` for 4 and 5, on every PR.
 `.github/workflows/visual.yml` for 1 and 6, weekly or by hand: a merge does not

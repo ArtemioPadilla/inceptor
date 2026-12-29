@@ -8,9 +8,9 @@ describe('submitForm: null means the server accepted it, anything else is what t
   it('sends JSON and reports success only on a 2xx', async () => {
     const fetch = answer(200);
     vi.stubGlobal('fetch', fetch);
-    expect(await submitForm('https://x.example/f', { email: 'a@b.com' })).toBeNull();
+    expect(await submitForm('https://x.example/f', { email: 'ada@example.com' })).toBeNull();
     expect(fetch.mock.calls[0]?.[0]).toBe('https://x.example/f');
-    expect(JSON.parse(fetch.mock.calls[0]?.[1].body)).toEqual({ email: 'a@b.com' });
+    expect(JSON.parse(fetch.mock.calls[0]?.[1].body)).toEqual({ email: 'ada@example.com' });
   });
 
   it.each([400, 500, 503])('%i: says it was not sent', async (status) => {

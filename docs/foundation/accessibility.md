@@ -4,8 +4,8 @@
 
 This page defines the minimum accessibility requirements that every Inceptor
 component and page **must** meet before shipping. These are enforceable: CI
-runs `src/tests/ux-contrast.test.ts` on every PR, and the Playwright a11y checks
-in `visual.yml` on dispatch and weekly (dispatch it before merging UI changes).
+runs `src/tests/ux-contrast.test.ts` on every PR, and a browser checks the rest in
+`visual.yml`. When, and what neither sees: [`docs/testing/strategy.md`](../testing/strategy.md).
 
 ## Requirements
 

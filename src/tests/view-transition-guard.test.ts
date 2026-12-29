@@ -15,6 +15,7 @@ import baseLayout from '../layouts/BaseLayout.astro?raw';
  * `pagereveal` events whose transition promises reject.
  */
 
+// runs the code: the inline script of the layout, against invented events
 function guardSource(): string {
   const blocks = [...baseLayout.matchAll(/<script is:inline>([\s\S]*?)<\/script>/g)].map(
     (m) => m[1]!,
