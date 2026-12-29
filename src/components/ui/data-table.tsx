@@ -186,7 +186,8 @@ export interface DataTableProps<TData, TValue> {
    * guard-after-mount convention as `useClientPreference`
    * (`src/lib/use-client-preference.ts`), just component-owned state instead
    * of an external-store subscription. When both `syncToUrl` and this prop
-   * are set, the URL wins (it's already present on first paint).
+   * are set, a URL that hides columns wins, and does not change what is saved: only
+   * the person's own choice in the "Columns" menu is.
    */
   persistColumnVisibility?: string;
   /**
@@ -232,6 +233,36 @@ export interface DataTableProps<TData, TValue> {
    * partial-preservation heuristic.
    */
   getRowId?: (row: TData, index: number) => string;
+}
+
+/** The saved columns, or null when there are none, storage is blocked or they are not columns. */
+function readVisibility(key: string | undefined): VisibilityState | null {
+  if (!key) return null;
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
+    if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) return null;
+    return Object.values(stored).every((v) => typeof v === 'boolean')
+      ? (stored as VisibilityState)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Adds to what is saved the columns that this change touched: the others may be how they
+ * are because of a link. Best effort: without storage the choice lasts for this visit.
+ */
+function saveChange(key: string, before: VisibilityState, after: VisibilityState) {
+  const touched = Object.entries(after).filter(([id, on]) => on !== (before[id] ?? true));
+  try {
+    localStorage.setItem(
+      key,
+      JSON.stringify({ ...readVisibility(key), ...Object.fromEntries(touched) }),
+    );
+  } catch {
+    /* storage blocked or full */
+  }
 }
 
 // SortIcon renders a plain SVG caret — no framer-motion, no JS animation library.
@@ -360,9 +391,13 @@ export function DataTable<TData, TValue>({
     const { state, onLoad } = address;
     if (!onLoad || state.globalFilter) setGlobalFilter(state.globalFilter);
     if (!onLoad || state.sorting.length) setSorting(state.sorting);
-    if (!onLoad || Object.keys(state.columnVisibility).length)
-      setColumnVisibility(state.columnVisibility);
+    // An address with no columns in it says nothing about them, as after a click on an anchor.
+    if (Object.keys(state.columnVisibility).length) setColumnVisibility(state.columnVisibility);
+    else if (!onLoad)
+      setColumnVisibility({ ...initialColumnVisibility, ...readVisibility(persistColumnVisibility) });
     if (!onLoad || Object.keys(state.columnSizing).length) setColumnSizing(state.columnSizing);
+    // Only a new address: the default and the key are read when it comes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [address]);
 
   // Wrapped state-setter helpers that also write to the URL when sync is on.
@@ -387,10 +422,11 @@ export function DataTable<TData, TValue>({
       setColumnVisibility((prev) => {
         const next = typeof updater === 'function' ? updater(prev) : updater;
         if (urlEnabled) writeUrl({ columnVisibility: next });
+        if (persistColumnVisibility) saveChange(persistColumnVisibility, prev, next);
         return next;
       });
     },
-    [urlEnabled, writeUrl],
+    [urlEnabled, writeUrl, persistColumnVisibility],
   );
 
   const onColumnSizing = React.useCallback(
@@ -404,35 +440,21 @@ export function DataTable<TData, TValue>({
     [urlEnabled, writeUrl],
   );
 
-  // Column-visibility persistence (Epic 23). Runs only in a post-mount
-  // effect — never during render/SSR — so there's no hydration mismatch;
-  // the first paint always uses initialColumnVisibility/URL state, matching
-  // what the server rendered. The URL (when synced) already reflects the
-  // restored value on first paint, so it takes precedence over localStorage.
+  // Column-visibility persistence (Epic 23). Reads only in a post-mount effect, never
+  // during render/SSR, so there is no hydration mismatch. The address is applied after
+  // this, so a link that hides columns wins. Writing is in `onColumnVisibility`: only the
+  // person's own choice is saved, not the default nor what a link says.
+  const restoredKey = React.useRef<string | undefined>(undefined);
   React.useEffect(() => {
-    if (!persistColumnVisibility) return;
-    try {
-      const raw = localStorage.getItem(persistColumnVisibility);
-      if (!raw) return;
-      const stored = JSON.parse(raw) as VisibilityState;
-      setColumnVisibility(stored);
-    } catch {
-      // localStorage unavailable (private mode) or malformed JSON — ignore,
-      // the table just falls back to initialColumnVisibility.
-    }
-    // Intentionally mount-only: this is a one-time restore, not a live sync.
+    if (!persistColumnVisibility || restoredKey.current === persistColumnVisibility) return;
+    const isFirst = restoredKey.current === undefined;
+    restoredKey.current = persistColumnVisibility;
+    if (!isFirst && Object.keys(address?.state.columnVisibility ?? {}).length) return;
+    // Over the default, so a column that is new, or hidden since then, keeps its own.
+    setColumnVisibility({ ...initialColumnVisibility, ...readVisibility(persistColumnVisibility) });
+    // Intentionally once for each key: this is a restore, not a live sync.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [persistColumnVisibility]);
-
-  React.useEffect(() => {
-    if (!persistColumnVisibility) return;
-    try {
-      localStorage.setItem(persistColumnVisibility, JSON.stringify(columnVisibility));
-    } catch {
-      // localStorage unavailable (private mode, quota) — persistence is
-      // best-effort, never a hard requirement for the table to function.
-    }
-  }, [persistColumnVisibility, columnVisibility]);
 
   // Row-selection state (Epic 23). Kept as plain useState — it's local UI
   // state, not synced to the URL (selections shouldn't survive a shared link).
