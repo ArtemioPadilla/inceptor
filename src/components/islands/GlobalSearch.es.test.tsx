@@ -31,7 +31,9 @@ describe('the search on /es/', () => {
     expect(within(commands).getByText('Inicio')).toBeTruthy();
     expect(within(commands).getByText('Galería')).toBeTruthy();
     await user.type(box, 'z');
-    expect(await screen.findByText('Escribe una letra más para buscar en las páginas.')).toBeTruthy();
+    expect(
+      await screen.findByText('Escribe una letra más para buscar en las páginas.'),
+    ).toBeTruthy();
     await user.type(box, 'qx');
     expect(await screen.findByText(/No hay resultados para “zqx”/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Borrar la búsqueda' })).toBeTruthy();

@@ -238,7 +238,11 @@ function CommandPalette({
           <div className="max-h-80 overflow-y-auto pb-1">
             {group(text.recent, recents)}
             {group(text.suggested, suggestions)}
-            {group(text.commands, rest, recents.length + suggestions.length ? text.allCommands : '')}
+            {group(
+              text.commands,
+              rest,
+              recents.length + suggestions.length ? text.allCommands : '',
+            )}
             {group(text.pages, elsewhere)}
             {query && note && (
               <div role="status" className="px-4 py-3 text-sm text-muted-foreground">
