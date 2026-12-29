@@ -116,7 +116,7 @@ and make that the visual idea.
 - A copy of a major design system: its font, signature hue and signature
   shape together (Carbon's Plex with its blue and square corners, Material's
   Roboto with purple pills). Borrow their rules, not their face.
-- Inter, Roboto, Arial, Poppins, Space Grotesk as the main face.
+- Inter, Roboto, Arial, Poppins, Space Grotesk, Geist, Plus Jakarta Sans as the main face.
 - Three identical rounded cards with an icon each, centred under a centred hero.
 - An all-caps tracked label above every heading.
 - Emoji as icons (use `lucide-react`, `aria-hidden` when decorative).

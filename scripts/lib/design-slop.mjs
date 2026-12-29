@@ -53,6 +53,14 @@ const AI_GRADIENT_TO =
 const AI_GRADIENT_CSS =
   /gradient\([^)]*#(?:8b5cf6|7c3aed|6d28d9|a855f7|9333ea|6366f1|4f46e5|d946ef|c026d3)/i;
 
+/** Text clipped out of its background: the way to fill letters with a gradient. */
+const TEXT_CLIP =
+  /(?<![\w-])(?:[\w-]+:)*bg-clip-text(?![\w-])|(?:-webkit-)?background-clip\s*:\s*text\b|(?:Webkit)?[Bb]ackgroundClip\s*:\s*['"`]text/;
+const GRADIENT =
+  /gradient\(|(?<![\w-])(?:[\w-]+:)*(?:bg-(?:gradient-to|linear|radial|conic)\b|from-\[?[\w(])/;
+/** The gradient and the clip are often a few lines apart in one rule. */
+const GRADIENT_REACH = 4;
+
 /** Faces every model reaches for. Fine as a fallback; not as the first family. */
 export const DEFAULT_FONTS = [
   'Inter',
@@ -65,9 +73,14 @@ export const DEFAULT_FONTS = [
   'Montserrat',
   'Space Grotesk',
   'Playfair Display',
+  'Geist',
+  'Plus Jakarta Sans',
   'system-ui',
 ];
-const FONT_SLUGS = DEFAULT_FONTS.map((f) => f.toLowerCase().replace(/\s+/g, '-')).join('|');
+const FONT_SLUGS = [
+  ...DEFAULT_FONTS.map((f) => f.toLowerCase().replace(/\s+/g, '-')),
+  'geist-sans', // Geist's static Fontsource package
+].join('|');
 const FONT_IMPORT = new RegExp(`@fontsource(?:-variable)?/(${FONT_SLUGS})['"/]`);
 const FONT_DECL = /(?:font-family|fontFamily)\s*:\s*['"`]?\s*([^,;'"`}\n]+|'[^']+'|"[^"]+")/g;
 const FONT_ARBITRARY = /font-\[['"]?([^\],'"]+)/g;
@@ -129,6 +142,11 @@ export const RULES = {
     severity: 'warn',
     why: 'Purple-to-pink/blue gradients are the single most recognisable AI default.',
     fix: "Use the project's own colours (DESIGN.md), or no gradient: flat fills read as more deliberate.",
+  },
+  'gradient-text': {
+    severity: 'warn',
+    why: 'Gradient-filled headings are a generated-site tell, and no single contrast ratio holds across the letters.',
+    fix: 'Colour the text with one token (text-foreground, text-primary); let size and weight carry the emphasis.',
   },
   'default-font': {
     severity: 'warn',
@@ -380,8 +398,16 @@ export function scanSource(file, text) {
   });
   const isMarkup = /\.(astro|tsx|jsx|html|vue|svelte)$/.test(file);
 
+  let clipped = -Infinity;
   lines.forEach((line, i) => {
     if ((isCode || isStyle) && !isComment(line) && !hidden[i]) {
+      const clip = line.match(TEXT_CLIP);
+      if (clip) {
+        const near = lines.slice(Math.max(0, i - GRADIENT_REACH), i + GRADIENT_REACH + 1);
+        // One finding for a prefixed and an unprefixed declaration side by side.
+        if (i - clipped > 1 && GRADIENT.test(near.join('\n'))) add('gradient-text', i, clip[0]);
+        clipped = i;
+      }
       const all = line.match(TRANSITION_ALL);
       if (all) add('transition-all', i, all[0]);
       const easeIn = line.match(EASE_IN);
@@ -553,7 +579,8 @@ function isDefaultFont(decl) {
     .split(',')[0]
     .replace(/^[\s'"`]+|[\s'"`]+$/g, '')
     .replace(/_/g, ' ')
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/ variable$/, ''); // Fontsource names a variable face "Geist Variable"
   if (!first || first.startsWith('var(') || first.startsWith('theme(')) return false;
   return DEFAULT_FONTS.some((f) => f.toLowerCase() === first);
 }
