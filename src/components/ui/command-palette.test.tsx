@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CommandPalette } from './command-palette';
@@ -18,7 +18,10 @@ const items = [
 const setup = (props = {}) =>
   render(<CommandPalette items={items} open onOpenChange={() => {}} shortcut={false} {...props} />);
 
-afterEach(() => localStorage.clear());
+afterEach(() => {
+  localStorage.clear();
+  for (const item of items) item.onSelect.mockClear();
+});
 
 describe('CommandPalette before typing', () => {
   it('shows suggested items first, then the rest', () => {
@@ -79,5 +82,84 @@ describe('CommandPalette while typing', () => {
     expect(document.activeElement?.textContent).toBe('New project');
     await user.keyboard('{ArrowUp}{ArrowUp}');
     expect(document.activeElement).toBe(box);
+  });
+});
+
+describe('CommandPalette with results found elsewhere', () => {
+  const box = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Search commands' });
+  const page = (label: string) => ({ label, onSelect: vi.fn() });
+
+  it('says what is typed, and shows the results as they come, without filtering them', async () => {
+    const user = userEvent.setup();
+    const onQueryChange = vi.fn();
+    setup({ onQueryChange, results: [page('Contrast and focus')] });
+    await user.type(box(), 'a11y');
+    expect(onQueryChange).toHaveBeenLastCalledWith('a11y');
+    const pages = screen.getByRole('list', { name: 'Pages' });
+    expect(within(pages).getByText('Contrast and focus')).toBeTruthy();
+    expect(screen.queryByText(/No results/)).toBeNull();
+  });
+
+  it('shows two pages with the same title', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const user = userEvent.setup();
+    setup({
+      results: [
+        { ...page('Table'), id: '/gallery/table/' },
+        { ...page('Table'), id: '/docs/table/' },
+      ],
+    });
+    await user.type(box(), 'tab');
+    expect(screen.getAllByRole('button', { name: 'Table' })).toHaveLength(2);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('a note takes the place of "No results": the search has not ended, or failed', async () => {
+    const user = userEvent.setup();
+    setup({ results: [], note: 'Searching the pages…' });
+    await user.type(box(), 'zzz');
+    expect(screen.getByRole('status').textContent).toBe('Searching the pages…');
+  });
+
+  it('Enter opens the first result, and nothing when the box is empty', async () => {
+    const user = userEvent.setup();
+    const result = page('Contrast and focus');
+    setup({ results: [result] });
+    box().focus();
+    await user.keyboard('{Enter}');
+    for (const item of items) expect(item.onSelect).not.toHaveBeenCalled();
+    await user.type(box(), 'zzz{Enter}');
+    expect(result.onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it('Enter prefers a command that matches', async () => {
+    const user = userEvent.setup();
+    const result = page('Settings guide');
+    setup({ results: [result] });
+    await user.type(box(), 'settings{Enter}');
+    expect(items[3]!.onSelect).toHaveBeenCalledTimes(1);
+    expect(result.onSelect).not.toHaveBeenCalled();
+  });
+
+  it('clearing the search keeps the focus in the box', async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.type(box(), 'zzz');
+    await user.click(screen.getByRole('button', { name: /clear the search/i }));
+    expect(document.activeElement).toBe(box());
+  });
+
+  it('opens empty after it was closed with something written', async () => {
+    const user = userEvent.setup();
+    const onQueryChange = vi.fn();
+    const props = { items, shortcut: false, onOpenChange: () => {}, onQueryChange };
+    const { rerender } = render(<CommandPalette {...props} open />);
+    await user.type(box(), 'zzz');
+    rerender(<CommandPalette {...props} open={false} />);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    rerender(<CommandPalette {...props} open />);
+    expect(box().value).toBe('');
+    expect(onQueryChange).toHaveBeenLastCalledWith('');
   });
 });
