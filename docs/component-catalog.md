@@ -19,13 +19,13 @@ Generated from [`src/content/gallery.ts`](../src/content/gallery.ts). Every entr
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **Primitives** | ✅ stable | Button, Input, Label, Card, Table, Badge — every primitive in one place, every variant on screen. | [`src/components/ui/`](../src/components/ui/) |
+| **Primitives** | ✅ stable | Button, Input, Label, Card, Table, Badge — every primitive in one place, every variant on screen. Use for: actions, typed input with its label, grouping in cards, plain tables and short status badges. Not for: going to another page (use a link), or a table people sort and filter (use DataTable). | [`src/components/ui/`](../src/components/ui/) |
 
 ## 2. Form controls
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **Form controls** | ✅ stable | Select, Checkbox, Radio group, Switch, Slider, Textarea — every input on Base UI primitives. | [`src/components/ui/`](../src/components/ui/) |
+| **Form controls** | ✅ stable | Select, Checkbox, Radio group, Switch, Slider, Textarea — every input on Base UI primitives. Use for: picking a value: Radio group for a few visible options, Select for a short closed list, Checkbox for a yes or no sent on submit, Switch for a setting applied at once, Slider for a rough amount. Not for: a long list to search (use Combobox), or an exact number typed on its own (use Number field). | [`src/components/ui/`](../src/components/ui/) |
 | **Field** | ✅ stable | Label, control, hint and error tied together, on Base UI Field. Use for: a control that needs a name, help or a message. Not for: a form already built with the react-hook-form parts of Form. | [`src/components/ui/field.tsx`](../src/components/ui/field.tsx) |
 | **Input group** | ✅ stable | A prefix, unit, icon or button inside the border of an input or textarea. Use for: https://, a currency, a search icon, clear or copy. Not for: two values that people type, or a prefix they must change. | [`src/components/ui/input-group.tsx`](../src/components/ui/input-group.tsx) |
 
@@ -33,90 +33,90 @@ Generated from [`src/content/gallery.ts`](../src/content/gallery.ts). Every entr
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **Advanced inputs** | ✅ stable | Toggle, Toggle group, Number field, Toolbar, Sheet, Rating, Tag input, Input OTP. | [`src/components/ui/`](../src/components/ui/) |
-| **Input & utility primitives** | ✅ stable | Date picker, Date range picker, Time picker, Color picker, Editable, Password input, Clipboard, Toggle group (segmented). | [`src/components/ui/`](../src/components/ui/) |
+| **Advanced inputs** | ✅ stable | Toggle, Toggle group, Number field, Toolbar, Sheet, Rating, Tag input, Input OTP. Use for: on and off buttons, exact numbers, a row of editor actions, a side panel, a star score, a list of short values and one-time codes. Not for: a saved setting (use Switch), a question that must be answered (use Alert dialog), or a password (use Password input). | [`src/components/ui/`](../src/components/ui/) |
+| **Input & utility primitives** | ✅ stable | Date picker, Date range picker, Time picker, Color picker, Editable, Password input, Clipboard, Toggle group (segmented). Use for: dates and times, colours, editing a value in place, passwords, copying a value and switching between a few views. Not for: a date far from today, such as a birth date (use three fields), or a block of code to copy (use Code block). | [`src/components/ui/`](../src/components/ui/) |
 
 ## 4. Navigation & menus
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **Navigation & menus** | ✅ stable | Combobox, Command palette (⌘K), Navigation menu, Menubar, Stepper. | [`src/components/ui/`](../src/components/ui/) |
+| **Navigation & menus** | ✅ stable | Combobox, Command palette (⌘K), Navigation menu, Menubar, Stepper. Use for: picking from a long list by typing (Combobox), running commands (Command palette), site links with panels (Navigation menu), application menus (Menubar) and steps in order (Stepper). Not for: a few options that fit on screen (use Radio group), or a menubar as the navigation of an ordinary website. | [`src/components/ui/`](../src/components/ui/) |
 
 ## 5. Compound components
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **Dialog** | ✅ stable | Modal dialog on Base UI primitive — accessible, dismissible by ESC + backdrop. | [`src/components/ui/dialog.tsx`](../src/components/ui/dialog.tsx) |
-| **Dropdown menu** | ✅ stable | Anchored menu on Base UI Menu primitive with align/side props. | [`src/components/ui/dropdown-menu.tsx`](../src/components/ui/dropdown-menu.tsx) |
-| **Tabs** | ✅ stable | Tabbed panels on Base UI Tabs primitive. | [`src/components/ui/tabs.tsx`](../src/components/ui/tabs.tsx) |
-| **Toast** | ✅ stable | Transient notification using Base UI Toast primitive + createToastManager. | [`src/components/ui/toast.tsx`](../src/components/ui/toast.tsx) |
-| **Form** | ✅ stable | Compound form on Base UI Field + react-hook-form + Zod. Single island because compound state. | [`src/components/ui/form.tsx`](../src/components/ui/form.tsx) |
+| **Dialog** | ✅ stable | Modal dialog on Base UI primitive — accessible, dismissible by ESC + backdrop. Use for: a short task or a detail that needs attention without leaving the page. Not for: confirming a destructive action (use Alert dialog), a long flow (use a page), or a hint (use Tooltip). | [`src/components/ui/dialog.tsx`](../src/components/ui/dialog.tsx) |
+| **Dropdown menu** | ✅ stable | Anchored menu on Base UI Menu primitive with align/side props. Use for: a list of actions or options behind one button. Not for: the value of a form field (use Select), or site navigation (use Navigation menu). | [`src/components/ui/dropdown-menu.tsx`](../src/components/ui/dropdown-menu.tsx) |
+| **Tabs** | ✅ stable | Tabbed panels on Base UI Tabs primitive. Use for: a few views of one thing, shown one at a time on the same page. Not for: steps in order (use Stepper), moving between pages (use links), or content people compare side by side. | [`src/components/ui/tabs.tsx`](../src/components/ui/tabs.tsx) |
+| **Toast** | ✅ stable | Transient notification using Base UI Toast primitive + createToastManager. Use for: a brief confirmation or failure that needs no action now, or an optional one such as Undo. Not for: an error of one field (use Field), or a message that must stay until it is solved (use Alert or Flashbar). | [`src/components/ui/toast.tsx`](../src/components/ui/toast.tsx) |
+| **Form** | ✅ stable | Compound form on Base UI Field + react-hook-form + Zod. Single island because compound state. Use for: a form validated against a Zod schema, on react-hook-form. Not for: a single control (use Field), or a form that must work without its script. | [`src/components/ui/form.tsx`](../src/components/ui/form.tsx) |
 
 ## 6. Overlays
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **Overlays** | ✅ stable | Tooltip, Popover, Alert dialog, Hover card, Context menu — all on Base UI portals. | [`src/components/ui/`](../src/components/ui/) |
+| **Overlays** | ✅ stable | Tooltip, Popover, Alert dialog, Hover card, Context menu — all on Base UI portals. Use for: a short label (Tooltip), controls beside what opened them (Popover), confirming a destructive action (Alert dialog), a preview of a link (Hover card) and actions on an item (Context menu). Not for: information people must have in a Tooltip, Hover card or Context menu, which are easy to miss and hard to reach on touch screens. | [`src/components/ui/`](../src/components/ui/) |
 
 ## 7. Disclosure & layout
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **Disclosure & layout** | ✅ stable | Accordion, Collapsible, Avatar, Skeleton, Separator, Scroll area, Aspect ratio. | [`src/components/ui/`](../src/components/ui/) |
-| **Splitter** | ✅ stable | Resizable master-detail panes on @zag-js/splitter (ADR 0009 — Base UI ships no equivalent). Drag or arrow-key resize, per-panel min/max size. | [`src/components/ui/splitter.tsx`](../src/components/ui/splitter.tsx) |
+| **Disclosure & layout** | ✅ stable | Accordion, Collapsible, Avatar, Skeleton, Separator, Scroll area, Aspect ratio. Use for: detail shown when asked (Accordion, Collapsible), a picture of a person (Avatar), a loading shape (Skeleton), dividing (Separator), scrolling in a box (Scroll area) and fixed proportions (Aspect ratio). Not for: hiding what most people need, or a wait with no known shape (use Spinner). | [`src/components/ui/`](../src/components/ui/) |
+| **Splitter** | ✅ stable | Resizable master-detail panes on @zag-js/splitter (ADR 0009 — Base UI ships no equivalent). Drag or arrow-key resize, per-panel min/max size. Use for: panes that people resize, such as a list beside its detail. Not for: a fixed page layout, or panes side by side on a phone. | [`src/components/ui/splitter.tsx`](../src/components/ui/splitter.tsx) |
 
 ## 8. Feedback & status
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **Navigation & feedback** | ✅ stable | Breadcrumb, Pagination, Alert, Spinner, Meter, Kbd, Description list, Empty state, Error state. | [`src/components/ui/`](../src/components/ui/) |
-| **Action Bar** | ✅ stable | Bottom-anchored, dismissible bulk-action toolbar — the "N items selected" pattern. Data-source agnostic: plugs into DataTable row selection or any other list. | [`src/components/ui/action-bar.tsx`](../src/components/ui/action-bar.tsx) |
+| **Navigation & feedback** | ✅ stable | Breadcrumb, Pagination, Alert, Spinner, Meter, Kbd, Description list, Empty state, Error state. Use for: where you are and moving through pages, a message in the page, a wait, a measured level, key hints, name and value pairs, and an empty or failed list. Not for: the progress of a task (use ProgressBar), or a passing confirmation (use Toast). | [`src/components/ui/`](../src/components/ui/) |
+| **Action Bar** | ✅ stable | Bottom-anchored, dismissible bulk-action toolbar — the "N items selected" pattern. Data-source agnostic: plugs into DataTable row selection or any other list. Use for: actions on the items selected right now. Not for: the main actions of a page, or a message (use Toast or Alert). | [`src/components/ui/action-bar.tsx`](../src/components/ui/action-bar.tsx) |
 
 ## 9. Data
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **fieldType** | ✅ stable | One field definition (money, status, date, select…) drives DataTable cell rendering, PropertyFilter widgets, Form fields, and description-list rows — instead of wiring each surface by hand. | [`src/lib/field-type.ts`](../src/lib/field-type.ts) |
-| **DataTable** | ✅ stable | Generic <DataTable> on TanStack Table + Virtual. Sort, filter, column visibility/pinning, resizing, virtualization, URL state sync, row selection + ActionBar, per-column filters, expandable rows, summary row, localStorage-persisted visibility, and a server-driven `request` contract wired through useListing. | [`src/components/ui/data-table.tsx`](../src/components/ui/data-table.tsx) |
-| **Download Trigger** | ✅ stable | Icon/label button with a loading state while an async export function runs, then downloads the resolved Blob. Standalone — pairs with DataTable's `onExport` prop but composes into any export flow. | [`src/components/ui/download-trigger.tsx`](../src/components/ui/download-trigger.tsx) |
+| **fieldType** | ✅ stable | One field definition (money, status, date, select…) drives DataTable cell rendering, PropertyFilter widgets, Form fields, and description-list rows — instead of wiring each surface by hand. Use for: one data field that appears as a table cell, a filter, a form input and a detail row. Not for: a value shown or edited in one place only (use the component itself). | [`src/lib/field-type.ts`](../src/lib/field-type.ts) |
+| **DataTable** | ✅ stable | Generic <DataTable> on TanStack Table + Virtual. Sort, filter, column visibility/pinning, resizing, virtualization, URL state sync, row selection + ActionBar, per-column filters, expandable rows, summary row, localStorage-persisted visibility, and a server-driven `request` contract wired through useListing. Use for: many rows that people sort, filter, select or page through. Not for: a short static table (use Table), or the values of one record (use Description list). | [`src/components/ui/data-table.tsx`](../src/components/ui/data-table.tsx) |
+| **Download Trigger** | ✅ stable | Icon/label button with a loading state while an async export function runs, then downloads the resolved Blob. Standalone — pairs with DataTable's `onExport` prop but composes into any export flow. Use for: a file built when asked for, with a wait and a failure to show. Not for: a file that already has a URL (use a link with download). | [`src/components/ui/download-trigger.tsx`](../src/components/ui/download-trigger.tsx) |
 
 ## 10. KPIs & charts
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **KPI primitives** | ✅ stable | Tremor-Raw-style: KpiCard, Metric, ProgressBar, Tracker, Callout, Divider. CSS-var-themed, dark-mode-flip. | [`src/components/ui/`](../src/components/ui/) |
-| **Charts** | ✅ stable | Themed Recharts wrappers (Line, Bar, Area, Donut). Colors come from --chart-1..5 CSS vars. | [`src/components/ui/charts/`](../src/components/ui/charts/) |
+| **KPI primitives** | ✅ stable | Tremor-Raw-style: KpiCard, Metric, ProgressBar, Tracker, Callout, Divider. CSS-var-themed, dark-mode-flip. Use for: a headline number with its change, progress, a status history, a note and a labelled divider. Not for: a trend over many points (use Charts), or numbers nobody acts on. | [`src/components/ui/`](../src/components/ui/) |
+| **Charts** | ✅ stable | Themed Recharts wrappers (Line, Bar, Area, Donut). Colors come from --chart-1..5 CSS vars. Use for: a trend (line, area), a comparison (bar) or the parts of a whole in a few slices (donut). Not for: a handful of exact values (use Table), or a tiny trend beside a number (use Sparkline). | [`src/components/ui/charts/`](../src/components/ui/charts/) |
 
 ## 11. Motion
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **Motion (lazy)** | ✅ stable | LazyMotion + domAnimation pattern with strict mode. Motion code is in a separate lazy chunk. | [`src/components/islands/MotionDemo.tsx`](../src/components/islands/MotionDemo.tsx) |
+| **Motion (lazy)** | ✅ stable | LazyMotion + domAnimation pattern with strict mode. Motion code is in a separate lazy chunk. Use for: React animation that CSS transitions cannot do, loaded when needed. Not for: hover, focus or entrance effects that CSS already does. | [`src/components/islands/MotionDemo.tsx`](../src/components/islands/MotionDemo.tsx) |
 
 ## 12. PWA
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **PWA prompts** | ✅ stable | InstallButton + UpdateToast — driven by virtual:pwa-register events through Nano Stores. | [`src/components/islands/`](../src/components/islands/) |
+| **PWA prompts** | ✅ stable | InstallButton + UpdateToast — driven by virtual:pwa-register events through Nano Stores. Use for: offering to install the app and saying that a new version is ready. Not for: a site that is not installable, or asking to install before the person has used it. | [`src/components/islands/`](../src/components/islands/) |
 
 ## 13. Extras & data-viz
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
 | **Code block** | ✅ stable | Code to read and copy, with a title and numbered or marked lines. Use for: commands, snippets and short changes. Not for: a word inside a sentence, editing code, or syntax highlighting. | [`src/components/ui/code-block.tsx`](../src/components/ui/code-block.tsx) |
-| **Extras & data-viz** | ✅ stable | Tree view, Timeline, Bar list, Sparkline, Gauge. | [`src/components/ui/`](../src/components/ui/) |
+| **Extras & data-viz** | ✅ stable | Tree view, Timeline, Bar list, Sparkline, Gauge. Use for: a hierarchy (Tree view), events in order (Timeline), ranked values (Bar list), a trend beside a number (Sparkline) and one value on a scale (Gauge). Not for: a flat list, or values people must read exactly (use Table). | [`src/components/ui/`](../src/components/ui/) |
 
 ## 14. Inceptor reporting
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **ErrorBoundary** | ✅ stable | Throw an error inside an island — get a pre-filled GitHub issue with stack trace, component path, URL, and UA. | [`src/components/islands/ErrorBoundary.tsx`](../src/components/islands/ErrorBoundary.tsx) |
+| **ErrorBoundary** | ✅ stable | Throw an error inside an island — get a pre-filled GitHub issue with stack trace, component path, URL, and UA. Use for: keeping a crash inside one island and letting the person report it. Not for: errors of event handlers or requests, which it does not catch (use Error state or Toast). | [`src/components/islands/ErrorBoundary.tsx`](../src/components/islands/ErrorBoundary.tsx) |
 
 ## 15. Generative AI
 
 | Component | Status | Summary | Source |
 |---|---|---|---|
-| **Generative AI** | ✅ stable | Chat thread (stick-to-bottom scroll), prompt input, streaming + thinking states, AI output label (disclosure), citations, and response feedback. | [`src/components/ui/ai/`](../src/components/ui/ai/) |
+| **Generative AI** | ✅ stable | Chat thread (stick-to-bottom scroll), prompt input, streaming + thinking states, AI output label (disclosure), citations, and response feedback. Use for: a chat with an AI model, with streamed text, the notice that it is AI, sources and feedback. Not for: messages between people, or a form that calls a model once. | [`src/components/ui/ai/`](../src/components/ui/ai/) |
 
 ---
 

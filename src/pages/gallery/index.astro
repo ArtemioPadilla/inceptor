@@ -6,6 +6,7 @@ import {
   categoryLabels,
   categoryOrder,
   getByCategory,
+  cardSummary,
 } from '../../content/gallery';
 
 const categories = categoryOrder.filter((category) => getByCategory(category).length > 0);
@@ -94,7 +95,7 @@ const categories = categoryOrder.filter((category) => getByCategory(category).le
                       {entry.status}
                     </span>
                   </div>
-                  <p class="mt-2 text-sm text-muted-foreground">{entry.summary}</p>
+                  <p class="mt-2 text-sm text-muted-foreground">{cardSummary(entry)}</p>
                 </li>
               ))}
             </ul>

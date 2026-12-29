@@ -12,7 +12,11 @@ export interface GalleryEntry {
   slug: string;
   /** Display name. */
   name: string;
-  /** One-line summary shown on the index page. */
+  /**
+   * What it is, then "Use for: …. Not for: …." (#534): people read it on the
+   * component's page, agents in the registry and through the MCP server.
+   * Cards show only the first part (`cardSummary`).
+   */
   summary: string;
   /** Names of individual controls demonstrated on a grouped detail page. */
   searchTerms?: string[];
@@ -55,7 +59,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'primitives',
     name: 'Primitives',
     summary:
-      'Button, Input, Label, Card, Table, Badge — every primitive in one place, every variant on screen.',
+      'Button, Input, Label, Card, Table, Badge — every primitive in one place, every variant on screen. Use for: actions, typed input with its label, grouping in cards, plain tables and short status badges. Not for: going to another page (use a link), or a table people sort and filter (use DataTable).',
     source: 'src/components/ui/',
     status: 'stable',
     category: 'primitives',
@@ -67,7 +71,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'form-controls',
     name: 'Form controls',
     summary:
-      'Select, Checkbox, Radio group, Switch, Slider, Textarea — every input on Base UI primitives.',
+      'Select, Checkbox, Radio group, Switch, Slider, Textarea — every input on Base UI primitives. Use for: picking a value: Radio group for a few visible options, Select for a short closed list, Checkbox for a yes or no sent on submit, Switch for a setting applied at once, Slider for a rough amount. Not for: a long list to search (use Combobox), or an exact number typed on its own (use Number field).',
     source: 'src/components/ui/',
     status: 'stable',
     category: 'forms',
@@ -80,7 +84,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'advanced',
     name: 'Advanced inputs',
     summary:
-      'Toggle, Toggle group, Number field, Toolbar, Sheet, Rating, Tag input, Input OTP.',
+      'Toggle, Toggle group, Number field, Toolbar, Sheet, Rating, Tag input, Input OTP. Use for: on and off buttons, exact numbers, a row of editor actions, a side panel, a star score, a list of short values and one-time codes. Not for: a saved setting (use Switch), a question that must be answered (use Alert dialog), or a password (use Password input).',
     source: 'src/components/ui/',
     status: 'stable',
     category: 'advanced',
@@ -91,7 +95,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'input-primitives',
     name: 'Input & utility primitives',
     summary:
-      'Date picker, Date range picker, Time picker, Color picker, Editable, Password input, Clipboard, Toggle group (segmented).',
+      'Date picker, Date range picker, Time picker, Color picker, Editable, Password input, Clipboard, Toggle group (segmented). Use for: dates and times, colours, editing a value in place, passwords, copying a value and switching between a few views. Not for: a date far from today, such as a birth date (use three fields), or a block of code to copy (use Code block).',
     source: 'src/components/ui/',
     status: 'stable',
     category: 'advanced',
@@ -102,7 +106,7 @@ export const galleryManifest: GalleryEntry[] = [
   {
     slug: 'dialog',
     name: 'Dialog',
-    summary: 'Modal dialog on Base UI primitive — accessible, dismissible by ESC + backdrop.',
+    summary: 'Modal dialog on Base UI primitive — accessible, dismissible by ESC + backdrop. Use for: a short task or a detail that needs attention without leaving the page. Not for: confirming a destructive action (use Alert dialog), a long flow (use a page), or a hint (use Tooltip).',
     source: 'src/components/ui/dialog.tsx',
     status: 'stable',
     category: 'compound',
@@ -111,7 +115,7 @@ export const galleryManifest: GalleryEntry[] = [
   {
     slug: 'dropdown-menu',
     name: 'Dropdown menu',
-    summary: 'Anchored menu on Base UI Menu primitive with align/side props.',
+    summary: 'Anchored menu on Base UI Menu primitive with align/side props. Use for: a list of actions or options behind one button. Not for: the value of a form field (use Select), or site navigation (use Navigation menu).',
     source: 'src/components/ui/dropdown-menu.tsx',
     status: 'stable',
     category: 'compound',
@@ -120,7 +124,7 @@ export const galleryManifest: GalleryEntry[] = [
   {
     slug: 'tabs',
     name: 'Tabs',
-    summary: 'Tabbed panels on Base UI Tabs primitive.',
+    summary: 'Tabbed panels on Base UI Tabs primitive. Use for: a few views of one thing, shown one at a time on the same page. Not for: steps in order (use Stepper), moving between pages (use links), or content people compare side by side.',
     source: 'src/components/ui/tabs.tsx',
     status: 'stable',
     category: 'compound',
@@ -129,7 +133,7 @@ export const galleryManifest: GalleryEntry[] = [
   {
     slug: 'toast',
     name: 'Toast',
-    summary: 'Transient notification using Base UI Toast primitive + createToastManager.',
+    summary: 'Transient notification using Base UI Toast primitive + createToastManager. Use for: a brief confirmation or failure that needs no action now, or an optional one such as Undo. Not for: an error of one field (use Field), or a message that must stay until it is solved (use Alert or Flashbar).',
     source: 'src/components/ui/toast.tsx',
     status: 'stable',
     category: 'compound',
@@ -139,7 +143,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'form',
     name: 'Form',
     summary:
-      'Compound form on Base UI Field + react-hook-form + Zod. Single island because compound state.',
+      'Compound form on Base UI Field + react-hook-form + Zod. Single island because compound state. Use for: a form validated against a Zod schema, on react-hook-form. Not for: a single control (use Field), or a form that must work without its script.',
     source: 'src/components/ui/form.tsx',
     status: 'stable',
     category: 'compound',
@@ -183,7 +187,7 @@ export const galleryManifest: GalleryEntry[] = [
   {
     slug: 'navigation',
     name: 'Navigation & menus',
-    summary: 'Combobox, Command palette (⌘K), Navigation menu, Menubar, Stepper.',
+    summary: 'Combobox, Command palette (⌘K), Navigation menu, Menubar, Stepper. Use for: picking from a long list by typing (Combobox), running commands (Command palette), site links with panels (Navigation menu), application menus (Menubar) and steps in order (Stepper). Not for: a few options that fit on screen (use Radio group), or a menubar as the navigation of an ordinary website.',
     source: 'src/components/ui/',
     status: 'stable',
     category: 'navmenu',
@@ -194,7 +198,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'overlays',
     name: 'Overlays',
     summary:
-      'Tooltip, Popover, Alert dialog, Hover card, Context menu — all on Base UI portals.',
+      'Tooltip, Popover, Alert dialog, Hover card, Context menu — all on Base UI portals. Use for: a short label (Tooltip), controls beside what opened them (Popover), confirming a destructive action (Alert dialog), a preview of a link (Hover card) and actions on an item (Context menu). Not for: information people must have in a Tooltip, Hover card or Context menu, which are easy to miss and hard to reach on touch screens.',
     source: 'src/components/ui/',
     status: 'stable',
     category: 'overlays',
@@ -206,7 +210,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'disclosure',
     name: 'Disclosure & layout',
     summary:
-      'Accordion, Collapsible, Avatar, Skeleton, Separator, Scroll area, Aspect ratio.',
+      'Accordion, Collapsible, Avatar, Skeleton, Separator, Scroll area, Aspect ratio. Use for: detail shown when asked (Accordion, Collapsible), a picture of a person (Avatar), a loading shape (Skeleton), dividing (Separator), scrolling in a box (Scroll area) and fixed proportions (Aspect ratio). Not for: hiding what most people need, or a wait with no known shape (use Spinner).',
     source: 'src/components/ui/',
     status: 'stable',
     category: 'disclosure',
@@ -219,7 +223,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'feedback',
     name: 'Navigation & feedback',
     summary:
-      'Breadcrumb, Pagination, Alert, Spinner, Meter, Kbd, Description list, Empty state, Error state.',
+      'Breadcrumb, Pagination, Alert, Spinner, Meter, Kbd, Description list, Empty state, Error state. Use for: where you are and moving through pages, a message in the page, a wait, a measured level, key hints, name and value pairs, and an empty or failed list. Not for: the progress of a task (use ProgressBar), or a passing confirmation (use Toast).',
     source: 'src/components/ui/',
     status: 'stable',
     category: 'feedback',
@@ -230,7 +234,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'field-type',
     name: 'fieldType',
     summary:
-      'One field definition (money, status, date, select…) drives DataTable cell rendering, PropertyFilter widgets, Form fields, and description-list rows — instead of wiring each surface by hand.',
+      'One field definition (money, status, date, select…) drives DataTable cell rendering, PropertyFilter widgets, Form fields, and description-list rows — instead of wiring each surface by hand. Use for: one data field that appears as a table cell, a filter, a form input and a detail row. Not for: a value shown or edited in one place only (use the component itself).',
     source: 'src/lib/field-type.ts',
     status: 'stable',
     category: 'data',
@@ -241,7 +245,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'data-table',
     name: 'DataTable',
     summary:
-      'Generic <DataTable> on TanStack Table + Virtual. Sort, filter, column visibility/pinning, resizing, virtualization, URL state sync, row selection + ActionBar, per-column filters, expandable rows, summary row, localStorage-persisted visibility, and a server-driven `request` contract wired through useListing.',
+      'Generic <DataTable> on TanStack Table + Virtual. Sort, filter, column visibility/pinning, resizing, virtualization, URL state sync, row selection + ActionBar, per-column filters, expandable rows, summary row, localStorage-persisted visibility, and a server-driven `request` contract wired through useListing. Use for: many rows that people sort, filter, select or page through. Not for: a short static table (use Table), or the values of one record (use Description list).',
     source: 'src/components/ui/data-table.tsx',
     status: 'stable',
     category: 'data',
@@ -252,7 +256,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'kpis',
     name: 'KPI primitives',
     summary:
-      'Tremor-Raw-style: KpiCard, Metric, ProgressBar, Tracker, Callout, Divider. CSS-var-themed, dark-mode-flip.',
+      'Tremor-Raw-style: KpiCard, Metric, ProgressBar, Tracker, Callout, Divider. CSS-var-themed, dark-mode-flip. Use for: a headline number with its change, progress, a status history, a note and a labelled divider. Not for: a trend over many points (use Charts), or numbers nobody acts on.',
     source: 'src/components/ui/',
     status: 'stable',
     category: 'charts',
@@ -262,7 +266,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'charts',
     name: 'Charts',
     summary:
-      'Themed Recharts wrappers (Line, Bar, Area, Donut). Colors come from --chart-1..5 CSS vars.',
+      'Themed Recharts wrappers (Line, Bar, Area, Donut). Colors come from --chart-1..5 CSS vars. Use for: a trend (line, area), a comparison (bar) or the parts of a whole in a few slices (donut). Not for: a handful of exact values (use Table), or a tiny trend beside a number (use Sparkline).',
     source: 'src/components/ui/charts/',
     status: 'stable',
     category: 'charts',
@@ -273,7 +277,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'motion',
     name: 'Motion (lazy)',
     summary:
-      'LazyMotion + domAnimation pattern with strict mode. Motion code is in a separate lazy chunk.',
+      'LazyMotion + domAnimation pattern with strict mode. Motion code is in a separate lazy chunk. Use for: React animation that CSS transitions cannot do, loaded when needed. Not for: hover, focus or entrance effects that CSS already does.',
     source: 'src/components/islands/MotionDemo.tsx',
     status: 'stable',
     category: 'motion',
@@ -284,7 +288,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'pwa',
     name: 'PWA prompts',
     summary:
-      'InstallButton + UpdateToast — driven by virtual:pwa-register events through Nano Stores.',
+      'InstallButton + UpdateToast — driven by virtual:pwa-register events through Nano Stores. Use for: offering to install the app and saying that a new version is ready. Not for: a site that is not installable, or asking to install before the person has used it.',
     source: 'src/components/islands/',
     status: 'stable',
     category: 'pwa',
@@ -294,7 +298,7 @@ export const galleryManifest: GalleryEntry[] = [
   {
     slug: 'extras',
     name: 'Extras & data-viz',
-    summary: 'Tree view, Timeline, Bar list, Sparkline, Gauge.',
+    summary: 'Tree view, Timeline, Bar list, Sparkline, Gauge. Use for: a hierarchy (Tree view), events in order (Timeline), ranked values (Bar list), a trend beside a number (Sparkline) and one value on a scale (Gauge). Not for: a flat list, or values people must read exactly (use Table).',
     source: 'src/components/ui/',
     status: 'stable',
     category: 'extras',
@@ -305,7 +309,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'gen-ai',
     name: 'Generative AI',
     summary:
-      'Chat thread (stick-to-bottom scroll), prompt input, streaming + thinking states, AI output label (disclosure), citations, and response feedback.',
+      'Chat thread (stick-to-bottom scroll), prompt input, streaming + thinking states, AI output label (disclosure), citations, and response feedback. Use for: a chat with an AI model, with streamed text, the notice that it is AI, sources and feedback. Not for: messages between people, or a form that calls a model once.',
     source: 'src/components/ui/ai/',
     status: 'stable',
     category: 'gen-ai',
@@ -316,7 +320,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'error-boundary',
     name: 'ErrorBoundary',
     summary:
-      'Throw an error inside an island — get a pre-filled GitHub issue with stack trace, component path, URL, and UA.',
+      'Throw an error inside an island — get a pre-filled GitHub issue with stack trace, component path, URL, and UA. Use for: keeping a crash inside one island and letting the person report it. Not for: errors of event handlers or requests, which it does not catch (use Error state or Toast).',
     source: 'src/components/islands/ErrorBoundary.tsx',
     status: 'stable',
     category: 'inceptor',
@@ -327,7 +331,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'splitter',
     name: 'Splitter',
     summary:
-      'Resizable master-detail panes on @zag-js/splitter (ADR 0009 — Base UI ships no equivalent). Drag or arrow-key resize, per-panel min/max size.',
+      'Resizable master-detail panes on @zag-js/splitter (ADR 0009 — Base UI ships no equivalent). Drag or arrow-key resize, per-panel min/max size. Use for: panes that people resize, such as a list beside its detail. Not for: a fixed page layout, or panes side by side on a phone.',
     source: 'src/components/ui/splitter.tsx',
     status: 'stable',
     category: 'disclosure',
@@ -338,7 +342,7 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'action-bar',
     name: 'Action Bar',
     summary:
-      'Bottom-anchored, dismissible bulk-action toolbar — the "N items selected" pattern. Data-source agnostic: plugs into DataTable row selection or any other list.',
+      'Bottom-anchored, dismissible bulk-action toolbar — the "N items selected" pattern. Data-source agnostic: plugs into DataTable row selection or any other list. Use for: actions on the items selected right now. Not for: the main actions of a page, or a message (use Toast or Alert).',
     source: 'src/components/ui/action-bar.tsx',
     status: 'stable',
     category: 'feedback',
@@ -349,13 +353,17 @@ export const galleryManifest: GalleryEntry[] = [
     slug: 'download-trigger',
     name: 'Download Trigger',
     summary:
-      'Icon/label button with a loading state while an async export function runs, then downloads the resolved Blob. Standalone — pairs with DataTable\'s `onExport` prop but composes into any export flow.',
+      'Icon/label button with a loading state while an async export function runs, then downloads the resolved Blob. Standalone — pairs with DataTable\'s `onExport` prop but composes into any export flow. Use for: a file built when asked for, with a wait and a failure to show. Not for: a file that already has a URL (use a link with download).',
     source: 'src/components/ui/download-trigger.tsx',
     status: 'stable',
     category: 'data',
     island: 'ShowcaseDownloadTrigger',
   },
 ];
+
+/** The summary without "Use for / Not for", for cards and meta descriptions. */
+export const cardSummary = ({ summary }: Pick<GalleryEntry, 'summary'>) =>
+  summary.split(' Use for: ')[0];
 
 export function getByCategory(category: GalleryEntry['category']): GalleryEntry[] {
   return galleryManifest.filter((e) => e.category === category);
