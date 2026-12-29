@@ -35,6 +35,15 @@ export function ActionBar({
   children,
   className,
 }: ActionBarProps) {
+  // The bar leaves with the selection, and the focus with it. Note where the person
+  // came from, and take them back there.
+  const from = React.useRef<HTMLElement | null>(null);
+  React.useEffect(() => {
+    if (selectedCount > 0 || !from.current) return;
+    if (document.activeElement === document.body && from.current.isConnected) from.current.focus();
+    from.current = null;
+  }, [selectedCount]);
+
   // Unmounted (not just visually hidden) when nothing is selected — matches
   // the Flashbar/Toast convention of returning null on the empty case.
   if (selectedCount <= 0) return null;
@@ -43,6 +52,10 @@ export function ActionBar({
     <div
       role="status"
       aria-label="Bulk actions"
+      onFocus={(e) => {
+        const came = e.relatedTarget as HTMLElement | null;
+        if (came && !e.currentTarget.contains(came)) from.current = came;
+      }}
       className={cn(
         'fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit max-w-[calc(100vw-2rem)] flex-wrap items-center gap-3',
         'rounded-lg border border-border bg-card px-4 py-3 text-card-foreground shadow-lg',
