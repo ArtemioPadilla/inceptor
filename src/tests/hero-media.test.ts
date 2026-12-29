@@ -121,6 +121,47 @@ describe('HeroMedia is token-only, accessible and calm', () => {
   });
 });
 
+/**
+ * MOTION-4 (#529): the movement ends by itself. The end frame of every
+ * animation is the element's own style (no `to` / `100%` stop, no fill), so
+ * what stays on screen is the composed picture, the same as without motion.
+ */
+describe('HeroMedia moves once and comes to rest', () => {
+  const css = media.slice(media.indexOf('<style>'));
+  const animations = [...css.matchAll(/\banimation:\s*([^;]+);/g)].map((m) => m[1]!);
+  const seconds = (value: string) =>
+    [...value.matchAll(/(-?[\d.]+)(ms|s)\b/g)].map(
+      (m) => Number(m[1]) / (m[2] === 'ms' ? 1000 : 1),
+    );
+  const delays = [...css.matchAll(/animation-delay:\s*([^;]+);/g)].flatMap((m) => seconds(m[1]!));
+
+  it('every animation is over within 5 s of starting, delays counted', () => {
+    expect(animations.length).toBeGreaterThan(0);
+    expect(delays.every((d) => d >= 0)).toBe(true); // a negative delay starts mid-movement
+    for (const value of animations) {
+      expect(value).not.toContain('infinite');
+      const [duration = 0, delay = 0] = seconds(value);
+      const times = Number(value.match(/(?:^|\s)(\d+)(?=\s|$)/)?.[1] ?? 1);
+      expect(duration * times + Math.max(delay, 0, ...delays), value).toBeLessThanOrEqual(5);
+    }
+    // no other way to lengthen or repeat one
+    expect(css).not.toMatch(/animation-(duration|iteration-count|direction|fill-mode):/);
+  });
+
+  it('ends on the element’s own style, not on a frame of the movement', () => {
+    const frames = [...css.matchAll(/@keyframes hm-[\w-]+\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)];
+    expect(frames.length).toBe(animations.length);
+    for (const [all, body] of frames) {
+      expect(body, all).not.toMatch(/(^|[\s,])(to|100%)\s*[,{]/);
+    }
+    expect(animations.join(' ')).not.toMatch(/forwards|both|reverse|alternate/);
+  });
+
+  it('the DNA can switch all of them off with --hero-motion', () => {
+    for (const value of animations) expect(value).toMatch(/^var\(--hero-motion, hm-[\w-]+\)/);
+  });
+});
+
 describe('Hero3D (three.js) cost and lifecycle', () => {
   it('three is a dynamic import, so it never enters a page static JS', () => {
     expect(hero3d).toMatch(/import\('three'\)/);

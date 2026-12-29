@@ -245,6 +245,9 @@ describe('design DNA CSS', () => {
     // A page that promises to hold still does not draw with the scroll either.
     expect(still).toContain('--scroll-moment: none;');
     expect(dnaBlock(resolveDna({ direction: 'organic' }))).not.toContain('--scroll-moment');
+    // Nor does the landing's picture move (#529): HeroMedia and Hero3D read this.
+    expect(still).toContain('--hero-motion: none;');
+    expect(dnaBlock(resolveDna({ direction: 'organic' }))).not.toContain('--hero-motion');
     const lively = dnaBlock(resolveDna({ direction: 'playful' }));
     expect(lively).not.toMatch(/\.rise,[\s\S]*animation: none/);
   });
