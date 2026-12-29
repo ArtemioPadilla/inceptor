@@ -22,6 +22,7 @@ draft. One that only changes the roadmap, the licence or old plans skips them.
 | `npm run build`         | a page that cannot be built                                                                        | a page that is built empty                                       |
 | `npm run check:budgets` | a page that loads more JavaScript than its limit                                                   | how slow it feels                                                |
 | `npm run check:links`   | a link that goes nowhere, in the docs, the gallery, the demos and the blocks                       | the home page, the Spanish pages, the blog; links to other sites |
+| `npm run check:classes` | a class name in `src/` that produces no CSS                                                        | a class that is there and looks wrong                            |
 | `mcp-server/test/`      | the same as `npm test`, for `server-node/`, `server-flask/` and `mcp-server/`                      | the real services they send messages to                          |
 | `generated-smoke.yml`   | a generated project that does not install or does not pass its own checks, when the code changes   | a project generated months ago                                   |
 
