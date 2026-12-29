@@ -809,6 +809,19 @@ The evidence is guideline consensus; no A/B data on single rules was found.
 **Why.** 0.1 is "good" ([web.dev](https://web.dev/articles/cls)); fallbacks prevent font shifts ([Chrome](https://developer.chrome.com/blog/font-fallbacks)).
 **Check.** manual: a trace.
 
+### PERF-7 · Once is once
+
+**Rule.** While an action runs, pressing again (click, Enter, implicit submit, shortcut) does nothing, and the control keeps the focus and says it is busy: `<Button pending>`, not `disabled`, which drops the focus.
+**Why.** Waiting invites a second press, and two requests can mean two charges or two accounts; GOV.UK guards its buttons against double clicks ([GOV.UK](https://design-system.service.gov.uk/components/button/)).
+**Check.** manual: press twice, quickly, on a slow connection.
+
+### PERF-8 · Waiting ends
+
+**Rule.** Every wait on the network has a limit and an end the user sees: success, or a failure that keeps the input and offers to try again. A wait long enough to regret has Cancel.
+**Why.** Ten seconds is the limit of attention ([NN/g](https://www.nngroup.com/articles/response-times-3-important-limits/)); a request with no limit can leave a spinner for ever.
+**Check.** manual: block the request and wait.
+**Nuance.** No number for the limit is given by a source; choose it per action.
+
 ## MOTION: motion
 
 ### MOTION-1 · Motion explains a change
@@ -928,6 +941,12 @@ Baseline: `docs/foundation/accessibility.md`.
 **Rule.** Works at 320 px, at 200% text and with 1.4.12 spacing. Never disable zoom.
 **Why.** WCAG 1.4.10, 1.4.4, 1.4.12 ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html); [W3C](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)).
 **Check.** `design:review → overflow-x`; manual.
+
+### A11Y-8 · What leaves hands on the focus
+
+**Rule.** When the focused thing is removed or hidden (a chip, a row, a toast, a bar), the focus moves to the next one, the previous one or the control that added them, never to `<body>`; and the change is announced in a status region, also the second time.
+**Why.** WCAG 2.4.3 and 4.1.3 ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html); [W3C](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)). `use-focus-after-removal` and `use-announcer` in `src/components/ui/` do both.
+**Check.** manual: remove every item by keyboard and listen.
 
 ## GLASS: translucent surfaces
 
