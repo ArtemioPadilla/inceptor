@@ -90,8 +90,8 @@ describe('every seed stays composed (text on the left, picture on the right)', (
       within(e.tilt, 54, 66);
       within(e.gap, 22, 34);
       expect(e.open).toBeGreaterThan(e.gap);
-      within(e.width, 46, 66);
-      within(e.height, 46, 66);
+      within(e.width, 40, 56);
+      within(e.height, 44, 62);
     }
   });
 
@@ -108,7 +108,7 @@ describe('every seed stays composed (text on the left, picture on the right)', (
   it('terrain, device and type: nothing important moves under the text', () => {
     for (const { terrain, device, type } of ALL) {
       for (const pin of terrain.pins) {
-        within(pin.x, 340, 600);
+        within(pin.x, 375, 520);
         within(pin.y, 110, 290);
       }
       // the screen starts no further left than 36 % of the section

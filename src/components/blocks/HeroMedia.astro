@@ -26,12 +26,17 @@
  *  - scene3d:  the exploded view in WebGL (three.js, loaded when visible);
  *              the CSS exploded view is what shows until then, and without WebGL
  *
+ * `seed` deals the shapes of the CSS picture (./hero-geometry.ts; spec
+ * docs/design/2026-12-29-hero-geometry.md): the same seed draws the same, and
+ * without one it is the authored drawing. The WebGL scene is not seeded.
+ *
  * Slots: `actions` (the call to action), `webgl` (scene3d only: the
  * `<Hero3D client:visible />` island, passed by the page so projects that do
  * not use it never import three.js), `aside` (a small card over the
  * picture), `graphic` (replace the picture with your own; keep it aria-hidden
  * if decorative).
  */
+import { heroGeometry } from './hero-geometry';
 import HighlightHeadline from './HighlightHeadline.astro';
 
 type HeroMediaKind =
@@ -45,13 +50,22 @@ interface Props {
   highlight?: string;
   lead?: string;
   tag?: 'h1' | 'h2' | 'h3';
-  /** Seeds the terrain relief, so two projects do not share one landscape. */
+  /** Deals the picture's shapes, so two projects do not share one drawing. */
   seed?: number;
 }
-const { kind, eyebrow, title, highlight, lead, tag = 'h1', seed = 7 } = Astro.props;
+const { kind, eyebrow, title, highlight, lead, tag = 'h1', seed } = Astro.props;
 const letter = (title.trim()[0] ?? 'A').toUpperCase();
 const exploded = kind === 'exploded' || kind === 'scene3d';
-const uid = `hm-${kind}`;
+// Two heroes of one kind on a page must not share the SVG filter.
+const uid = `hm-${kind}-${seed ?? 'authored'}`;
+const geo = heroGeometry(seed);
+const { bottom, middle, top, ...stack } = geo.exploded;
+const plateAt = (p: { dx: number; dy: number }) =>
+  `left:${50 - stack.width / 2 + p.dx}%;top:${50 - stack.height / 2 + p.dy}%`;
+const rotated = <T,>(list: T[], by: number) => [...list.slice(by), ...list.slice(0, by)];
+const meshInks = rotated(['--hm-ink', '--hm-soft', '--highlight'], geo.mesh.shift);
+const screenInks = rotated(['--hm-ink', '--hm-soft', '--highlight', '--hm-deep'], geo.device.shift);
+const ridge = geo.horizon.ridge;
 ---
 
 <section class="hm relative isolate overflow-hidden" data-kind={kind}>
@@ -77,19 +91,17 @@ const uid = `hm-${kind}`;
         {
           exploded && (
             <div class="hm-scene">
-              <div class="hm-stack">
-                <div class="hm-plate hm-p0" />
-                <div class="hm-plate hm-p1" />
-                <div class="hm-plate hm-p2">
-                  <>
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </>
-                </div>
-                <div class="hm-plate hm-p3" />
-                <div class="hm-plate hm-p4" />
+              <div
+                class="hm-stack"
+                style={`--hm-yaw:${stack.yaw}deg;--hm-tilt:${stack.tilt}deg;--hm-gap:${stack.gap}px;--hm-open:${stack.open}px;--hm-x:${stack.base.x}%;--hm-y:${stack.base.y}%;--hm-lg-x:${stack.lg.x}%;--hm-lg-y:${stack.lg.y}%;--hm-w:${stack.width}%;--hm-h:${stack.height}%;--hm-cell:${stack.cell}px;--hm-cols:${stack.cols};--hm-a:${stack.bars.a}%;--hm-b:${stack.bars.b}%;--hm-bar:${stack.bars.width}%`}
+              >
+                <div class="hm-plate hm-p0" style={plateAt(bottom)} />
+                {middle.map((plate, i) => (
+                  <div class={`hm-plate hm-p${i + 1} hm-${plate.pattern}`} style={plateAt(plate)}>
+                    {plate.pattern === 'tiles' && Array.from({ length: stack.tiles }, () => <i />)}
+                  </div>
+                ))}
+                <div class="hm-plate hm-p4" style={plateAt(top)} />
               </div>
             </div>
           )
@@ -103,8 +115,17 @@ const uid = `hm-${kind}`;
         }
         {
           kind === 'horizon' && (
-            <div class="hm-horizon">
+            <div
+              class="hm-horizon"
+              style={`--hm-sun-x:${geo.horizon.sunX}%;--hm-sun-top:${geo.horizon.sunTop}%;--hm-sun-size:${geo.horizon.sunSize}%;--hm-cell:${geo.horizon.cell}px;--hm-angle:${geo.horizon.angle}deg;--hm-floor:${geo.horizon.floor}%`}
+            >
               <div class="hm-sun" />
+              {ridge && (
+                <div
+                  class="hm-ridge"
+                  style={`height:${geo.horizon.ridgeHeight}%;clip-path:polygon(0% 100%,0% 70%,${ridge.map((p) => `${p.x}% ${p.y}%`).join(',')},100% 70%,100% 100%)`}
+                />
+              )}
               <div class="hm-floor" />
             </div>
           )
@@ -112,26 +133,28 @@ const uid = `hm-${kind}`;
         {
           kind === 'orbits' && (
             <svg class="hm-orbits" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
-              <circle cx="470" cy="200" r="150" class="hm-glow" />
-              <g class="hm-ring">
-                <>
-                  <ellipse cx="470" cy="200" rx="170" ry="60" class="hm-line" />
-                  <circle cx="640" cy="200" r="5" class="hm-dot" />
-                </>
-              </g>
-              <g class="hm-ring hm-r2">
-                <>
-                  <ellipse cx="470" cy="200" rx="120" ry="150" class="hm-line hm-dashed" />
-                  <circle cx="470" cy="50" r="4" class="hm-dot" />
-                </>
-              </g>
-              <g class="hm-ring hm-r3">
-                <>
-                  <circle cx="470" cy="200" r="190" class="hm-line hm-faint" />
-                  <circle cx="470" cy="10" r="3" class="hm-dot" />
-                </>
-              </g>
-              <circle cx="470" cy="200" r="26" class="hm-core" />
+              <circle cx={geo.orbits.cx} cy={geo.orbits.cy} r="150" class="hm-glow" />
+              {geo.orbits.rings.map((ring) => (
+                <g
+                  class="hm-ring"
+                  style={`--hm-turn:${ring.turn}deg;transform-origin:${geo.orbits.cx}px ${geo.orbits.cy}px`}
+                >
+                  {/* The tilt is on an inner group: the animation's transform would replace it. */}
+                  <g transform={`rotate(${ring.tilt} ${geo.orbits.cx} ${geo.orbits.cy})`}>
+                    <ellipse
+                      cx={geo.orbits.cx}
+                      cy={geo.orbits.cy}
+                      rx={ring.rx}
+                      ry={ring.ry}
+                      class={`hm-line hm-${ring.line}`}
+                    />
+                    {ring.dots.map((dot) => (
+                      <circle cx={dot.x} cy={dot.y} r={dot.r} class="hm-dot" />
+                    ))}
+                  </g>
+                </g>
+              ))}
+              <circle cx={geo.orbits.cx} cy={geo.orbits.cy} r={geo.orbits.core} class="hm-core" />
             </svg>
           )
         }
@@ -139,16 +162,28 @@ const uid = `hm-${kind}`;
           kind === 'mesh' && (
             <div class="hm-mesh">
               <>
-                <span class="hm-blob hm-b1" />
-                <span class="hm-blob hm-b2" />
-                <span class="hm-blob hm-b3" />
+                <span
+                  class="hm-blob hm-b1"
+                  style={`--hm-field:var(${meshInks[0]});width:${geo.mesh.b1.size}%;right:${geo.mesh.b1.right}%;top:${geo.mesh.b1.top}%`}
+                />
+                <span
+                  class="hm-blob hm-b2"
+                  style={`--hm-field:var(${meshInks[1]});width:${geo.mesh.b2.size}%;right:${geo.mesh.b2.right}%;bottom:${geo.mesh.b2.bottom}%`}
+                />
+                <span
+                  class="hm-blob hm-b3"
+                  style={`--hm-field:var(${meshInks[2]});width:${geo.mesh.b3.size}%;left:${geo.mesh.b3.left}%;top:${geo.mesh.b3.top}%`}
+                />
               </>
-              <div class="hm-card">
+              <div
+                class="hm-card"
+                style={`right:${geo.mesh.card.right}%;top:${geo.mesh.card.top}%;width:min(${geo.mesh.card.width}%, 22rem)`}
+              >
                 <>
                   <b />
-                  <i style="--w:82%" />
-                  <i style="--w:56%" />
-                  <i style="--w:68%" />
+                  {geo.mesh.rows.map((width) => (
+                    <i style={`--w:${width}%`} />
+                  ))}
                 </>
               </div>
             </div>
@@ -161,51 +196,86 @@ const uid = `hm-${kind}`;
                 <filter id={`${uid}-f`} x="0" y="0" width="100%" height="100%">
                   <feTurbulence
                     type="fractalNoise"
-                    baseFrequency=".012 .02"
+                    baseFrequency={`${geo.terrain.fx} ${geo.terrain.fy}`}
                     numOctaves="5"
-                    seed={seed}
+                    seed={geo.terrain.seed}
                     result="n"
                   />
                   <feDiffuseLighting
                     in="n"
                     style="lighting-color: var(--brand-2)"
-                    surfaceScale="9"
+                    surfaceScale={geo.terrain.surface}
                     diffuse-constant="1.1"
                   >
-                    <feDistantLight azimuth="235" elevation="38" />
+                    <feDistantLight azimuth={geo.terrain.azimuth} elevation="38" />
                   </feDiffuseLighting>
                 </filter>
               </defs>
               <rect width="640" height="400" filter={`url(#${uid}-f)`} />
               <g class="hm-wires">
                 <>
-                  <path d="M380 250 L500 180 L590 215" />
-                  <path d="M500 180 L580 120" />
+                  {geo.terrain.wires.map((d) => (
+                    <path d={d} />
+                  ))}
                 </>
               </g>
-              <circle cx="380" cy="250" r="6" class="hm-pin" />
-              <circle cx="500" cy="180" r="6" class="hm-pin" />
-              <circle cx="590" cy="215" r="6" class="hm-pin" />
+              {geo.terrain.pins.map((pin) => (
+                <circle cx={pin.x} cy={pin.y} r="6" class="hm-pin" />
+              ))}
             </svg>
           )
         }
         {
           kind === 'device' && (
-            <div class="hm-device">
-              <div class="hm-lid">
-                <span />
+            <div
+              class="hm-device"
+              style={`right:${geo.device.right}%;top:${geo.device.top}%;width:${geo.device.width}%`}
+            >
+              <div
+                class="hm-lid"
+                style={`aspect-ratio:${geo.device.aspect};--hm-from:${geo.device.from}deg;--hm-at:${geo.device.at.x}% ${geo.device.at.y}%;${screenInks.map((ink, i) => `--hm-s${i}:var(${ink})`).join(';')}`}
+              >
+                <span class="hm-blur" />
+                {geo.device.panels.map((p) => (
+                  <span
+                    class="hm-panel"
+                    style={`left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%`}
+                  />
+                ))}
               </div>
               <div class="hm-base" />
-              <span class="hm-chip hm-c1 glass-clear">+24%</span>
-              <span class="hm-chip hm-c2 glass-clear">Synced</span>
+              <span
+                class="hm-chip glass-clear"
+                style={`left:${geo.device.c1.left}%;top:${geo.device.c1.top}%`}
+              >
+                +24%
+              </span>
+              <span
+                class="hm-chip hm-c2 glass-clear"
+                style={`right:${geo.device.c2.right}%;bottom:${geo.device.c2.bottom}%`}
+              >
+                Synced
+              </span>
             </div>
           )
         }
         {
           kind === 'type' && (
-            <div class="hm-letter" data-letter={letter}>
-              {letter}
-            </div>
+            <>
+              {geo.type.shape && (
+                <div
+                  class={`hm-shape hm-shape-${geo.type.shape.kind}`}
+                  style={`right:${geo.type.shape.right}%;top:${geo.type.shape.top}%;width:${geo.type.shape.size}%`}
+                />
+              )}
+              <div
+                class={`hm-letter${geo.type.echo ? ' hm-echo' : ''}`}
+                data-letter={letter}
+                style={`right:${geo.type.right}%;bottom:${geo.type.bottom}%;--hm-size:${geo.type.size};--hm-tilt:${geo.type.tilt}deg;--hm-ox:${geo.type.outline.x}%;--hm-oy:${geo.type.outline.y}%`}
+              >
+                {letter}
+              </div>
+            </>
           )
         }
       </slot>
@@ -259,19 +329,19 @@ const uid = `hm-${kind}`;
     position: absolute;
     inset: 0;
     transform-style: preserve-3d;
-    transform: rotateX(62deg) rotateZ(-38deg) translate(6%, 6%) scale(0.9);
+    transform: rotateX(var(--hm-tilt)) rotateZ(var(--hm-yaw)) translate(var(--hm-x), var(--hm-y))
+      scale(0.9);
   }
   @media (min-width: 64rem) {
     .hm-stack {
-      transform: rotateX(62deg) rotateZ(-38deg) translate(26%, 10%);
+      transform: rotateX(var(--hm-tilt)) rotateZ(var(--hm-yaw))
+        translate(var(--hm-lg-x), var(--hm-lg-y));
     }
   }
   .hm-plate {
     position: absolute;
-    left: 18%;
-    top: 18%;
-    width: 64%;
-    height: 64%;
+    width: var(--hm-w);
+    height: var(--hm-h);
     border-radius: var(--radius);
     border: 1px solid color-mix(in oklch, var(--foreground) 22%, transparent);
     transform: translateZ(calc(var(--i) * var(--hm-gap)));
@@ -283,41 +353,47 @@ const uid = `hm-${kind}`;
   }
   .hm-p1 {
     --i: 1;
+  }
+  .hm-p2 {
+    --i: 2;
+  }
+  .hm-p3 {
+    --i: 3;
+  }
+  .hm-grid {
     background:
       repeating-linear-gradient(
         0deg,
         color-mix(in oklch, var(--hm-ink) 35%, transparent) 0 1px,
-        transparent 1px 14px
+        transparent 1px var(--hm-cell)
       ),
       repeating-linear-gradient(
         90deg,
         color-mix(in oklch, var(--hm-ink) 35%, transparent) 0 1px,
-        transparent 1px 14px
+        transparent 1px var(--hm-cell)
       ),
       color-mix(in oklch, var(--background) 85%, var(--hm-ink));
   }
-  .hm-p2 {
-    --i: 2;
+  .hm-tiles {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(var(--hm-cols), 1fr);
     gap: 8px;
     padding: 10px;
     background: color-mix(in oklch, var(--hm-ink) 18%, var(--background));
   }
-  .hm-p2 i {
+  .hm-tiles i {
     background: color-mix(in oklch, var(--hm-ink) 40%, transparent);
     border-radius: calc(var(--radius) / 2);
   }
-  .hm-p3 {
-    --i: 3;
+  .hm-bars {
     background:
       linear-gradient(
         90deg,
-        transparent 0 8%,
-        var(--hm-soft) 8% 9%,
-        transparent 9% 30%,
-        var(--hm-soft) 30% 31%,
-        transparent 31%
+        transparent 0 var(--hm-a),
+        var(--hm-soft) var(--hm-a) calc(var(--hm-a) + var(--hm-bar)),
+        transparent calc(var(--hm-a) + var(--hm-bar)) var(--hm-b),
+        var(--hm-soft) var(--hm-b) calc(var(--hm-b) + var(--hm-bar)),
+        transparent calc(var(--hm-b) + var(--hm-bar))
       ),
       color-mix(in oklch, var(--background) 80%, var(--hm-deep));
   }
@@ -334,7 +410,7 @@ const uid = `hm-${kind}`;
   }
   @keyframes hm-breathe {
     50% {
-      --hm-gap: 62px;
+      --hm-gap: var(--hm-open);
     }
   }
   .hm-webgl {
@@ -356,9 +432,9 @@ const uid = `hm-${kind}`;
   }
   .hm-sun {
     position: absolute;
-    left: 76%;
-    top: 22%;
-    width: 34%;
+    left: var(--hm-sun-x);
+    top: var(--hm-sun-top);
+    width: var(--hm-sun-size);
     aspect-ratio: 1;
     transform: translateX(-50%);
     border-radius: 50%;
@@ -369,24 +445,29 @@ const uid = `hm-${kind}`;
       transparent 70%
     );
   }
+  .hm-ridge {
+    position: absolute;
+    inset: auto 0 0;
+    background: color-mix(in oklch, var(--hm-deep) 55%, var(--background));
+  }
   .hm-floor {
     position: absolute;
     left: -50%;
     right: -50%;
     bottom: -2%;
-    height: 70%;
-    transform: perspective(380px) rotateX(62deg);
+    height: var(--hm-floor);
+    transform: perspective(380px) rotateX(var(--hm-angle));
     transform-origin: 50% 100%;
     background:
       repeating-linear-gradient(
         90deg,
         color-mix(in oklch, var(--hm-ink) 80%, transparent) 0 1.5px,
-        transparent 1.5px 56px
+        transparent 1.5px var(--hm-cell)
       ),
       repeating-linear-gradient(
         0deg,
         color-mix(in oklch, var(--hm-ink) 80%, transparent) 0 1.5px,
-        transparent 1.5px 56px
+        transparent 1.5px var(--hm-cell)
       );
     -webkit-mask: linear-gradient(transparent, #000 35%);
     mask: linear-gradient(transparent, #000 35%);
@@ -396,12 +477,12 @@ const uid = `hm-${kind}`;
       animation: var(--hero-motion, hm-scroll) 4.5s ease-out;
     }
   }
-  /* Two cells of the floor (56px each) toward the sun, slowing to a stop. */
+  /* Two cells of the floor toward the sun, slowing to a stop. */
   @keyframes hm-scroll {
     from {
       background-position:
-        0 -112px,
-        0 -112px;
+        0 calc(var(--hm-cell) * -2),
+        0 calc(var(--hm-cell) * -2);
     }
   }
 
@@ -431,24 +512,14 @@ const uid = `hm-${kind}`;
   .hm-core {
     fill: var(--hm-ink);
   }
-  .hm-ring {
-    transform-origin: 470px 200px;
-  }
   @media (prefers-reduced-motion: no-preference) {
     .hm-ring {
       animation: var(--hero-motion, hm-spin) 4.5s ease-out;
     }
-    /* Each ring arrives from its own angle. */
-    .hm-r2 {
-      --hm-turn: 70deg;
-    }
-    .hm-r3 {
-      --hm-turn: -25deg;
-    }
   }
   @keyframes hm-spin {
     from {
-      transform: rotate(var(--hm-turn, -40deg));
+      transform: rotate(var(--hm-turn));
     }
   }
 
@@ -462,32 +533,20 @@ const uid = `hm-${kind}`;
     border-radius: 50%;
     filter: blur(50px);
   }
-  .hm-b1 {
-    width: 55%;
+  .hm-blob {
     aspect-ratio: 1;
-    right: -8%;
-    top: -20%;
-    background: color-mix(in oklch, var(--hm-ink) 55%, var(--background));
+  }
+  .hm-b1 {
+    background: color-mix(in oklch, var(--hm-field) 55%, var(--background));
   }
   .hm-b2 {
-    width: 50%;
-    aspect-ratio: 1;
-    right: 18%;
-    bottom: -30%;
-    background: color-mix(in oklch, var(--hm-soft) 65%, var(--background));
+    background: color-mix(in oklch, var(--hm-field) 65%, var(--background));
   }
   .hm-b3 {
-    width: 35%;
-    aspect-ratio: 1;
-    left: 45%;
-    top: 8%;
-    background: color-mix(in oklch, var(--highlight) 60%, var(--background));
+    background: color-mix(in oklch, var(--hm-field) 60%, var(--background));
   }
   .hm-card {
     position: absolute;
-    right: 9%;
-    top: 16%;
-    width: min(40%, 22rem);
     padding: 16px;
     border-radius: calc(var(--radius) * 1.6);
     background: color-mix(in oklch, var(--background) 62%, transparent);
@@ -554,29 +613,31 @@ const uid = `hm-${kind}`;
   /* device */
   .hm-device {
     position: absolute;
-    right: 7%;
-    top: 18%;
-    width: 52%;
   }
   .hm-lid {
     position: relative;
-    aspect-ratio: 16 / 10;
     border: 6px solid color-mix(in oklch, var(--foreground) 85%, var(--background));
     border-radius: calc(var(--radius) * 1.2) calc(var(--radius) * 1.2) 4px 4px;
     overflow: hidden;
     background: conic-gradient(
-      from 210deg at 70% 60%,
-      var(--hm-ink),
-      var(--hm-soft),
-      var(--highlight),
-      var(--hm-deep),
-      var(--hm-ink)
+      from var(--hm-from) at var(--hm-at),
+      var(--hm-s0),
+      var(--hm-s1),
+      var(--hm-s2),
+      var(--hm-s3),
+      var(--hm-s0)
     );
   }
-  .hm-lid span {
+  .hm-blur {
     position: absolute;
     inset: 0;
     backdrop-filter: blur(24px) saturate(1.5);
+  }
+  /* The screen's layout, in the page colour so it stays between the art and the page. */
+  .hm-panel {
+    position: absolute;
+    border-radius: calc(var(--radius) / 2);
+    background: color-mix(in oklch, var(--background) 62%, transparent);
   }
   .hm-base {
     height: 10px;
@@ -598,14 +659,6 @@ const uid = `hm-${kind}`;
     font-size: var(--text-sm, 0.875rem);
     font-weight: 600;
   }
-  .hm-c1 {
-    left: -8%;
-    top: 8%;
-  }
-  .hm-c2 {
-    right: -4%;
-    bottom: 14%;
-  }
   @media (prefers-reduced-motion: no-preference) {
     .hm-chip {
       animation: var(--hero-motion, hm-float) 4s ease-in-out;
@@ -621,24 +674,59 @@ const uid = `hm-${kind}`;
   }
 
   /* type poster */
+  .hm-shape {
+    position: absolute;
+    aspect-ratio: 1;
+  }
+  .hm-shape-disc {
+    border-radius: 50%;
+    background: color-mix(in oklch, var(--hm-soft) 55%, var(--background));
+  }
+  .hm-shape-ring {
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      transparent 72%,
+      color-mix(in oklch, var(--hm-soft) 65%, var(--background)) 73% 99%,
+      transparent
+    );
+  }
+  .hm-shape-bars {
+    background: repeating-linear-gradient(
+      0deg,
+      color-mix(in oklch, var(--highlight) 70%, var(--background)) 0 18px,
+      transparent 18px 40px
+    );
+  }
+  .hm-shape-dots {
+    background: radial-gradient(
+        circle,
+        color-mix(in oklch, var(--hm-ink) 75%, var(--background)) 0 5px,
+        transparent 6px
+      )
+      0 0 / 32px 32px;
+  }
   .hm-letter {
     position: absolute;
-    right: 2%;
-    bottom: -14%;
+    transform: rotate(var(--hm-tilt));
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 0.8;
-    font-size: clamp(16rem, 38vw, 44rem);
+    font-size: calc(var(--hm-size) * clamp(16rem, 38vw, 44rem));
     color: color-mix(in oklch, var(--hm-ink) 90%, var(--background));
     letter-spacing: -0.04em;
     user-select: none;
   }
-  .hm-letter::after {
+  .hm-letter::after,
+  .hm-echo::before {
     content: attr(data-letter);
     position: absolute;
     inset: 0;
-    transform: translate(-4%, -3%);
+    transform: translate(var(--hm-ox), var(--hm-oy));
     color: transparent;
     -webkit-text-stroke: 2px color-mix(in oklch, var(--foreground) 70%, transparent);
+  }
+  .hm-echo::before {
+    transform: translate(calc(var(--hm-ox) * 2), calc(var(--hm-oy) * 2));
   }
 </style>
