@@ -12,12 +12,13 @@ afterEach(() => {
   document.documentElement.lang = '';
 });
 
+const go = vi.fn();
 const open = async (lang: string) => {
   vi.stubEnv('DEV', false);
   document.documentElement.lang = lang;
   const search = vi.fn(async () => ({ results: [] }));
   const user = userEvent.setup();
-  render(<GlobalSearchInner loadIndex={async () => ({ search })} go={vi.fn()} />);
+  render(<GlobalSearchInner loadIndex={async () => ({ search })} go={go} />);
   await user.click(screen.getByRole('button', { name: lang === 'es' ? /^buscar/i : /^search/i }));
   return user;
 };
@@ -37,6 +38,18 @@ describe('the search on /es/', () => {
     await user.type(box, 'qx');
     expect(await screen.findByText(/No hay resultados para “zqx”/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Borrar la búsqueda' })).toBeTruthy();
+  });
+
+  it.each([
+    [/^Galería/, '/es/gallery/'],
+    [/^Docs/, '/es/docs/'],
+    [/^Demos/, '/demos/'],
+  ])('%s takes you where the header of /es/ does', async (name, url) => {
+    go.mockClear();
+    const user = await open('es');
+    const commands = await screen.findByRole('list', { name: 'Comandos' });
+    await user.click(within(commands).getByRole('button', { name }));
+    expect(go).toHaveBeenCalledWith(url);
   });
 
   it('stays in English elsewhere', async () => {
