@@ -162,44 +162,20 @@ describe('HeroMedia moves once and comes to rest', () => {
   });
 });
 
-describe('Hero3D (three.js) cost and lifecycle', () => {
+// What the island does when it runs: src/components/islands/Hero3D.behavior.test.tsx.
+describe('Hero3D (three.js) cost', () => {
   it('three is a dynamic import, so it never enters a page static JS', () => {
     expect(hero3d).toMatch(/import\('three'\)/);
     expect(hero3d).not.toMatch(/from 'three'/);
   });
 
-  it('skips reduced motion and missing WebGL, pauses off-screen, and releases everything', () => {
-    expect(hero3d).toMatch(/prefers-reduced-motion: reduce/);
-    expect(hero3d).toMatch(/catch \{\s*return;/);
-    expect(hero3d).toMatch(/IntersectionObserver/);
-    expect(hero3d).toMatch(/document\.hidden/);
-    expect(hero3d).toMatch(/createDisposer/);
-    expect(hero3d).toMatch(/renderer\.dispose\(\)/);
-    expect(hero3d).toMatch(/cancelAnimationFrame/);
-    expect(hero3d).toMatch(/ErrorBoundary/);
-  });
-});
-
-describe('software GPUs keep the CSS view', () => {
-  it('asks who draws before downloading three.js, and tests can force the scene', () => {
-    expect(hero3d.indexOf('drawnBySoftware()')).toBeGreaterThan(0);
-    expect(hero3d.lastIndexOf('drawnBySoftware()')).toBeLessThan(hero3d.indexOf("import('three')"));
-    expect(hero3d).toMatch(/swiftshader\|llvmpipe/i);
-    // The review browser is itself a software GPU: without this it goes blind again.
-    expect(hero3d).toContain('__forceWebgl');
+  // The review browser is itself a software GPU: without this it goes blind again.
+  it('the review browser forces the scene on its software GPU', () => {
     expect(readFileSync('scripts/design-review.mjs', 'utf8')).toContain('__forceWebgl = true');
   });
 });
 
 describe('one picture at a time (spec 2026-12-04: the CSS view shows until WebGL loads)', () => {
-  it('Hero3D marks its hero only after a frame is drawn, and unmarks it when WebGL goes', () => {
-    const drawn = hero3d.indexOf('renderer.render(scene, camera);');
-    expect(drawn).toBeGreaterThan(0);
-    expect(hero3d.indexOf("dataset.webgl = 'on'", drawn)).toBeGreaterThan(drawn);
-    expect(hero3d).toMatch(/webglcontextlost/);
-    expect(hero3d).toMatch(/delete \w+\.dataset\.webgl/);
-  });
-
   it('HeroMedia hides the CSS exploded view while the mark is on', () => {
     expect(media).toMatch(/\.hm\[data-webgl='on'\] \.hm-scene\s*\{\s*visibility: hidden;/);
   });
