@@ -140,6 +140,7 @@ describe('copying the diagnostics by hand', () => {
     expect(text.tagName).toBe('TEXTAREA');
     expect(el('modal').contains(text)).toBe(true);
     expect(el('copy-label').textContent).toBe('copy_by_hand');
+    expect(text.getAttribute('aria-label')).toBe('copy_by_hand');
     await vi.advanceTimersByTimeAsync(4000);
     expect(text.isConnected).toBe(false);
     expect(document.activeElement).toBe(el('copy'));

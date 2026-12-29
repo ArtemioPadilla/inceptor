@@ -56,6 +56,7 @@ const tr = {
     diagnostics_none: 'Ninguno capturado',
     copy_diagnostics: 'Copiar diagnósticos',
     copied: '¡Copiado!',
+    copy_by_hand: 'Presiona Ctrl/Cmd+C',
     cancel: 'Cancelar',
     open_on_github: 'Abrir en GitHub',
     preview_report: 'Previsualizar informe',
@@ -88,6 +89,7 @@ const tr = {
     diagnostics_none: 'None captured',
     copy_diagnostics: 'Copy diagnostics',
     copied: 'Copied!',
+    copy_by_hand: 'Press Ctrl/Cmd+C',
     cancel: 'Cancel',
     open_on_github: 'Open on GitHub',
     preview_report: 'Preview report',
@@ -154,6 +156,7 @@ const tr = {
   data-l-diagnostics-none={tr.diagnostics_none}
   data-l-copy={tr.copy_diagnostics}
   data-l-copied={tr.copied}
+  data-l-copy-by-hand={tr.copy_by_hand}
   data-l-similar-issues={tr.similar_issues}
   data-l-file-anyway={tr.file_anyway}
   data-l-checking-dupes={tr.checking_dupes}
@@ -449,7 +452,7 @@ const tr = {
   // network error, the check is skipped silently and the user proceeds to
   // submit normally.
   //
-  // Results are cached in memory by (repo, title) to avoid hammering the API
+  // Answers are cached in memory by (repo, title) to avoid hammering the API
   // on every keystroke. The dedupe panel is shown only when matches exist.
   var dupeCache = {};
   var dupeTimer = null;
@@ -472,8 +475,8 @@ const tr = {
     fetch(url, { headers: { Accept: 'application/vnd.github+json' } })
       .then(function (res) {
         if (!res.ok) {
-          // Rate-limited or other error — skip silently.
-          dupeCache[cacheKey] = [];
+          // Rate-limited or other error — skip silently, and do not remember it:
+          // nobody looked, so nobody knows that there are none.
           onResults([]);
           return;
         }
@@ -484,8 +487,7 @@ const tr = {
         });
       })
       .catch(function () {
-        // Network error — skip silently.
-        dupeCache[cacheKey] = [];
+        // Network error — the same.
         onResults([]);
       });
   }
@@ -511,6 +513,7 @@ const tr = {
     var noneLabel  = modal.dataset.lDiagnosticsNone || 'None captured';
     var copyLabel  = modal.dataset.lCopy || 'Copiar diagnósticos';
     var copiedLabel= modal.dataset.lCopied || '¡Copiado!';
+    var copyByHandLabel = modal.dataset.lCopyByHand || 'Press Ctrl/Cmd+C';
     var lSimilarIssues = modal.dataset.lSimilarIssues || 'Similar issues';
     // lFileAnyway: the "File anyway" button text is set statically in the HTML
     // template; it is data-l-file-anyway only for potential future dynamic use.
@@ -580,6 +583,8 @@ const tr = {
           var title = titleEl.value.trim();
           if (title.length < 5) return;
           checkDuplicates(repo, title, function (items) {
+            // A late answer to an older title says nothing about this one.
+            if (titleEl.value.trim() !== title) return;
             if (items.length > 0 && !dupeAcknowledged) {
               showSimilarIssues(items);
             }
@@ -681,23 +686,29 @@ const tr = {
           var ta = document.createElement('textarea');
           ta.value = value;
           ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
-          document.body.appendChild(ta);
+          // Inside the dialog: while it is open, nothing outside can have the focus.
+          ta.setAttribute('aria-label', copyByHandLabel);
+          modal.appendChild(ta);
           ta.focus();
           ta.select();
           // No automatic copy in the fallback — the user presses Ctrl/Cmd+C.
           // Tell the user via the existing label what to do.
-          if (copyLabel2) {
-            copyLabel2.textContent = 'Press Ctrl/Cmd+C';
-            setTimeout(function(){
-              copyLabel2.textContent = copyLabel;
-              document.body.removeChild(ta);
-            }, 4000);
-          } else {
-            setTimeout(function(){ document.body.removeChild(ta); }, 4000);
-          }
+          copyLabel2.textContent = copyByHandLabel;
+          setTimeout(function(){
+            copyLabel2.textContent = copyLabel;
+            if (document.activeElement === ta) copyBtn.focus();
+            ta.remove();
+          }, 4000);
         }
       });
     }
+
+    // Enter in the title. The form has no submit button, so the browser would close
+    // the dialog and send nothing: do what the button does.
+    modal.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (submitBtn) submitBtn.click();
+    });
 
     // Submit → open GitHub Issue
     // If the dedupe panel is visible and not yet acknowledged, clicking submit
