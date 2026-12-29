@@ -27,7 +27,12 @@ const Toggle = React.forwardRef<
   React.ComponentRef<typeof BaseToggle>,
   React.ComponentPropsWithoutRef<typeof BaseToggle> & VariantProps<typeof toggleVariants>
 >(({ className, variant, size, ...props }, ref) => (
-  <BaseToggle ref={ref} className={cn(toggleVariants({ variant, size, className }))} {...props} />
+  <BaseToggle
+    data-slot="toggle"
+    ref={ref}
+    className={cn(toggleVariants({ variant, size, className }))}
+    {...props}
+  />
 ));
 Toggle.displayName = 'Toggle';
 

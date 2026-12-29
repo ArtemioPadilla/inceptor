@@ -74,7 +74,7 @@ test('the sheet follows the finger and the backdrop fades with it; upwards it re
   page,
 }) => {
   const box = await open(page);
-  const backdrop = page.locator('[data-slot="sheet-backdrop"]');
+  const backdrop = page.locator('[data-slot="sheet-overlay"]');
   await expect(backdrop).toHaveCSS('opacity', '1');
   const down = await drag(page, box.y + 12, 120, 600, true);
   const lowered = ((await sheet(page).boundingBox())?.y ?? 0) - box.y;

@@ -11,6 +11,7 @@ const Tabs = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseTabs.Root>
 >(({ className, ...props }, ref) => (
   <BaseTabs.Root
+    data-slot="tabs"
     ref={ref}
     className={cn('flex flex-col', className)}
     {...props}
@@ -23,6 +24,7 @@ const TabsList = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseTabs.List>
 >(({ className, ...props }, ref) => (
   <BaseTabs.List
+    data-slot="tabs-list"
     ref={ref}
     className={cn(
       'inline-flex h-10 pointer-coarse:h-auto items-center justify-center rounded-md bg-muted p-1 text-muted-foreground',
@@ -38,6 +40,7 @@ const TabsTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseTabs.Tab>
 >(({ className, ...props }, ref) => (
   <BaseTabs.Tab
+    data-slot="tabs-trigger"
     ref={ref}
     className={cn(
       'inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 pointer-coarse:min-h-11 text-sm font-medium',
@@ -59,6 +62,7 @@ const TabsContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseTabs.Panel>
 >(({ className, ...props }, ref) => (
   <BaseTabs.Panel
+    data-slot="tabs-content"
     ref={ref}
     className={cn(
       'mt-2 ring-offset-background',

@@ -96,7 +96,11 @@ export function Splitter({
 
   return (
     <SplitterContext.Provider value={api}>
-      <div {...api.getRootProps()} className={cn('rounded-lg border border-border', className)}>
+      <div
+        data-slot="resizable-panel-group"
+        {...api.getRootProps()}
+        className={cn('rounded-lg border border-border', className)}
+      >
         {children}
       </div>
     </SplitterContext.Provider>
@@ -113,7 +117,11 @@ export interface SplitterPanelProps {
 export function SplitterPanel({ id, className, children }: SplitterPanelProps) {
   const api = useSplitterApi();
   return (
-    <div {...api.getPanelProps({ id })} className={cn('overflow-auto p-4', className)}>
+    <div
+      data-slot="resizable-panel"
+      {...api.getPanelProps({ id })}
+      className={cn('overflow-auto p-4', className)}
+    >
       {children}
     </div>
   );
@@ -152,6 +160,7 @@ export function SplitterResizeTrigger({
 
   return (
     <div
+      data-slot="resizable-handle"
       {...api.getResizeTriggerProps({ id, disabled })}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}

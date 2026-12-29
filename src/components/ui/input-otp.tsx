@@ -24,9 +24,10 @@ function InputOTP({ value, onValueChange, length = 6, className }: InputOTPProps
   };
 
   return (
-    <div className={cn('flex items-center gap-2', className)}>
+    <div data-slot="input-otp" className={cn('flex items-center gap-2', className)}>
       {chars.map((c, i) => (
         <input
+          data-slot="input-otp-slot"
           key={i}
           ref={(el) => {
             refs.current[i] = el;

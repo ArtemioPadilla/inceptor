@@ -29,7 +29,7 @@ export interface DonutChartProps {
 export function DonutChart({ data, height = 280, className, innerRadius = 60, ariaLabel = 'donut chart' }: DonutChartProps) {
   const mounted = useMounted();
   return (
-    <div role="img" aria-label={ariaLabel} className={cn('w-full', className)} style={{ height }}>
+    <div data-slot="chart" role="img" aria-label={ariaLabel} className={cn('w-full', className)} style={{ height }}>
       {mounted && (
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>

@@ -11,6 +11,7 @@ const Menubar = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseMenubar>
 >(({ className, ...props }, ref) => (
   <BaseMenubar
+    data-slot="menubar"
     ref={ref}
     className={cn('flex items-center gap-0.5 rounded-md border border-border bg-card p-1', className)}
     {...props}
@@ -25,6 +26,7 @@ const MenubarTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof Menu.Trigger>
 >(({ className, ...props }, ref) => (
   <Menu.Trigger
+    data-slot="menubar-trigger"
     ref={ref}
     className={cn(
       'inline-flex h-8 cursor-pointer select-none items-center rounded px-3 text-sm font-medium outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
@@ -43,6 +45,7 @@ const MenubarContent = React.forwardRef<
   <Menu.Portal>
     <Menu.Positioner sideOffset={6} className="z-50">
       <Menu.Popup
+        data-slot="menubar-content"
         ref={ref}
         className={cn(
           'min-w-[12rem] rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] p-1 text-popover-foreground shadow-md outline-hidden',
@@ -63,6 +66,7 @@ const MenubarItem = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof Menu.Item>
 >(({ className, ...props }, ref) => (
   <Menu.Item
+    data-slot="menubar-item"
     ref={ref}
     className={cn(
       'state-layer relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden',
@@ -76,7 +80,7 @@ const MenubarItem = React.forwardRef<
 MenubarItem.displayName = 'MenubarItem';
 
 function MenubarSeparator({ className }: { className?: string }) {
-  return <div role="separator" className={cn('-mx-1 my-1 h-px bg-border', className)} />;
+  return <div data-slot="menubar-separator" role="separator" className={cn('-mx-1 my-1 h-px bg-border', className)} />;
 }
 
 export { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem, MenubarSeparator };

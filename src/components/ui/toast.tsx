@@ -4,6 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { XIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { withSlot } from '@/lib/with-slot';
 
 // Toast built on Base UI's Toast primitive instead of the Radix UI toast package.
 // createToastManager enables imperative usage outside React components.
@@ -31,6 +32,15 @@ export interface ToastData {
   variant?: ToastVariant;
 }
 
+// The parts, named as shadcn/ui names them; also the re-exports for its API.
+export const ToastProvider = BaseToast.Provider;
+export const ToastViewport = withSlot(BaseToast.Viewport, 'toast-viewport');
+export const ToastRoot = withSlot(BaseToast.Root, 'toast');
+export const ToastTitle = withSlot(BaseToast.Title, 'toast-title');
+export const ToastDescription = withSlot(BaseToast.Description, 'toast-description');
+export const ToastClose = withSlot(BaseToast.Close, 'toast-close');
+export const ToastAction = withSlot(BaseToast.Action, 'toast-action');
+
 // Inner component that calls useToastManager (must be inside Provider)
 function ToastList() {
   const { toasts } = BaseToast.useToastManager();
@@ -44,7 +54,7 @@ function ToastList() {
           // pattern). `.bui-toast` (global.css) handles absolute placement +
           // index/offset stacking + enter/exit; no Toast.Positioner (that is
           // for anchored popovers and pushed the toast off-screen here).
-          <BaseToast.Root
+          <ToastRoot
             key={toast.id}
             toast={toast}
             className={cn(
@@ -53,26 +63,26 @@ function ToastList() {
               toastVariants({ variant: typedToast.data?.variant }),
             )}
           >
-            <div className="grid gap-1">
+            <div data-slot="toast-content" className="grid gap-1">
               {toast.title && (
-                <BaseToast.Title className="text-sm font-semibold">{toast.title}</BaseToast.Title>
+                <ToastTitle className="text-sm font-semibold">{toast.title}</ToastTitle>
               )}
               {toast.description && (
-                <BaseToast.Description className="text-sm opacity-90">
+                <ToastDescription className="text-sm opacity-90">
                   {toast.description}
-                </BaseToast.Description>
+                </ToastDescription>
               )}
               {toast.actionProps && (
-                <BaseToast.Action className="mt-1 inline-flex min-h-6 w-fit items-center rounded-md border border-current px-2 text-sm font-medium outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />
+                <ToastAction className="mt-1 inline-flex min-h-6 w-fit items-center rounded-md border border-current px-2 text-sm font-medium outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />
               )}
             </div>
-            <BaseToast.Close
+            <ToastClose
               aria-label="Close notification"
               className="absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-hidden focus:ring-2 group-hover:opacity-100 pointer-coarse:opacity-100"
             >
               <XIcon className="h-4 w-4" />
-            </BaseToast.Close>
-          </BaseToast.Root>
+            </ToastClose>
+          </ToastRoot>
         );
       })}
     </>
@@ -87,7 +97,7 @@ interface ToasterProps {
 export function Toaster({ className }: ToasterProps) {
   return (
     <BaseToast.Provider toastManager={toastManager}>
-      <BaseToast.Viewport
+      <ToastViewport
         className={cn(
           // Fixed bottom-right container; toasts stack absolutely inside it.
           'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[100] w-[calc(100%-2rem)] sm:w-[380px]',
@@ -95,7 +105,7 @@ export function Toaster({ className }: ToasterProps) {
         )}
       >
         <ToastList />
-      </BaseToast.Viewport>
+      </ToastViewport>
     </BaseToast.Provider>
   );
 }
@@ -112,12 +122,3 @@ export function toast(options: Parameters<typeof toastManager.add>[0]) {
   const priority = options.priority ?? (data?.variant === 'destructive' ? 'high' : undefined);
   return toastManager.add(priority ? { ...options, priority } : options);
 }
-
-// Named re-exports for shadcn API parity
-export const ToastProvider = BaseToast.Provider;
-export const ToastViewport = BaseToast.Viewport;
-export const ToastRoot = BaseToast.Root;
-export const ToastTitle = BaseToast.Title;
-export const ToastDescription = BaseToast.Description;
-export const ToastClose = BaseToast.Close;
-export const ToastAction = BaseToast.Action;

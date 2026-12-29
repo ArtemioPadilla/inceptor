@@ -77,6 +77,7 @@ const ToggleGroup = React.forwardRef<React.ComponentRef<typeof BaseToggleGroup>,
     return (
       <ToggleGroupVariantContext.Provider value={variant}>
         <BaseToggleGroup
+          data-slot="toggle-group"
           ref={mergeRefs(ref, containerRef)}
           className={cn(
             'relative inline-flex items-center gap-1 rounded-md border border-input p-1',
@@ -108,6 +109,7 @@ const ToggleGroupItem = React.forwardRef<
   const variant = React.useContext(ToggleGroupVariantContext);
   return (
     <Toggle
+      data-slot="toggle-group-item"
       ref={ref}
       className={cn(
         toggleVariants({ size: 'sm' }),

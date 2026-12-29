@@ -12,6 +12,7 @@ const Separator = React.forwardRef<
   }
 >(({ className, orientation = 'horizontal', ...props }, ref) => (
   <BaseSeparator
+    data-slot="separator"
     ref={ref}
     orientation={orientation}
     className={cn(

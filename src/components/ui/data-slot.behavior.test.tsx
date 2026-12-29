@@ -7,6 +7,7 @@
 import '@testing-library/jest-dom/vitest';
 import * as React from 'react';
 import { act, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import * as Accordion from './accordion';
@@ -380,6 +381,9 @@ const cases: [component: string, element: React.ReactElement, slots: string][] =
   ],
 ];
 
+// jsdom has no animations; the scroll area asks for them.
+Element.prototype.getAnimations ??= () => [];
+
 describe('data-slot names shadcn selects', () => {
   it.each(cases)('%s', async (_, element, slots) => {
     render(element);
@@ -389,11 +393,14 @@ describe('data-slot names shadcn selects', () => {
 
   it('combobox: the open list and its items', async () => {
     const { getByRole } = render(<Combobox items={['a']} />);
-    await act(async () => {
-      getByRole('combobox').focus();
-      (getByRole('combobox') as HTMLInputElement).click();
-    });
+    await userEvent.type(getByRole('combobox'), 'a');
     expect(missing('combobox-content combobox-list combobox-item')).toEqual([]);
+  });
+
+  it('combobox: nothing matches', async () => {
+    const { getByRole } = render(<Combobox items={['a']} />);
+    await userEvent.type(getByRole('combobox'), 'z');
+    expect(missing('combobox-empty')).toEqual([]);
   });
 
   it('command palette: the box, the list and the commands', () => {

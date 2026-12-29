@@ -41,15 +41,19 @@ function Kbd({ className, keys, children, ...props }: KbdProps) {
     'inline-flex h-5 min-w-5 select-none items-center justify-center rounded border border-border bg-muted px-1.5 font-mono text-[0.7rem] font-medium text-muted-foreground';
   if (!keys)
     return (
-      <kbd className={cn(keyClass, className)} {...props}>
+      <kbd data-slot="kbd" className={cn(keyClass, className)} {...props}>
         {children}
       </kbd>
     );
   const labels = kbdLabels(keys, apple);
   return (
-    <kbd className={cn('inline-flex items-center gap-0.5', className)} {...props}>
+    <kbd
+      data-slot="kbd-group"
+      className={cn('inline-flex items-center gap-0.5', className)}
+      {...props}
+    >
       {labels.map((label, i) => (
-        <kbd key={`${keys[i]}-${i}`} className={keyClass}>
+        <kbd data-slot="kbd" key={`${keys[i]}-${i}`} className={keyClass}>
           {label}
         </kbd>
       ))}

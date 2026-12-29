@@ -9,6 +9,7 @@ const Switch = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseSwitch.Root>
 >(({ className, ...props }, ref) => (
   <BaseSwitch.Root
+    data-slot="switch"
     ref={ref}
     className={cn(
       'peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors',
@@ -21,6 +22,7 @@ const Switch = React.forwardRef<
     {...props}
   >
     <BaseSwitch.Thumb
+      data-slot="switch-thumb"
       className={cn(
         'pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform',
         'data-[checked]:translate-x-5 data-[unchecked]:translate-x-0',

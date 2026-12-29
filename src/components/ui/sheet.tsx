@@ -3,6 +3,7 @@ import { Drawer as BaseDrawer } from '@base-ui/react/drawer';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
+import { withSlot } from '@/lib/with-slot';
 import { BackCloses } from './back-closes';
 
 type Side = 'top' | 'right' | 'bottom' | 'left';
@@ -27,8 +28,8 @@ function Sheet(props: Omit<React.ComponentProps<typeof BaseDrawer.Root>, 'swipeD
     </SheetSideContext.Provider>
   );
 }
-const SheetTrigger = BaseDrawer.Trigger;
-const SheetClose = BaseDrawer.Close;
+const SheetTrigger = withSlot(BaseDrawer.Trigger, 'sheet-trigger');
+const SheetClose = withSlot(BaseDrawer.Close, 'sheet-close');
 
 const sheetVariants = cva(
   // While a finger is down the sheet is the finger: no transition. Base UI moves it with an
@@ -86,12 +87,17 @@ const SheetContent = React.forwardRef<
   return (
     <BaseDrawer.Portal>
       <BaseDrawer.Backdrop
-        data-slot="sheet-backdrop"
+        data-slot="sheet-overlay"
         className="fixed inset-0 z-50 bg-black/80 opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity data-[swiping]:transition-none data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
       />
       {/* The viewport reads the gestures; the page behind keeps its own clicks. */}
       <BaseDrawer.Viewport className="pointer-events-none fixed inset-0 z-50">
-        <BaseDrawer.Popup ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
+        <BaseDrawer.Popup
+          data-slot="sheet-content"
+          ref={ref}
+          className={cn(sheetVariants({ side }), className)}
+          {...props}
+        >
           {side === 'bottom' && <SheetGrabber label={grabberLabel} />}
           {/* Inside Content a mouse selects text; a finger still drags the sheet. */}
           {/* It scrolls when it is taller than the sheet; the negative margin leaves room for
@@ -111,14 +117,21 @@ const SheetContent = React.forwardRef<
 SheetContent.displayName = 'SheetContent';
 
 function SheetHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex flex-col gap-1.5', className)} {...props} />;
+  return (
+    <div data-slot="sheet-header" className={cn('flex flex-col gap-1.5', className)} {...props} />
+  );
 }
 
 const SheetTitle = React.forwardRef<
   React.ComponentRef<typeof BaseDrawer.Title>,
   React.ComponentPropsWithoutRef<typeof BaseDrawer.Title>
 >(({ className, ...props }, ref) => (
-  <BaseDrawer.Title ref={ref} className={cn('text-lg font-semibold', className)} {...props} />
+  <BaseDrawer.Title
+    data-slot="sheet-title"
+    ref={ref}
+    className={cn('text-lg font-semibold', className)}
+    {...props}
+  />
 ));
 SheetTitle.displayName = 'SheetTitle';
 
@@ -127,6 +140,7 @@ const SheetDescription = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseDrawer.Description>
 >(({ className, ...props }, ref) => (
   <BaseDrawer.Description
+    data-slot="sheet-description"
     ref={ref}
     className={cn('text-sm text-muted-foreground', className)}
     {...props}

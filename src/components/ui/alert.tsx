@@ -27,6 +27,7 @@ const Alert = React.forwardRef<
   // saying, so only the destructive (error) variant uses it. Informational and
   // success banners are a polite status (#353). A caller may still pass `role`.
   <div
+    data-slot="alert"
     ref={ref}
     role={variant === 'destructive' ? 'alert' : 'status'}
     className={cn(alertVariants({ variant }), className)}
@@ -43,6 +44,7 @@ Alert.displayName = 'Alert';
 const AlertTitle = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
+      data-slot="alert-title"
       ref={ref}
       className={cn('mb-1 font-medium leading-none tracking-tight', className)}
       {...props}
@@ -55,7 +57,12 @@ const AlertDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn('text-sm opacity-90 [&_p]:leading-relaxed', className)} {...props} />
+  <div
+    data-slot="alert-description"
+    ref={ref}
+    className={cn('text-sm opacity-90 [&_p]:leading-relaxed', className)}
+    {...props}
+  />
 ));
 AlertDescription.displayName = 'AlertDescription';
 

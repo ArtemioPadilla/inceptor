@@ -179,6 +179,7 @@ function CommandPalette({
   const renderItem = (item: CommandItem) => (
     <li key={item.id ?? item.label}>
       <button
+        data-slot="command-item"
         type="button"
         data-command
         className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent"
@@ -196,7 +197,7 @@ function CommandPalette({
   );
   const group = (label: string, list: CommandItem[], heading = label) =>
     list.length > 0 && (
-      <ul aria-label={label} className="p-1">
+      <ul data-slot="command-group" aria-label={label} className="p-1">
         {heading && (
           <li
             role="presentation"
@@ -221,6 +222,7 @@ function CommandPalette({
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-black/60 transition-opacity data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
         <BaseDialog.Popup
+          data-slot="command"
           // Not `autoFocus`: the input would take the focus before the dialog
           // had noted where it was, and closing would leave it on the page.
           initialFocus={box}
@@ -231,9 +233,13 @@ function CommandPalette({
             'transition-[opacity,scale] duration-(--duration-dialog) ease-out data-[ending-style]:duration-(--duration-exit) data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[ending-style]:scale-95',
           )}
         >
-          <div className="flex items-center gap-2 border-b border-border px-3">
+          <div
+            data-slot="command-input-wrapper"
+            className="flex items-center gap-2 border-b border-border px-3"
+          >
             <SearchIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input
+              data-slot="command-input"
               ref={box}
               aria-label={text.field}
               value={query}
@@ -250,7 +256,7 @@ function CommandPalette({
             />
             <Kbd>esc</Kbd>
           </div>
-          <div className="max-h-80 overflow-y-auto pb-1">
+          <div data-slot="command-list" className="max-h-80 overflow-y-auto pb-1">
             {group(text.recent, recents)}
             {group(text.suggested, suggestions)}
             {group(
@@ -265,7 +271,11 @@ function CommandPalette({
               </div>
             )}
             {query && !note && filtered.length + elsewhere.length === 0 && (
-              <div role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">
+              <div
+                data-slot="command-empty"
+                role="status"
+                className="px-3 py-6 text-center text-sm text-muted-foreground"
+              >
                 {text.noResults.replace('{query}', () => query)}{' '}
                 <button
                   type="button"

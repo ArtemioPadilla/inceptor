@@ -9,7 +9,12 @@ const RadioGroup = React.forwardRef<
   React.ComponentRef<typeof BaseRadioGroup>,
   React.ComponentPropsWithoutRef<typeof BaseRadioGroup>
 >(({ className, ...props }, ref) => (
-  <BaseRadioGroup ref={ref} className={cn('grid gap-2', className)} {...props} />
+  <BaseRadioGroup
+    data-slot="radio-group"
+    ref={ref}
+    className={cn('grid gap-2', className)}
+    {...props}
+  />
 ));
 RadioGroup.displayName = 'RadioGroup';
 
@@ -18,6 +23,7 @@ const RadioGroupItem = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseRadio.Root>
 >(({ className, ...props }, ref) => (
   <BaseRadio.Root
+    data-slot="radio-group-item"
     ref={ref}
     className={cn(
       'aspect-square h-4 w-4 rounded-full border border-primary text-primary ring-offset-background',
@@ -29,7 +35,10 @@ const RadioGroupItem = React.forwardRef<
     )}
     {...props}
   >
-    <BaseRadio.Indicator className="flex items-center justify-center">
+    <BaseRadio.Indicator
+      data-slot="radio-group-indicator"
+      className="flex items-center justify-center"
+    >
       <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground" />
     </BaseRadio.Indicator>
   </BaseRadio.Root>

@@ -14,7 +14,13 @@ interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 function Spinner({ className, label = 'Loading', ...props }: SpinnerProps) {
   return (
-    <span role="status" aria-label={label} className={cn('inline-flex', className)} {...props}>
+    <span
+      data-slot="spinner"
+      role="status"
+      aria-label={label}
+      className={cn('inline-flex', className)}
+      {...props}
+    >
       <Loader2Icon className="h-4 w-4 animate-spin text-current" />
     </span>
   );

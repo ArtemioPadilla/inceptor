@@ -40,13 +40,20 @@ function Combobox({
       </div>
       <BaseCombobox.Portal>
         <BaseCombobox.Positioner sideOffset={6} className="z-50">
-          <BaseCombobox.Popup className="max-h-[min(var(--available-height),18rem)] w-[var(--anchor-width)] overflow-y-auto rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] p-1 text-popover-foreground shadow-md">
-            <BaseCombobox.Empty className="px-3 py-6 text-center text-sm text-muted-foreground">
+          <BaseCombobox.Popup
+            data-slot="combobox-content"
+            className="max-h-[min(var(--available-height),18rem)] w-[var(--anchor-width)] overflow-y-auto rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] p-1 text-popover-foreground shadow-md"
+          >
+            <BaseCombobox.Empty
+              data-slot="combobox-empty"
+              className="px-3 py-6 text-center text-sm text-muted-foreground"
+            >
               {emptyMessage}
             </BaseCombobox.Empty>
-            <BaseCombobox.List>
+            <BaseCombobox.List data-slot="combobox-list">
               {(item: string) => (
                 <BaseCombobox.Item
+                  data-slot="combobox-item"
                   key={item}
                   value={item}
                   className="relative flex cursor-pointer select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"

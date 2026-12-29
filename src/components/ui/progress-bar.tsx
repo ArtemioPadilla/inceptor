@@ -18,6 +18,7 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
 
     return (
       <div
+        data-slot="progress"
         ref={ref}
         role="progressbar"
         aria-valuenow={clamped}
@@ -28,6 +29,7 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
         {...props}
       >
         <div
+          data-slot="progress-indicator"
           // design-slop-ignore layout-transition: the bar is rounded, so scaleX would squash its ends.
           className="h-full rounded-full bg-primary transition-[width] duration-(--duration-long) ease-out"
           style={{ width: `${clamped}%` }}
