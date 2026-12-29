@@ -9,6 +9,7 @@ const Avatar = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseAvatar.Root>
 >(({ className, ...props }, ref) => (
   <BaseAvatar.Root
+    data-slot="avatar"
     ref={ref}
     className={cn(
       'relative flex h-10 w-10 shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-medium',
@@ -23,7 +24,7 @@ const AvatarImage = React.forwardRef<
   React.ComponentRef<typeof BaseAvatar.Image>,
   React.ComponentPropsWithoutRef<typeof BaseAvatar.Image>
 >(({ className, ...props }, ref) => (
-  <BaseAvatar.Image ref={ref} className={cn('h-full w-full object-cover', className)} {...props} />
+  <BaseAvatar.Image data-slot="avatar-image" ref={ref} className={cn('h-full w-full object-cover', className)} {...props} />
 ));
 AvatarImage.displayName = 'AvatarImage';
 
@@ -32,6 +33,7 @@ const AvatarFallback = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseAvatar.Fallback>
 >(({ className, ...props }, ref) => (
   <BaseAvatar.Fallback
+    data-slot="avatar-fallback"
     ref={ref}
     className={cn('flex h-full w-full items-center justify-center text-muted-foreground', className)}
     {...props}

@@ -12,6 +12,7 @@ interface AspectRatioProps extends React.HTMLAttributes<HTMLDivElement> {
 const AspectRatio = React.forwardRef<HTMLDivElement, AspectRatioProps>(
   ({ ratio = 1, className, style, ...props }, ref) => (
     <div
+      data-slot="aspect-ratio"
       ref={ref}
       className={cn('w-full overflow-hidden', className)}
       style={{ aspectRatio: String(ratio), ...style }}

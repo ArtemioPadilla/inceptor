@@ -24,11 +24,13 @@ export function ChatMessage({ from, children, footer, className }: ChatMessagePr
   const isUser = from === 'user';
   return (
     <div
+      data-slot="message"
       className={cn('flex w-full gap-3', isUser ? 'justify-end' : 'justify-start', className)}
       data-role={from}
     >
       {!isUser && (
         <div
+          data-slot="message-avatar"
           aria-hidden="true"
           className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 font-mono text-[0.6875rem] font-semibold text-primary"
         >
@@ -36,6 +38,7 @@ export function ChatMessage({ from, children, footer, className }: ChatMessagePr
         </div>
       )}
       <div
+        data-slot="bubble-content"
         className={cn(
           'max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
           isUser
@@ -44,7 +47,11 @@ export function ChatMessage({ from, children, footer, className }: ChatMessagePr
         )}
       >
         <div className="whitespace-pre-wrap break-words">{children}</div>
-        {footer && <div className="mt-2">{footer}</div>}
+        {footer && (
+          <div data-slot="message-footer" className="mt-2">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -127,6 +134,7 @@ export function ChatThread({
 
   return (
     <div
+      data-slot="message-scroller"
       ref={containerRef}
       role="log"
       aria-label={label}
@@ -138,6 +146,7 @@ export function ChatThread({
       <div ref={bottomRef} aria-hidden="true" />
       {showJumpToBottom && (
         <button
+          data-slot="message-scroller-button"
           type="button"
           onClick={jumpToBottom}
           className="sticky bottom-2 z-10 self-center rounded-full border border-border bg-background/95 px-3 py-1.5 text-xs font-medium shadow-md backdrop-blur transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"

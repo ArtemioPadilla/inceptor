@@ -2,16 +2,18 @@ import * as React from 'react';
 import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible';
 
 import { cn } from '@/lib/utils';
+import { withSlot } from '@/lib/with-slot';
 
 // Collapsible built on Base UI's Collapsible primitive (NOT Radix).
-const Collapsible = BaseCollapsible.Root;
-const CollapsibleTrigger = BaseCollapsible.Trigger;
+const Collapsible = withSlot(BaseCollapsible.Root, 'collapsible');
+const CollapsibleTrigger = withSlot(BaseCollapsible.Trigger, 'collapsible-trigger');
 
 const CollapsibleContent = React.forwardRef<
   React.ComponentRef<typeof BaseCollapsible.Panel>,
   React.ComponentPropsWithoutRef<typeof BaseCollapsible.Panel>
 >(({ className, ...props }, ref) => (
   <BaseCollapsible.Panel
+    data-slot="collapsible-content"
     ref={ref}
     className={cn(
       'overflow-hidden',

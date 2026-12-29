@@ -34,7 +34,7 @@ export function LineChart<T extends Record<string, unknown>>({
 }: LineChartProps<T>) {
   const mounted = useMounted();
   return (
-    <div role="img" aria-label={ariaLabel} className={cn('w-full', className)} style={{ height }}>
+    <div data-slot="chart" role="img" aria-label={ariaLabel} className={cn('w-full', className)} style={{ height }}>
       {mounted && (
       <ResponsiveContainer width="100%" height="100%">
         <RechartsLineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>

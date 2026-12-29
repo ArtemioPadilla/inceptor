@@ -2,13 +2,14 @@ import * as React from 'react';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 
 import { cn } from '@/lib/utils';
+import { withSlot } from '@/lib/with-slot';
 
 // Tooltip built on Base UI's Tooltip primitive (NOT Radix).
 // Wrap an app (or a section) in <TooltipProvider> once, then use Tooltip/
 // TooltipTrigger/TooltipContent per element.
 const TooltipProvider = BaseTooltip.Provider;
 const Tooltip = BaseTooltip.Root;
-const TooltipTrigger = BaseTooltip.Trigger;
+const TooltipTrigger = withSlot(BaseTooltip.Trigger, 'tooltip-trigger');
 
 const TooltipContent = React.forwardRef<
   React.ComponentRef<typeof BaseTooltip.Popup>,
@@ -17,6 +18,7 @@ const TooltipContent = React.forwardRef<
   <BaseTooltip.Portal>
     <BaseTooltip.Positioner sideOffset={sideOffset} className="z-50">
       <BaseTooltip.Popup
+        data-slot="tooltip-content"
         ref={ref}
         className={cn(
           'rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] px-3 py-1.5 text-xs text-popover-foreground shadow-md',

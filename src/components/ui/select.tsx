@@ -3,17 +3,19 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { withSlot } from '@/lib/with-slot';
 
 // Select built on Base UI's Select primitive (NOT Radix). shadcn-compatible API.
 const Select = BaseSelect.Root;
-const SelectGroup = BaseSelect.Group;
-const SelectValue = BaseSelect.Value;
+const SelectGroup = withSlot(BaseSelect.Group, 'select-group');
+const SelectValue = withSlot(BaseSelect.Value, 'select-value');
 
 const SelectTrigger = React.forwardRef<
   React.ComponentRef<typeof BaseSelect.Trigger>,
   React.ComponentPropsWithoutRef<typeof BaseSelect.Trigger>
 >(({ className, children, ...props }, ref) => (
   <BaseSelect.Trigger
+    data-slot="select-trigger"
     ref={ref}
     className={cn(
       'flex h-10 w-full items-center justify-between gap-2 rounded-md pointer-coarse:min-h-11 border border-input bg-background px-3 py-2 text-sm ring-offset-background',
@@ -39,6 +41,7 @@ const SelectContent = React.forwardRef<
   <BaseSelect.Portal>
     <BaseSelect.Positioner sideOffset={6} className="z-50">
       <BaseSelect.Popup
+        data-slot="select-content"
         ref={ref}
         className={cn(
           'max-h-[var(--available-height)] min-w-[var(--anchor-width)] overflow-y-auto rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] p-1 text-popover-foreground shadow-md',
@@ -59,6 +62,7 @@ const SelectItem = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseSelect.Item>
 >(({ className, children, ...props }, ref) => (
   <BaseSelect.Item
+    data-slot="select-item"
     ref={ref}
     className={cn(
       'relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden',
@@ -83,6 +87,7 @@ const SelectGroupLabel = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseSelect.GroupLabel>
 >(({ className, ...props }, ref) => (
   <BaseSelect.GroupLabel
+    data-slot="select-label"
     ref={ref}
     className={cn('px-2 py-1.5 text-xs font-semibold text-muted-foreground', className)}
     {...props}

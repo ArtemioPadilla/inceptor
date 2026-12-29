@@ -77,6 +77,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     if (asChild) {
       return (
         <Slot
+          data-slot="button"
           ref={ref as React.Ref<HTMLElement>}
           className={cn(buttonVariants({ variant, size, className }))}
           {...(props as React.HTMLAttributes<HTMLElement>)}
@@ -88,6 +89,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     }
     return (
       <button
+        data-slot="button"
         className={cn(
           buttonVariants({ variant, size, className }),
           pending && 'cursor-progress opacity-(--state-disabled) active:not-disabled:scale-100',

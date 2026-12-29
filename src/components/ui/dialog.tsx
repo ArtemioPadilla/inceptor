@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 
 import { cn } from '@/lib/utils';
+import { withSlot } from '@/lib/with-slot';
 import { BackCloses } from './back-closes';
 
 // Dialog built on Base UI primitives instead of the Radix UI dialog package.
@@ -11,9 +12,9 @@ import { BackCloses } from './back-closes';
 // property and TS2339 fires. DevTools already shows the Base UI component name.
 const Dialog = BaseDialog.Root;
 
-const DialogTrigger = BaseDialog.Trigger;
+const DialogTrigger = withSlot(BaseDialog.Trigger, 'dialog-trigger');
 
-const DialogClose = BaseDialog.Close;
+const DialogClose = withSlot(BaseDialog.Close, 'dialog-close');
 
 // Portal wrapper — Base UI's Portal is used internally by Popup; we expose it
 // as a passthrough component for API parity with shadcn.
@@ -25,6 +26,7 @@ const DialogOverlay = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseDialog.Backdrop>
 >(({ className, ...props }, ref) => (
   <BaseDialog.Backdrop
+    data-slot="dialog-overlay"
     ref={ref}
     className={cn(
       'fixed inset-0 z-50 bg-black/80 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 transition-opacity',
@@ -43,6 +45,7 @@ const DialogContent = React.forwardRef<
   <BaseDialog.Portal>
     <DialogOverlay />
     <BaseDialog.Popup
+      data-slot="dialog-content"
       ref={ref}
       className={cn(
         'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
@@ -66,6 +69,7 @@ DialogContent.displayName = 'DialogContent';
 function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-slot="dialog-header"
       className={cn('flex flex-col space-y-1.5 text-center sm:text-left', className)}
       {...props}
     />
@@ -76,6 +80,7 @@ DialogHeader.displayName = 'DialogHeader';
 function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-slot="dialog-footer"
       className={cn(
         'flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2',
         className,
@@ -91,6 +96,7 @@ const DialogTitle = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseDialog.Title>
 >(({ className, ...props }, ref) => (
   <BaseDialog.Title
+    data-slot="dialog-title"
     ref={ref}
     className={cn('text-lg font-semibold leading-none tracking-tight', className)}
     {...props}
@@ -103,6 +109,7 @@ const DialogDescription = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseDialog.Description>
 >(({ className, ...props }, ref) => (
   <BaseDialog.Description
+    data-slot="dialog-description"
     ref={ref}
     className={cn('text-sm text-muted-foreground', className)}
     {...props}

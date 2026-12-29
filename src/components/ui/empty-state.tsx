@@ -41,6 +41,7 @@ function EmptyState({
   const List = kind === 'first-run' ? 'ol' : 'ul';
   return (
     <div
+      data-slot="empty"
       // A result of the person's own query is announced; a resting screen is not.
       role={kind === 'no-results' ? 'status' : undefined}
       data-kind={kind}
@@ -51,14 +52,24 @@ function EmptyState({
       {...props}
     >
       {icon && (
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground [&>svg]:size-6">
+        <div
+          data-slot="empty-icon"
+          className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground [&>svg]:size-6"
+        >
           {icon}
         </div>
       )}
-      <p className={cn('font-medium text-foreground', kind === 'first-run' && 'text-lg')}>
+      <p
+        data-slot="empty-title"
+        className={cn('font-medium text-foreground', kind === 'first-run' && 'text-lg')}
+      >
         {title}
       </p>
-      {description && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>}
+      {description && (
+        <p data-slot="empty-description" className="mt-1 max-w-sm text-sm text-muted-foreground">
+          {description}
+        </p>
+      )}
       {list && list.length > 0 && (
         <List
           className={cn(
@@ -71,7 +82,11 @@ function EmptyState({
           ))}
         </List>
       )}
-      {action && <div className="mt-4">{action}</div>}
+      {action && (
+        <div data-slot="empty-content" className="mt-4">
+          {action}
+        </div>
+      )}
     </div>
   );
 }

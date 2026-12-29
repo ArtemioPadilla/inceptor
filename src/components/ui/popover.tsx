@@ -2,10 +2,11 @@ import * as React from 'react';
 import { Popover as BasePopover } from '@base-ui/react/popover';
 
 import { cn } from '@/lib/utils';
+import { withSlot } from '@/lib/with-slot';
 
 // Popover built on Base UI's Popover primitive (NOT Radix).
 const Popover = BasePopover.Root;
-const PopoverTrigger = BasePopover.Trigger;
+const PopoverTrigger = withSlot(BasePopover.Trigger, 'popover-trigger');
 const PopoverClose = BasePopover.Close;
 
 const PopoverContent = React.forwardRef<
@@ -28,6 +29,7 @@ const PopoverContent = React.forwardRef<
       className="z-50"
     >
       <BasePopover.Popup
+        data-slot="popover-content"
         ref={ref}
         className={cn(
           'w-72 rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] p-4 text-popover-foreground shadow-md outline-hidden',
@@ -47,7 +49,7 @@ const PopoverTitle = React.forwardRef<
   React.ComponentRef<typeof BasePopover.Title>,
   React.ComponentPropsWithoutRef<typeof BasePopover.Title>
 >(({ className, ...props }, ref) => (
-  <BasePopover.Title ref={ref} className={cn('text-sm font-semibold', className)} {...props} />
+  <BasePopover.Title data-slot="popover-title" ref={ref} className={cn('text-sm font-semibold', className)} {...props} />
 ));
 PopoverTitle.displayName = 'PopoverTitle';
 
@@ -56,6 +58,7 @@ const PopoverDescription = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BasePopover.Description>
 >(({ className, ...props }, ref) => (
   <BasePopover.Description
+    data-slot="popover-description"
     ref={ref}
     className={cn('text-sm text-muted-foreground', className)}
     {...props}

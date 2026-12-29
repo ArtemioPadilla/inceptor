@@ -3,6 +3,7 @@ import { Menu } from '@base-ui/react/menu';
 import { CheckIcon, ChevronRightIcon, CircleIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { withSlot } from '@/lib/with-slot';
 
 // Dropdown menu built on Base UI's Menu primitive instead of the Radix UI dropdown-menu package.
 // Exposes a shadcn-compatible API.
@@ -11,9 +12,9 @@ import { cn } from '@/lib/utils';
 // Base UI types don't carry that property (TS2339); DevTools already shows the component name.
 const DropdownMenu = Menu.Root;
 
-const DropdownMenuTrigger = Menu.Trigger;
+const DropdownMenuTrigger = withSlot(Menu.Trigger, 'dropdown-menu-trigger');
 
-const DropdownMenuGroup = Menu.Group;
+const DropdownMenuGroup = withSlot(Menu.Group, 'dropdown-menu-group');
 
 const DropdownMenuPortal = Menu.Portal;
 
@@ -26,6 +27,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
   }
 >(({ className, inset, children, ...props }, ref) => (
   <Menu.SubmenuTrigger
+    data-slot="dropdown-menu-sub-trigger"
     ref={ref}
     className={cn(
       'flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden',
@@ -50,6 +52,7 @@ const DropdownMenuSubContent = React.forwardRef<
   <Menu.Portal>
     <Menu.Positioner side="right" align="start" {...positionerProps}>
       <Menu.Popup
+        data-slot="dropdown-menu-sub-content"
         ref={ref}
         className={cn(
           'z-50 min-w-[8rem] overflow-hidden rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] p-1 text-popover-foreground shadow-md',
@@ -79,6 +82,7 @@ const DropdownMenuContent = React.forwardRef<
   <Menu.Portal>
     <Menu.Positioner sideOffset={sideOffset} align={align} side={side}>
       <Menu.Popup
+        data-slot="dropdown-menu-content"
         ref={ref}
         className={cn(
           'z-50 min-w-[8rem] overflow-hidden rounded-md border border-[var(--glass-rim,var(--border))] glass [--glass-base:var(--popover)] p-1 text-popover-foreground shadow-md',
@@ -101,6 +105,7 @@ const DropdownMenuItem = React.forwardRef<
   }
 >(({ className, inset, ...props }, ref) => (
   <Menu.Item
+    data-slot="dropdown-menu-item"
     ref={ref}
     className={cn(
       'state-layer relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden',
@@ -120,6 +125,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof Menu.CheckboxItem>
 >(({ className, children, ...props }, ref) => (
   <Menu.CheckboxItem
+    data-slot="dropdown-menu-checkbox-item"
     ref={ref}
     className={cn(
       'state-layer relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden',
@@ -130,7 +136,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     {...props}
   >
     <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-      <Menu.CheckboxItemIndicator>
+      <Menu.CheckboxItemIndicator data-slot="dropdown-menu-checkbox-item-indicator">
         <CheckIcon className="h-4 w-4" />
       </Menu.CheckboxItemIndicator>
     </span>
@@ -144,6 +150,7 @@ const DropdownMenuRadioItem = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof Menu.RadioItem>
 >(({ className, children, ...props }, ref) => (
   <Menu.RadioItem
+    data-slot="dropdown-menu-radio-item"
     ref={ref}
     className={cn(
       'state-layer relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden',
@@ -154,7 +161,7 @@ const DropdownMenuRadioItem = React.forwardRef<
     {...props}
   >
     <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-      <Menu.RadioItemIndicator>
+      <Menu.RadioItemIndicator data-slot="dropdown-menu-radio-item-indicator">
         <CircleIcon className="h-2 w-2 fill-current" />
       </Menu.RadioItemIndicator>
     </span>
@@ -168,6 +175,7 @@ const DropdownMenuLabel = React.forwardRef<
   React.HTMLAttributes<HTMLDivElement> & { inset?: boolean }
 >(({ className, inset, ...props }, ref) => (
   <div
+    data-slot="dropdown-menu-label"
     ref={ref}
     className={cn(
       'px-2 py-1.5 text-sm font-semibold',
@@ -184,6 +192,7 @@ const DropdownMenuSeparator = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof Menu.Separator>
 >(({ className, ...props }, ref) => (
   <Menu.Separator
+    data-slot="dropdown-menu-separator"
     ref={ref}
     className={cn('-mx-1 my-1 h-px bg-muted', className)}
     {...props}
@@ -191,11 +200,12 @@ const DropdownMenuSeparator = React.forwardRef<
 ));
 DropdownMenuSeparator.displayName = 'DropdownMenuSeparator';
 
-const DropdownMenuRadioGroup = Menu.RadioGroup;
+const DropdownMenuRadioGroup = withSlot(Menu.RadioGroup, 'dropdown-menu-radio-group');
 
 function DropdownMenuShortcut({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
+      data-slot="dropdown-menu-shortcut"
       className={cn('ml-auto text-xs tracking-widest opacity-60', className)}
       {...props}
     />

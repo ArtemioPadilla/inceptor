@@ -13,6 +13,7 @@ const Checkbox = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseCheckbox.Root>
 >(({ className, ...props }, ref) => (
   <BaseCheckbox.Root
+    data-slot="checkbox"
     ref={ref}
     className={cn(
       'peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background',
@@ -26,6 +27,7 @@ const Checkbox = React.forwardRef<
     {...props}
   >
     <BaseCheckbox.Indicator
+      data-slot="checkbox-indicator"
       className="flex items-center justify-center text-current"
       render={(indicatorProps, state) => (
         <span {...indicatorProps}>

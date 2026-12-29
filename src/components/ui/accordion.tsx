@@ -3,15 +3,21 @@ import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
 import { ChevronDownIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { withSlot } from '@/lib/with-slot';
 
 // Accordion built on Base UI's Accordion primitive (NOT Radix).
-const Accordion = BaseAccordion.Root;
+const Accordion = withSlot(BaseAccordion.Root, 'accordion');
 
 const AccordionItem = React.forwardRef<
   React.ComponentRef<typeof BaseAccordion.Item>,
   React.ComponentPropsWithoutRef<typeof BaseAccordion.Item>
 >(({ className, ...props }, ref) => (
-  <BaseAccordion.Item ref={ref} className={cn('border-b border-border', className)} {...props} />
+  <BaseAccordion.Item
+    data-slot="accordion-item"
+    ref={ref}
+    className={cn('border-b border-border', className)}
+    {...props}
+  />
 ));
 AccordionItem.displayName = 'AccordionItem';
 
@@ -21,6 +27,7 @@ const AccordionTrigger = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <BaseAccordion.Header className="flex">
     <BaseAccordion.Trigger
+      data-slot="accordion-trigger"
       ref={ref}
       className={cn(
         'group flex flex-1 items-center justify-between py-4 text-sm font-medium transition-colors',
@@ -31,7 +38,10 @@ const AccordionTrigger = React.forwardRef<
     >
       {children}
       {/* data-panel-open is set on the Trigger by Base UI; group-data-[panel-open] reads it */}
-      <ChevronDownIcon className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-menu) group-data-[panel-open]:rotate-180 motion-reduce:transition-none" />
+      <ChevronDownIcon
+        data-slot="accordion-trigger-icon"
+        className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-menu) group-data-[panel-open]:rotate-180 motion-reduce:transition-none"
+      />
     </BaseAccordion.Trigger>
   </BaseAccordion.Header>
 ));
@@ -42,6 +52,7 @@ const AccordionContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof BaseAccordion.Panel>
 >(({ className, children, ...props }, ref) => (
   <BaseAccordion.Panel
+    data-slot="accordion-content"
     ref={ref}
     className={cn(
       'overflow-hidden text-sm text-muted-foreground',
