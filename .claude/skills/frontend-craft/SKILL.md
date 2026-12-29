@@ -108,6 +108,9 @@ Ask: **would I have produced this for any similar prompt?** If yes, it is
 generic: find what only this product has (its data, its place, its promise)
 and make that the visual idea.
 
+To draw it (the product's own figure, in SVG or CSS), follow
+[figures.md](figures.md).
+
 ## What generated sites share (avoid unless the spec asks for it)
 
 - Purple-to-pink or purple-to-blue gradients; glassmorphism by default.
