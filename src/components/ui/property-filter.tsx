@@ -123,9 +123,11 @@ export function PropertyFilter({
   }
 
   const root = React.useRef<HTMLDivElement>(null);
-  const removing = useFocusAfterRemoval(root, '[data-remove]', () =>
-    root.current!.querySelector<HTMLElement>('[aria-label="Filter value"], [data-value] input, [data-value] button'),
-  );
+  const valueField = () =>
+    root.current!.querySelector<HTMLElement>(
+      '[aria-label="Filter value"], [data-value] input, [data-value] button',
+    );
+  const removing = useFocusAfterRemoval(root, '[data-remove]', valueField);
   const [status, announce] = useAnnouncer();
 
   function removeToken(i: number) {
@@ -237,7 +239,12 @@ export function PropertyFilter({
       {tokens.length > 0 && (
         <button
           type="button"
-          onClick={() => onChange([])}
+          onClick={() => {
+            // This button leaves with the filters.
+            valueField()?.focus();
+            announce('All filters removed');
+            onChange([]);
+          }}
           className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
         >
           Clear all filters
