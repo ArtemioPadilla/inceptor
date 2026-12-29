@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { registryInstall } from '@/lib/registry-install';
 import { withBase } from '@/lib/href';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { galleryManifest, type GalleryEntry } from '../../content/gallery';
+import { galleryManifest, cardSummary, type GalleryEntry } from '../../content/gallery';
 import { galleryRecipes } from '../../content/gallery-recipes';
 import { galleryPlaygrounds } from '../../content/gallery-playgrounds';
 import CodeSnippet from '../../components/gallery/CodeSnippet.astro';
@@ -65,7 +65,7 @@ const repoRoot = fileURLToPath(new URL('../../..', import.meta.url));
 const propsTables = extractPropsForSource(entry.source, repoRoot);
 ---
 
-<BaseLayout title={`${entry.name} — Gallery`} description={entry.summary}>
+<BaseLayout title={`${entry.name} — Gallery`} description={cardSummary(entry)}>
   <main id="main-content" class="mx-auto max-w-6xl px-4 py-12">
     <nav aria-label="Breadcrumb" class="mb-6 text-sm">
       <a href={withBase('/gallery/')} class="inline-flex min-h-6 items-center text-muted-foreground hover:text-foreground">← Gallery</a>

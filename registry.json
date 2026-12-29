@@ -7,7 +7,7 @@
       "name": "primitives",
       "type": "registry:ui",
       "title": "Primitives",
-      "description": "Button, Input, Label, Card, Table, Badge — every primitive in one place, every variant on screen.",
+      "description": "Button, Input, Label, Card, Table, Badge — every primitive in one place, every variant on screen. Use for: actions, typed input with its label, grouping in cards, plain tables and short status badges. Not for: going to another page (use a link), or a table people sort and filter (use DataTable).",
       "dependencies": [
         "class-variance-authority",
         "clsx",
@@ -59,7 +59,7 @@
       "name": "form-controls",
       "type": "registry:ui",
       "title": "Form controls",
-      "description": "Select, Checkbox, Radio group, Switch, Slider, Textarea — every input on Base UI primitives.",
+      "description": "Select, Checkbox, Radio group, Switch, Slider, Textarea — every input on Base UI primitives. Use for: picking a value: Radio group for a few visible options, Select for a short closed list, Checkbox for a yes or no sent on submit, Switch for a setting applied at once, Slider for a rough amount. Not for: a long list to search (use Combobox), or an exact number typed on its own (use Number field).",
       "dependencies": [
         "@base-ui/react",
         "clsx",
@@ -131,7 +131,7 @@
       "name": "advanced",
       "type": "registry:ui",
       "title": "Advanced inputs",
-      "description": "Toggle, Toggle group, Number field, Toolbar, Sheet, Rating, Tag input, Input OTP.",
+      "description": "Toggle, Toggle group, Number field, Toolbar, Sheet, Rating, Tag input, Input OTP. Use for: on and off buttons, exact numbers, a row of editor actions, a side panel, a star score, a list of short values and one-time codes. Not for: a saved setting (use Switch), a question that must be answered (use Alert dialog), or a password (use Password input).",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -219,7 +219,7 @@
       "name": "input-primitives",
       "type": "registry:ui",
       "title": "Input & utility primitives",
-      "description": "Date picker, Date range picker, Time picker, Color picker, Editable, Password input, Clipboard, Toggle group (segmented).",
+      "description": "Date picker, Date range picker, Time picker, Color picker, Editable, Password input, Clipboard, Toggle group (segmented). Use for: dates and times, colours, editing a value in place, passwords, copying a value and switching between a few views. Not for: a date far from today, such as a birth date (use three fields), or a block of code to copy (use Code block).",
       "dependencies": [
         "@base-ui/react",
         "@zag-js/editable",
@@ -305,7 +305,7 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "Modal dialog on Base UI primitive — accessible, dismissible by ESC + backdrop.",
+      "description": "Modal dialog on Base UI primitive — accessible, dismissible by ESC + backdrop. Use for: a short task or a detail that needs attention without leaving the page. Not for: confirming a destructive action (use Alert dialog), a long flow (use a page), or a hint (use Tooltip).",
       "dependencies": [
         "@base-ui/react",
         "clsx",
@@ -341,7 +341,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown menu",
-      "description": "Anchored menu on Base UI Menu primitive with align/side props.",
+      "description": "Anchored menu on Base UI Menu primitive with align/side props. Use for: a list of actions or options behind one button. Not for: the value of a form field (use Select), or site navigation (use Navigation menu).",
       "dependencies": [
         "@base-ui/react",
         "clsx",
@@ -373,7 +373,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Tabbed panels on Base UI Tabs primitive.",
+      "description": "Tabbed panels on Base UI Tabs primitive. Use for: a few views of one thing, shown one at a time on the same page. Not for: steps in order (use Stepper), moving between pages (use links), or content people compare side by side.",
       "dependencies": [
         "@base-ui/react",
         "clsx",
@@ -399,7 +399,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "Transient notification using Base UI Toast primitive + createToastManager.",
+      "description": "Transient notification using Base UI Toast primitive + createToastManager. Use for: a brief confirmation or failure that needs no action now, or an optional one such as Undo. Not for: an error of one field (use Field), or a message that must stay until it is solved (use Alert or Flashbar).",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -432,7 +432,7 @@
       "name": "form",
       "type": "registry:ui",
       "title": "Form",
-      "description": "Compound form on Base UI Field + react-hook-form + Zod. Single island because compound state.",
+      "description": "Compound form on Base UI Field + react-hook-form + Zod. Single island because compound state. Use for: a form validated against a Zod schema, on react-hook-form. Not for: a single control (use Field), or a form that must work without its script.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -583,7 +583,7 @@
       "name": "navigation",
       "type": "registry:ui",
       "title": "Navigation & menus",
-      "description": "Combobox, Command palette (⌘K), Navigation menu, Menubar, Stepper.",
+      "description": "Combobox, Command palette (⌘K), Navigation menu, Menubar, Stepper. Use for: picking from a long list by typing (Combobox), running commands (Command palette), site links with panels (Navigation menu), application menus (Menubar) and steps in order (Stepper). Not for: a few options that fit on screen (use Radio group), or a menubar as the navigation of an ordinary website.",
       "dependencies": [
         "@base-ui/react",
         "clsx",
@@ -655,7 +655,7 @@
       "name": "overlays",
       "type": "registry:ui",
       "title": "Overlays",
-      "description": "Tooltip, Popover, Alert dialog, Hover card, Context menu — all on Base UI portals.",
+      "description": "Tooltip, Popover, Alert dialog, Hover card, Context menu — all on Base UI portals. Use for: a short label (Tooltip), controls beside what opened them (Popover), confirming a destructive action (Alert dialog), a preview of a link (Hover card) and actions on an item (Context menu). Not for: information people must have in a Tooltip, Hover card or Context menu, which are easy to miss and hard to reach on touch screens.",
       "dependencies": [
         "@base-ui/react",
         "clsx",
@@ -711,7 +711,7 @@
       "name": "disclosure",
       "type": "registry:ui",
       "title": "Disclosure & layout",
-      "description": "Accordion, Collapsible, Avatar, Skeleton, Separator, Scroll area, Aspect ratio.",
+      "description": "Accordion, Collapsible, Avatar, Skeleton, Separator, Scroll area, Aspect ratio. Use for: detail shown when asked (Accordion, Collapsible), a picture of a person (Avatar), a loading shape (Skeleton), dividing (Separator), scrolling in a box (Scroll area) and fixed proportions (Aspect ratio). Not for: hiding what most people need, or a wait with no known shape (use Spinner).",
       "dependencies": [
         "@base-ui/react",
         "clsx",
@@ -773,7 +773,7 @@
       "name": "feedback",
       "type": "registry:ui",
       "title": "Navigation & feedback",
-      "description": "Breadcrumb, Pagination, Alert, Spinner, Meter, Kbd, Description list, Empty state, Error state.",
+      "description": "Breadcrumb, Pagination, Alert, Spinner, Meter, Kbd, Description list, Empty state, Error state. Use for: where you are and moving through pages, a message in the page, a wait, a measured level, key hints, name and value pairs, and an empty or failed list. Not for: the progress of a task (use ProgressBar), or a passing confirmation (use Toast).",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -893,7 +893,7 @@
       "name": "field-type",
       "type": "registry:ui",
       "title": "fieldType",
-      "description": "One field definition (money, status, date, select…) drives DataTable cell rendering, PropertyFilter widgets, Form fields, and description-list rows — instead of wiring each surface by hand.",
+      "description": "One field definition (money, status, date, select…) drives DataTable cell rendering, PropertyFilter widgets, Form fields, and description-list rows — instead of wiring each surface by hand. Use for: one data field that appears as a table cell, a filter, a form input and a detail row. Not for: a value shown or edited in one place only (use the component itself).",
       "dependencies": [
         "react-day-picker",
         "zod"
@@ -931,7 +931,7 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "DataTable",
-      "description": "Generic <DataTable> on TanStack Table + Virtual. Sort, filter, column visibility/pinning, resizing, virtualization, URL state sync, row selection + ActionBar, per-column filters, expandable rows, summary row, localStorage-persisted visibility, and a server-driven `request` contract wired through useListing.",
+      "description": "Generic <DataTable> on TanStack Table + Virtual. Sort, filter, column visibility/pinning, resizing, virtualization, URL state sync, row selection + ActionBar, per-column filters, expandable rows, summary row, localStorage-persisted visibility, and a server-driven `request` contract wired through useListing. Use for: many rows that people sort, filter, select or page through. Not for: a short static table (use Table), or the values of one record (use Description list).",
       "dependencies": [
         "@base-ui/react",
         "@tanstack/react-table",
@@ -1078,7 +1078,7 @@
       "name": "kpis",
       "type": "registry:ui",
       "title": "KPI primitives",
-      "description": "Tremor-Raw-style: KpiCard, Metric, ProgressBar, Tracker, Callout, Divider. CSS-var-themed, dark-mode-flip.",
+      "description": "Tremor-Raw-style: KpiCard, Metric, ProgressBar, Tracker, Callout, Divider. CSS-var-themed, dark-mode-flip. Use for: a headline number with its change, progress, a status history, a note and a labelled divider. Not for: a trend over many points (use Charts), or numbers nobody acts on.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -1128,7 +1128,7 @@
       "name": "charts",
       "type": "registry:ui",
       "title": "Charts",
-      "description": "Themed Recharts wrappers (Line, Bar, Area, Donut). Colors come from --chart-1..5 CSS vars.",
+      "description": "Themed Recharts wrappers (Line, Bar, Area, Donut). Colors come from --chart-1..5 CSS vars. Use for: a trend (line, area), a comparison (bar) or the parts of a whole in a few slices (donut). Not for: a handful of exact values (use Table), or a tiny trend beside a number (use Sparkline).",
       "dependencies": [
         "clsx",
         "recharts",
@@ -1194,7 +1194,7 @@
       "name": "motion",
       "type": "registry:component",
       "title": "Motion (lazy)",
-      "description": "LazyMotion + domAnimation pattern with strict mode. Motion code is in a separate lazy chunk.",
+      "description": "LazyMotion + domAnimation pattern with strict mode. Motion code is in a separate lazy chunk. Use for: React animation that CSS transitions cannot do, loaded when needed. Not for: hover, focus or entrance effects that CSS already does.",
       "dependencies": [
         "motion"
       ],
@@ -1223,7 +1223,7 @@
       "name": "pwa",
       "type": "registry:component",
       "title": "PWA prompts",
-      "description": "InstallButton + UpdateToast — driven by virtual:pwa-register events through Nano Stores.",
+      "description": "InstallButton + UpdateToast — driven by virtual:pwa-register events through Nano Stores. Use for: offering to install the app and saying that a new version is ready. Not for: a site that is not installable, or asking to install before the person has used it.",
       "dependencies": [
         "@nanostores/react",
         "@vite-pwa/astro",
@@ -1262,7 +1262,7 @@
       "name": "extras",
       "type": "registry:ui",
       "title": "Extras & data-viz",
-      "description": "Tree view, Timeline, Bar list, Sparkline, Gauge.",
+      "description": "Tree view, Timeline, Bar list, Sparkline, Gauge. Use for: a hierarchy (Tree view), events in order (Timeline), ranked values (Bar list), a trend beside a number (Sparkline) and one value on a scale (Gauge). Not for: a flat list, or values people must read exactly (use Table).",
       "dependencies": [
         "clsx",
         "lucide-react",
@@ -1319,7 +1319,7 @@
       "name": "gen-ai",
       "type": "registry:ui",
       "title": "Generative AI",
-      "description": "Chat thread (stick-to-bottom scroll), prompt input, streaming + thinking states, AI output label (disclosure), citations, and response feedback.",
+      "description": "Chat thread (stick-to-bottom scroll), prompt input, streaming + thinking states, AI output label (disclosure), citations, and response feedback. Use for: a chat with an AI model, with streamed text, the notice that it is AI, sources and feedback. Not for: messages between people, or a form that calls a model once.",
       "dependencies": [
         "clsx",
         "lucide-react",
@@ -1370,7 +1370,7 @@
       "name": "error-boundary",
       "type": "registry:component",
       "title": "ErrorBoundary",
-      "description": "Throw an error inside an island — get a pre-filled GitHub issue with stack trace, component path, URL, and UA.",
+      "description": "Throw an error inside an island — get a pre-filled GitHub issue with stack trace, component path, URL, and UA. Use for: keeping a crash inside one island and letting the person report it. Not for: errors of event handlers or requests, which it does not catch (use Error state or Toast).",
       "dependencies": [],
       "devDependencies": [
         "@types/react"
@@ -1392,7 +1392,7 @@
       "name": "splitter",
       "type": "registry:ui",
       "title": "Splitter",
-      "description": "Resizable master-detail panes on @zag-js/splitter (ADR 0009 — Base UI ships no equivalent). Drag or arrow-key resize, per-panel min/max size.",
+      "description": "Resizable master-detail panes on @zag-js/splitter (ADR 0009 — Base UI ships no equivalent). Drag or arrow-key resize, per-panel min/max size. Use for: panes that people resize, such as a list beside its detail. Not for: a fixed page layout, or panes side by side on a phone.",
       "dependencies": [
         "@zag-js/react",
         "@zag-js/splitter",
@@ -1420,7 +1420,7 @@
       "name": "action-bar",
       "type": "registry:ui",
       "title": "Action Bar",
-      "description": "Bottom-anchored, dismissible bulk-action toolbar — the \"N items selected\" pattern. Data-source agnostic: plugs into DataTable row selection or any other list.",
+      "description": "Bottom-anchored, dismissible bulk-action toolbar — the \"N items selected\" pattern. Data-source agnostic: plugs into DataTable row selection or any other list. Use for: actions on the items selected right now. Not for: the main actions of a page, or a message (use Toast or Alert).",
       "dependencies": [
         "clsx",
         "lucide-react",
@@ -1446,7 +1446,7 @@
       "name": "download-trigger",
       "type": "registry:ui",
       "title": "Download Trigger",
-      "description": "Icon/label button with a loading state while an async export function runs, then downloads the resolved Blob. Standalone — pairs with DataTable's `onExport` prop but composes into any export flow.",
+      "description": "Icon/label button with a loading state while an async export function runs, then downloads the resolved Blob. Standalone — pairs with DataTable's `onExport` prop but composes into any export flow. Use for: a file built when asked for, with a wait and a failure to show. Not for: a file that already has a URL (use a link with download).",
       "dependencies": [
         "class-variance-authority",
         "clsx",
@@ -1483,7 +1483,7 @@
       "name": "feedback-fab",
       "type": "registry:component",
       "title": "FeedbackFAB",
-      "description": "Local diagnostics and a pre-filled GitHub issue form.",
+      "description": "Local diagnostics and a pre-filled GitHub issue form. Use for: letting people who use the site file a GitHub issue with diagnostics filled in. Not for: private reports, or people without a GitHub account.",
       "dependencies": [],
       "devDependencies": [],
       "files": [
@@ -1498,7 +1498,7 @@
       "name": "slider-field",
       "type": "registry:ui",
       "title": "SliderField",
-      "description": "Slider with a precise numeric input.",
+      "description": "Slider with a precise numeric input. Use for: a rough amount that can also be typed, such as a budget or a volume. Not for: a value entered often and exactly (use Number field), or a range with two ends.",
       "dependencies": [
         "@base-ui/react",
         "clsx",
@@ -1539,7 +1539,7 @@
       "name": "command-palette",
       "type": "registry:ui",
       "title": "CommandPalette",
-      "description": "Keyboard command dialog with suggestions and recent items.",
+      "description": "Keyboard command dialog with suggestions and recent items. Use for: reaching commands and pages by typing, as a shortcut. Not for: the only way to an action, or the value of a field (use Combobox).",
       "dependencies": [
         "@base-ui/react",
         "clsx",
@@ -1586,7 +1586,7 @@
       "name": "app-layout-block",
       "type": "registry:block",
       "title": "App Layout variants",
-      "description": "Both sidebar examples and their shared app layout.",
+      "description": "Both sidebar examples and their shared app layout. Use for: an application with a sidebar around its content. Not for: a marketing page or an article.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -1626,7 +1626,7 @@
       "name": "login-block",
       "type": "registry:block",
       "title": "Login block",
-      "description": "Branded form with validation and password visibility.",
+      "description": "Branded form with validation and password visibility. Use for: the screen of a sign-in form. Not for: authentication itself, which you connect to your provider.",
       "dependencies": [
         "@base-ui/react",
         "@hookform/resolvers",
@@ -1697,7 +1697,7 @@
       "name": "settings-block",
       "type": "registry:block",
       "title": "Settings block",
-      "description": "Profile, notification, appearance and danger-zone tabs.",
+      "description": "Profile, notification, appearance and danger-zone tabs. Use for: a starting point for account settings in tabs. Not for: saving anything as it is: connect it to your data.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -1810,7 +1810,7 @@
       "name": "marketing-blocks",
       "type": "registry:block",
       "title": "Marketing blocks",
-      "description": "Astro components and graphics for a static landing.",
+      "description": "Astro components and graphics for a static landing. Use for: the sections of a static landing page. Not for: screens inside an application.",
       "dependencies": [],
       "devDependencies": [],
       "files": [
@@ -1860,7 +1860,7 @@
       "name": "hero-media",
       "type": "registry:block",
       "title": "Hero media",
-      "description": "Token-based hero pictures with optional lazy WebGL.",
+      "description": "Token-based hero pictures with optional lazy WebGL. Use for: the picture at the top of a landing page, drawn in code. Not for: showing the real product or real data (use a screenshot).",
       "dependencies": [
         "three"
       ],
