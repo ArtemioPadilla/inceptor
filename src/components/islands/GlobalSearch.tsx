@@ -78,15 +78,16 @@ type Words = typeof en.search;
 const wordsOf = (): Words =>
   typeof document !== 'undefined' && document.documentElement.lang === 'es' ? es.search : en.search;
 
-function navCommands(words: Words): CommandItem[] {
+function navCommands(words: Words, go: (url: string) => void): CommandItem[] {
   const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
-  const to = (path: string) => () => window.location.assign(base + path);
-  // Only the home has a Spanish version.
+  const to = (path: string) => () => go(base + path);
+  // Where the header goes too: the home, the gallery and the docs have a Spanish page.
+  const local = words === es.search ? '/es' : '';
   return [
-    { label: words.home, hint: words.homeHint, onSelect: to(words === es.search ? '/es/' : '/') },
-    { label: words.gallery, hint: words.galleryHint, onSelect: to('/gallery/') },
+    { label: words.home, hint: words.homeHint, onSelect: to(`${local}/`) },
+    { label: words.gallery, hint: words.galleryHint, onSelect: to(`${local}/gallery/`) },
     { label: words.demos, hint: words.demosHint, onSelect: to('/demos/') },
-    { label: words.docs, hint: words.docsHint, onSelect: to('/docs/') },
+    { label: words.docs, hint: words.docsHint, onSelect: to(`${local}/docs/`) },
     { label: words.blog, hint: words.blogHint, onSelect: to('/blog/') },
   ];
 }
@@ -205,57 +206,61 @@ export function GlobalSearchInner({
           an island; instead the header imports this island and renders it as a
           button via the `triggerRef` pattern. GlobalSearch manages its own open
           state and exposes a trigger button for the header to use. */}
-      {!launcher && <button
-        type="button"
-        id="global-search-trigger"
-        // Named by its visible text ("Search ⌘K"), never an aria-label that
-        // differs from it: voice-control users say what they see (WCAG 2.5.3,
-        // axe label-content-name-mismatch, #368). The shortcut is declared here.
-        aria-keyshortcuts="Meta+K Control+K"
-        onClick={() => setOpen(true)}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs sm:min-h-9 sm:min-w-0 text-muted-foreground transition-colors hover:text-primary font-mono"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+      {!launcher && (
+        <button
+          type="button"
+          id="global-search-trigger"
+          // Named by its visible text ("Search ⌘K"), never an aria-label that
+          // differs from it: voice-control users say what they see (WCAG 2.5.3,
+          // axe label-content-name-mismatch, #368). The shortcut is declared here.
+          aria-keyshortcuts="Meta+K Control+K"
+          onClick={() => setOpen(true)}
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs sm:min-h-9 sm:min-w-0 text-muted-foreground transition-colors hover:text-primary font-mono"
         >
-          <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-        </svg>
-        {/* One label: screen-reader-only below sm (icon-only button), visible from sm up. */}
-        <span className="sr-only sm:not-sr-only">{words === es.search ? es.chrome.search : en.chrome.search}</span>{' '}
-        <kbd className="hidden sm:inline-flex h-4 select-none items-center gap-0.5 rounded border border-border bg-muted px-1 text-[0.6875rem] font-mono text-muted-foreground">
-          {shortcut}
-        </kbd>
-      </button>}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          {/* One label: screen-reader-only below sm (icon-only button), visible from sm up. */}
+          <span className="sr-only sm:not-sr-only">
+            {words === es.search ? es.chrome.search : en.chrome.search}
+          </span>{' '}
+          <kbd className="hidden sm:inline-flex h-4 select-none items-center gap-0.5 rounded border border-border bg-muted px-1 text-[0.6875rem] font-mono text-muted-foreground">
+            {shortcut}
+          </kbd>
+        </button>
+      )}
 
       {/* The whole dialog composition lives in this one island — compound-
           component rule: all Base UI Dialog parts must share a single React
           root. CommandPalette handles the dialog internally. */}
       {opened && (
         <React.Suspense fallback={null}>
-        <CommandPalette
-          items={navCommands(words)}
-          labels={words}
-          onQueryChange={setQuery}
-          results={known?.pages ?? []}
-          note={note}
-          placeholder={words.placeholder}
-          // We manage open state here so we can control the ⌘K binding. Disable
-          // the built-in ⌘K inside CommandPalette to avoid double-registration.
-          shortcut={false}
-          open={open}
-          onOpenChange={setOpen}
-          finalFocus={launcher ? () => launcher : undefined}
-        />
+          <CommandPalette
+            items={navCommands(words, go)}
+            labels={words}
+            onQueryChange={setQuery}
+            results={known?.pages ?? []}
+            note={note}
+            placeholder={words.placeholder}
+            // We manage open state here so we can control the ⌘K binding. Disable
+            // the built-in ⌘K inside CommandPalette to avoid double-registration.
+            shortcut={false}
+            open={open}
+            onOpenChange={setOpen}
+            finalFocus={launcher ? () => launcher : undefined}
+          />
         </React.Suspense>
       )}
     </>
