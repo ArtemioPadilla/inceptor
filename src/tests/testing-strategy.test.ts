@@ -11,6 +11,7 @@ import sourceOnly from './source-only-tests.json';
  * that after a bug it is clear whether a check failed or the risk was accepted (#498).
  */
 const PAGE = 'docs/testing/strategy.md';
+const SELF = 'src/tests/testing-strategy.test.ts';
 const read = (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 const tracked = (...globs: string[]) =>
   execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', ...globs], {
@@ -81,6 +82,7 @@ describe(PAGE, () => {
       'CONTRIBUTING.md',
       'docs/INDEX.md',
       'docs/PRINCIPLES.md',
+      'docs/foundation/accessibility.md',
       'src/content/docs/building/testing.md',
       'src/content/docs/building/visual-regression.md',
     ])
@@ -106,16 +108,21 @@ describe('the rules of the page', () => {
     const off = tests.flatMap((f) =>
       read(f)
         .split('\n')
-        .filter((l) => /\b(?:it|test|describe)\.(?:skip|fixme|todo)(?:\.\w+)?\(\s*['"`]/.test(l))
-        .filter((l) => !/\/\/ flaky #\d+ since \d{4}-\d{2}-\d{2}/.test(l))
-        .map((l) => `${f}: ${l.trim()}`),
+        .map((line, i, all) => ({
+          line,
+          near: `${line}\n${all[i - 1] ?? ''}\n${all[i + 1] ?? ''}`,
+        }))
+        .filter(({ line }) =>
+          /\b(?:it|test|describe)\.(?:skip|fixme|todo)(?:\.\w+)?\(\s*['"`]/.test(line),
+        )
+        .filter(({ near }) => !/\/\/ flaky #\d+ since \d{4}-\d{2}-\d{2}/.test(near))
+        .map(({ line }) => `${f}: ${line.trim()}`),
     );
     expect(off).toEqual([]);
   });
 
   it('Monday names the ones that have been off for more than 14 days', () => {
-    const off = (file: string, since: string) =>
-      `${file}:  }); // flaky #7 since ${since}`;
+    const off = (file: string, since: string) => `${file}:  }); // flaky #7 since ${since}`;
     const grep = [off('a.test.ts', '2027-01-01'), off('b.test.ts', '2027-01-10'), ''].join('\n');
     expect(oldFlaky(grep, new Date('2027-01-16T12:00:00Z'))).toEqual(['a.test.ts (#7): 15 days']);
     expect(oldFlaky(grep, new Date('2027-01-15T12:00:00Z'))).toEqual([]);
@@ -132,29 +139,72 @@ describe('the rules of the page', () => {
     expect(above).toEqual([]);
   });
 
-  /** Reads our code as text and runs none of it. */
-  const onlyReads = (f: string) => {
-    const text = read(f);
-    const from = [
-      ...text.matchAll(/^(?:import|export)\s[^;]*?from\s+['"]([^'"]+)['"]/gms),
-      ...text.matchAll(/\bimport\(\s*['"`]([^'"`]+)/g),
-      ...text.matchAll(/^import\s+['"]([^'"]+)['"]/gm),
+  /**
+   * Reads our code as text and runs none of it. It goes by what the file imports, so a test
+   * that runs the text another way (in jsdom, through a parser) says how in a comment.
+   */
+  const onlyReads = (whole: string) => {
+    // `import(` between double quotes is a text that the test looks for.
+    const text = whole.replace(/"[^"\n]*\bimport\([^"\n]*"/g, '""');
+    const ours = (path: string) => /^(?:\.|@\/)/.test(path);
+    const imports = [
+      ...text.matchAll(/^import\s+(?!type\b)(?:[^;'"]*?\sfrom\s+)?['"]([^'"]+)['"]/gm),
+      ...text.matchAll(/(?:await|=>|return|\()\s*import\(\s*['"`]([^'"`]+)/g),
     ].map((m) => m[1] ?? '');
-    const code =
-      from.some((i) => /^(?:\.|@\/).*\.(?:tsx?|astro|css|mjs)\?raw$/.test(i)) ||
-      (/readFileSync|import\.meta\.glob/.test(text) &&
-        /['"`/]src\/|\.\.\/(?:components|pages|layouts|lib|styles)\//.test(text));
+    const reads =
+      imports.some((p) => ours(p) && /\.(?:tsx?|astro|css|mjs)\?raw$/.test(p)) ||
+      (/\breadFile(?:Sync)?\(|import\.meta\.glob/.test(text) &&
+        /['"`/]src\/|\.\.\/(?:components|pages|layouts|lib|styles)\/|['"`]\.\/[\w.-]+\.(?:tsx|astro|css)['"`]/.test(
+          text,
+        ));
     const runs =
-      from.some((i) => /^(?:\.|@\/)/.test(i) && !/\?raw$|\.json$/.test(i)) ||
-      /\b(?:exec|execFile|spawn)(?:Sync)?\(/.test(text);
-    return code && !runs;
+      imports.some((p) => ours(p) && !/\?raw$|\.json$/.test(p)) ||
+      /(?<![.\w])(?:exec|execFile|spawn)(?:Sync)?\(/.test(text) ||
+      /\/\/ runs the code: \S/.test(text);
+    return reads && !runs;
   };
 
+  it.each([
+    ['?raw', "import src from './a.tsx?raw';", true],
+    [
+      'a type is not the code',
+      "import type { A } from './a';\nimport src from './a.tsx?raw';",
+      true,
+    ],
+    ['by its address', "const t = readFileSync(new URL('./a.tsx', import.meta.url));", true],
+    ['with fs/promises', "const t = await readFile('src/pages/index.astro');", true],
+    [
+      'an import inside a string',
+      "expect(src).toContain(\"await import('@/a')\");\nimport src from './a.tsx?raw';",
+      true,
+    ],
+    [
+      '/x/.exec() is not a program',
+      "import src from './a.tsx?raw';\nconst m = /a/.exec(src);",
+      true,
+    ],
+    ['it renders too', "import { A } from './a';\nimport src from './a.tsx?raw';", false],
+    [
+      'it loads the module',
+      "const t = readFileSync('src/a.ts');\nconst m = await import('./a');",
+      false,
+    ],
+    ['it runs a script', "const t = readFileSync('src/a.ts');\nexecFileSync('node', []);", false],
+    [
+      'it says how',
+      "import css from './a.css?raw';\n// runs the code: postcss gives the rules",
+      false,
+    ],
+    ['it reads a document', "const t = readFileSync('docs/INDEX.md');", false],
+  ])('tells them apart: %s', (_, text, expected) => {
+    expect(onlyReads(text)).toBe(expected);
+  });
+
   it('no new test only reads the code', () => {
-    const found = tests.filter((f) => f.startsWith('src/') && onlyReads(f));
+    const found = tests.filter((f) => f.startsWith('src/') && f !== SELF && onlyReads(read(f)));
     expect(
       found.filter((f) => !sourceOnly.includes(f)),
-      'These read the code and run none of it: test what it does (docs/testing/strategy.md)',
+      'These read the code and run none of it. Test what it does, or say how yours runs it in a comment: // runs the code: … (docs/testing/strategy.md)',
     ).toEqual([]);
     expect(
       sourceOnly.filter((f) => !found.includes(f)),
@@ -163,7 +213,7 @@ describe('the rules of the page', () => {
   });
 
   it('and the list only gets shorter: lower this number with it, never raise it', () => {
-    expect(sourceOnly.length).toBeLessThanOrEqual(69);
+    expect(sourceOnly.length).toBeLessThanOrEqual(68);
   });
 });
 

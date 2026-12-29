@@ -494,10 +494,9 @@ the steps are in `.claude/checklists/new-project.md`.
 - Other gates in `npm run check`: ESLint (`lint`), `check:pragmas`,
   `check:budgets` (per-page JS budgets) and the axe-core pin
   (`src/tests/axe-gate-pin.test.ts`, part of `npm run test`).
-- Browser accessibility passes (`npm run a11y`) run in CI only from
-  `visual.yml` (manual dispatch and weekly), not per PR. For UI changes, ask
-  the human and dispatch `visual.yml` once when it is justified; it is not an
-  automatic requirement (see the CI budget rules in `AGENTS.md`).
+- What each check catches, when it runs and what nobody tests:
+  `docs/testing/strategy.md`. Browser checks run in `visual.yml`, weekly or by hand:
+  for UI changes, ask the human and dispatch it once (CI budget rules, `AGENTS.md`).
 
 ## References
 

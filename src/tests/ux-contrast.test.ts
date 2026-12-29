@@ -18,10 +18,8 @@ import { fileURLToPath } from 'node:url';
  * APIs aren't available in Node.
  */
 
-const css = readFileSync(
-  fileURLToPath(new URL('../styles/global.css', import.meta.url)),
-  'utf-8',
-);
+// runs the code: computes each pair of colours from the values in the file
+const css = readFileSync(fileURLToPath(new URL('../styles/global.css', import.meta.url)), 'utf-8');
 
 interface Vars {
   [name: string]: string;
@@ -51,9 +49,7 @@ const { light: lightVars, dark: darkVars } = extractLightDarkVars();
 
 /** Parse an oklch(L C H) string to sRGB. Best-effort, sufficient for AA contrast. */
 function oklchToSrgb(value: string): [number, number, number] | null {
-  const m = value.match(
-    /oklch\(\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)(?:\s*\/\s*([0-9.%]+))?\s*\)/i,
-  );
+  const m = value.match(/oklch\(\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)(?:\s*\/\s*([0-9.%]+))?\s*\)/i);
   if (!m) return null;
   // Non-null: the regex has 4 capture groups; m[1..3] always present when m is truthy.
   const L = parseFloat(m[1]!);

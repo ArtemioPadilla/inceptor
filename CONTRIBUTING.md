@@ -21,15 +21,9 @@ npm run check         # astro diagnostics
 `/showcase` and `/dashboard` are snapshotted by Playwright in both light and dark.
 Baselines live under `tests/__screenshots__/{chromium-light,chromium-dark}/`.
 
-The workflow at `.github/workflows/visual.yml` re-runs Playwright on manual dispatch and weekly (not on every PR, to save CI minutes; see `docs/runbooks/ci-cost.md`). Dispatch it from the Actions tab before merging UI changes.
-
-> ⚠️ **Initial baselines were captured on macOS** and may produce false-positive
-> diffs against Ubuntu CI runners due to system font metric differences (~20–50px
-> in total page height). The CI job is currently configured with
-> `continue-on-error: true` (advisory mode). The fix is to refresh baselines from
-> a Linux environment — see "Refresh baselines in CI's environment" below. Once
-> baselines are platform-stable, remove the `continue-on-error` flag in
-> `.github/workflows/visual.yml` to turn the gate back on.
+`.github/workflows/visual.yml` compares them. When it runs, and what the other checks
+catch, is in [`docs/testing/strategy.md`](./docs/testing/strategy.md). Dispatch it from the
+Actions tab before merging UI changes.
 
 ### Update baselines after an intentional visual change
 

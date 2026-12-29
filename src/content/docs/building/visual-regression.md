@@ -10,13 +10,12 @@ production. This scaffold uses Playwright for snapshot-based comparison.
 
 1. Playwright renders pages in a headless Chromium instance
 2. Snapshots are stored in `tests/__screenshots__/`
-3. The `visual.yml` workflow compares against stored snapshots when dispatched
-   manually (Actions tab) and on a weekly schedule, not on every PR (CI cost, #334)
-4. Any pixel-level difference fails that run; dispatch it before merging UI
-   changes and require it in review if you rely on it
+3. The `visual.yml` workflow compares against stored snapshots
+4. A difference above the threshold fails that run
 
-The `visual.yml` workflow is **separate from the main CI** — it uses the same
-Playwright runner but a different trigger (dispatch and weekly schedule).
+When it runs, and what it does not see, is in
+[`docs/testing/strategy.md`](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/testing/strategy.md).
+Run it from the Actions tab, on your branch, before merging a UI change.
 
 ## Running locally
 

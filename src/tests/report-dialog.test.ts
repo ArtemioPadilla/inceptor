@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * The component is an .astro file with an inline script: this puts its own markup in the
  * page and runs its own script, so nothing here is a copy that can fall behind.
  */
+// runs the code: the component's own script, in jsdom, over its own markup
 const source = readFileSync(join(process.cwd(), 'src/components/common/FeedbackFAB.astro'), 'utf8');
 const script = source.match(/<script is:inline>([\s\S]*?)<\/script>/)?.[1] ?? '';
 const markup = source

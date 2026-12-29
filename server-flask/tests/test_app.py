@@ -134,7 +134,7 @@ def test_form_502_when_the_downstream_fails(client, downstream, capfd, caplog, k
 
 def test_newsletter(client, downstream):
     downstream()
-    ok = client.post("/api/newsletter", json={"email": "a@b.com", "website": ""})
+    ok = client.post("/api/newsletter", json={"email": "ada@example.com", "website": ""})
     bad = client.post("/api/newsletter", json={"email": "x", "website": ""})
     assert ok.status_code == 200
     assert bad.status_code == 422

@@ -69,7 +69,7 @@ describe('contact', () => {
 describe('newsletter', () => {
   it('accepts a valid email', async () => {
     downstream(200);
-    const res = await postJson('/api/newsletter', { email: 'a@b.com', website: '' });
+    const res = await postJson('/api/newsletter', { email: 'ada@example.com', website: '' });
     expect(res.status).toBe(200);
   });
   it('422s an invalid email', async () => {

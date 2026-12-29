@@ -8,7 +8,8 @@
  * It also says when `## Now` breaks its own rules: one goal in one sentence, ten
  * issues at most, a slot for debt, and something out for each thing in; and which
  * lines of the list to go through before merging caught nothing in six months (#470),
- * or that the last three sessions with people found nothing (#497).
+ * that the last three sessions with people found nothing (#497), or that a test has been
+ * turned off for more than 14 days (#498).
  *
  *   node scripts/monday.mjs [--file <roadmap>]
  */
@@ -23,6 +24,7 @@ const QUIET_DAYS = 214; // six months after the end of the month it names
 const CHECKLIST = '.claude/checklists/before-merge.md';
 const SESSIONS = 'docs/runbooks/try-it.md';
 const EMPTY_SESSIONS = 3;
+const FLAKY_DAYS = 14;
 const FIX_WINDOW = '90 days';
 const BUG_LABELS = ['bug', 'type:fix'];
 const DAY = 86_400_000;
@@ -157,6 +159,15 @@ export function emptySessions(markdown) {
   return rows.length - 1 - rows.findLastIndex((row) => !empty(row));
 }
 
+/** Tests turned off for more than 14 days. `grep` is the output of git grep (#498). */
+export function oldFlaky(grep, today) {
+  return grep.split('\n').flatMap((line) => {
+    const m = line.match(/^([^:]+):.*\/\/ flaky (#\d+) since (\d{4}-\d\d-\d\d)/);
+    const days = m ? Math.floor((today.getTime() - Date.parse(m[3])) / DAY) : 0;
+    return days > FLAKY_DAYS ? [`${m[1]} (${m[2]}): ${days} days`] : [];
+  });
+}
+
 function ask(command, args) {
   try {
     return execFileSync(command, args, {
@@ -230,6 +241,13 @@ function main() {
       [`${empty} in a row found nothing: delete ${SESSIONS}`],
       '',
     );
+  const flaky = oldFlaky(
+    ask('git', ['grep', '-E', '// flaky #[0-9]+ since ', '--', '*.test.*', '*.spec.*', '*.py']) ??
+      '',
+    new Date(),
+  );
+  if (flaky.length > 0)
+    show(`Tests turned off for more than ${FLAKY_DAYS} days: fix or delete`, flaky, '');
   if (problems.length > 0) show('Fix in ROADMAP.md, under "Now"', problems, '');
   if (!open)
     console.log(

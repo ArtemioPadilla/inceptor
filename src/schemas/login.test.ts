@@ -4,7 +4,7 @@ import { LoginSchema } from './login';
 describe('LoginSchema (Spec-DD)', () => {
   it('accepts valid email + 8+ char password', () => {
     const result = LoginSchema.safeParse({
-      email: 'a@b.com',
+      email: 'ada@example.com',
       password: '12345678',
     });
     expect(result.success).toBe(true);
@@ -26,7 +26,7 @@ describe('LoginSchema (Spec-DD)', () => {
 
   it('rejects passwords shorter than 8 characters', () => {
     const result = LoginSchema.safeParse({
-      email: 'a@b.com',
+      email: 'ada@example.com',
       password: '1234567',
     });
     expect(result.success).toBe(false);
@@ -52,7 +52,7 @@ describe('LoginSchema (Spec-DD)', () => {
     // Cast through unknown so TypeScript doesn't error on the extra prop —
     // Zod accepts and strips it at parse time, which is exactly what we're testing.
     const input = {
-      email: 'a@b.com',
+      email: 'ada@example.com',
       password: '12345678',
       extraField: 'should be dropped',
     } as unknown as { email: string; password: string };

@@ -29,3 +29,5 @@ export function mostFixed(log: string): { file: string; fixes: number }[];
 export function quietItems(markdown: string, today: Date): string[];
 /** How many sessions, counted from the last one back, found nothing. */
 export function emptySessions(markdown: string): number;
+/** Tests turned off for more than 14 days, from the output of `git grep`. */
+export function oldFlaky(grep: string, today: Date): string[];

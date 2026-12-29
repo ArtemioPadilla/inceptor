@@ -13,13 +13,12 @@
 Ten issues at most. The one marked `(debt)` is a fixed slot: when it closes,
 another debt takes it. `(waits: …)` names what it needs from outside.
 
-1. #498 One page that says what is tested, what is not, and why
-2. #499 One risk map: what happens if this fails, and what else it touches
-3. #500 Bugs that leave a lesson
-4. #501 Close a phase with its root cause, and stop after the second rejection
-5. #411 Try the public demos on a real iPhone (waits: an iPhone)
-6. #388 Look at glass and the 3D hero in Safari and Firefox (waits: a Mac)
-7. #389 Run the desktop and Android builds on real devices (waits: a Mac and an Android phone)
+1. #499 One risk map: what happens if this fails, and what else it touches
+2. #500 Bugs that leave a lesson
+3. #501 Close a phase with its root cause, and stop after the second rejection
+4. #411 Try the public demos on a real iPhone (waits: an iPhone)
+5. #388 Look at glass and the 3D hero in Safari and Firefox (waits: a Mac)
+6. #389 Run the desktop and Android builds on real devices (waits: a Mac and an Android phone)
 
 ### In and out
 
