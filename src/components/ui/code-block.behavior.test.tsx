@@ -2,6 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import {
   CodeBlock,
   CodeBlockActions,
@@ -78,6 +79,16 @@ describe('CodeBlockCopyButton', () => {
     await press();
     expect(status()).toHaveTextContent('Copied');
     expect(screen.queryByText(/Could not copy/)).toBeNull();
+  });
+});
+
+describe('CodeBlockCopyButton before its script runs', () => {
+  it('is off in the HTML of the server, so that no press goes unanswered', () => {
+    const html = document.createElement('div');
+    html.innerHTML = renderToString(<CodeBlockCopyButton value="x" />);
+    expect(html.querySelector('button')).toBeDisabled();
+    render(<CodeBlockCopyButton value="x" />);
+    expect(button()).toBeEnabled();
   });
 });
 
