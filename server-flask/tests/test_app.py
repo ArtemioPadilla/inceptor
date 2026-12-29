@@ -209,3 +209,53 @@ def test_contract_matches_node_golden():
         return {p: sorted(methods.keys()) for p, methods in spec["paths"].items()}
 
     assert surface(doc) == surface(golden)
+
+
+# CORS is the extension's behaviour, not ours: these pin what the static site
+# relies on, so a flask-cors upgrade cannot change it without a failing test.
+SITE = "https://site.example"
+PREFLIGHT = {
+    "Origin": SITE,
+    "Access-Control-Request-Method": "POST",
+    "Access-Control-Request-Headers": "content-type",
+}
+
+
+@pytest.fixture
+def cors_client(monkeypatch):
+    def set_up(origin):
+        monkeypatch.setattr(config, "cors_origin", origin)
+        return create_app().test_client()
+
+    return set_up
+
+
+@pytest.mark.parametrize("configured", ["*", SITE])
+def test_cors_allows_the_site(cors_client, configured):
+    res = cors_client(configured).get("/api/health", headers={"Origin": SITE})
+    assert res.headers["Access-Control-Allow-Origin"] == SITE
+    assert "Access-Control-Allow-Credentials" not in res.headers
+
+
+@pytest.mark.parametrize(
+    "origin",
+    ["https://other.example", f"{SITE}.other.example", "https://sitexexample", "null"],
+)
+def test_cors_refuses_other_origins(cors_client, origin):
+    res = cors_client(SITE).get("/api/health", headers={"Origin": origin})
+    assert "Access-Control-Allow-Origin" not in res.headers
+
+
+def test_cors_preflight_lets_the_site_post_json(cors_client):
+    res = cors_client(SITE).options("/api/contact", headers=PREFLIGHT)
+    assert res.status_code == 200
+    assert res.headers["Access-Control-Allow-Origin"] == SITE
+    assert "POST" in res.headers["Access-Control-Allow-Methods"]
+    assert res.headers["Access-Control-Allow-Headers"] == "content-type"
+
+
+def test_cors_never_grants_private_network_access(cors_client):
+    res = cors_client("*").options(
+        "/api/contact", headers={**PREFLIGHT, "Access-Control-Request-Private-Network": "true"}
+    )
+    assert res.headers.get("Access-Control-Allow-Private-Network") != "true"

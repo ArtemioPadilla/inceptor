@@ -30,6 +30,7 @@ What enters before the phase ends says what leaves, or why nothing does: "in #5,
 - 2026-12-29: in #512, a table that saved what nobody chose and erased parts of the address, out nothing, because it is one small PR found by trying the guide of #495
 - 2026-12-29: in #515, focus, announcements and Back on phones, out nothing, because the maintainer asked for them after #511
 - 2026-12-29: in #517, the search dialog of /es/ in Spanish, out nothing, because #459 left it half done
+- 2026-12-29: in #521, updates and Dependabot for the optional servers, out nothing, because known advisories were open
 
 ## Implementation status (2026-12-01)
 

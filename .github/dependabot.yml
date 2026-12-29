@@ -51,6 +51,63 @@ updates:
       prefix: chore
       include: scope
 
+  # The optional backends and the MCP server have their own manifests, so the
+  # "/" entry above does not see them.
+  - package-ecosystem: npm
+    directory: "/server-node"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      hono:
+        patterns:
+          - "hono"
+          - "@hono/*"
+      tooling:
+        patterns:
+          - "vitest"
+          - "typescript"
+          - "tsx"
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: npm
+    directory: "/mcp-server"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      tooling:
+        patterns:
+          - "vitest"
+          - "typescript"
+          - "tsx"
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: pip
+    directory: "/server-flask"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      flask:
+        patterns:
+          - "flask"
+          - "flask-*"
+      tooling:
+        patterns:
+          - "pytest"
+          - "ruff"
+    commit-message:
+      prefix: chore
+      include: scope
+
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
