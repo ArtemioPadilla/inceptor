@@ -89,6 +89,11 @@ describe('performance-budgets.json', () => {
     ]);
   });
 
+  it('writes a limit for the on-demand three.js chunk (#530)', () => {
+    const { lazyChunks } = budgets as unknown as { lazyChunks?: { three?: { maxGzKb: number } } };
+    expect(lazyChunks?.three?.maxGzKb).toBeGreaterThan(0);
+  });
+
   it('holds the redirect stubs (meta refresh, no script) to zero JS', () => {
     expect(budgets.groups.redirects?.maxStaticJsGzKb).toBe(1);
   });
