@@ -20,7 +20,7 @@ function clipboard(writeText: ((text: string) => Promise<void>) | undefined) {
   });
 }
 
-const button = () => screen.getByRole('button', { name: /copy/i });
+const button = () => screen.getByRole('button', { name: /cop(y|ied)/i });
 const status = () => screen.getByRole('status');
 const press = () => act(async () => void fireEvent.click(button()));
 const after = (ms: number) => act(async () => void vi.advanceTimersByTime(ms));
