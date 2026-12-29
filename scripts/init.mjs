@@ -478,7 +478,7 @@ write('package.json', JSON.stringify({
     ...(dna?.axes.hero === 'scene3d' ? ['three'] : []),
   ]),
   devDependencies: pick([
-    '@playwright/test', '@testing-library/jest-dom', '@testing-library/react',
+    '@axe-core/playwright', '@playwright/test', '@testing-library/jest-dom', '@testing-library/react',
     '@testing-library/user-event', '@types/node', '@types/react',
     '@types/react-dom', 'fontkit', 'jsdom', 'npm-run-all', 'prettier',
     'prettier-plugin-astro', 'sharp', 'typescript', 'vitest',

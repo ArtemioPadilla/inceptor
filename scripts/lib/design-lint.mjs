@@ -412,6 +412,47 @@ export function collectMotionSample() {
   return { url: location.pathname, transitions, animations };
 }
 
+/**
+ * Findings from axe-core's `color-contrast` rule on the rendered page (WCAG
+ * 1.4.3, playbook A11Y-2). Text axe cannot judge, over an image or a gradient,
+ * is listed so somebody looks at the screenshot; it never fails a run.
+ */
+export function lintContrast({ violations = [], incomplete = [] }) {
+  const findings = [];
+  const add = (rule, severity, message, evidence) =>
+    findings.push({ rule, severity, message, evidence });
+  const nodes = (results) =>
+    results.filter((r) => r.id === 'color-contrast').flatMap((r) => r.nodes);
+  const describe = ({ target, any }) => {
+    const d = any?.[0]?.data ?? {};
+    const measured = d.contrastRatio
+      ? ` ${d.contrastRatio}:1 (needs ${d.expectedContrastRatio}, ${d.fgColor} on ${d.bgColor})`
+      : '';
+    return `${target.join(' ')}${measured}`;
+  };
+  const list = (found) =>
+    `${found.slice(0, 5).map(describe).join('; ')}${found.length > 5 ? `; and ${found.length - 5} more` : ''}`;
+  const low = nodes(violations);
+  if (low.length) {
+    add(
+      'contrast',
+      'error',
+      `${low.length} text element(s) below WCAG AA contrast: ${list(low)}.`,
+      low.map(describe),
+    );
+  }
+  const unknown = nodes(incomplete);
+  if (unknown.length) {
+    add(
+      'contrast-unmeasured',
+      'taste',
+      `${unknown.length} text element(s) whose contrast could not be measured (image, gradient or overlap), check the screenshot: ${list(unknown)}.`,
+      unknown.map(describe),
+    );
+  }
+  return findings;
+}
+
 const LAYOUT_PROPS = /^(?:width|height|top|left|right|bottom|inset|margin|padding|min-|max-)/;
 const EASE_IN = /^(?:ease-in|cubic-bezier\(0\.42, 0, 1, 1\))$/;
 

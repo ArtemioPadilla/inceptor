@@ -30,8 +30,9 @@
  *   --no-narrow          skip the 320 px pass (sideways scroll only)
  *   --strict             exit 1 when any `error` finding remains
  *
- * Besides the screenshots at each width and theme (reduced motion on), a
- * motion pass reads how every control transitions with motion allowed
+ * At each width and theme (reduced motion on) it takes a screenshot, lints
+ * what the browser computed and measures text contrast (axe-core). Besides
+ * those, a motion pass reads how every control transitions with motion allowed
  * (playbook MOTION-2, MOTION-5), and a 320 px pass checks only that nothing
  * scrolls sideways on the narrowest phones (VIS-10). A runtime pass scrolls
  * the page with motion allowed, in each theme: it photographs every WebGL
@@ -50,6 +51,7 @@ import {
   collectDesignSample,
   collectMotionSample,
   formatDesignReport,
+  lintContrast,
   lintDesignSample,
   lintMotionSample,
 } from './lib/design-lint.mjs';
@@ -113,11 +115,13 @@ export function slugForPath(path) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   let chromium;
+  let AxeBuilder;
   try {
     ({ chromium } = await import('@playwright/test'));
+    ({ default: AxeBuilder } = await import('@axe-core/playwright'));
   } catch {
     console.error(
-      '✗ design-review needs Playwright: npm i -D @playwright/test && npx playwright install chromium',
+      '✗ design-review needs Playwright and axe: npm i -D @playwright/test @axe-core/playwright && npx playwright install chromium',
     );
     process.exit(2);
   }
@@ -175,6 +179,8 @@ async function main() {
             const { metrics, findings } = lintDesignSample(sample, {
               thresholds: { touchTargetPx: opts.touchTarget },
             });
+            const axe = new AxeBuilder({ page }).withRules(['color-contrast']);
+            findings.push(...lintContrast(await axe.analyze()));
             results.push({ url: path, viewport, theme, metrics, findings, screenshot: shot });
           } catch (err) {
             results.push({

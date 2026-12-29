@@ -27,7 +27,9 @@ npm run design:review -- --pages /,/the-page/ --out design-review --strict
   and leading, 24 px targets, 44 px touch targets on phones, sideways scroll,
   heading order, primary actions, spacing between small targets on phones,
   boxes nested three deep, text left hidden under reduced motion, and whether
-  the page still wears the scaffold's identity (`template-look`). Two more
+  the page still wears the scaffold's identity (`template-look`). axe-core
+  measures text contrast in every theme and width (`contrast`, an error;
+  `contrast-unmeasured` lists text on images or gradients to check by eye). Two more
   passes follow: one with motion allowed, which reads how each control
   transitions (`motion-all`, `motion-duration`, `motion-ease-in`,
   `motion-layout`, `motion-loops`; `MOTION-*`), and one at 320 px that only
