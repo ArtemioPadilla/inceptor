@@ -44,3 +44,24 @@ test('the update control activates the waiting version', async ({ page }) => {
   await reload.click();
   await expect(reload).toBeHidden();
 });
+
+test('closing the privacy notice does not drop the focus', async ({ page }) => {
+  // Somebody who was on a control goes back to it (#532).
+  await page.goto('/es/');
+  const notice = page.getByRole('button', { name: 'Entendido' });
+  await expect(notice).toBeVisible();
+  const before = page.locator('footer a').last();
+  await before.focus();
+  await notice.focus();
+  await page.keyboard.press('Enter');
+  await expect(notice).toBeHidden();
+  await expect(before).toBeFocused();
+
+  // With nowhere to go back to, to the page content.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(notice).toBeVisible();
+  await notice.click();
+  await expect(notice).toBeHidden();
+  await expect(page.locator('main')).toBeFocused();
+});
