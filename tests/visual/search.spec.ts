@@ -52,6 +52,17 @@ test('the palette searches inside the pages, and Enter opens the first one (#503
   await dialog.getByRole('textbox').fill('accessibility');
   const first = dialog.getByRole('list', { name: 'Pages' }).getByRole('button').first();
   await expect(first).toBeVisible({ timeout: 10_000 });
+  // A long hint must not cut a short name: "Char…" was "Charts". The cut can be less than
+  // a pixel, so compare with the width the name takes when nothing pushes it.
+  const cut = await first
+    .locator('span')
+    .first()
+    .evaluate((name) => {
+      const shown = name.getBoundingClientRect().width;
+      name.style.flexShrink = '0';
+      return name.getBoundingClientRect().width - shown;
+    });
+  expect(cut).toBeLessThan(0.01);
   await page.keyboard.press('Enter');
   await expect(page).not.toHaveURL(/\/gallery\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
