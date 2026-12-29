@@ -107,6 +107,7 @@ describe('create-inceptor-app --direction', () => {
         '.claude/agents/momo.md',
         '.claude/skills/design-direction/SKILL.md',
         '.claude/skills/frontend-craft/SKILL.md',
+        '.claude/skills/frontend-craft/figures.md',
         '.claude/skills/ux-patterns/SKILL.md',
         '.claude/skills/design-review/SKILL.md',
         'docs/design/directions.md',
@@ -116,6 +117,8 @@ describe('create-inceptor-app --direction', () => {
         expect(existsSync(join(out(name), rel)), `${name}: ${rel}`).toBe(true);
         expect(read(name, rel), rel).not.toMatch(/Inceptor/);
       }
+      // The skill sends whoever draws a figure to the guide beside it (#536).
+      expect(read(name, '.claude/skills/frontend-craft/SKILL.md')).toContain('(figures.md)');
       const pkg = JSON.parse(read(name, 'package.json'));
       for (const script of ['design:companion', 'design:dna', 'design:review', 'design:slop']) {
         expect(pkg.scripts[script], script).toBeTruthy();
