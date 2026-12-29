@@ -57,6 +57,7 @@ import { Toaster, toast } from './toast';
 import { Toggle } from './toggle';
 import * as ToggleGroup from './toggle-group';
 import * as Tooltip from './tooltip';
+import { collectMotionSample } from '../../../scripts/lib/design-lint.mjs';
 
 const names = (slots: string) => slots.trim().split(/\s+/);
 const missing = (slots: string) =>
@@ -432,4 +433,11 @@ describe('data-slot names shadcn selects', () => {
     );
     expect(document.querySelector('button')).toHaveAttribute('data-slot', 'dialog-trigger');
   });
+});
+
+// The motion lint lets a dialog's own parts move for longer than a control may.
+it('design:review does not take what opens a dialog for the dialog', () => {
+  document.body.innerHTML =
+    '<button data-slot="dialog-trigger" style="transition-property: opacity; transition-duration: 1s">Open</button>';
+  expect(collectMotionSample().transitions.map((t) => t.surface)).toEqual([false]);
 });
