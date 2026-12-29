@@ -29,6 +29,7 @@ What enters before the phase ends says what leaves, or why nothing does: "in #5,
 - 2026-12-29: in #503, #504 and #505, mistakes that the table of states found on the published site, out nothing, because each is one small PR
 - 2026-12-29: in #511, eight things in the gallery that did not do what they showed, out nothing, because the maintainer asked for them in one PR
 - 2026-12-29: in #515, focus, announcements and Back on phones, out nothing, because the maintainer asked for them after #511
+- 2026-12-29: in #517, the search dialog of /es/ in Spanish, out nothing, because #459 left it half done
 
 ## Implementation status (2026-12-01)
 

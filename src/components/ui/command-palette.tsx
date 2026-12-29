@@ -22,7 +22,20 @@ export interface CommandItem {
   onSelect?: () => void;
 }
 
+/** The palette's own words. Pass the ones to change, or all of them in another language. */
+const LABELS = {
+  field: 'Search commands',
+  recent: 'Recent',
+  suggested: 'Suggested',
+  commands: 'Commands',
+  allCommands: 'All commands',
+  pages: 'Pages',
+  noResults: 'No results for “{query}”.',
+  clear: 'Clear the search',
+};
+
 interface CommandPaletteProps {
+  labels?: Partial<typeof LABELS>;
   items: CommandItem[];
   placeholder?: string;
   /** What the person has typed, also when it goes back to empty. */
@@ -57,7 +70,9 @@ function CommandPalette({
   results = [],
   note,
   finalFocus,
+  labels,
 }: CommandPaletteProps) {
+  const text = { ...LABELS, ...labels };
   const [uncontrolled, setUncontrolled] = React.useState(false);
   const open = controlledOpen ?? uncontrolled;
   const setOpen = onOpenChange ?? setUncontrolled;
@@ -205,7 +220,7 @@ function CommandPalette({
             <SearchIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input
               ref={box}
-              aria-label="Search commands"
+              aria-label={text.field}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -221,10 +236,10 @@ function CommandPalette({
             <Kbd>esc</Kbd>
           </div>
           <div className="max-h-80 overflow-y-auto pb-1">
-            {group('Recent', recents)}
-            {group('Suggested', suggestions)}
-            {group('Commands', rest, recents.length + suggestions.length ? 'All commands' : '')}
-            {group('Pages', elsewhere)}
+            {group(text.recent, recents)}
+            {group(text.suggested, suggestions)}
+            {group(text.commands, rest, recents.length + suggestions.length ? text.allCommands : '')}
+            {group(text.pages, elsewhere)}
             {query && note && (
               <div role="status" className="px-4 py-3 text-sm text-muted-foreground">
                 {note}
@@ -232,7 +247,7 @@ function CommandPalette({
             )}
             {query && !note && filtered.length + elsewhere.length === 0 && (
               <div role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">
-                No results for “{query}”.{' '}
+                {text.noResults.replace('{query}', () => query)}{' '}
                 <button
                   type="button"
                   className="rounded-md font-medium text-foreground underline outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
@@ -241,7 +256,7 @@ function CommandPalette({
                     box.current?.focus();
                   }}
                 >
-                  Clear the search
+                  {text.clear}
                 </button>
               </div>
             )}

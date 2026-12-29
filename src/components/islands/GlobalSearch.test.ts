@@ -1,3 +1,4 @@
+import { en } from '@/i18n/en';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import islandSrc from './GlobalSearch.tsx?raw';
@@ -49,11 +50,12 @@ describe('GlobalSearch island — source guards', () => {
 
   // ── 4. Static nav commands ───────────────────────────────────────────────
   it('defines 5 static nav commands (Home, Gallery, Demos, Docs, Blog)', () => {
-    expect(islandSrc).toContain("label: 'Home'");
-    expect(islandSrc).toContain("label: 'Gallery'");
-    expect(islandSrc).toContain("label: 'Demos'");
-    expect(islandSrc).toContain("label: 'Docs'");
-    expect(islandSrc).toContain("label: 'Blog'");
+    // The names live in the dictionary, so /es/ can have its own (#517).
+    for (const key of ['home', 'gallery', 'demos', 'docs', 'blog']) {
+      expect(islandSrc).toContain(`label: words.${key},`);
+    }
+    expect([en.search.home, en.search.gallery, en.search.demos, en.search.docs, en.search.blog])
+      .toEqual(['Home', 'Gallery', 'Demos', 'Docs', 'Blog']);
   });
 
   // ── 5. ⌘K conflict avoidance with DocsSearch ────────────────────────────
@@ -66,7 +68,8 @@ describe('GlobalSearch island — source guards', () => {
   // ── 6. Graceful degradation in dev ──────────────────────────────────────
   it('has a catch block that sets a degradation note when Pagefind is unavailable', () => {
     expect(islandSrc).toMatch(/catch/);
-    expect(islandSrc).toContain('production builds');
+    expect(islandSrc).toContain('words.dev');
+    expect(en.search.dev).toContain('production builds');
   });
 
   // ── 7. shortcut disabled to avoid double-registration ───────────────────

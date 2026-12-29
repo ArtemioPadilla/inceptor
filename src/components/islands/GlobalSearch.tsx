@@ -1,6 +1,8 @@
 import * as React from 'react';
 import type { CommandItem } from '@/components/ui/command-palette';
 import ErrorBoundary from './ErrorBoundary';
+import { en } from '@/i18n/en';
+import { es } from '@/i18n/es';
 import { shortcutLabel } from '@/lib/mod-key';
 import { useClientPreference } from '@/lib/use-client-preference';
 
@@ -61,14 +63,6 @@ export const honest = (index: SearchIndex, reach: () => Promise<Response>): Sear
 
 const goTo = (url: string) => window.location.assign(url);
 
-const NOTES = {
-  short: 'Type one more letter to search the pages.',
-  busy: 'Searching the pages…',
-  failed: 'Could not search the pages. Check your connection and keep typing to try again.',
-  // In dev there is no index until `npm run build`, and no visitor either.
-  dev: 'The pages can only be searched in production builds.',
-};
-
 /** What the index said about one query. Any other query is still being looked for. */
 interface Answer {
   query: string;
@@ -78,33 +72,24 @@ interface Answer {
 }
 
 // ─── Static nav commands (always visible, filtered by query) ─────────────────
-const NAV_COMMANDS: CommandItem[] = [
-  {
-    label: 'Home',
-    hint: 'Go to home',
-    onSelect: () => { window.location.href = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '') + '/'; },
-  },
-  {
-    label: 'Gallery',
-    hint: 'Browse UI components',
-    onSelect: () => { window.location.href = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '') + '/gallery/'; },
-  },
-  {
-    label: 'Demos',
-    hint: 'Interactive demos',
-    onSelect: () => { window.location.href = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '') + '/demos/'; },
-  },
-  {
-    label: 'Docs',
-    hint: 'Documentation',
-    onSelect: () => { window.location.href = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '') + '/docs/'; },
-  },
-  {
-    label: 'Blog',
-    hint: 'News & updates',
-    onSelect: () => { window.location.href = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '') + '/blog/'; },
-  },
-];
+type Words = typeof en.search;
+
+/** The words of the page the search was opened on. */
+const wordsOf = (): Words =>
+  typeof document !== 'undefined' && document.documentElement.lang === 'es' ? es.search : en.search;
+
+function navCommands(words: Words): CommandItem[] {
+  const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
+  const to = (path: string) => () => window.location.assign(base + path);
+  // Only the home has a Spanish version.
+  return [
+    { label: words.home, hint: words.homeHint, onSelect: to(words === es.search ? '/es/' : '/') },
+    { label: words.gallery, hint: words.galleryHint, onSelect: to('/gallery/') },
+    { label: words.demos, hint: words.demosHint, onSelect: to('/demos/') },
+    { label: words.docs, hint: words.docsHint, onSelect: to('/docs/') },
+    { label: words.blog, hint: words.blogHint, onSelect: to('/blog/') },
+  ];
+}
 
 // ─── Inner implementation ─────────────────────────────────────────────────────
 
@@ -198,14 +183,16 @@ export function GlobalSearchInner({
     };
   }, [open, word, getIndex, go]);
 
+  const words = wordsOf();
   const known = answer?.query === word ? answer : null;
   const note = (() => {
-    if (word.length < SHORTEST_QUERY) return NOTES.short;
-    if (!known) return NOTES.busy;
-    if (known.failed) return import.meta.env.DEV ? NOTES.dev : NOTES.failed;
+    if (word.length < SHORTEST_QUERY) return words.short;
+    if (!known) return words.busy;
+    if (known.failed) return import.meta.env.DEV ? words.dev : words.failed;
     if (known.total === 0) return undefined;
-    if (known.total > MOST_PAGES) return `The first ${MOST_PAGES} of ${known.total} pages`;
-    return known.total === 1 ? '1 page' : `${known.total} pages`;
+    if (known.total === 1) return words.onePage;
+    const many = known.total > MOST_PAGES ? words.firstPages : words.somePages;
+    return many.replace('{shown}', String(MOST_PAGES)).replace('{total}', String(known.total));
   })();
 
   // Once opened, the palette stays mounted (closing it keeps its state clean).
@@ -244,7 +231,7 @@ export function GlobalSearchInner({
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
         {/* One label: screen-reader-only below sm (icon-only button), visible from sm up. */}
-        <span className="sr-only sm:not-sr-only">Search</span>{' '}
+        <span className="sr-only sm:not-sr-only">{words === es.search ? es.chrome.search : en.chrome.search}</span>{' '}
         <kbd className="hidden sm:inline-flex h-4 select-none items-center gap-0.5 rounded border border-border bg-muted px-1 text-[0.6875rem] font-mono text-muted-foreground">
           {shortcut}
         </kbd>
@@ -256,11 +243,12 @@ export function GlobalSearchInner({
       {opened && (
         <React.Suspense fallback={null}>
         <CommandPalette
-          items={NAV_COMMANDS}
+          items={navCommands(words)}
+          labels={words}
           onQueryChange={setQuery}
           results={known?.pages ?? []}
           note={note}
-          placeholder="Search pages or type a command…"
+          placeholder={words.placeholder}
           // We manage open state here so we can control the ⌘K binding. Disable
           // the built-in ⌘K inside CommandPalette to avoid double-registration.
           shortcut={false}
