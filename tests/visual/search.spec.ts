@@ -39,3 +39,20 @@ test('global ⌘K palette opens and lists nav commands', async ({ page }) => {
   await trigger.click();
   await expect(dialog).toBeVisible();
 });
+
+test('the palette searches inside the pages, and Enter opens the first one (#503)', async ({
+  page,
+}) => {
+  await page.goto('/gallery/');
+  await page
+    .getByRole('button', { name: /Search/ })
+    .first()
+    .click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox').fill('accessibility');
+  const first = dialog.getByRole('list', { name: 'Pages' }).getByRole('button').first();
+  await expect(first).toBeVisible({ timeout: 10_000 });
+  await page.keyboard.press('Enter');
+  await expect(page).not.toHaveURL(/\/gallery\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});

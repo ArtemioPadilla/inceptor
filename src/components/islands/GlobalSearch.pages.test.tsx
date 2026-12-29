@@ -2,7 +2,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GlobalSearchInner } from './GlobalSearch';
+import { GlobalSearchInner, honest } from './GlobalSearch';
 
 /**
  * The palette never told the search what was typed, so it only ever filtered its
@@ -30,11 +30,15 @@ const pages = async () =>
     .map((b) => b.firstChild?.textContent);
 
 beforeEach(() => {
+  vi.stubEnv('DEV', false);
   load.mockReset().mockResolvedValue({ search });
   search.mockReset().mockImplementation(async (q) => ({ results: [found(`${q} guide`)] }));
   go.mockReset();
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
 
 describe('the site search', () => {
   it('finds pages by their content, whatever their title', async () => {
@@ -51,6 +55,20 @@ describe('the site search', () => {
     await pages();
     await user.keyboard('{Enter}');
     expect(go).toHaveBeenCalledWith('/docs/ethics guide/');
+  });
+
+  it('Enter pressed before the pages come opens the first one when it does', async () => {
+    const { user, box } = await open();
+    await user.type(box, 'ethics{Enter}');
+    expect(go).not.toHaveBeenCalled();
+    await waitFor(() => expect(go).toHaveBeenCalledWith('/docs/ethics guide/'));
+  });
+
+  it('that Enter is forgotten when the person goes on typing', async () => {
+    const { user, box } = await open();
+    await user.type(box, 'ethic{Enter}s');
+    await pages();
+    expect(go).not.toHaveBeenCalled();
   });
 
   it('a late answer to an older word is not shown', async () => {
@@ -81,14 +99,39 @@ describe('the site search', () => {
   });
 
   it('says when it could not search, and tries again on the next key', async () => {
-    load.mockRejectedValueOnce(new Error('offline'));
+    load.mockRejectedValue(new Error('offline'));
     const { user, box } = await open();
     await user.type(box, 'et');
     expect(await screen.findByText(/could not search the pages/i)).toBeTruthy();
     expect(screen.queryByText(/production/i)).toBeNull();
+    load.mockResolvedValue({ search });
     await user.type(box, 'h');
     expect(await pages()).toEqual(['eth guide']);
     expect(screen.queryByText(/could not search/i)).toBeNull();
+  });
+
+  it('asks for a new index after a search fails, because the loaded one may be broken', async () => {
+    const broken = vi.fn().mockRejectedValue(new Error('no wasm'));
+    load.mockResolvedValueOnce({ search: broken });
+    const { user, box } = await open();
+    await user.type(box, 'et');
+    expect(await screen.findByText(/could not search the pages/i)).toBeTruthy();
+    await user.type(box, 'h');
+    expect(await pages()).toEqual(['eth guide']);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('believes "nothing found" only while the index can be reached', async () => {
+    const none = { search: async () => ({ results: [] }) };
+    const reached = async () => new Response('{}');
+    expect(await honest(none, reached).search('zzz')).toEqual({ results: [] });
+    const lost = () => Promise.reject(new TypeError('Failed to fetch'));
+    await expect(honest(none, lost).search('zzz')).rejects.toThrow();
+    const gone = async () => new Response('', { status: 503 });
+    await expect(honest(none, gone).search('zzz')).rejects.toThrow();
+    // Something found needs no second look.
+    const some = { search: async () => ({ results: [found('A')] }) };
+    expect((await honest(some, lost).search('a'))?.results).toHaveLength(1);
   });
 
   it('a page whose text does not arrive is a failure, not a missing answer', async () => {

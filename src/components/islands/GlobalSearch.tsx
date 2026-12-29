@@ -10,22 +10,71 @@ const CommandPalette = React.lazy(() =>
   import('@/components/ui/command-palette').then((m) => ({ default: m.CommandPalette })),
 );
 
-// ─── Pagefind type shim ──────────────────────────────────────────────────────
-// Pagefind is a postbuild artifact loaded at runtime via a dynamic import that
-// bypasses Vite's static analysis (same Function-constructor pattern as
-// DocsSearch.astro). We type it loosely here because the module shape is only
-// guaranteed at runtime.
-interface PagefindResult {
-  data: () => Promise<{
-    url: string;
-    excerpt: string;
-    meta?: { title?: string };
-  }>;
+// ─── Pagefind ────────────────────────────────────────────────────────────────
+// The index is a postbuild artifact, loaded at runtime. We type the little we use,
+// because the shape of the module is only known then.
+interface SearchIndex {
+  init?: () => Promise<void>;
+  search: (query: string) => Promise<{
+    results: {
+      data: () => Promise<{
+        url: string;
+        excerpt: string;
+        plain_excerpt?: string;
+        meta?: { title?: string };
+      }>;
+    }[];
+  } | null>;
 }
 
-interface PagefindModule {
-  init?: () => Promise<void>;
-  search: (query: string) => Promise<{ results: PagefindResult[] } | null>;
+const MOST_PAGES = 8;
+const PAUSE_MS = 150;
+const SHORTEST_QUERY = 2;
+
+let attempts = 0;
+async function loadPagefind(): Promise<SearchIndex> {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  // A browser may remember that a module failed, so a new attempt has a new address.
+  const again = attempts++ > 0 ? `?attempt=${attempts}` : '';
+  const url = [base, '/_pagefind', `/pagefind.js${again}`].join('');
+  // new Function() bypasses Vite's static import analysis — intentional so
+  // the bundler never sees the literal /_pagefind/pagefind.js path.
+  const dyn = new Function('u', 'return import(u)');
+  const index = (await dyn(url)) as SearchIndex;
+  await index.init?.();
+  return honest(index, () =>
+    fetch([base, '/_pagefind', '/pagefind-entry.json'].join(''), { cache: 'no-store' }),
+  );
+}
+
+/**
+ * Pagefind says "nothing found" also when it could not load the part of the index it
+ * needed. So nothing found counts only if the index can still be reached.
+ */
+export const honest = (index: SearchIndex, reach: () => Promise<Response>): SearchIndex => ({
+  search: async (query) => {
+    const found = await index.search(query);
+    if (!found?.results.length && !(await reach()).ok) throw new Error('index out of reach');
+    return found;
+  },
+});
+
+const goTo = (url: string) => window.location.assign(url);
+
+const NOTES = {
+  short: 'Type one more letter to search the pages.',
+  busy: 'Searching the pages…',
+  failed: 'Could not search the pages. Check your connection and keep typing to try again.',
+  // In dev there is no index until `npm run build`, and no visitor either.
+  dev: 'The pages can only be searched in production builds.',
+};
+
+/** What the index said about one query. Any other query is still being looked for. */
+interface Answer {
+  query: string;
+  pages: CommandItem[];
+  total: number;
+  failed: boolean;
 }
 
 // ─── Static nav commands (always visible, filtered by query) ─────────────────
@@ -59,42 +108,28 @@ const NAV_COMMANDS: CommandItem[] = [
 
 // ─── Inner implementation ─────────────────────────────────────────────────────
 
-function GlobalSearchInner({ launcher }: { launcher?: HTMLElement }) {
+interface Props {
+  launcher?: HTMLElement;
+}
+
+export function GlobalSearchInner({
+  launcher,
+  loadIndex = loadPagefind,
+  go = goTo,
+}: Props & { loadIndex?: () => Promise<SearchIndex>; go?: (url: string) => void }) {
   // ⌘K on Apple platforms, Ctrl K elsewhere (HIG Keyboards); the server renders ⌘K.
   const shortcut = useClientPreference(() => shortcutLabel('K'), '⌘K');
   const [open, setOpen] = React.useState(Boolean(launcher));
   const [query, setQuery] = React.useState('');
-  const [pagefindItems, setPagefindItems] = React.useState<CommandItem[]>([]);
-  const [pagefindNote, setPagefindNote] = React.useState<string | null>(null);
+  const [answer, setAnswer] = React.useState<Answer | null>(null);
 
-  // Pagefind module is loaded lazily on first open to avoid blocking initial
-  // page load. We use the same BASE_URL-aware dynamic import pattern from
-  // DocsSearch.astro: a Function constructor to bypass Vite's static analysis
-  // so the bundler never sees the literal /_pagefind/pagefind.js string.
-  const pagefindRef = React.useRef<PagefindModule | null>(null);
-  const loadAttemptedRef = React.useRef(false);
-
-  async function ensurePagefind(): Promise<PagefindModule | null> {
-    if (pagefindRef.current) return pagefindRef.current;
-    if (loadAttemptedRef.current) return null;
-    loadAttemptedRef.current = true;
-
-    try {
-      const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-      const url = [base, '/_pagefind', '/pagefind.js'].join('');
-      // new Function() bypasses Vite's static import analysis — intentional so
-      // the bundler never sees the literal /_pagefind/pagefind.js path.
-      const dyn = new Function('u', 'return import(u)');
-      const mod = (await dyn(url)) as PagefindModule;
-      await mod.init?.();
-      pagefindRef.current = mod;
-      return mod;
-    } catch {
-      // In dev the Pagefind bundle doesn't exist yet — graceful degradation.
-      setPagefindNote('Full-text search is available in production builds.');
-      return null;
-    }
-  }
+  // Loaded on first open, so it stays out of the page load. After any failure the
+  // next search asks for a new one: a loaded index can be a broken one.
+  const indexRef = React.useRef<Promise<SearchIndex> | null>(null);
+  const getIndex = React.useCallback(() => {
+    indexRef.current ??= loadIndex();
+    return indexRef.current;
+  }, [loadIndex]);
 
   // Open on ⌘K / Ctrl+K, but only when DocsSearch is NOT on the page.
   // DocsSearch binds ⌘K to focus its sidebar input; yielding to it avoids
@@ -121,85 +156,61 @@ function GlobalSearchInner({ launcher }: { launcher?: HTMLElement }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [launcher]);
 
-  // Lazily pre-load Pagefind when the dialog opens for the first time, then
-  // run search whenever the query changes.
+  // Ask for the index as soon as the dialog opens. If it fails here, the search says so.
   React.useEffect(() => {
-    if (!open) return;
+    if (open)
+      getIndex().catch(() => {
+        indexRef.current = null;
+      });
+  }, [open, getIndex]);
 
-    let cancelled = false;
-
-    async function run() {
-      const pf = await ensurePagefind();
-      if (!pf || cancelled) return;
-
-      if (!query || query.length < 2) {
-        if (!cancelled) setPagefindItems([]);
-        return;
+  const word = query.trim();
+  React.useEffect(() => {
+    if (!open || word.length < SHORTEST_QUERY) return;
+    // An answer that comes after the question changed is dropped.
+    let current = true;
+    const timer = setTimeout(async () => {
+      let next: Answer = { query: word, pages: [], total: 0, failed: true };
+      try {
+        const index = await getIndex();
+        const results = (await index.search(word))?.results ?? [];
+        const pages = await Promise.all(
+          results.slice(0, MOST_PAGES).map(async (result) => {
+            const { url, excerpt, plain_excerpt, meta } = await result.data();
+            return {
+              id: url,
+              label: meta?.title ?? url,
+              hint: plain_excerpt ?? excerpt.replace(/<[^>]*>/g, ''),
+              onSelect: () => go(url),
+            };
+          }),
+        );
+        next = { query: word, pages, total: results.length, failed: false };
+      } catch {
+        // Offline, or no index: `failed` says so.
+        indexRef.current = null;
       }
+      if (current) setAnswer(next);
+    }, PAUSE_MS);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [open, word, getIndex, go]);
 
-      const result = await pf.search(query);
-      if (cancelled) return;
-
-      if (!result || result.results.length === 0) {
-        setPagefindItems([]);
-        return;
-      }
-
-      const top = result.results.slice(0, 8);
-      const resolved = await Promise.all(
-        top.map(async (r) => {
-          const data = await r.data();
-          const item: CommandItem = {
-            label: data.meta?.title ?? data.url,
-            hint: data.excerpt.replace(/<[^>]*>/g, '').slice(0, 60),
-            onSelect: () => { window.location.href = data.url; },
-          };
-          return item;
-        }),
-      );
-
-      if (!cancelled) setPagefindItems(resolved);
-    }
-
-    void run();
-
-    return () => { cancelled = true; };
-  }, [open, query]);
-
-  // Build the combined item list: filtered nav commands + pagefind results.
-  // Nav commands are filtered inline by the CommandPalette via its own query
-  // state — but we also need to pass pagefind results in. To avoid fighting the
-  // CommandPalette's internal filter we merge both lists and pass the full set;
-  // CommandPalette will filter all of them by label.
-  //
-  // Pagefind results are prefixed with a section separator label so they're
-  // visually distinct.
-  const allItems = React.useMemo<CommandItem[]>(() => {
-    const base: CommandItem[] = [...NAV_COMMANDS];
-
-    if (pagefindNote) {
-      base.push({ label: pagefindNote });
-    }
-
-    if (pagefindItems.length > 0) {
-      base.push(...pagefindItems);
-    }
-
-    return base;
-  }, [pagefindItems, pagefindNote]);
+  const known = answer?.query === word ? answer : null;
+  const note = (() => {
+    if (word.length < SHORTEST_QUERY) return NOTES.short;
+    if (!known) return NOTES.busy;
+    if (known.failed) return import.meta.env.DEV ? NOTES.dev : NOTES.failed;
+    if (known.total === 0) return undefined;
+    if (known.total > MOST_PAGES) return `The first ${MOST_PAGES} of ${known.total} pages`;
+    return known.total === 1 ? '1 page' : `${known.total} pages`;
+  })();
 
   // Once opened, the palette stays mounted (closing it keeps its state clean).
   const [opened, setOpened] = React.useState(false);
   if (open && !opened) setOpened(true); // derived state: set during render, not in an effect
-
-  function handleOpenChange(next: boolean) {
-    setOpen(next);
-    if (!next) {
-      // Reset pagefind results when closing so next open is clean.
-      setQuery('');
-      setPagefindItems([]);
-    }
-  }
 
   return (
     <>
@@ -245,14 +256,16 @@ function GlobalSearchInner({ launcher }: { launcher?: HTMLElement }) {
       {opened && (
         <React.Suspense fallback={null}>
         <CommandPalette
-          items={allItems}
+          items={NAV_COMMANDS}
+          onQueryChange={setQuery}
+          results={known?.pages ?? []}
+          note={note}
           placeholder="Search pages or type a command…"
-          // We manage open state here so we can control the ⌘K binding and also
-          // reset pagefind results on close. Disable the built-in ⌘K inside
-          // CommandPalette to avoid double-registration.
+          // We manage open state here so we can control the ⌘K binding. Disable
+          // the built-in ⌘K inside CommandPalette to avoid double-registration.
           shortcut={false}
           open={open}
-          onOpenChange={handleOpenChange}
+          onOpenChange={setOpen}
           finalFocus={launcher ? () => launcher : undefined}
         />
         </React.Suspense>
@@ -272,7 +285,7 @@ function GlobalSearchInner({ launcher }: { launcher?: HTMLElement }) {
  * listener to focus the sidebar input. GlobalSearch yields to it by checking
  * for the `docs-search-input` element before intercepting the keystroke.
  */
-export default function GlobalSearch({ launcher }: { launcher?: HTMLElement }) {
+export default function GlobalSearch({ launcher }: Props) {
   return (
     <ErrorBoundary name="GlobalSearch">
       <GlobalSearchInner launcher={launcher} />
