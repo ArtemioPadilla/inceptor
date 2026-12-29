@@ -92,6 +92,8 @@ export interface CodeBlockCopyButtonProps extends Omit<ButtonProps, 'value' | 'c
   failedLabel?: string;
 }
 
+const never = () => () => {};
+
 /**
  * Copies `value`. "Copied" lasts two seconds; a failure stays until the next try,
  * because whoever pressed still has to copy by hand.
@@ -103,9 +105,16 @@ function CodeBlockCopyButton({
   failedLabel = 'Could not copy. Select the code and copy it.',
   className,
   onClick,
+  disabled,
   ...props
 }: CodeBlockCopyButtonProps) {
   const [state, setState] = React.useState<'idle' | 'copied' | 'failed'>('idle');
+  // The button is in the HTML before its script: off until a press can be answered.
+  const ready = React.useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
 
   React.useEffect(() => {
     if (state !== 'copied') return undefined;
@@ -145,6 +154,7 @@ function CodeBlockCopyButton({
         size="icon"
         className={cn('size-8 shrink-0', className)}
         aria-label={state === 'copied' ? copiedLabel : label}
+        disabled={disabled || !ready}
         onClick={(event) => {
           onClick?.(event);
           void copy();
