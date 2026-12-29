@@ -741,9 +741,30 @@ export function DataTable<TData, TValue>({
     );
   };
 
+  // TanStack fills in 20 and no ceiling: a column under 40px cannot be drawn.
+  const limits = ({ columnDef }: Column<TData, unknown>) => ({
+    min: Math.max(40, columnDef.minSize ?? 0),
+    max: Math.min(1000, columnDef.maxSize ?? 1000),
+  });
+
   const resizeTo = (base: ColumnSizingState, column: Column<TData, unknown>, width: number) => {
-    const { minSize = 40, maxSize = 1000 } = column.columnDef;
-    onColumnSizing({ ...base, [column.id]: Math.min(maxSize, Math.max(minSize, width)) });
+    const { min, max } = limits(column);
+    onColumnSizing({ ...base, [column.id]: Math.min(max, Math.max(min, width)) });
+  };
+
+  // Until somebody sets one, the width is whatever auto layout drew: read it when the
+  // handle takes the focus, which is when it is announced.
+  const [drawn, setDrawn] = React.useState<ColumnSizingState>({});
+
+  const spoken = (column: Column<TData, unknown>, size: number) => {
+    const { min, max } = limits(column);
+    const now = Math.round(columnSizing[column.id] ?? drawn[column.id] ?? size);
+    return {
+      'aria-valuemin': min,
+      'aria-valuemax': max,
+      'aria-valuenow': now,
+      'aria-valuetext': `${now} pixels`,
+    };
   };
 
   const startResize = (e: React.PointerEvent<HTMLElement>, column: Column<TData, unknown>) => {
@@ -962,7 +983,11 @@ export function DataTable<TData, TValue>({
                           role="separator"
                           aria-orientation="vertical"
                           aria-label={`Resize ${headerLabel} column`}
-                          aria-valuenow={Math.round(header.getSize())}
+                          {...spoken(header.column, header.getSize())}
+                          onFocus={(e) => {
+                            const width = e.currentTarget.closest('th')!.getBoundingClientRect().width;
+                            if (width) setDrawn((d) => ({ ...d, [header.column.id]: width }));
+                          }}
                           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
                           tabIndex={0}
                           onPointerDown={(e) => startResize(e, header.column)}
