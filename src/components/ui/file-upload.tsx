@@ -75,7 +75,9 @@ export function FileUpload({
     }
     problems.forEach((problem) => onError?.(problem));
     // Whoever takes `onError` shows the message; without it, a file vanished in silence.
-    setRejected(onError || !problems.length ? null : problems.join(' '));
+    const why = onError || !problems.length ? null : problems.join(' ');
+    // An alert that is given the words it already has is not read: a space, on and off.
+    setRejected((last) => (why !== null && last === why ? `${why}\u00a0` : why));
     if (next.length === 0) return;
     announce(next.map((f) => `${f.name} added`).join(', '));
     onChange(multiple ? [...files, ...next] : next.slice(0, 1));
