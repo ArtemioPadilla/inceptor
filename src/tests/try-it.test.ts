@@ -58,8 +58,23 @@ describe('what comes out of it', () => {
     ['three empty ones', ['#5', 'nothing', 'Nothing', 'nothing'], 3],
     ['the last one found something', ['nothing', 'nothing', 'nothing', '#9'], 0],
     ['one found something that was dropped', ['nothing', 'dropped: known, #3', 'nothing'], 1],
+    ['written in other ways', ['`nothing`', 'Nothing.', 'nothing new'], 3],
+    ['nothing new is not nothing when there is an issue', ['nothing new, only #5'], 0],
   ])('counts the empty sessions at the end: %s', (_, found, n) => {
     expect(emptySessions(log(...found))).toBe(n);
+  });
+
+  it('counts from the newest date, wherever it is', () => {
+    const upsideDown = `## Sessions
+
+| Date | How | Mission | Found |
+| --- | --- | --- | --- |
+| 2027-03-01 | alone | Pay | #9 |
+| 2027-02-01 | alone | a \\| b | nothing |
+| 2027-01-01 | alone | Search | nothing |
+`;
+    expect(emptySessions(upsideDown)).toBe(0);
+    expect(emptySessions(upsideDown.replace('#9', 'nothing'))).toBe(3);
   });
 
   it('the page of this repository can be read', () => {
@@ -72,9 +87,11 @@ describe('what comes out of it', () => {
     const run = (...found: string[]) => {
       execFileSync('mkdir', ['-p', join(dir, 'docs/runbooks')]);
       writeFileSync(join(dir, PAGE), log(...found));
-      writeFileSync(join(dir, 'ROADMAP.md'), '## Now\n\n**Goal:** One.\n');
-      return spawnSync('node', [resolve('scripts/monday.mjs')], { cwd: dir, encoding: 'utf8' })
-        .stdout;
+      writeFileSync(join(dir, 'now.md'), '## Now\n\n**Goal:** One.\n');
+      return spawnSync('node', [resolve('scripts/monday.mjs'), '--file', 'now.md'], {
+        cwd: dir,
+        encoding: 'utf8',
+      }).stdout;
     };
     expect(run('nothing', 'nothing', 'nothing')).toMatch(/found nothing[^]*try-it\.md/i);
     expect(run('nothing', 'nothing')).not.toMatch(/try-it\.md/);

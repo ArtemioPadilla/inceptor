@@ -264,6 +264,13 @@ copy('.claude/checklists/ethics.md');
 copyAsIs('.claude/checklists/before-merge.md');
 copyAsIs('.claude/checklists/new-project.md');
 copyAsIs('.claude/checklists/quality-numbers.md');
+// Before a release that matters. The sessions of the template are not the project's.
+copyAsIs('docs/runbooks/try-it.md');
+if (existsSync(dst('docs/runbooks/try-it.md')))
+  writeFileSync(
+    dst('docs/runbooks/try-it.md'),
+    readFileSync(dst('docs/runbooks/try-it.md'), 'utf8').replace(/(\n\| -+ \|.*\n)(?:\|.*\n)+$/, '$1'),
+  );
 copy('docs/governance/branch-protection.md');
 copy('.github/PULL_REQUEST_TEMPLATE.md');
 /** Replace text in a copied file, and stop if the template no longer has it. */

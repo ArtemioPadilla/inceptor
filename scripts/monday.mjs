@@ -7,7 +7,8 @@
  * come from git. Without GitHub it shows the rest and says what is missing.
  * It also says when `## Now` breaks its own rules: one goal in one sentence, ten
  * issues at most, a slot for debt, and something out for each thing in; and which
- * lines of the list to go through before merging caught nothing in six months (#470).
+ * lines of the list to go through before merging caught nothing in six months (#470),
+ * or that the last three sessions with people found nothing (#497).
  *
  *   node scripts/monday.mjs [--file <roadmap>]
  */
@@ -20,6 +21,8 @@ const MAX_NEXT = 10;
 const OLD_PR_DAYS = 7;
 const QUIET_DAYS = 214; // six months after the end of the month it names
 const CHECKLIST = '.claude/checklists/before-merge.md';
+const SESSIONS = 'docs/runbooks/try-it.md';
+const EMPTY_SESSIONS = 3;
 const FIX_WINDOW = '90 days';
 const BUG_LABELS = ['bug', 'type:fix'];
 const DAY = 86_400_000;
@@ -135,6 +138,25 @@ export function quietItems(markdown, today) {
     });
 }
 
+/** How many sessions with people, counted from the last one back, found nothing (#497). */
+export function emptySessions(markdown) {
+  const rows = (section(markdown.split(/\r?\n/), '## Sessions') ?? [])
+    .filter((l) => /^\s*\|/.test(l))
+    .slice(2) // the names of the columns, and the line under them
+    .map((l) =>
+      l
+        .trim()
+        .replace(/\|$/, '')
+        .split(/(?<!\\)\|/)
+        .slice(1),
+    );
+  // The newest can be at either end.
+  if (rows.every(([date]) => /^\s*\d{4}-\d\d-\d\d\s*$/.test(date)))
+    rows.sort((a, b) => a[0].trim().localeCompare(b[0].trim()));
+  const empty = (row) => /^\W*nothing\b(?!.*(#\d|dropped))/i.test(row.at(-1).trim());
+  return rows.length - 1 - rows.findLastIndex((row) => !empty(row));
+}
+
 function ask(command, args) {
   try {
     return execFileSync(command, args, {
@@ -201,6 +223,13 @@ function main() {
     ? quietItems(readFileSync(CHECKLIST, 'utf8'), new Date())
     : [];
   if (quiet.length > 0) show(`Caught nothing in six months: take it off ${CHECKLIST}`, quiet, '');
+  const empty = existsSync(SESSIONS) ? emptySessions(readFileSync(SESSIONS, 'utf8')) : 0;
+  if (empty >= EMPTY_SESSIONS)
+    show(
+      'The last sessions with people',
+      [`${empty} in a row found nothing: delete ${SESSIONS}`],
+      '',
+    );
   if (problems.length > 0) show('Fix in ROADMAP.md, under "Now"', problems, '');
   if (!open)
     console.log(

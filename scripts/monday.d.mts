@@ -27,3 +27,5 @@ export function findStuck(next: NextItem[], open: GitHubItem[], today: Date): st
 export function mostFixed(log: string): { file: string; fixes: number }[];
 /** The titles of the checklist items that caught nothing in six months. */
 export function quietItems(markdown: string, today: Date): string[];
+/** How many sessions, counted from the last one back, found nothing. */
+export function emptySessions(markdown: string): number;
