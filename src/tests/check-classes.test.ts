@@ -114,7 +114,7 @@ describe('the check', () => {
   });
 
   it('passes with a reason for the class, and not with an empty one', () => {
-    project('<article class="hook group/card">x</article>', { hook: 'read by a script' });
+    project('<article class="hook group/card glass-bar">x</article>', { hook: 'read by a script' });
     expect(run().status).toBe(0);
     put('unresolved-classes.json', JSON.stringify({ allow: { hook: ' ' } }));
     const res = run();
