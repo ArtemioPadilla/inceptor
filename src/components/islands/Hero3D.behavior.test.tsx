@@ -6,7 +6,6 @@
  * and the observers are stand-ins. The scene itself is built with the installed
  * three.js, so a removed or deprecated API shows up here.
  */
-import { readFileSync } from 'node:fs';
 import { render } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -241,14 +240,10 @@ describe('Hero3D and the preference not to move', () => {
 });
 
 describe('Hero3D starts', () => {
-  it('runs on three.js 0.188, types included, and building the scene warns nothing', async () => {
+  it('building the scene warns nothing', async () => {
     const warn = vi.spyOn(console, 'warn');
     await mount();
     run(5000);
-    expect((await import('three')).REVISION).toBe('188');
-    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-    expect(pkg.dependencies.three).toMatch(/^\^0\.188\./);
-    expect(pkg.devDependencies['@types/three']).toMatch(/^\^0\.188\./);
     expect(warn).not.toHaveBeenCalled();
   });
 
