@@ -50,12 +50,17 @@ describe.each(FORMS)('%s', (_, form) => {
 
     const host = document.getElementById('root')!;
     const complain = vi.spyOn(console, 'error');
+    const repaired: string[] = [];
     await act(async () => {
-      root = hydrateRoot(host, form);
+      root = hydrateRoot(host, form, {
+        onRecoverableError: (error) => repaired.push(String(error)),
+      });
     });
     expect(document.querySelector('form [type="submit"]')).toBeEnabled();
     expect(screen.queryByText(/form is not ready/)).not.toBeInTheDocument();
     expect(complain).not.toHaveBeenCalled();
+    // renderToString cannot wait for what loads late, like the calendar in ShowcaseFieldType.
+    expect(repaired.filter((e) => !e.includes('does not support Suspense'))).toEqual([]);
   });
 });
 
