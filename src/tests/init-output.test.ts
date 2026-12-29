@@ -75,7 +75,7 @@ describe('create-inceptor-app output', () => {
 
   it('ships a budget for its homepage and rejects an oversized initial script', () => {
     const pkg = JSON.parse(readOut('package.json')) as { scripts: Record<string, string> };
-    expect(pkg.scripts.check).toMatch(/--serial build check:budgets$/);
+    expect(pkg.scripts.check).toMatch(/--serial build check:budgets check:classes$/);
     const dist = join(dir, 'budget-fixture');
     mkdirSync(join(dist, '_astro'), { recursive: true });
     writeFileSync(join(dist, 'index.html'), '<script type="module" src="/_astro/oversized.js"></script>');

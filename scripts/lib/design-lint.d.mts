@@ -125,6 +125,15 @@ export function lintMotionSample(
   sample: MotionSample,
   options?: { thresholds?: Partial<DesignThresholds> },
 ): { metrics: { transitions: number; animations: number }; findings: DesignFinding[] };
+/** The parts of an axe-core result that `lintContrast` reads. */
+export interface ContrastRuleResult {
+  id: string;
+  nodes: { target: unknown[]; any?: { data?: unknown }[] }[];
+}
+export function lintContrast(results: {
+  violations?: ContrastRuleResult[];
+  incomplete?: ContrastRuleResult[];
+}): DesignFinding[];
 export type DesignResult = {
   url: string;
   viewport: { width: number; height: number };
