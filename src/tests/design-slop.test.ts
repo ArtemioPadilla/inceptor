@@ -450,3 +450,37 @@ describe('what create-inceptor-app copies starts clean', () => {
     expect(scanSource(file, readFileSync(file, 'utf8'))).toEqual([]);
   });
 });
+
+describe('design-slop: gradient text and newer default faces (#533)', () => {
+  it('flags text filled with a gradient, as classes or as CSS', () => {
+    const tw =
+      '<h1 className="bg-linear-to-r from-primary to-accent bg-clip-text text-transparent" />';
+    expect(rules('a.tsx', tw)).toEqual(['warn:gradient-text']);
+    const css =
+      'h1 {\n  background: linear-gradient(90deg, var(--a), var(--b));\n  -webkit-background-clip: text;\n  background-clip: text;\n}';
+    expect(rules('a.css', css)).toEqual(['warn:gradient-text']);
+    expect(
+      rules('a.tsx', "<h1 style={{ backgroundImage: g('gradient('), WebkitBackgroundClip: 'text' }} />"),
+    ).toEqual(['warn:gradient-text']);
+  });
+
+  it('leaves a gradient on a surface, and a clip with no gradient, alone', () => {
+    expect(rules('a.tsx', '<div className="bg-linear-to-r from-primary to-accent" />')).toEqual([]);
+    expect(rules('a.css', 'h1 { background: url(t.png); background-clip: text; }')).toEqual([]);
+  });
+
+  it('counts Geist and Plus Jakarta Sans as default faces, variable or not', () => {
+    for (const line of [
+      "font-family: 'Geist', sans-serif;",
+      "font-family: 'Geist Variable', sans-serif;",
+      "font-family: 'Plus Jakarta Sans Variable';",
+      "@import '@fontsource-variable/geist';",
+      "@import '@fontsource/geist-sans/400.css';",
+      "@import '@fontsource-variable/plus-jakarta-sans';",
+    ]) {
+      expect(rules('a.css', line), line).toEqual(['warn:default-font']);
+    }
+    expect(rules('a.css', "font-family: 'Geist Mono', monospace;")).toEqual([]);
+    expect(rules('a.css', "font-family: 'Fraunces Variable', serif;")).toEqual([]);
+  });
+});
