@@ -157,6 +157,26 @@ describe('column width', () => {
   });
 });
 
+describe('column width, as a screen reader hears it', () => {
+  it('has a range, a floor it never goes under, and the width on screen', async () => {
+    const onScreen = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ width: 126 } as DOMRect);
+    render(<DataTable columns={columns} data={rows} />);
+    const handle = screen.getByRole('separator', { name: 'Resize Name column' });
+    act(() => handle.focus());
+    expect(handle).toHaveAttribute('aria-valuenow', '126');
+    expect(handle).toHaveAttribute('aria-valuetext', '126 pixels');
+    expect(handle).toHaveAttribute('aria-valuemin', '40');
+    expect(handle).toHaveAttribute('aria-valuemax', '1000');
+    for (let i = 0; i < 8; i++) await userEvent.keyboard('{ArrowLeft}');
+    expect(handle).toHaveAttribute('aria-valuenow', '40');
+    await userEvent.keyboard('{ArrowRight}');
+    expect(handle).toHaveAttribute('aria-valuenow', '56');
+    onScreen.mockRestore();
+  });
+});
+
 describe('table state from the address', () => {
   it('matches the server on the first render, then applies the address', async () => {
     window.history.replaceState({}, '', '/?q=ali&sort=name:asc');
