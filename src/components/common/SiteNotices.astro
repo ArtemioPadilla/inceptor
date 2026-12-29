@@ -108,8 +108,23 @@ const { lang = 'en' } = Astro.props;
     } catch {
       privacy.hidden = false;
     }
+    // Hiding what has the focus drops it on <body>: it goes back to where the person
+    // was before the notice, or to the page content.
+    let cameFrom: HTMLElement | null = null;
+    privacy.addEventListener('focusin', ({ relatedTarget }) => {
+      if (relatedTarget instanceof HTMLElement && !privacy.contains(relatedTarget)) {
+        cameFrom = relatedTarget;
+      }
+    });
     privacy.querySelector('button')?.addEventListener('click', () => {
+      const held = privacy.contains(document.activeElement);
       privacy.hidden = true;
+      if (held) {
+        const main = document.querySelector('main');
+        const back = cameFrom?.isConnected ? cameFrom : main;
+        if (back === main) main?.setAttribute('tabindex', '-1');
+        back?.focus({ preventScroll: true });
+      }
       try {
         localStorage.setItem(ack, 'true');
       } catch {

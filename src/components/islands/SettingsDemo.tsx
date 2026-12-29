@@ -84,6 +84,12 @@ function SettingsInner() {
 
   // Danger zone
   const [accountDeleted, setAccountDeleted] = React.useState(false);
+  // The dialog and its trigger go away with the account, so there is nothing to give
+  // the focus back to: it goes to what says the account was deleted.
+  const deletedNotice = React.useRef<HTMLParagraphElement>(null);
+  React.useEffect(() => {
+    if (accountDeleted) deletedNotice.current?.focus();
+  }, [accountDeleted]);
 
   const [saved, setSaved] = React.useState(false);
   // Track the timeout id so we can clear it on re-click or unmount,
@@ -326,7 +332,11 @@ function SettingsInner() {
             </CardHeader>
             <CardContent>
               {accountDeleted ? (
-                <p className="text-sm text-muted-foreground" role="status">
+                <p
+                  ref={deletedNotice}
+                  tabIndex={-1}
+                  className="rounded-sm text-sm text-muted-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                >
                   Account scheduled for deletion. (Demo only — no data was changed.)
                 </p>
               ) : (

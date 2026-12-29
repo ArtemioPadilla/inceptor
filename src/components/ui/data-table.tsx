@@ -51,6 +51,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import { useFocusAfterRemoval } from './use-focus-after-removal';
 import { useDataTableUrlState } from '@/components/ui/use-data-table-url-state';
 import { useListing } from '@/lib/use-listing';
 import type { FieldType } from '@/lib/field-type';
@@ -569,7 +570,8 @@ export function DataTable<TData, TValue>({
   React.useEffect(() => {
     if (!isServerDriven || !request) return;
     let cancelled = false;
-    setRequestState((prev) => ({ ...prev, isLoading: true, error: null }));
+    // The last failure stays until there is an answer: Retry keeps its place and focus.
+    setRequestState((prev) => ({ ...prev, isLoading: true }));
     const timer = setTimeout(() => {
       request({ sorting, globalFilter, columnFilters })
         .then((result) => {
@@ -750,6 +752,9 @@ export function DataTable<TData, TValue>({
   const isDataEmpty = rows.length === 0;
   const refetching = isServerDriven && listing.status === 'loading';
   const resized = Object.keys(columnSizing).length > 0;
+  const failure = isServerDriven ? requestState.error : null;
+  const results = React.useRef<HTMLDivElement>(null);
+  const retrying = useFocusAfterRemoval(results, '[data-retry]', () => results.current);
 
   /** The widths on screen, so that fixing the layout does not make columns jump. */
   const measure = (handle: HTMLElement): ColumnSizingState => {
@@ -857,27 +862,40 @@ export function DataTable<TData, TValue>({
        * path's always-rendered table + unconditional "No results." text —
        * client-array consumers are unaffected (isServerDriven is false).
        */}
-      {isServerDriven && listing.status === 'loading' && !answered.current ? (
+      <div
+        ref={results}
+        tabIndex={-1}
+        className="space-y-3 rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      >
+      {isServerDriven && listing.status === 'loading' && !answered.current && !failure ? (
         <div className="space-y-2 rounded-md border border-border p-3" role="status" aria-label="Loading">
           <Skeleton className="h-8 w-full" />
           <Skeleton className="h-8 w-full" />
           <Skeleton className="h-8 w-full" />
         </div>
-      ) : isServerDriven && listing.status === 'error' ? (
+      ) : failure ? (
         <ErrorState
           title="Failed to load"
-          hint={listing.error.message}
+          hint={failure.message}
           action={
             <button
               type="button"
-              onClick={() => setRetryNonce((n) => n + 1)}
+              data-retry
+              aria-disabled={requestState.isLoading || undefined}
+              aria-busy={requestState.isLoading || undefined}
+              onClick={(e) => {
+                if (requestState.isLoading) return;
+                retrying(e.currentTarget);
+                setRetryNonce((n) => n + 1);
+              }}
               className={cn(
                 'inline-flex items-center justify-center rounded-md border border-input bg-background',
                 'px-3 py-2 text-sm shadow-sm hover:bg-accent hover:text-accent-foreground',
                 'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+                'aria-busy:cursor-progress aria-busy:opacity-(--state-disabled)',
               )}
             >
-              Retry
+              {requestState.isLoading ? 'Retrying…' : 'Retry'}
             </button>
           }
         />
@@ -1149,6 +1167,7 @@ export function DataTable<TData, TValue>({
       </div>
         </>
       )}
+      </div>
 
       {/* Bulk-action toolbar (Epic 22's ActionBar) — only rendered when rows
        * are selectable and 1+ are currently selected. */}

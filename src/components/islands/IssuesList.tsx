@@ -2,7 +2,9 @@ import * as React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import QueryProvider from './QueryProvider';
 import ErrorBoundary from './ErrorBoundary';
+import { Button } from '@/components/ui/button';
 import { githubIssuesUrl } from '@/lib/api';
+import { useRetry } from '@/lib/use-retry';
 
 interface GitHubIssue {
   id: number;
@@ -38,16 +40,21 @@ function IssuesListInner() {
     meta: { persist: true },
     staleTime: 60_000,
   });
-
-  if (isLoading) return <IssuesSkeleton />;
-  if (error) return (
-    <IssuesError
-      message={(error as Error).message}
-      onRetry={() => queryClient.invalidateQueries({ queryKey })}
-    />
+  const { root, failed, pending, retry } = useRetry(error, () =>
+    queryClient.invalidateQueries({ queryKey }),
   );
-  if (!data || data.length === 0) return <IssuesEmpty />;
 
+  return (
+    <div ref={root} tabIndex={-1} className="space-y-3 rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+      {failed && <IssuesError message={failed.message} pending={pending} onRetry={retry} />}
+      {!failed && isLoading && <IssuesSkeleton />}
+      {!failed && !isLoading && !data?.length && <IssuesEmpty />}
+      {data && data.length > 0 && <Issues data={data} />}
+    </div>
+  );
+}
+
+function Issues({ data }: { data: GitHubIssue[] }) {
   return (
     <ul className="space-y-3" aria-label={`Open issues for ${REPO}`}>
       {data.map((issue) => (
@@ -107,20 +114,32 @@ function IssuesSkeleton() {
   );
 }
 
-function IssuesError({ message, onRetry }: { message: string; onRetry: () => void }) {
+function IssuesError({
+  message,
+  pending,
+  onRetry,
+}: {
+  message: string;
+  pending: boolean;
+  onRetry: (button: Element) => void;
+}) {
   return (
     <div
       className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
       role="alert"
     >
       <p>Could not load issues: {message}</p>
-      <button
+      <Button
         type="button"
-        onClick={onRetry}
-        className="mt-2 inline-flex items-center rounded-md border border-destructive/40 bg-destructive/20 px-3 py-1 text-xs font-medium text-destructive hover:bg-destructive/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-destructive"
+        variant="outline"
+        size="sm"
+        data-retry
+        pending={pending}
+        onClick={(e) => onRetry(e.currentTarget)}
+        className="mt-2"
       >
         Retry
-      </button>
+      </Button>
     </div>
   );
 }
