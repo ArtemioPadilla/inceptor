@@ -213,7 +213,7 @@ describe('the rules of the page', () => {
   });
 
   it('and the list only gets shorter: lower this number with it, never raise it', () => {
-    expect(sourceOnly.length).toBeLessThanOrEqual(68);
+    expect(sourceOnly.length).toBeLessThanOrEqual(67);
   });
 });
 

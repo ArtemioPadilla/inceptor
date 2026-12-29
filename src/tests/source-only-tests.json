@@ -4,7 +4,6 @@
   "src/components/islands/BlockAppLayoutVariants.test.ts",
   "src/components/islands/DashboardIsland.test.ts",
   "src/components/islands/ErrorBoundary.test.ts",
-  "src/components/islands/GlobalSearch.test.ts",
   "src/components/islands/HydrationCanary.test.ts",
   "src/components/islands/InstallButton.test.ts",
   "src/components/islands/IssuesList.test.ts",
