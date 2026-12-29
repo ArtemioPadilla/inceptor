@@ -52,23 +52,18 @@ updates:
       include: scope
 
   # The optional backends and the MCP server have their own manifests, so the
-  # "/" entry above does not see them.
+  # "/" entry above does not see them. One pull request for each, once a month:
+  # every pull request costs CI runs from the daily limit (docs/runbooks/ci-cost.md),
+  # and one each for every dependency used it up in a day.
   - package-ecosystem: npm
     directory: "/server-node"
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 1
     groups:
-      hono:
+      all:
         patterns:
-          - "hono"
-          - "@hono/*"
-      tooling:
-        patterns:
-          - "vitest"
-          - "typescript"
-          - "tsx"
+          - "*"
     commit-message:
       prefix: chore
       include: scope
@@ -76,15 +71,12 @@ updates:
   - package-ecosystem: npm
     directory: "/mcp-server"
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 1
     groups:
-      tooling:
+      all:
         patterns:
-          - "vitest"
-          - "typescript"
-          - "tsx"
+          - "*"
     commit-message:
       prefix: chore
       include: scope
@@ -92,18 +84,12 @@ updates:
   - package-ecosystem: pip
     directory: "/server-flask"
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 1
     groups:
-      flask:
+      all:
         patterns:
-          - "flask"
-          - "flask-*"
-      tooling:
-        patterns:
-          - "pytest"
-          - "ruff"
+          - "*"
     commit-message:
       prefix: chore
       include: scope
