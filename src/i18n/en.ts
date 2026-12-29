@@ -28,6 +28,8 @@ export const en = {
     allCommands: 'All commands',
     pages: 'Pages',
     noResults: 'No results for “{query}”.',
+    // Offered where a search covers only the pages of one language (/es/).
+    otherPages: 'Read the English docs',
     clear: 'Clear the search',
     short: 'Type one more letter to search the pages.',
     busy: 'Searching the pages…',
