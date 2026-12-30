@@ -94,6 +94,7 @@ export const ROLES = {
   three: 'WebGL scenes for the on-demand 3D hero',
   zod: 'Schemas for every cross-boundary type; `z.infer` for the type',
   // devDependencies
+  'spdx-license-ids': 'SPDX ids for `init --license`',
   '@anthropic-ai/sdk': 'The `vibe-test` harness (dev only)',
   '@astrojs/check': '`npm run check:astro` diagnostics',
   '@astrojs/sitemap': 'Sitemap generation at build',

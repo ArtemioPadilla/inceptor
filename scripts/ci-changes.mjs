@@ -25,7 +25,6 @@ import { pathToFileURL } from 'node:url';
 export const DOCS_ONLY = [
   /^docs\/superpowers\//,
   /^(SETUP|ROADMAP|CODE_OF_CONDUCT|INTEGRATION-PLAN)\.md$/,
-  /^LICENSE$/,
 ];
 
 export function classify({ eventName, draft, files }) {

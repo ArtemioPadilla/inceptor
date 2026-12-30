@@ -104,6 +104,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `prettier` (dev) | `^3.10.3` | Formatting (`npm run format:check`) |
 | `prettier-plugin-astro` (dev) | `^0.14.1` | Prettier support for `.astro` files |
 | `sharp` (dev) | `^0.35.6` | Image processing at build |
+| `spdx-license-ids` (dev) | `^3.0.23` | SPDX ids for `init --license` |
 | `typescript` (dev) | `^6.0.3` | Strict mode |
 | `vitest` (dev) | `^5.1.2` | Tests |
 | `node` (engines) | `>=22.23.4` | Runtime |

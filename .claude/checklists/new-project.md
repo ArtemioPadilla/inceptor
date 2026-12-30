@@ -14,8 +14,11 @@ are done, so there is nothing to tick here.
 2. **Give it its own name and address.** Doctor lists each `TODO(agent)` and each value
    of the template that is left, with its file and line.
    _From [#185](https://github.com/ArtemioPadilla/inceptor/issues/185) (2026-06): a published site sent search engines to `localhost`._
-3. **Choose a licence.** Add `LICENSE`, and write the same one in
-   `src/lib/site-meta.ts`, which is what `/llms.txt` tells the world.
+3. **Choose a licence.** `init` asks for it, or takes `--license`. To choose later, add
+   `LICENSE` and write the same identifier in `package.json` and `src/lib/site-meta.ts`, which
+   is what `/llms.txt` tells the world. Keep the notices of the code you copied:
+   `docs/licences.md` says which. A copy made with "Use this template" moves the template's
+   `LICENSE` text to `THIRD-PARTY-NOTICES.md` before writing its own.
    _From [#470](https://github.com/ArtemioPadilla/inceptor/issues/470) (2026-12): writing this list showed that new projects said MIT there and had no licence file._
 4. **Create the labels.** Doctor prints the commands for the ones that are missing.
    _From [#462](https://github.com/ArtemioPadilla/inceptor/issues/462) (2026-12): rules read labels that nobody had created, so they did nothing._

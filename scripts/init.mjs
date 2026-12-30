@@ -6,8 +6,11 @@
  *     [--repo owner/repo] [--lang en|es] [--site https://example.com] \
  *     [--accent '#d6006f'] [--look editorial|bold|product] \
  *     [--direction swiss|editorial|…] [--seed <s>] [--set axis=value]… \
- *     [--avoid ../other/design/dna.json,…] [--registry ~/dna.jsonl] [--highlight]
+ *     [--avoid ../other/design/dna.json,…] [--registry ~/dna.jsonl] [--highlight] \
+ *     [--license MIT]
  *
+ * The licence has no default: at a terminal it is asked for, and without an answer
+ * the project declares none.
  * Copia un subconjunto *core* (UI ~18, lib, stores/theme, islas de infra,
  * layout, landing mínima), renombra/de-brandea, y deja `npm run check` verde.
  * Archetypes: static | backend-node | backend-flask.
@@ -18,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { readdirSync } from 'node:fs';
 import { accentHex, parseAccent, rebrandCss } from './accent.mjs';
 import { fallbackFaces } from './font-fallbacks.mjs';
+import { SPDX_LIST, askLicence, licenceText, notices, spdxId } from './lib/licence.mjs';
 import { LOOKS, fontPackages, heroNeeds, landing, lookCss } from './looks.mjs';
 import {
   PAIRINGS,
@@ -139,6 +143,23 @@ if (existsSync(out)) {
   console.error(`✗ El destino ya existe: ${out}`);
   process.exit(1);
 }
+
+// The licence (#554): --license, or a question when somebody is at the terminal. With
+// neither, the project declares none. Last of the checks, and before anything is written.
+const licenceFlag = args.indexOf('--license');
+let licenceAnswer = licenceFlag >= 0 ? (args[licenceFlag + 1] ?? '') : null;
+const misspelt = args.find((a) => /^--licen[sc]e=|^--licence$/.test(a));
+if (licenceAnswer === null && !misspelt && process.stdin.isTTY && process.stdout.isTTY) {
+  licenceAnswer = (await askLicence(name)) || null;
+}
+const licence = licenceAnswer === null ? null : spdxId(licenceAnswer);
+if (misspelt || (licenceAnswer !== null && licence === null)) {
+  console.error(
+    `✗ Licencia no reconocida: ${misspelt ?? (licenceAnswer || '(vacía)')}. Se escribe --license <identificador SPDX> (${SPDX_LIST}), p. ej. MIT, Apache-2.0 o GPL-3.0-only; sin --license no se declara ninguna.`,
+  );
+  process.exit(1);
+}
+const licenceBody = licence && licenceText(licence, { year: new Date().getFullYear(), name });
 
 const CORE_UI = [
   'button', 'input', 'label', 'textarea', 'form', 'card', 'alert', 'callout',
@@ -456,6 +477,8 @@ write('package.json', JSON.stringify({
   name: slug,
   type: 'module',
   version: '0.1.0',
+  // npm's word for "no licence": nobody may reuse the code until one is chosen.
+  license: licence ?? 'UNLICENSED',
   engines: TEMPLATE_PKG.engines,
   scripts: {
     dev: 'astro dev',
@@ -641,7 +664,21 @@ write('.env.example', `PUBLIC_REPO_SLUG=${repoSlug}\n${backend ? 'PUBLIC_API_BAS
 write('public/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="${brandHex}"/></svg>\n`);
 
 // minimal README
-write('README.md', `# ${name}\n\nGenerado con create-inceptor-app (archetype: \`${archetype}\`).\n\n\`\`\`bash\nnpm install\nnpm run dev      # http://localhost:4321\nnpm run check    # gate: astro check + type-check + tests + build\n\`\`\`\n\n> CI y deploy instalan con \`npm ci\`: haz commit de \`package-lock.json\` tras el primer \`npm install\`. Si npm 10.9 truena con \`Cannot read properties of null (reading 'edgesOut')\`, genera el lockfile con \`npx npm@11 install\`.\n\nRecetas (auth, IA, hosting): https://github.com/ArtemioPadilla/inceptor/tree/main/docs/recipes\n`);
+write('README.md', `# ${name}\n\nGenerado con create-inceptor-app (archetype: \`${archetype}\`).\n\n\`\`\`bash\nnpm install\nnpm run dev      # http://localhost:4321\nnpm run check    # gate: astro check + type-check + tests + build\n\`\`\`\n\n> CI y deploy instalan con \`npm ci\`: haz commit de \`package-lock.json\` tras el primer \`npm install\`. Si npm 10.9 truena con \`Cannot read properties of null (reading 'edgesOut')\`, genera el lockfile con \`npx npm@11 install\`.\n\nRecetas (auth, IA, hosting): https://github.com/ArtemioPadilla/inceptor/tree/main/docs/recipes\n\n## Licence\n\n${licence ?? 'None chosen yet, so nobody may reuse the code.'}\nThe code copied from the template keeps its notices in \`THIRD-PARTY-NOTICES.md\`;\n\`docs/licences.md\` says which licence covers each piece.\n`);
+
+// --- licence (#554) ---
+if (licenceBody) write('LICENSE', licenceBody);
+// Written, not copied: copy() would put the new project's name on somebody else's notice.
+write('THIRD-PARTY-NOTICES.md', notices(readFileSync(join(ROOT, 'LICENSE'), 'utf8')));
+copyAsIs('docs/licences.md');
+// The interface strings of the template name its licence, ready for a footer.
+for (const [file, was, says] of [
+  ['src/i18n/en.ts', "license: 'MIT License',", licence ? `${licence} License` : ''],
+  ['src/i18n/en.ts', "license: 'MIT licensed',", licence ? `${licence} licensed` : ''],
+  ['src/i18n/es.ts', "license: 'Licencia MIT',", licence ? `Licencia ${licence}` : ''],
+  ['src/i18n/es.ts', "license: 'Licencia MIT',", licence ? `Licencia ${licence}` : ''],
+])
+  change(file, [[was, `license: '${says}',`]]);
 
 // deploy workflow (Pages) con el slug
 write('.github/workflows/deploy.yml', `name: Deploy to GitHub Pages
@@ -704,7 +741,8 @@ export const SITE = {
   // what search engines and LLM crawlers will quote about the site.
   description: '${name} — built on the Inceptor issue-driven scaffold.',
   repoSlug: (import.meta.env.PUBLIC_REPO_SLUG as string | undefined) ?? '${repoSlug}',
-  license: 'MIT',
+  // SPDX identifier, the same as in package.json. Empty: no licence has been chosen.
+  license: '${licence ?? ''}' as string,
 } as const;
 
 export const REPO_URL = \`https://github.com/\${SITE.repoSlug}\`;
@@ -722,7 +760,7 @@ export const GET: APIRoute = () => {
 
 > \${SITE.description}
 
-Source: \${REPO_URL} (\${SITE.license}). Agent/contributor context:
+Source: \${REPO_URL}\${SITE.license && \` (\${SITE.license})\`}. Agent/contributor context:
 \${REPO_URL}/blob/main/CLAUDE.md
 
 ## Pages
@@ -995,6 +1033,8 @@ if (dna) {
 }
 
 console.log(`✓ Listo: ${out}`);
+if (!licence) console.log('  licencia: ninguna (UNLICENSED): nadie puede reutilizar el código hasta que elijas una');
+else if (!licenceBody) console.log(`  licencia: ${licence}: añade su texto en LICENSE (${SPDX_LIST}${licence}.html)`);
 if (dna) console.log(`  design DNA: ${dna.direction} · seed «${dna.seed}» · hue ${dna.hue}° → DESIGN.md, design/dna.json`);
 console.log(`  cd ${out} && npm install && npm run check`);
 console.log('  después: npm run doctor dice qué falta para empezar; los pasos están en .claude/checklists/new-project.md');

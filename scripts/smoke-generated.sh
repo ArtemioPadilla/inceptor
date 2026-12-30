@@ -15,7 +15,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-node scripts/init.mjs --name "Smoke $archetype" --out "$scratch/app" --archetype "$archetype"
+node scripts/init.mjs --name "Smoke $archetype" --out "$scratch/app" --archetype "$archetype" </dev/null
 cd "$scratch/app"
 npm install --no-audit --no-fund
 npm ci --no-audit --no-fund
