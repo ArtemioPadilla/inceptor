@@ -75,6 +75,16 @@ describe('scripts/fix-lines.mjs', () => {
     expect(stdout.match(/^Introduced by:/gm)).toHaveLength(2);
   });
 
+  it('asks for one set for each issue that a fix closes', () => {
+    const { stdout, status } = check(`fix: a (#1)\n\n${lines()}`, 'fix(ui): b (#2)');
+    expect(status).toBe(1);
+    expect(stdout).toMatch(/Introduced by/);
+  });
+
+  it('takes one set for two commits of the same issue', () => {
+    expect(check(`fix: a (#1)\n\n${lines()}`, 'fix: a again (#1)').status).toBe(0);
+  });
+
   it.each([
     ['a fix with no lines', 'fix: a', /Introduced by.*Should have caught it.*Prevented now by/s],
     ['one line left out', `fix: a\n\n${lines().replace(/\nPrevented.*/, '')}`, /Prevented now by/],
@@ -149,6 +159,14 @@ describe('which check should have caught the last twenty bugs', () => {
       { check: 'not said', bugs: 1 },
     ]);
   });
+
+  it.each(['npm run check:links', 'npm run check:budgets'])(
+    'keeps the whole name of %s, written without backticks',
+    (name) => {
+      const { rows } = countChecks([pull({ body: lines(`${name}: it was not looked at`) })]);
+      expect(rows).toEqual([{ check: name, bugs: 1 }]);
+    },
+  );
 
   it('counts merged pull requests only, the latest twenty bugs first', () => {
     const old = pull({ body: lines('`old`'), merged_at: '2026-01-01T00:00:00Z' });
