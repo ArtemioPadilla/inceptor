@@ -1,6 +1,6 @@
 ---
 # proposed | approved. Only a human sets `approved`; centinela reads this line.
-status: proposed
+status: approved
 date: 2026-12-29
 scope: Seeded geometry of the CSS landing heroes (HeroMedia), issue 535
 sketches: none (the maintainer judges screenshots of each hero with several seeds)
@@ -24,8 +24,8 @@ same hero, from the seed it already has, with nothing to configure.
 
 ## Chosen direction
 
-C, proposed. Not yet chosen by the maintainer: without approval the geometry
-stays out.
+C. The maintainer approved this spec on 2026-12-30, from its text: the pictures
+of the seeds were not in front of them.
 
 ## Design DNA
 
@@ -97,7 +97,7 @@ None: it is only read.
 
 ## Open items
 
-- Approval: the maintainer has not seen or approved this.
+- The maintainer has not yet looked at the pictures of the seeds.
 - Is the change between seeds enough for `mesh` (mostly colour fields and card rows)?
 - On a phone the shape behind the `type` letter sits above it, not behind it.
 - Looked at in Chromium only.
