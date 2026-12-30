@@ -513,7 +513,7 @@ jobs:
         # onto the existing one. The .apk is the "install it without Google
         # Play" deliverable (adb install / sideload); the .aab is for anyone
         # uploading to Play by hand.
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           files: |
             release-assets/*.apk
