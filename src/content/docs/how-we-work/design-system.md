@@ -21,7 +21,7 @@ asset; see the [hero media](/blocks/hero-media/) page), plus the brand hue. Two 
 regenerates the same.
 
 ```bash
-# at birth
+# at birth; it asks for the licence, or takes --license <SPDX id>
 node scripts/init.mjs --name "My App" --direction civic --out ../my-app
 
 # in a project: deal three options for a design round, then apply one

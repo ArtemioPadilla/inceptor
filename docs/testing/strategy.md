@@ -12,7 +12,7 @@ gives its level, the least evidence and what else to touch.
 ## Which check catches what, on every pull request
 
 `npm run check` runs most of them on your machine. When: on every pull request that is not a
-draft. One that only changes the roadmap, the licence or old plans skips them.
+draft. One that only changes the roadmap or old plans skips them.
 
 | Check                   | Catches                                                                                            | Does not see                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |

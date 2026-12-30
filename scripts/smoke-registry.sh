@@ -17,7 +17,7 @@ if [[ "${2:-}" == "--all" ]]; then
   (("${#items[@]}" > 25))
 fi
 
-node "$root/scripts/init.mjs" --name 'Budget Demo' --out "$scratch/lean" --look product --direction expressive --seed inceptor-looks
+node "$root/scripts/init.mjs" --name 'Budget Demo' --out "$scratch/lean" --look product --direction expressive --seed inceptor-looks </dev/null
 mkdir -p "$scratch/external/src/styles"
 node --input-type=module - "$root/package.json" "$scratch/external/package.json" <<'JS'
 import { readFileSync, writeFileSync } from 'node:fs';

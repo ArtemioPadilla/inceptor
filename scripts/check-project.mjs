@@ -111,8 +111,17 @@ function licence(root, origin) {
   const file = [LICENCE_FILE, `${LICENCE_FILE}.md`, `${LICENCE_FILE}.txt`].find((f) =>
     existsSync(join(root, f)),
   );
-  if (!file)
-    return { state: 'left', lines: ['there is no licence file, so nobody may reuse the code'] };
+  if (!file) {
+    const declared = read(join(root, 'package.json')).match(/"license":\s*"([^"]+)"/)?.[1];
+    return {
+      state: 'left',
+      lines: [
+        declared && declared !== 'UNLICENSED'
+          ? `package.json says ${declared} and there is no ${LICENCE_FILE}: add the text of that licence`
+          : `no licence is chosen: there is no ${LICENCE_FILE}, so nobody may reuse the code`,
+      ],
+    };
+  }
   const text = read(join(root, file));
   if (!byAuthor(origin) && /Artemio Padilla/i.test(text))
     return { state: 'left', lines: [`${file} is the template's, with its author's name`] };
