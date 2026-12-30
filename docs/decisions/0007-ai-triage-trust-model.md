@@ -2,7 +2,7 @@
 
 ## Status
 
-`Accepted`
+`Superseded by [0010](./0010-no-ai-triage-workflow.md)`
 
 Date: 2026-06-11
 

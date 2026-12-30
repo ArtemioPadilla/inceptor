@@ -47,7 +47,7 @@ merging a change that people see, somebody runs the first one on its branch.
 | `tauri-desktop.yml`               | a desktop app that does not build                                                                                                                        | the app once it is open                     | by hand                           |
 | `tauri-android.yml`               | an Android app that does not build                                                                                                                       | the app once it is open                     | by hand, and with each version    |
 
-`cd.yml` is an example for other hosts and `claude.yml` answers issues. They check nothing.
+`cd.yml` is an example for other hosts. It checks nothing.
 
 ## What is for a person
 

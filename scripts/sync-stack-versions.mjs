@@ -94,7 +94,7 @@ export const ROLES = {
   three: 'WebGL scenes for the on-demand 3D hero',
   zod: 'Schemas for every cross-boundary type; `z.infer` for the type',
   // devDependencies
-  '@anthropic-ai/sdk': 'Feedback/triage tooling (dev only)',
+  '@anthropic-ai/sdk': 'The `vibe-test` harness (dev only)',
   '@astrojs/check': '`npm run check:astro` diagnostics',
   '@astrojs/sitemap': 'Sitemap generation at build',
   '@axe-core/playwright': 'Axe accessibility passes in the browser specs',

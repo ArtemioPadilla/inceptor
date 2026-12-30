@@ -109,15 +109,6 @@ done
 # Secrets: the check runs before every commit only if the hook is in place.
 if hook="$(node scripts/install-hooks.mjs --check)"; then ok "$hook"; else warn "$hook"; fi
 
-# ANTHROPIC_API_KEY (optional but helpful for the Claude triage workflow)
-if [ ! -f .github/workflows/claude.yml ]; then
-  : # no triage workflow, no key needed
-elif [ -n "${ANTHROPIC_API_KEY:-}" ]; then
-  ok "ANTHROPIC_API_KEY is set"
-else
-  warn "ANTHROPIC_API_KEY not set — Claude triage workflow will need it as a GitHub repo secret"
-fi
-
 # The steps of a new project (#470): what a script can see of each one. In the
 # template itself, the name and the look are not asked for.
 echo

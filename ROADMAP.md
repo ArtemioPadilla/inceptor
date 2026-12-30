@@ -145,7 +145,6 @@ every PR (see Epic 31).
 - [x] `repoSlug` reads `PUBLIC_REPO_SLUG` env (#68)
 - [x] Privacy-respecting analytics skeleton (Plausible/Umami), flag-gated (#68)
 - [x] **GitHub API auth** — token-backed server-side proxy (`/api/issues`, `/api/repo-stats`) in the self-hosted backend lifts the 60 req/h cap; islands route through it when `PUBLIC_API_BASE` is set (#109, Epic 19)
-- [ ] Set `ANTHROPIC_API_KEY` secret for the Claude triage workflow *(user secret)*
 
 ## Epic 7 — Workflow & tooling
 
