@@ -166,9 +166,11 @@ describe('the web forms', () => {
     );
   });
 
-  it('the bug form is the small size plus diagnostics', () => {
+  it('the bug form is the small size, two questions about the bug and diagnostics', () => {
     expect(labels(read(`${FORMS}/bug_report.yml`))).toEqual([
       ...headings(print(['small']).stdout),
+      'Does it always happen?',
+      'How bad is it?',
       'Diagnostics (optional)',
     ]);
   });
