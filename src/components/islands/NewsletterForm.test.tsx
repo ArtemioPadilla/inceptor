@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import NewsletterForm from './NewsletterForm';
+import { NewsletterSchema } from '@/schemas/contact';
 
-async function subscribe(email = 'ada@example.com') {
+async function subscribe(email = 'ada@example.com', form = <NewsletterForm />) {
   const user = userEvent.setup();
-  render(<NewsletterForm />);
+  render(form);
   await user.type(screen.getByLabelText(/email/i), email);
   await user.click(screen.getByRole('button', { name: /subscribe/i }));
 }
@@ -52,5 +53,23 @@ describe('NewsletterForm — what it says after subscribing', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200 })));
     await subscribe();
     expect(await screen.findByText(/subscribed/i)).toBeInTheDocument();
+  });
+});
+
+describe('NewsletterForm — with the bundled backend (#516)', () => {
+  it('sends what the server asks for, so the subscription is accepted', async () => {
+    vi.stubEnv('PUBLIC_API_BASE', 'https://api.example');
+    // `@/lib/api` reads the base once, when it is loaded.
+    vi.resetModules();
+    const { default: Form } = await import('./NewsletterForm');
+    // Refuses what server-node and server-flask refuse: the same schema.
+    const server = vi.fn(async (_url: string, init: RequestInit) => {
+      const ok = NewsletterSchema.safeParse(JSON.parse(String(init.body))).success;
+      return new Response('{}', { status: ok ? 200 : 400 });
+    });
+    vi.stubGlobal('fetch', server);
+    await subscribe('ada@example.com', <Form />);
+    expect(await screen.findByText(/subscribed/i)).toBeInTheDocument();
+    expect(server.mock.calls[0]![0]).toBe('https://api.example/api/newsletter');
   });
 });
