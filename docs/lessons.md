@@ -22,6 +22,21 @@ read. `src/tests/agents-contract.test.ts` checks the format and the limit.
 
 ---
 
+## 2026-12-30 · A fake server that accepts anything tests nothing about the form
+
+The newsletter form sent `{ email }`; both bundled backends also require
+`website`, so nobody could subscribe. The form's tests passed: their server
+answered 200 to any body.
+
+**Rule:** the stand-in server of a form's test refuses what the real one
+refuses, by validating the request with the server's own schema.
+
+**Source:** #516
+
+**Enforced by:** `NewsletterForm.test.tsx`, for that form; the others: nobody yet
+
+---
+
 ## 2026-11-26 · Images rendered from SVG text depend on the machine's fonts
 
 `scripts/generate-og.mjs` (and any script that rasterizes SVG `<text>` with

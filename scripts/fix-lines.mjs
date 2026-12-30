@@ -35,12 +35,14 @@ function check() {
   const commits = git('log', '--reverse', '--format=%s%x00%b%x01', `${base}..HEAD`)
     .split('\x01')
     .map((c) => c.trim().split('\0'));
-  if (!commits.some(([subject]) => /^fix(\([^)]*\))?!?:/.test(subject)))
-    return [0, 'No fix commit on this branch: no lines needed.'];
+  const fixes = commits.map(([subject]) => subject).filter((s) => /^fix(\([^)]*\))?!?:/.test(s));
+  if (fixes.length === 0) return [0, 'No fix commit on this branch: no lines needed.'];
 
   const found = bugLines(commits.map(([, body]) => body ?? '').join('\n'));
   const [introduced, caught, prevented] = found;
-  const sets = Math.max(1, ...found.map((f) => f.length));
+  // Two issues are two bugs at least; two commits of one issue can be one.
+  const issues = new Set(fixes.map((s) => s.match(/\(#(\d+)\)/)?.[1]).filter(Boolean));
+  const sets = Math.max(1, issues.size, ...found.map((f) => f.length));
   const missing = KEYS.filter((_, i) => found[i].length < sets);
   if (missing.length > 0)
     return [
