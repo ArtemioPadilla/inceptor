@@ -307,6 +307,9 @@ change('.github/PULL_REQUEST_TEMPLATE.md', [
 ]);
 copy('scripts/doctor.sh');
 copy('scripts/check-tdd.mjs');
+// The risk map is data about paths, so a generated project gets one of its own.
+copy('scripts/risk-map.mjs');
+write('.claude/risk-map.json', readFileSync(join(ROOT, 'templates/risk-map.json'), 'utf8'));
 copyAsIs('scripts/check-project.mjs');
 copy('scripts/check-labels.mjs');
 {
