@@ -26,7 +26,7 @@ Or:
 gh workflow run deploy.yml --ref main -f commit=<the whole sha>
 ```
 
-It publishes without waiting for CI. The `verify` job passes once the site answers and carries
+Only a commit that is in `main` is accepted. It publishes without waiting for CI. The `verify` job passes once the site answers and carries
 that commit; that also closes the alert.
 
 ## 3. Take the fault out of `main`

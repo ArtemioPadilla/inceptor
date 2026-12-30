@@ -720,6 +720,10 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
           ref: \${{ inputs.commit || github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      # Its code runs here with the right to publish: only what was merged.
+      - name: Only a commit of main
+        run: git merge-base --is-ancestor HEAD origin/main
       - id: commit
         run: echo "sha=\$(git rev-parse HEAD)" >> "\$GITHUB_OUTPUT"
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
