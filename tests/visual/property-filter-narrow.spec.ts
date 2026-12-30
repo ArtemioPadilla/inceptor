@@ -10,6 +10,9 @@ test('the property filter fits a 320 px screen, with each property and a long va
   const property = page.getByRole('combobox', { name: 'Filter property' }).first();
   const filter = page.getByRole('group', { name: 'Property filter' }).first();
   await property.scrollIntoViewIfNeeded();
+  // The island hydrates when it comes into view: before that, Enter adds nothing.
+  const island = page.locator('astro-island').filter({ has: filter }).first();
+  await expect(island).not.toHaveAttribute('ssr');
 
   for (const name of await property.locator('option').allTextContents()) {
     await property.selectOption({ label: name });
