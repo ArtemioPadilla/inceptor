@@ -61,6 +61,13 @@ one-line reason.
 
 **8. Unintended-but-predictable outcomes named** *(required at every non-zero tier)*
 
+## Security (level 3 only)
+
+<!--
+`node scripts/risk-map.mjs` says the level of the change. At level 3: who gains from
+attacking it, what comes in, what leaks and how we recover. Otherwise delete the section.
+-->
+
 ## Evidence
 
 <!-- "None" is a fine answer, and says somebody thought about it. -->
@@ -69,7 +76,6 @@ one-line reason.
 - **Not verified:** <!-- what, and what it would take -->
 - **Decided without asking:** <!-- each choice the issue left open -->
 - **Pending:** <!-- each with its issue number -->
-- **Security (level 3 of `node scripts/risk-map.mjs`):** <!-- who gains from attacking it, what comes in, what leaks, how we recover -->
 
 ---
 
