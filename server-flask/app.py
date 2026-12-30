@@ -11,6 +11,7 @@ from pydantic import ValidationError
 from config import config
 from github import GitHubError, create_issue, list_issues, repo_stats
 from openapi import openapi_doc
+from outside import from_outside
 from schemas import ContactModel, FeedbackModel, NewsletterModel
 
 _SWAGGER_HTML = """<!doctype html>
@@ -124,7 +125,7 @@ def create_app() -> Flask:
             data = FeedbackModel(**(request.get_json(silent=True) or {}))
         except ValidationError as exc:
             return _validation_error(exc)
-        created = create_issue(data.title, data.body, data.labels)
+        created = create_issue(data.title, from_outside(data.body), data.labels)
         return jsonify(created), 201
 
     @app.get("/api/openapi.json")
