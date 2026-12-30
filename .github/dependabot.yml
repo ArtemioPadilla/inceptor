@@ -60,6 +60,10 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 1
+    # Types of a newer Node than the one that runs would let code use what is not there.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       all:
         patterns:
@@ -73,6 +77,10 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 1
+    # Types of a newer Node than the one that runs would let code use what is not there.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       all:
         patterns:
