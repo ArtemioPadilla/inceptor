@@ -35,17 +35,17 @@ the full UI stack now in place.
 | `@astrojs/markdown-remark` | `^7.4.0` | Runs our rehype plugin on Markdown (Astro 7 has another pipeline) |
 | `@astrojs/mdx` | `^8.2.1` | MDX support for docs and blog content |
 | `@astrojs/react` | `^7.1.11` | React 19 integration for interactive islands |
-| `@base-ui/react` | `^1.9.0` | Shadcn primitives (NOT Radix); stable successor of @base-ui-components/react |
-| `@fontsource-variable/fraunces` | `^5.3.0` | Self-hosted display webfont (no request to Google Fonts) |
+| `@base-ui/react` | `^1.10.0` | Shadcn primitives (NOT Radix); stable successor of @base-ui-components/react |
+| `@fontsource-variable/fraunces` | `^6.0.2` | Self-hosted display webfont (no request to Google Fonts) |
 | `@fontsource-variable/hanken-grotesk` | `^5.3.0` | Self-hosted body webfont |
 | `@fontsource-variable/jetbrains-mono` | `^5.3.0` | Self-hosted monospace webfont |
 | `@hookform/resolvers` | `^5.4.0` | Zod resolver for `<Form>` |
 | `@nanostores/react` | `^1.1.0` | React bindings for Nano Stores (cross-island state) |
 | `@tailwindcss/vite` | `^4.3.5` | Vite plugin for Tailwind v4 (NOT `@astrojs/tailwind`) |
-| `@tanstack/query-persist-client-core` | `^5.108.8` | Query cache persistence |
-| `@tanstack/react-query` | `^5.108.8` | Per-island Query client |
+| `@tanstack/query-persist-client-core` | `^5.109.0` | Query cache persistence |
+| `@tanstack/react-query` | `^5.109.0` | Per-island Query client |
 | `@tanstack/react-table` | `^8.21.3` | `<DataTable>` engine |
-| `@tanstack/react-virtual` | `^3.15.3` | `<DataTable>` row virtualization |
+| `@tanstack/react-virtual` | `^3.15.5` | `<DataTable>` row virtualization |
 | `@zag-js/editable` | `^1.49.5` | Editable primitive, allowed by ADR 0009 (not Radix) |
 | `@zag-js/react` | `^1.49.5` | Zag.js React adapter, allowed by ADR 0009 (not Radix) |
 | `@zag-js/splitter` | `^1.49.5` | Splitter primitive, allowed by ADR 0009 (not Radix) |
@@ -86,7 +86,7 @@ the full UI stack now in place.
 | `@fontsource-variable/nunito` (dev) | `^5.3.0` | Self-hosted rounded body sans serif used by the design catalogue |
 | `@fontsource-variable/public-sans` (dev) | `^5.3.0` | Self-hosted body sans serif used by the design catalogue |
 | `@fontsource-variable/rethink-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
-| `@fontsource-variable/source-code-pro` (dev) | `^5.3.1` | Self-hosted monospace used by the design catalogue |
+| `@fontsource-variable/source-code-pro` (dev) | `^6.0.2` | Self-hosted monospace used by the design catalogue |
 | `@fontsource-variable/source-sans-3` (dev) | `^5.3.1` | Self-hosted body sans serif used by the design catalogue |
 | `@fontsource-variable/source-serif-4` (dev) | `^5.3.1` | Self-hosted body serif used by the design catalogue |
 | `@fontsource/ibm-plex-mono` (dev) | `^5.3.0` | Self-hosted monospace used by the design catalogue |
