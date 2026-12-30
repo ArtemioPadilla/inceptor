@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -103,6 +103,30 @@ describe.each([
     );
     expect(checksOut(byHand, { commit: 'an-earlier-one' })).toBe('an-earlier-one');
     expect(checksOut(byHand, { commit: '' })).toBe(TIP);
+  });
+
+  // The build runs that commit's code with the right to publish: only what was merged.
+  it('by hand, publishes only a commit that is in main (#553)', () => {
+    const build = job(read(), 'build');
+    expect(build).toMatch(/fetch-depth: 0/);
+    const script = build.match(/- name: Only a commit of main\n\s+run: (.+)/)?.[1] ?? 'true';
+    const repo = mkdtempSync(join(dir, 'main-'));
+    const git = (...a: string[]) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], {
+        cwd: repo,
+        stdio: 'pipe',
+      });
+    const commit = (m: string) => git('commit', '-q', '--allow-empty', '-m', m);
+    git('init', '-q', '-b', 'main');
+    commit('merged');
+    commit('tip');
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    const published = () => spawnSync('bash', ['-ec', script], { cwd: repo }).status === 0;
+    git('checkout', '-q', 'HEAD~1');
+    expect(published()).toBe(true);
+    git('checkout', '-q', '-b', 'unmerged');
+    commit('never merged');
+    expect(published()).toBe(false);
   });
 
   it('builds the site with the whole commit that it checked out', () => {
