@@ -15,7 +15,6 @@ Best fit when you want a CDN-backed static site without a GitHub Pages subpath.
 4. Optional environment variables (Settings → Environment variables):
    - `PUBLIC_FLAG_BLOG=false` — hide the blog if you don't have content yet
    - `PUBLIC_FLAG_DOCS_SEARCH=true` — enable Pagefind on /docs
-   - `ANTHROPIC_API_KEY=…` — only if you also wire the Claude triage workflow
 
 ## After first build
 

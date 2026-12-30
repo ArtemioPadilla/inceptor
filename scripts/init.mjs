@@ -321,9 +321,9 @@ write('.claude/risk-map.json', readFileSync(join(ROOT, 'templates/risk-map.json'
 copyAsIs('scripts/check-project.mjs');
 copy('scripts/check-labels.mjs');
 {
-  // Two labels belong to workflows that only the template has.
+  // One label belongs to work that only the template has.
   const labels = dst('scripts/check-labels.mjs');
-  writeFileSync(labels, readFileSync(labels, 'utf8').replace(/ {2}\{\s+name: '(?:audit|ai-approved)',[^}]*\},\n/g, ''));
+  writeFileSync(labels, readFileSync(labels, 'utf8').replace(/ {2}\{\s+name: 'audit',[^}]*\},\n/g, ''));
 }
 copy('.claude/checklists/forbidden-imports.json');
 copy('docs/decisions/TEMPLATE.md');
@@ -977,7 +977,7 @@ copy('docs/testing/strategy.md');
 change('docs/testing/strategy.md', [
   [',\nand with which tool, in `src/content/docs/building/testing.md`', ''],
   ['## Which check catches what, once a week or by hand\n\nA pull request does not wait for these, so what only they see can be published. Before\nmerging a change that people see, somebody runs the first one on its branch.', '## Which check catches what, by hand\n\nA pull request does not wait for these, so what only they see can be published.'],
-  ['\n`cd.yml` is an example for other hosts and `claude.yml` answers issues. They check nothing.\n', ''],
+  ['\n`cd.yml` is an example for other hosts. It checks nothing.\n', ''],
   [' `visual.yml` tries\n   each test up to three times: one that needed the second is one of these.', ''],
   [' The ones we had are in `src/tests/source-only-tests.json`, and that list only gets\n   shorter. If yours runs the text in another way, say how: `// runs the code: …`.', ''],
 ]);

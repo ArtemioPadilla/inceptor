@@ -8,15 +8,9 @@ cd my-project
 npm install
 ```
 
-## 2. Configure GitHub Secrets
+## 2. GitHub Secrets
 
-Go to your repo → Settings → Secrets and variables → Actions:
-
-| Secret | Where to get it |
-|--------|----------------|
-| `ANTHROPIC_API_KEY` | [console.anthropic.com](https://console.anthropic.com) → API Keys |
-
-That's the only required secret for the AI triage to work.
+None is required: no workflow calls a model. A deploy target below may ask for its own.
 
 ## 3. Configure deployment
 
@@ -74,7 +68,8 @@ Edit `src/pages/index.astro` and `src/layouts/BaseLayout.astro` to match your pr
 
 ## 6. Open your first real issue
 
-With everything set up, open an issue in GitHub. Claude will triage it automatically within ~30 seconds.
+With everything set up, open an issue in GitHub, then ask Claude Code to land it. Nothing answers an issue
+by itself.
 
 ## Environment variables
 

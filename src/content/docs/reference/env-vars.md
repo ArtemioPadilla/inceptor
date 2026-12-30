@@ -74,7 +74,7 @@ in `server-*/.env`, never in a `PUBLIC_` var.
 
 For CI, set these as repository secrets (Settings → Secrets and variables → Actions):
 
-- `ANTHROPIC_API_KEY` — Claude triage (if the orchestration workflow runs in CI)
+- `ANTHROPIC_API_KEY` — only `npm run vibe-test` reads it, and no workflow runs that
 - Deployment credentials vary by host (see your provider's docs)
 
 Canonical source → [`.env.example`](https://github.com/ArtemioPadilla/inceptor/blob/main/.env.example)

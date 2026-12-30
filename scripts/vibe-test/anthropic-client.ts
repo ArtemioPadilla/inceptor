@@ -12,9 +12,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { Generate } from './run.ts';
 
-// Same model family the repo's own AI triage workflow uses
-// (.github/workflows/claude.yml, via claude-code-action) — good enough for a
-// "does the doc alone produce compiling usage code" smoke check.
+// Good enough for a "does the doc alone produce compiling usage code" smoke check.
 const MODEL = 'claude-sonnet-4-5';
 const MAX_TOKENS = 2048;
 

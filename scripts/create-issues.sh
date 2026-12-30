@@ -371,7 +371,7 @@ create_issue "chore: update CLAUDE.md with installed stack context" \
 create_issue "docs: new issue templates (component, dashboard, table)" \
   "v1.0 - Inceptor-aware stack" "phase-7,type:docs" \
   "$(make_body 26 'phase-7/issue-026-issue-templates' '#25' 'M' \
-    'add_component.yml, add_dashboard.yml, add_data_table.yml. Pre-fill Claude triage context.' \
+    'add_component.yml, add_dashboard.yml, add_data_table.yml. Pre-fill the context of the issue.' \
     '- [ ] Three YAML templates
 - [ ] Selectable from New Issue UI
 - [ ] Pre-applied labels')"

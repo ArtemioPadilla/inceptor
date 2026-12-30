@@ -51,9 +51,7 @@ npm run vibe-test -- --all
 npm run vibe-test -- --list
 ```
 
-Requires `ANTHROPIC_API_KEY` in the environment — the same variable name
-`.github/workflows/claude.yml` already reads from `secrets.ANTHROPIC_API_KEY`
-for AI issue triage. If it's unset, the script prints a clear message and
+Requires `ANTHROPIC_API_KEY` in the environment. If it's unset, the script prints a clear message and
 exits non-zero; it never silently no-ops or calls the API with an empty key.
 
 Sample output for a passing run:
@@ -107,17 +105,14 @@ unattended, recurring schedule — that's a cost commitment a human should
 explicitly opt into, not something a coding agent enables silently while
 building the scaffolding. If you (a maintainer) decide to activate it:
 
-1. Add a new workflow file, e.g. `.github/workflows/vibe-test.yml`, modeled
-   on `.github/workflows/claude.yml`'s existing secret-usage pattern:
+1. Add a new workflow file, e.g. `.github/workflows/vibe-test.yml`:
    - `on: schedule: - cron: '<your schedule>'` (plus `workflow_dispatch:` so
      it can also be run on demand from the Actions tab).
-   - `permissions:` — this workflow needs less than `claude.yml`: no
-     `issues:`/`pull-requests:` write access is required to just run the
-     harness and report results. Start from `contents: read` only and add
-     the minimum needed for whatever you choose for step 3 below.
-   - Pass the key the same way: `env: ANTHROPIC_API_KEY:
-     ${{ secrets.ANTHROPIC_API_KEY }}` (the secret already exists in this
-     repo for `claude.yml`; no new secret to provision).
+   - `permissions:` — no `issues:`/`pull-requests:` write access is required
+     to just run the harness and report results. Start from `contents: read`
+     only and add the minimum needed for whatever you choose for step 2 below.
+   - Add an `ANTHROPIC_API_KEY` repository secret and pass it to the step:
+     `env: ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}`.
    - Run `npm ci` then `npm run vibe-test -- --all` (or a curated subset, if
      running all 21+ components nightly is more spend than you want).
 2. Decide how failures surface — options in increasing order of

@@ -67,7 +67,7 @@ the full UI stack now in place.
 | `tailwindcss-motion` | `^1.1.1` | CSS-only motion utilities (`@plugin` directive) |
 | `three` | `^0.188.0` | WebGL scenes for the on-demand 3D hero |
 | `zod` | `^4.4.3` | Schemas for every cross-boundary type; `z.infer` for the type |
-| `@anthropic-ai/sdk` (dev) | `^0.117.1` | Feedback/triage tooling (dev only) |
+| `@anthropic-ai/sdk` (dev) | `^0.117.1` | The `vibe-test` harness (dev only) |
 | `@astrojs/check` (dev) | `^0.9.12` | `npm run check:astro` diagnostics |
 | `@astrojs/sitemap` (dev) | `^3.7.8` | Sitemap generation at build |
 | `@axe-core/playwright` (dev) | `^4.14.1` | Axe accessibility passes in the browser specs |

@@ -33,11 +33,6 @@ export const LABELS = [
   { name: 'audit', color: '5319E7', description: 'Finding from an audit' },
   { name: 'ci-alert', color: 'B60205', description: 'main is red' },
   {
-    name: 'ai-approved',
-    color: '1D76DB',
-    description: 'A maintainer lets Claude triage this issue',
-  },
-  {
     name: 'ci:override',
     color: 'E99695',
     description: 'Humans only: bypass the CI budget breaker',

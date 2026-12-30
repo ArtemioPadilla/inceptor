@@ -97,7 +97,6 @@ describe('labels', () => {
       }
     }
     expect(used).toContain('tdd-tier:strict');
-    expect(used).toContain('ai-approved');
     expect([...used].filter((u) => !names.includes(u))).toEqual([]);
   });
 
