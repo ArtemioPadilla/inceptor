@@ -28,7 +28,7 @@ strict-tier issue.
 2. Take the first issue in the order, or say what leaves if another one goes first
 3. Hand the scope to Claude Code — prometeo plans, you approve, forja+centinela execute per issue
 4. Friday afternoon: update **Now** in the roadmap — what closed, what enters, what leaves
-5. End of phase: cooldown — no new features, only debt-paying work
+5. End of phase: close it with one page (`npm run monday -- --retro`), then cooldown — no new features, only debt-paying work
 
 ## Why Shape Up over Scrum?
 

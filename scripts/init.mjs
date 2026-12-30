@@ -311,6 +311,10 @@ copy('scripts/check-tdd.mjs');
 // The three lines of a fix, and what reads them.
 copy('scripts/fix-lines.mjs');
 copy('scripts/lib/bug-lines.mjs');
+// What comes next, and what a phase leaves when it closes.
+copy('scripts/monday.mjs');
+copy('scripts/lib/phase.mjs');
+copyAsIs('docs/runbooks/retro.md');
 // The risk map is data about paths, so a generated project gets one of its own.
 copy('scripts/risk-map.mjs');
 write('.claude/risk-map.json', readFileSync(join(ROOT, 'templates/risk-map.json'), 'utf8'));
@@ -463,6 +467,7 @@ write('package.json', JSON.stringify({
     'check:secrets': 'node scripts/check-secrets.mjs --all',
     'new-issue': 'bash scripts/new-issue.sh',
     doctor: 'bash scripts/doctor.sh',
+    monday: 'node scripts/monday.mjs',
     // Tolerates a missing script: a Dockerfile often copies only package.json.
     prepare: `node -e "import('./scripts/install-hooks.mjs').catch(() => {})"`,
     check: 'npm-run-all --parallel check:astro type-check test check:secrets --serial build check:budgets check:classes',
@@ -749,7 +754,10 @@ orchestrates dedalo (design) → prometeo (plan) → forja (implement) →
 centinela (validate) → PR → merge; momo (critique) reviews built pages.
 prometeo lists what an issue leaves open; write the answers in the issue, under
 \`### Decisions\`, before forja starts, because forja and centinela never see
-the chat.
+the chat. Each rejection by centinela is a comment on the issue
+(\`Rejected by centinela: …\`). At the second one the work stops, and you pick: cut
+scope, split it, or try a throwaway experiment. When a phase ends,
+\`docs/runbooks/retro.md\`.
 ${lookNote}${dnaNote}
 ## Before the first feature
 

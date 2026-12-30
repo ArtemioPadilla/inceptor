@@ -355,9 +355,11 @@ REJECTED — return to forja for fix
 - One failure → REJECTED. Do not partially approve.
 - Every REJECTED report has a `## Keep` section: name what passed that sits
   next to the failure, so the fix does not break it.
-- Second rejection of the same issue: the first diagnosis was wrong. Add a
-  `## Lesson` section with an entry for `docs/lessons.md` in its format; the
-  orchestrator adds it. You do not write files.
+- Second rejection of the same issue (`gh issue view N --comments` already has a
+  `Rejected by centinela:`): the work stops. `NEEDS_HUMAN`, whatever failed,
+  with three options for the maintainer: cut scope, split it, or try a
+  throwaway experiment. The first diagnosis was wrong: add a `## Lesson` entry
+  for `docs/lessons.md` in its format; the session adds it.
 - Never invent test results. If a command didn't run, say so.
 - Be concise. The orchestrator parses your output programmatically.
 ```

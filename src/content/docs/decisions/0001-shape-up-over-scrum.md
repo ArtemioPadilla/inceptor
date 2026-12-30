@@ -8,7 +8,7 @@ description: Architecture Decision Record.
 
 Accepted
 
-Date: 2026-05-28
+Date: 2026-05-28. Amended: 2026-12-30.
 
 ## Context
 
@@ -68,13 +68,28 @@ Full framework: [`docs/PRINCIPLES.md`](https://github.com/ArtemioPadilla/incepto
 
 - "Betting table" with one person is a self-discipline ritual, easily skipped
 - No retro cadence means lessons can be forgotten — mitigated by the
-  rejection-trigger rule, but not perfectly
+  rejection-trigger rule, but not perfectly (see the amendment)
 
 **Neutral**:
 
 - Sub-agents (prometeo / forja / centinela) absorb roles that would otherwise
   be PO / dev / QA — Shape Up doesn't prescribe these roles, so the mapping is
   clean and unforced
+
+## Amendment: closing a phase, and the second rejection (2026-12-30)
+
+The retrospective that this record left out is back in its smallest form, and a
+second rejection no longer only writes a lesson. Standups, sprint reviews and
+sprints stay dropped.
+
+- **A phase closes with one page**, [`docs/runbooks/retro.md`](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/runbooks/retro.md).
+  `npm run monday -- --retro` gathers its rejections, bugs and reverts. What
+  repeated most is asked why until a test or a script can prevent it. One
+  improvement comes out, as an issue. With nothing to gather, the phase closes
+  without the page.
+- **The second rejection by centinela stops the work.** It goes back to the
+  maintainer with three options: cut scope, split it, or try a throwaway
+  experiment. The lesson is still written.
 
 ## Supersedes
 

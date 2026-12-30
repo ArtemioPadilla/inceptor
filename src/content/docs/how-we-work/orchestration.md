@@ -29,6 +29,12 @@ critique and validate the work.
    or `BLOCKED_UPSTREAM`) that the session uses to re-dispatch forja, escalate to
    you, or stop. On APPROVED, it pushes the branch and opens a PR that closes the
    issue.
+7. The session writes each rejection on the issue, as a comment that starts with
+   `Rejected by centinela:`. At the second one the work stops and you choose: cut
+   scope, split it, or try a throwaway experiment.
+8. When a phase ends, `npm run monday -- --retro` gathers its rejections, bugs and
+   reverts, and [`docs/runbooks/retro.md`](https://github.com/ArtemioPadilla/inceptor/blob/main/docs/runbooks/retro.md)
+   turns them into one improvement.
 
 A typical kickoff is just a request, for example: "Land issue #N — PR open
 against `main`, centinela APPROVED, branch named per the plan."
