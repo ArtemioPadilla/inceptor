@@ -22,7 +22,8 @@ type Status = 'idle' | 'submitting' | 'success' | 'error';
 /**
  * Newsletter signup skeleton. POSTs to `PUBLIC_NEWSLETTER_ENDPOINT` — works
  * with Buttondown's embedded form API, ConvertKit's `/forms/<id>/subscribe`,
- * or any compatible endpoint that accepts JSON `{ email }`.
+ * or any compatible endpoint that accepts JSON `{ email, website }` (`website`
+ * is the honeypot: always empty).
  *
  * Without an endpoint configured it validates, then says nothing was sent and
  * keeps the address. No external requests made.
@@ -51,7 +52,8 @@ function NewsletterFormInner() {
   async function onSubmit(values: NewsletterValues) {
     setErrorMsg(null);
     setStatus('submitting');
-    const problem = await submitForm(endpoint, { email: values.email });
+    // `website` too: the bundled backends require the honeypot field (#516).
+    const problem = await submitForm(endpoint, values);
     setErrorMsg(problem);
     setStatus(problem === null ? 'success' : 'error');
     if (problem === null) form.reset();
