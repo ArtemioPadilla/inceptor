@@ -72,6 +72,7 @@ esac`,
   const item = (number: number, extra = {}) => ({
     number,
     title: `Issue ${number}`,
+    author_association: 'OWNER',
     body: '',
     state: 'open',
     created_at: '2027-01-02T00:00:00Z',

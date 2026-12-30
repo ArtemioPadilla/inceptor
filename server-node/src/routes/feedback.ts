@@ -3,6 +3,7 @@ import { zValidator } from '@hono/zod-validator';
 import { FeedbackSchema } from '../schemas';
 import { onInvalid } from '../lib/validate';
 import { createIssue } from '../lib/github';
+import { fromOutside } from '../lib/outside';
 
 export const feedback = new Hono();
 
@@ -11,6 +12,6 @@ export const feedback = new Hono();
 // token is configured (see lib/github.createIssue).
 feedback.post('/feedback', zValidator('json', FeedbackSchema, onInvalid), async (c) => {
   const { title, body, labels } = c.req.valid('json');
-  const created = await createIssue({ title, body, labels });
+  const created = await createIssue({ title, body: fromOutside(body), labels });
   return c.json(created, 201);
 });

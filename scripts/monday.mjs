@@ -101,9 +101,15 @@ function dependsOn(body) {
 const TRUSTED = ['OWNER', 'MEMBER', 'COLLABORATOR'];
 const OUTSIDE = '[outside]';
 
-/** A title is text that an agent reads: by anybody else, or nobody it can tell, it is marked (#555). */
+/**
+ * A title is text that an agent reads: by anybody else, or nobody it can tell, it is marked
+ * (#555). So is a report that says it is from outside: a backend files it as its owner.
+ */
 const titleOf = (issue) =>
-  TRUSTED.includes(issue.author_association) ? issue.title : `${OUTSIDE} ${issue.title}`;
+  TRUSTED.includes(issue.author_association) &&
+  !issue.body?.includes('**From outside the project.**')
+    ? issue.title
+    : `${OUTSIDE} ${issue.title}`;
 
 export function findStuck(next, open, today) {
   const byNumber = new Map(open.map((i) => [i.number, i]));
@@ -234,7 +240,9 @@ function main() {
   show('Goal', goal ? [goal] : [], 'none written');
   show(
     'Open bugs',
-    (open ?? []).filter((i) => !i.pull_request && isBug(i)).map((i) => `#${i.number} ${titleOf(i)}`),
+    (open ?? [])
+      .filter((i) => !i.pull_request && isBug(i))
+      .map((i) => `#${i.number} ${titleOf(i)}`),
     open ? 'none' : notLoaded,
   );
   show(
@@ -249,7 +257,7 @@ function main() {
   show(
     'Stuck',
     [
-      ...rejectedTwice(rejections(comments ?? []), open ?? []),
+      ...rejectedTwice(rejections(comments ?? []), open ?? [], titleOf),
       ...findStuck(next, open ?? [], new Date()),
     ],
     open ? 'nothing' : notLoaded,
@@ -275,7 +283,7 @@ function main() {
     if (!/^\d{4}-\d\d-\d\d$/.test(since ?? ''))
       show('The phase', [], 'Say the day it started: --retro --since YYYY-MM-DD');
     else {
-      const found = Object.entries(gather({ list, ask, since, isBug }));
+      const found = Object.entries(gather({ list, ask, since, isBug, titleOf }));
       if (found.every(([, lines]) => lines?.length === 0))
         show(
           'The phase',

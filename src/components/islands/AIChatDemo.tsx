@@ -5,7 +5,7 @@ import { PromptInput } from '@/components/ui/ai/prompt-input';
 import { StreamingText } from '@/components/ui/ai/streaming-text';
 import { AIOutputLabel } from '@/components/ui/ai/ai-output-label';
 import { AIFeedback } from '@/components/ui/ai/ai-feedback';
-import { buildIssueUrl, redactUrl } from '@/lib/report-issue';
+import { buildIssueUrl, fromOutside, redactUrl } from '@/lib/report-issue';
 
 interface Turn {
   id: number;
@@ -24,7 +24,11 @@ const CANNED = [
 
 export default function AIChatDemo() {
   const [turns, setTurns] = React.useState<Turn[]>([
-    { id: 0, role: 'assistant', text: '¡Hola! Pregúntame sobre tus gastos. (Demo con respuestas simuladas.)' },
+    {
+      id: 0,
+      role: 'assistant',
+      text: '¡Hola! Pregúntame sobre tus gastos. (Demo con respuestas simuladas.)',
+    },
   ]);
   const [value, setValue] = React.useState('');
   const [streaming, setStreaming] = React.useState(false);
@@ -32,7 +36,12 @@ export default function AIChatDemo() {
   const nextId = React.useRef(1);
   const timer = React.useRef<ReturnType<typeof setInterval> | null>(null);
 
-  React.useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
+  React.useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current);
+    },
+    [],
+  );
 
   function send() {
     const q = value.trim();
@@ -62,7 +71,8 @@ export default function AIChatDemo() {
   function stop() {
     if (timer.current) clearInterval(timer.current);
     setStreaming(false);
-    if (partial) setTurns((t) => [...t, { id: nextId.current++, role: 'assistant', text: partial }]);
+    if (partial)
+      setTurns((t) => [...t, { id: nextId.current++, role: 'assistant', text: partial }]);
     setPartial('');
   }
 
@@ -71,7 +81,9 @@ export default function AIChatDemo() {
     if (vote === 'down' && typeof window !== 'undefined') {
       const url = buildIssueUrl({
         title: 'AI response flagged as unhelpful',
-        body: `A user thumbed-down an AI response.\n\nReason: ${reason ?? '(none given)'}\n\nURL: ${redactUrl(window.location.href)}`,
+        body: fromOutside(
+          `A user thumbed-down an AI response.\n\nReason: ${reason ?? '(none given)'}\n\nURL: ${redactUrl(window.location.href)}`,
+        ),
         labels: ['bug'],
       });
       window.open(url, '_blank', 'noopener,noreferrer');

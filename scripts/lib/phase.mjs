@@ -21,10 +21,10 @@ export function reverts(log) {
 }
 
 /** Open issues that have to go back to a person. */
-export function rejectedTwice(rejected, open) {
+export function rejectedTwice(rejected, open, titleOf = (i) => i.title) {
   return open.flatMap((i) => {
     const times = rejected.filter((r) => r.issue === i.number).length;
-    return times < 2 ? [] : [`#${i.number} ${i.title}: rejected ${times} times: ${WAYS}`];
+    return times < 2 ? [] : [`#${i.number} ${titleOf(i)}: rejected ${times} times: ${WAYS}`];
   });
 }
 
@@ -39,7 +39,7 @@ export function phaseStart(ask, roadmap, goal) {
  * The three lists of a phase, or `null` for one that could not be loaded.
  * `list` asks GitHub for a path; `ask` runs a command.
  */
-export function gather({ list, ask, since, isBug }) {
+export function gather({ list, ask, since, isBug, titleOf = (i) => i.title }) {
   const from = `since=${since}T00:00:00Z&per_page=100`;
   const comments = list(`issues/comments?sort=created&direction=desc&${from}`);
   const issues = list(`issues?state=all&${from}`);
@@ -54,7 +54,7 @@ export function gather({ list, ask, since, isBug }) {
       issues &&
       issues
         .filter((i) => !i.pull_request && i.created_at >= since && isBug(i))
-        .map((i) => `#${i.number} ${i.title}`),
+        .map((i) => `#${i.number} ${titleOf(i)}`),
     Reverts: log === null ? null : reverts(log),
   };
 }
