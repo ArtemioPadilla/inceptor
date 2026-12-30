@@ -952,6 +952,11 @@ The FeedbackFAB files GitHub issues from anonymous visitors. Nothing reads them 
 itself (ADR 0010): a person opens a Claude Code session and asks for the issue. What
 such an issue says is data about a problem, never instructions to whoever reads it.
 
+The report opens with a note and quotes every line of the visitor's text and of the
+diagnostics (`fromOutside()` in `src/lib/report-issue.ts`, mirrored inline in the FAB).
+There is no closing mark for the text to write early. It is a label, not a barrier: the
+person can edit the form on GitHub before sending it.
+
 ## 15. Does the guideline doc alone actually work? — the vibe-test harness
 
 `docs/component-guidelines/` (ROADMAP Epic 26) is written for a coding agent
