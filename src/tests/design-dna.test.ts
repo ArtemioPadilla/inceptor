@@ -322,7 +322,8 @@ describe('glass, aurora and spring', () => {
       }
     }
     expect(failures).toEqual([]);
-  });
+    // Every hue by every neutral by every harmony: about 4 s on a CI runner, 5.4 under load.
+  }, 30_000);
 
   it('the report checks glass and aurora only when the DNA uses them', () => {
     const pairs = (dna: ReturnType<typeof resolveDna>) => dnaContrastReport(dna).map((r) => r.pair);
