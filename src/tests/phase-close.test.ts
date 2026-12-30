@@ -11,7 +11,7 @@ import { rejections, reverts, type IssueComment } from '../../scripts/lib/phase.
  */
 const read = (f: string) => readFileSync(f, 'utf8');
 const PAGE = 'docs/runbooks/retro.md';
-const WAYS = /cut (the )?scope[\s\S]{0,40}split[\s\S]{0,80}throwaway experiment/i;
+const WAYS = /cut\s+(the\s+)?scope[\s\S]{0,40}split[\s\S]{0,80}throwaway\s+experiment/i;
 
 const comment = (issue: number, body: string, extra: Partial<IssueComment> = {}): IssueComment => ({
   body,
@@ -52,12 +52,14 @@ describe('npm run monday at the end of a phase', () => {
     });
   const json = (name: string, value: unknown) =>
     writeFileSync(join(dir, name), JSON.stringify(value));
-  const gh = (body = `case "$*" in
+  const gh = (
+    body = `case "$*" in
   *issues/comments*) cat "${dir}/comments.json";;
   *state=all*) cat "${dir}/all.json";;
   *state=open*) cat "${dir}/open.json";;
   *) echo '[]';;
-esac`) => {
+esac`,
+  ) => {
     writeFileSync(join(dir, 'gh'), `#!/usr/bin/env bash\n${body}\n`);
     chmodSync(join(dir, 'gh'), 0o755);
   };
@@ -175,21 +177,21 @@ describe(PAGE, () => {
 
 describe('the second rejection stops the work', () => {
   it('centinela returns it to a person with three ways out', () => {
-    const rule = read('.claude/agents/centinela.md').match(/^- Second rejection[\s\S]*?(?=^- |^$)/m);
+    const rule = read('.claude/agents/centinela.md').match(
+      /^- Second rejection[\s\S]*?(?=^- |^$)/m,
+    );
     expect(rule?.[0]).toContain('NEEDS_HUMAN');
     expect(rule?.[0]).toContain('Rejected by centinela:');
     expect(rule?.[0]).toMatch(WAYS);
   });
 
-  it.each([
-    'CLAUDE.md',
-    'scripts/init.mjs',
-    'src/content/docs/how-we-work/orchestration.md',
-    PAGE,
-  ])('%s says where a rejection is written and what happens at the second', (file) => {
-    expect(read(file)).toContain('Rejected by centinela:');
-    expect(read(file).replace(/\\n|\n/g, ' ')).toMatch(WAYS);
-  });
+  it.each(['CLAUDE.md', 'scripts/init.mjs', 'src/content/docs/how-we-work/orchestration.md', PAGE])(
+    '%s says where a rejection is written and what happens at the second',
+    (file) => {
+      expect(read(file)).toContain('Rejected by centinela:');
+      expect(read(file).replace(/\\n|\n/g, ' ')).toMatch(WAYS);
+    },
+  );
 
   it.each([
     'docs/decisions/0001-shape-up-over-scrum.md',
@@ -207,6 +209,22 @@ describe('a generated project', () => {
     dir = mkdtempSync(join(tmpdir(), 'phase-init-'));
     app = join(dir, 'app');
     execFileSync('node', ['scripts/init.mjs', '--name', 'Probe', '--out', app], { stdio: 'pipe' });
+    // As a person would leave it: without history there are no reverts to read.
+    execFileSync('git', ['init', '-q', app]);
+    execFileSync(
+      'git',
+      [
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@example.com',
+        'commit',
+        '-qm',
+        'x',
+        '--allow-empty',
+      ],
+      { cwd: app },
+    );
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 

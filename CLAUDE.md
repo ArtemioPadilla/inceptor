@@ -202,10 +202,8 @@ the `scripts` block of `package.json`.
 
 ## Workflow: Claude Code orchestration + Inceptor sub-agents
 
-This repo ships five project-specific sub-agents under `.claude/agents/`. There
-is **no** native `/goal` loop — the main Claude Code session is the orchestrator.
-In a normal conversation, Claude triages an issue and dispatches the sub-agents
-(via the Task tool) to plan, implement, and validate the work, then opens a PR.
+Five sub-agents live under `.claude/agents/`. There is **no** `/goal` loop: the
+main Claude Code session orchestrates them with the Task tool.
 
 ### Sub-agents (invoked via the Task tool)
 
@@ -243,7 +241,9 @@ The main session drives the loop, one issue at a time:
 3. **centinela** validates, checks each criterion of the issue itself, and returns
    APPROVED or REJECTED. On REJECTED it emits
    a routing token (`RETRY_FORJA`, `NEEDS_HUMAN`, or `BLOCKED_UPSTREAM`) the
-   session reads to re-dispatch forja, escalate to you, or stop.
+   session reads to re-dispatch forja, escalate to you, or stop. The session notes it
+   on the issue (`Rejected by centinela: <failure_class>`); at the second, stop:
+   cut scope, split it, or try a throwaway experiment.
 4. On APPROVED, the session pushes the branch and opens a PR that closes the issue,
    with centinela's criteria table and what nobody verified. If people see or touch
    the change, it points you to `.claude/checklists/before-merge.md`.
@@ -303,9 +303,7 @@ clears 4.5:1 in both themes (`src/tests/design-dna.test.ts`).
   `docs/design/research/glass-and-platforms/` (Liquid Glass, Material 3
   Expressive and Android, Apple HIG, Fluent, Carbon, Spectrum, GOV.UK…).
 
-Repeat until the scope is shipped. A typical kickoff is just a plain request, for
-example: "Land issue #N — PR open against `main`,
-centinela APPROVED, branch named per the plan."
+Repeat until the scope is shipped, then close the phase: `docs/runbooks/retro.md`.
 
 ## Critical warnings — read before touching code
 

@@ -46,16 +46,21 @@ for the full rationale.
 2. Take the first issue in the order, or say what leaves if another one goes first
 3. Hand the scope to Claude Code — prometeo plans, you approve, forja+centinela execute per issue
 4. Friday afternoon: update **Now** in the roadmap — what closed, what enters, what leaves
-5. End of phase: cooldown — no new features, only debt-paying work
+5. End of phase: close it with one page (`npm run monday -- --retro`), then cooldown — no new features, only debt-paying work
 
 Lessons-learned is captured in `docs/lessons.md` on two triggers: centinela
 rejects the same issue twice in a row, or a P0 or P1 bug reaches `main`. Specific
-triggers, low overhead — no recurring retro ceremony. `prometeo` reads that log
-before it plans.
+triggers, low overhead. `prometeo` reads that log before it plans.
+
+A second rejection also stops the work: it goes back to the maintainer, who cuts
+scope, splits the issue or tries a throwaway experiment. A phase closes with one
+page, `docs/runbooks/retro.md`, and one improvement comes out of it: no meetings,
+no scores, no sprints.
 
 **Enforced by:** nobody yet for the cadence, the appetite and the cooldown.
 `npm run monday` says when **Now** has no goal, more than ten issues, no slot for
-debt, or something in with nothing out.
+debt, or something in with nothing out, and names an open issue rejected twice;
+nobody yet for whether the page of a phase is filled in.
 Whether an issue is ready to build: `.claude/agents/prometeo.md` (§4) says it in
 the plan, when a session dispatches it, and you decide. That the issue template,
 the script and the web forms agree: `src/tests/issue-templates.test.ts`. The

@@ -56,7 +56,8 @@ Validates forja's work and returns APPROVED or REJECTED with a routing token.
   scan, ethics checklist check, `npm run design:slop` on UI changes, and each
   criterion of the issue with the `criteria-check` skill
 - **Returns:** `APPROVED` | `REJECTED` + one of `RETRY_FORJA`, `NEEDS_HUMAN`,
-  `BLOCKED_UPSTREAM`
+  `BLOCKED_UPSTREAM`. A second rejection of the same issue is always
+  `NEEDS_HUMAN`: cut scope, split it, or try a throwaway experiment
 - **Invoked when:** forja finishes a commit sequence
 
 ### momo — design critic

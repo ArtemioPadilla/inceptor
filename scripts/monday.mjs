@@ -10,21 +10,26 @@
  * lines of the list to go through before merging caught nothing in six months (#470),
  * that the last three sessions with people found nothing (#497), or that a test has been
  * turned off for more than 14 days (#498), and which check should have caught the last twenty
- * bugs, from the three lines of each fix (#500).
+ * bugs, from the three lines of each fix (#500). An open issue rejected twice is stuck.
  *
- *   node scripts/monday.mjs [--file <roadmap>]
+ * At the end of a phase, when every issue in the order is closed or with `--retro`, it gathers
+ * the rejections, bugs and reverts since the goal was written, for docs/runbooks/retro.md (#501).
+ *
+ *   node scripts/monday.mjs [--file <roadmap>] [--retro] [--since YYYY-MM-DD]
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countChecks } from './lib/bug-lines.mjs';
+import { gather, phaseStart, rejectedTwice, rejections } from './lib/phase.mjs';
 
 const MAX_NEXT = 10;
 const OLD_PR_DAYS = 7;
 const QUIET_DAYS = 214; // six months after the end of the month it names
 const CHECKLIST = '.claude/checklists/before-merge.md';
 const SESSIONS = 'docs/runbooks/try-it.md';
+const RETRO = 'docs/runbooks/retro.md';
 const EMPTY_SESSIONS = 3;
 const FLAKY_DAYS = 14;
 const FIX_WINDOW = '90 days';
@@ -194,13 +199,20 @@ function listOrNull(text) {
 }
 
 function main() {
-  const at = process.argv.indexOf('--file');
+  const option = (name) => {
+    const at = process.argv.indexOf(name);
+    return at > 0 ? (process.argv[at + 1] ?? '') : null;
+  };
+  const roadmap = option('--file') ?? 'ROADMAP.md';
+  // A generated project may not have one yet.
   const { goal, next, problems } = parseNow(
-    readFileSync(at > 0 ? process.argv[at + 1] : 'ROADMAP.md', 'utf8'),
+    existsSync(roadmap) ? readFileSync(roadmap, 'utf8') : '',
   );
   // One page: a project with a hundred open issues has a bigger problem than this list.
-  const answer = ask('gh', ['api', 'repos/{owner}/{repo}/issues?state=open&per_page=100']);
-  const open = listOrNull(answer);
+  const list = (path) => listOrNull(ask('gh', ['api', `repos/{owner}/{repo}/${path}`]));
+  const open = list('issues?state=open&per_page=100');
+  const isBug = (i) => i.labels.some((l) => BUG_LABELS.includes(l.name));
+  const isClosed = (i) => open && open.length < 100 && !open.some((o) => o.number === i.number);
   const fixLog = ask('git', ['log', `--since=${FIX_WINDOW}`, '--format=%x00%s', '--name-only']);
 
   const show = (title, lines, none) => {
@@ -212,38 +224,65 @@ function main() {
   show('Goal', goal ? [goal] : [], 'none written');
   show(
     'Open bugs',
-    (open ?? [])
-      .filter((i) => !i.pull_request && i.labels.some((l) => BUG_LABELS.includes(l.name)))
-      .map((i) => `#${i.number} ${i.title}`),
+    (open ?? []).filter((i) => !i.pull_request && isBug(i)).map((i) => `#${i.number} ${i.title}`),
     open ? 'none' : notLoaded,
   );
   show(
     'Next, in order',
-    next.map((i, n) => {
-      const closed = open && open.length < 100 && !open.some((o) => o.number === i.number);
-      return `${n + 1}. #${i.number} ${i.title}${i.debt ? ' (debt)' : ''}${closed ? '  ← closed: take it off the list' : ''}`;
-    }),
+    next.map(
+      (i, n) =>
+        `${n + 1}. #${i.number} ${i.title}${i.debt ? ' (debt)' : ''}${isClosed(i) ? '  ← closed: take it off the list' : ''}`,
+    ),
     'nothing',
   );
-  show('Stuck', findStuck(next, open ?? [], new Date()), open ? 'nothing' : notLoaded);
+  const comments = list('issues/comments?sort=created&direction=desc&per_page=100');
+  show(
+    'Stuck',
+    [
+      ...rejectedTwice(rejections(comments ?? []), open ?? []),
+      ...findStuck(next, open ?? [], new Date()),
+    ],
+    open ? 'nothing' : notLoaded,
+  );
   show(
     `Files fixed most, last ${FIX_WINDOW}`,
     mostFixed(fixLog ?? '').map((f) => `${f.fixes}  ${f.file}`),
     fixLog === null ? notLoaded : 'none with three fixes or more',
   );
 
-  const pulls = listOrNull(
-    ask('gh', [
-      'api',
-      'repos/{owner}/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100',
-    ]),
-  );
+  const pulls = list('pulls?state=closed&sort=updated&direction=desc&per_page=100');
   const { bugs, rows } = countChecks(pulls ?? []);
   show(
     `Which check should have caught the last ${bugs || ''} bugs`.replace('  ', ' '),
     rows.map((r) => `${r.bugs}  ${r.check}`),
     pulls ? 'no fixed bug yet' : notLoaded,
   );
+
+  const asked = option('--since');
+  const over = next.length > 0 && next.every(isClosed);
+  if (over || asked !== null || process.argv.includes('--retro')) {
+    const since = asked ?? phaseStart(ask, roadmap, goal);
+    if (!/^\d{4}-\d\d-\d\d$/.test(since ?? ''))
+      show('The phase', [], 'Say the day it started: --retro --since YYYY-MM-DD');
+    else {
+      const found = Object.entries(gather({ list, ask, since, isBug }));
+      if (found.every(([, lines]) => lines?.length === 0))
+        show(
+          'The phase',
+          [],
+          `Nothing to gather since ${since}: no rejections, bugs or reverts. The phase closes: do not fill in ${RETRO}.`,
+        );
+      else {
+        show(`The phase since ${since}`, [], `Fill in ${RETRO}: one issue comes out of it.`);
+        for (const [title, lines] of found)
+          show(
+            `${title}${lines ? ` (${lines.length})` : ''}`,
+            lines ?? [],
+            lines ? 'none' : notLoaded,
+          );
+      }
+    }
+  }
 
   const quiet = existsSync(CHECKLIST)
     ? quietItems(readFileSync(CHECKLIST, 'utf8'), new Date())
