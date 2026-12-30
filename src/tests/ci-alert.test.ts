@@ -77,6 +77,12 @@ describe('when something on main fails', () => {
     expect(text(did('create')[0])).toMatch(/not published/i);
   });
 
+  it('when the deploy fails, says how to go back (#553)', () => {
+    const { gh, did } = fakeGh();
+    run(env({ WORKFLOW: 'Deploy to GitHub Pages' }), gh);
+    expect(text(did('create')[0])).toContain('docs/runbooks/rollback.md');
+  });
+
   it.each(['timed_out', 'startup_failure'])('%s counts as a failure', (CONCLUSION) => {
     const { gh, did } = fakeGh();
     run(env({ CONCLUSION }), gh);
