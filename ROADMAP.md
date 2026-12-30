@@ -13,12 +13,9 @@
 Ten issues at most. The one marked `(debt)` is a fixed slot: when it closes,
 another debt takes it. `(waits: …)` names what it needs from outside.
 
-1. #499 One risk map: what happens if this fails, and what else it touches
-2. #500 Bugs that leave a lesson
-3. #501 Close a phase with its root cause, and stop after the second rejection
-4. #411 Try the public demos on a real iPhone (waits: an iPhone)
-5. #388 Look at glass and the 3D hero in Safari and Firefox (waits: a Mac)
-6. #389 Run the desktop and Android builds on real devices (waits: a Mac and an Android phone)
+1. #411 Try the public demos on a real iPhone (waits: an iPhone)
+2. #388 Look at glass and the 3D hero in Safari and Firefox (waits: a Mac)
+3. #389 Run the desktop and Android builds on real devices (waits: a Mac and an Android phone)
 
 ### In and out
 
@@ -35,6 +32,7 @@ What enters before the phase ends says what leaves, or why nothing does: "in #5,
 - 2026-12-29: in #529 to #533 and #522, fixes and review tools from reading nineteen other projects, out nothing, because the maintainer asked for them in one PR
 - 2026-12-29: in #534 and #536, three form pieces, guidance on each component and checks on a built page, out nothing, because the maintainer asked for the second PR
 - 2026-12-30: in #552, four controls that were small, faint, clipped or not shown as disabled and a filter wider than a phone, out nothing, because the maintainer asked for them after #548
+- 2026-12-30: in #516, #535, #553 to #556 and the dependency updates, out nothing, because the maintainer asked for everything pending in one PR
 
 ## Implementation status (2026-12-01)
 
