@@ -182,6 +182,8 @@ describe('what a visitor sends arrives marked as from outside (#555)', () => {
     const [note, , ...rest] = sent();
     expect(note).toMatch(NOTE);
     expect(rest.join('\n').length).toBeLessThanOrEqual(6500);
+    // The cut can fall right after a line break: that last line is empty.
+    if (rest.at(-1) === '') rest.pop();
     expect(rest.filter((line) => !line.startsWith('>'))).toEqual([]);
   });
 });
