@@ -6,6 +6,9 @@ nobody was looking and that was a decision.
 How to write a test is another page: which cases, in `.claude/skills/test-design/SKILL.md`,
 and with which tool, in `src/content/docs/building/testing.md`.
 
+How much of it a change needs depends on what happens if it fails: `node scripts/risk-map.mjs`
+gives its level, the least evidence and what else to touch.
+
 ## Which check catches what, on every pull request
 
 `npm run check` runs most of them on your machine. When: on every pull request that is not a

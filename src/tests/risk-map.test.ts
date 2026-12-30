@@ -282,10 +282,14 @@ describe.each(['static', 'backend-node', 'backend-flask'])('a generated project 
   });
 
   it('and the script reads it there', () => {
-    const { stdout, status } = spawnSync('node', ['scripts/risk-map.mjs', 'src/pages/index.astro'], {
-      cwd: app,
-      encoding: 'utf8',
-    });
+    const { stdout, status } = spawnSync(
+      'node',
+      ['scripts/risk-map.mjs', 'src/pages/index.astro'],
+      {
+        cwd: app,
+        encoding: 'utf8',
+      },
+    );
     expect(status).toBe(0);
     expect(stdout).toMatch(/^Level 2: /);
   });

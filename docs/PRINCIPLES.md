@@ -191,6 +191,10 @@ motor-impaired users), which the previous (1, 2, 6, 8) required set missed.
 `risk:high` requires the [Stakeholder Analysis ADR](./ETHICS.md#stakeholder-analysis)
 in `docs/decisions/` before merge.
 
+How much evidence a change needs, and what else it drags along, comes from the
+risk map (`.claude/risk-map.json`, read by `scripts/risk-map.mjs`): four levels by
+what happens if it fails. A fired trigger is level 3, the top one.
+
 Mechanical checks via `npm run ux:check` catch the dark-pattern signatures that
 have measurable forms (deceptive defaults, `prefers-reduced-motion` violations,
 contrast failures, accessibility-washed CTAs — see ETHICS.md "false hierarchy").
