@@ -64,7 +64,7 @@ esac`,
     chmodSync(join(dir, 'gh'), 0o755);
   };
   const monday = (...args: string[]) =>
-    spawnSync('node', [resolve('scripts/monday.mjs'), ...args], {
+    spawnSync('node', [resolve('scripts/monday.mjs'), '--file', 'now.md', ...args], {
       cwd: dir,
       encoding: 'utf8',
       env: { ...process.env, PATH: `${dir}:${process.env.PATH}` },
@@ -83,10 +83,10 @@ esac`,
     dir = mkdtempSync(join(tmpdir(), 'phase-'));
     execFileSync('git', ['init', '-q', '-b', 'main', dir]);
     writeFileSync(
-      join(dir, 'ROADMAP.md'),
+      join(dir, 'now.md'),
       '## Now\n\n**Goal:** Nothing is lost.\n\n### Next, in order\n\n1. #12 Keep it (debt)\n',
     );
-    git('2027-01-01T12:00:00Z', 'add', 'ROADMAP.md');
+    git('2027-01-01T12:00:00Z', 'add', 'now.md');
     git('2027-01-01T12:00:00Z', 'commit', '-qm', 'docs: the goal');
     git('2027-01-05T12:00:00Z', 'commit', '-qm', 'Revert "feat: drafts"', '--allow-empty');
   });
