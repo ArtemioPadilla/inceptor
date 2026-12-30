@@ -229,6 +229,26 @@ describe('node scripts/risk-map.mjs', () => {
   });
 });
 
+describe('who uses the map', () => {
+  const agent = (name: string) => read(`.claude/agents/${name}.md`);
+
+  it('prometeo takes the level from it, and has no scale of its own', () => {
+    const prometeo = agent('prometeo');
+    expect(prometeo).toContain('node scripts/risk-map.mjs');
+    expect(prometeo).toMatch(/\*\*Level\*\*:/);
+    expect(prometeo).toMatch(/four security questions/i);
+    expect(prometeo).not.toMatch(/low \/ medium \/ high|\*\*Risk\*\*:|`high` risk/);
+  });
+
+  it('forja answers the questions, and centinela rejects without the answers', () => {
+    expect(agent('forja')).toMatch(/security questions/i);
+    const centinela = agent('centinela');
+    expect(centinela).toContain('node scripts/risk-map.mjs --base "$BASE"');
+    expect(centinela).toMatch(/^- `SECURITY_UNANSWERED`/m);
+    expect(read('.github/PULL_REQUEST_TEMPLATE.md')).toMatch(/Security \(level 3/);
+  });
+});
+
 describe.each(['static', 'backend-node', 'backend-flask'])('a generated project (%s)', (kind) => {
   let dir = '';
   let app = '';
