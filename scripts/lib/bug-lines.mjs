@@ -25,7 +25,8 @@ function checkName(answer) {
   const name =
     text.match(/^`([^`]+)`/)?.[1] ??
     text
-      .split(/[,;:(—]|\.(?:\s|$)| - /)[0]
+      // A colon inside a name, as in `check:links`, is not a pause.
+      .split(/[,;(—]|:(?=\s|$)|\.(?:\s|$)| - /)[0]
       .trim()
       .toLowerCase();
   // It comes from a pull request and goes to a terminal: no control characters.
