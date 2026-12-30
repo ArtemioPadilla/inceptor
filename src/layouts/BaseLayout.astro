@@ -141,6 +141,8 @@ const canonicalUrl = Astro.site
       initAnalytics();
     </script>
     <meta charset="UTF-8" />
+    {/* The commit this was built from: deploy.yml looks for it on the published site. */}
+    <meta name="build-sha" content={import.meta.env.PUBLIC_BUILD_SHA || 'dev'} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     {/* color-scheme: tells the browser's chrome (scrollbars, form controls,
