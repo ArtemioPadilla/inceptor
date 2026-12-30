@@ -1,0 +1,157 @@
+{
+  "//": "Read by scripts/risk-map.mjs. The level comes from what happens if the file is wrong, not from the size of the change. `paths` is read in order and the first match wins; `**` crosses folders. A path nobody listed counts as the top level.",
+  "levels": [
+    {
+      "name": "nothing breaks",
+      "evidence": ["`npm test`: tests read many of these files"]
+    },
+    {
+      "name": "it looks wrong",
+      "evidence": [
+        "`npm run check`",
+        "somebody looks at it at phone and desktop width, in both themes and, where there is one, in Spanish",
+        "for a page, `npm run design:review`: broken images, sideways scroll and errors in the console"
+      ]
+    },
+    {
+      "name": "somebody cannot finish their task",
+      "evidence": [
+        "a test of what the person does, seen red before the change",
+        "do the task yourself in `npm run preview`, on a 320 px screen and with the keyboard only, built with `ASTRO_BASE` as the site has it",
+        "`visual.yml` on the branch, once, before the merge: ask first, it costs CI minutes"
+      ]
+    },
+    {
+      "name": "data is lost or exposed, there is money, or every generated project breaks",
+      "evidence": [
+        "the four security questions, answered in the pull request",
+        "a person reads the whole diff before it is merged",
+        "when the generator or what it copies changed, `node scripts/init.mjs --name probe --out <an empty folder>` and `npm run check` there (`generated-smoke.yml` does it on the pull request)"
+      ]
+    }
+  ],
+  "security": [
+    "Who gains from attacking it?",
+    "What comes in, and from whom?",
+    "What leaks: who could see what they should not?",
+    "How do we recover: go back, revoke, restore?"
+  ],
+  "drags": {
+    "component": [
+      "its entry in `src/content/gallery.ts`, then `npm run gen:catalog`",
+      "`registry.json`: `npm run gen:registry`",
+      "its guide, `docs/COMPONENTS.md` or `docs/component-guidelines/`",
+      "keyboard and touch: it can be reached and used with each, with targets of 24 px"
+    ],
+    "page": [
+      "its Spanish version in `src/pages/es/`",
+      "the sitemap, and the links that lead to it (`npm run check:links`)",
+      "its weight: `performance-budgets.json` (`npm run check:budgets`)"
+    ],
+    "layout": [
+      "every page that uses it, at 320 px and in both themes",
+      "the weight of those pages: `performance-budgets.json`"
+    ],
+    "style": ["every page, in both themes", "`DESIGN.md`"],
+    "text": ["the same text in the other language"],
+    "schema": [
+      "the form that sends it and the server that reads it: `server-node/`, `server-flask/`"
+    ],
+    "dependency": [
+      "the stack table: `npm run gen:stack`",
+      "the versions and scripts a generated project gets: `scripts/init.mjs`"
+    ],
+    "generator": [
+      "a generated project: the files it copies, its `package.json` scripts and its documents"
+    ],
+    "agents": [
+      "generated projects get a copy: `scripts/init.mjs`",
+      "the size limit of each agent file: `src/tests/agents-contract.test.ts`"
+    ],
+    "ci": [
+      "the CI budget: `AGENTS.md`",
+      "the `ci.yml` of a generated project, which `scripts/init.mjs` rewrites"
+    ]
+  },
+  "paths": [
+    {
+      "files": [
+        "**/*.{test,spec}.*",
+        "**/test_*.py",
+        "src/tests/**",
+        "tests/**",
+        "{server-node,mcp-server}/test/**",
+        "server-flask/tests/**"
+      ],
+      "level": 0
+    },
+
+    {
+      "files": [
+        "scripts/{init,looks,accent,font-fallbacks,design-dna}.mjs",
+        "scripts/lib/design-catalog.mjs"
+      ],
+      "level": 3,
+      "drags": ["generator"]
+    },
+    { "files": ["package.json", "package-lock.json"], "level": 3, "drags": ["dependency"] },
+    { "files": [".github/{workflows,actions}/**"], "level": 3, "drags": ["ci"] },
+    { "files": ["scripts/{check-secrets,ci-budget,ci-changes}.mjs", ".env*"], "level": 3 },
+    { "files": ["src/schemas/**"], "level": 3, "drags": ["schema"] },
+    { "files": ["{server-node,server-flask}/**"], "level": 3 },
+    {
+      "files": [
+        "src/lib/{api,submit-form,offline-write,queryClient,route-guard,report-issue,sentry,analytics,use-can-write}.{ts,tsx}",
+        "src/lib/diagnostics*"
+      ],
+      "level": 3
+    },
+    {
+      "files": ["src/components/common/FeedbackFAB.astro", "src/components/ui/form.tsx"],
+      "level": 3,
+      "drags": ["component"]
+    },
+    {
+      "files": ["src/pages/{login,auth,payments,learn,kids}{.astro,/**}"],
+      "level": 3,
+      "drags": ["page"]
+    },
+
+    {
+      "files": [".claude/{agents,skills,commands,checklists}/**"],
+      "level": 1,
+      "drags": ["agents"]
+    },
+    {
+      "files": ["AGENTS.md", "CLAUDE.md", "DESIGN.md", ".github/PULL_REQUEST_TEMPLATE.md"],
+      "level": 1
+    },
+    { "files": ["src/i18n/**", "src/content/**"], "level": 1, "drags": ["text"] },
+    { "files": ["src/assets/**", "public/**", "design/**"], "level": 1 },
+    {
+      "files": ["docs/**", "**/*.md", "LICENSE*", "examples/**", ".github/CODEOWNERS"],
+      "level": 0
+    },
+
+    { "files": ["src/components/**"], "level": 2, "drags": ["component"] },
+    { "files": ["src/pages/**"], "level": 2, "drags": ["page"] },
+    { "files": ["src/layouts/**"], "level": 2, "drags": ["layout"] },
+    { "files": ["src/styles/**"], "level": 2, "drags": ["style"] },
+    { "files": ["src/{lib,stores,types}/**", "src/*.ts"], "level": 2 },
+    {
+      "files": ["scripts/**", "mcp-server/**", "templates/**", ".claude/**", ".github/**"],
+      "level": 2
+    },
+    {
+      "files": [
+        "{astro,site,eslint,playwright,vitest}.config.{mjs,ts}",
+        "vitest.setup.ts",
+        "tsconfig.json",
+        "{components,registry,unresolved-classes,lighthouse-budgets,performance-budgets,brand-kit.config}.json",
+        "docker-compose.yml",
+        ".{dockerignore,editorconfig,gitignore,lighthouserc.json,nvmrc,prettierignore,prettierrc.json}"
+      ],
+      "level": 2
+    }
+  ]
+}
