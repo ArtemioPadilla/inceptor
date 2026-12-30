@@ -240,10 +240,11 @@ describe('Hero3D and the preference not to move', () => {
 });
 
 describe('Hero3D starts', () => {
-  it('building the scene warns nothing', async () => {
+  it('runs on three.js 0.188 or newer, and building the scene warns nothing', async () => {
     const warn = vi.spyOn(console, 'warn');
     await mount();
     run(5000);
+    expect(Number((await import('three')).REVISION)).toBeGreaterThanOrEqual(188);
     expect(warn).not.toHaveBeenCalled();
   });
 
