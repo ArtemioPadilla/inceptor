@@ -156,8 +156,8 @@ broke the build".
 
 ### 5.2 Design gate (pages and layouts)
 
-For PRs that
-add or restyle a page, a layout or the brand tokens (`src/pages/**`,
+For PRs that add or
+restyle a page, a layout or the brand tokens (`src/pages/**`,
 `src/layouts/**`, the brand tokens or font stacks in `src/styles/global.css`):
 
 1. The PR body or a commit must cite a design spec under `docs/design/`.

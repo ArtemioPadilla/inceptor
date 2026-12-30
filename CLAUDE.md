@@ -235,8 +235,9 @@ The main session drives the loop, one issue at a time:
    round first and you approve its spec. `centinela` rejects a page or layout PR
    that cites no approved spec (`DESIGN_SPEC_MISSING`).
 1. **prometeo** says whether each issue is ready, its level on the risk map, what it
-   would assume, and in what order to build; you answer and approve. The session writes your answers
-   in the issue, under `### Decisions`: forja and centinela never see the chat.
+   would assume, and in what order to build; you answer and approve. The session
+   writes your answers in the issue, under `### Decisions`: forja and centinela
+   never see the chat.
 2. **forja** implements a single issue on a feature branch with atomic commits.
 3. **centinela** validates, checks each criterion of the issue itself, and returns
    APPROVED or REJECTED. On REJECTED it emits
