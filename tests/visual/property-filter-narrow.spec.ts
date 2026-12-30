@@ -56,3 +56,15 @@ for (const path of ['/gallery/data-table/', '/gallery/field-type/'])
       }
       expect(tooWide).toEqual([]);
     });
+
+// The controls of the builder, not only its buttons, take a finger (VIS-9).
+test('the property filter has no control under 24 px on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/gallery/data-table/');
+  const filter = page.getByRole('group', { name: 'Property filter' }).first();
+  await filter.scrollIntoViewIfNeeded();
+  const controls = filter.locator('input, select');
+  await expect(controls).toHaveCount(3);
+  for (const box of await Promise.all((await controls.all()).map((c) => c.boundingBox())))
+    expect(box!.height).toBeGreaterThanOrEqual(24);
+});
