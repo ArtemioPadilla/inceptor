@@ -9,7 +9,8 @@ npm run monday
 ```
 
 It prints the goal and the order from `## Now` in `ROADMAP.md`, the open bugs,
-what is stuck and why, the files fixed most in the last 90 days, and the lines of
+what is stuck and why, the files fixed most in the last 90 days, which check should have
+caught the last twenty bugs, and the lines of
 `.claude/checklists/before-merge.md` that caught nothing in six months. After three
 sessions in a row that found nothing, it says to delete `docs/runbooks/try-it.md`. If it says
 that something could not be loaded, or that `## Now` breaks one of its rules, say

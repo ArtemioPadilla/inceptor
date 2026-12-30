@@ -104,6 +104,18 @@ One logical change per commit, Conventional Commits + issue ref:
 <body if needed>
 ```
 
+A `fix` says three things in the body of its commit, one set for each bug
+(`node scripts/fix-lines.mjs` checks them):
+
+```text
+Introduced by: <PR or commit; or "unknown" and what you tried, never a guess>
+Should have caught it: <the check, as docs/testing/strategy.md names it>
+Prevented now by: <the test or rule>
+```
+
+If the issue says P0 or P1 and the bug reached `main`, add its lesson to
+`docs/lessons.md`, within its limit of twelve.
+
 Examples:
 
 - `chore(deps): upgrade Astro 4.16 → 5.2 (#1)`

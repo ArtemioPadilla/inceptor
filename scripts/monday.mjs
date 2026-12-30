@@ -9,7 +9,8 @@
  * issues at most, a slot for debt, and something out for each thing in; and which
  * lines of the list to go through before merging caught nothing in six months (#470),
  * that the last three sessions with people found nothing (#497), or that a test has been
- * turned off for more than 14 days (#498).
+ * turned off for more than 14 days (#498), and which check should have caught the last twenty
+ * bugs, from the three lines of each fix (#500).
  *
  *   node scripts/monday.mjs [--file <roadmap>]
  */
@@ -17,6 +18,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { countChecks } from './lib/bug-lines.mjs';
 
 const MAX_NEXT = 10;
 const OLD_PR_DAYS = 7;
@@ -228,6 +230,19 @@ function main() {
     `Files fixed most, last ${FIX_WINDOW}`,
     mostFixed(fixLog ?? '').map((f) => `${f.fixes}  ${f.file}`),
     fixLog === null ? notLoaded : 'none with three fixes or more',
+  );
+
+  const pulls = listOrNull(
+    ask('gh', [
+      'api',
+      'repos/{owner}/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100',
+    ]),
+  );
+  const { bugs, rows } = countChecks(pulls ?? []);
+  show(
+    `Which check should have caught the last ${bugs || ''} bugs`.replace('  ', ' '),
+    rows.map((r) => `${r.bugs}  ${r.check}`),
+    pulls ? 'no fixed bug yet' : notLoaded,
   );
 
   const quiet = existsSync(CHECKLIST)

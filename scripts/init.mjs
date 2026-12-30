@@ -304,9 +304,13 @@ change('.github/PULL_REQUEST_TEMPLATE.md', [
     'Paste what `node scripts/check-tdd.mjs` prints.',
   ],
   [' (`npm run check`, `ux:check` for tier 1, `a11y` for tier 2)', ' (`npm run check`)'],
+  ['`npm run ship` copies them from the\ncommit; by hand, paste', 'Paste'],
 ]);
 copy('scripts/doctor.sh');
 copy('scripts/check-tdd.mjs');
+// The three lines of a fix, and what reads them.
+copy('scripts/fix-lines.mjs');
+copy('scripts/lib/bug-lines.mjs');
 // The risk map is data about paths, so a generated project gets one of its own.
 copy('scripts/risk-map.mjs');
 write('.claude/risk-map.json', readFileSync(join(ROOT, 'templates/risk-map.json'), 'utf8'));

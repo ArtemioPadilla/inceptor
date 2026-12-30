@@ -95,7 +95,8 @@ These are risks we accept. If one of them bites, it was not a surprise.
 
 ## When a mistake gets through
 
-Find its row and write the answer in the pull request that fixes it:
+Find its row and write the answer in the pull request that fixes it, on the line
+`Should have caught it:` (`node scripts/fix-lines.mjs` asks for it and the two that go with it):
 
 - **A check should have seen it**: say why it did not, and correct the check there too.
 - **No row covers it**: add a check, or add it to "What nobody tests" with the reason.

@@ -48,9 +48,10 @@ for the full rationale.
 4. Friday afternoon: update **Now** in the roadmap — what closed, what enters, what leaves
 5. End of phase: cooldown — no new features, only debt-paying work
 
-Lessons-learned is captured in `docs/lessons.md` **only when centinela rejects
-the same issue twice in a row**. Specific trigger, low overhead — no recurring
-retro ceremony. `prometeo` reads that log before it plans.
+Lessons-learned is captured in `docs/lessons.md` on two triggers: centinela
+rejects the same issue twice in a row, or a P0 or P1 bug reaches `main`. Specific
+triggers, low overhead — no recurring retro ceremony. `prometeo` reads that log
+before it plans.
 
 **Enforced by:** nobody yet for the cadence, the appetite and the cooldown.
 `npm run monday` says when **Now** has no goal, more than ten issues, no slot for
@@ -121,7 +122,9 @@ strict-tier behavior contract. The Form ↔ Field.Control SSR bug from Phase 1
 would have been caught by a real render test.
 
 Bugs found in production: **regression test first, fix second** — non-negotiable
-regardless of tier.
+regardless of tier. The fix says what introduced the bug, what should have caught
+it and what prevents it now (`scripts/fix-lines.mjs`); `npm run monday` counts
+the second over the last twenty bugs.
 
 **Enforced by:** `.claude/agents/centinela.md` (§3.1), on the branch, when a
 session dispatches it. CI runs the tests but does not check the trailer.

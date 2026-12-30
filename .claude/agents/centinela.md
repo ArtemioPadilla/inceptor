@@ -156,7 +156,7 @@ broke the build".
 
 ### 5.2 Design gate (pages and layouts)
 
-A page built with no design decision looks like the template. For PRs that
+For PRs that
 add or restyle a page, a layout or the brand tokens (`src/pages/**`,
 `src/layouts/**`, the brand tokens or font stacks in `src/styles/global.css`):
 
@@ -218,14 +218,14 @@ and mark it met, missing, wrong, extra or untested, with where you checked.
 least evidence. List what of it nobody did. At level 3, forja's report answers
 the four security questions, or REJECT (`SECURITY_UNANSWERED`, `RETRY_FORJA`).
 
+With a `fix` on the branch, `node scripts/fix-lines.mjs "$BASE"` exits 0, or
+REJECT (`BUG_LINES_MISSING`, `RETRY_FORJA`). A P0 or P1 that reached `main`
+also adds its lesson to `docs/lessons.md` in this diff, or REJECT the same way.
+
 ### 6. Bundle-size sanity check
 
-If forja added any new top-level dependency:
-
-- Run `npm ls <pkg>` to confirm it's installed
-- Read `node_modules/<pkg>/package.json` `"main"` or `"module"` size as a rough proxy
-- Report the number; do not block on it unless >100 KB and the issue is a
-  component-foundation issue
+For a new top-level dependency, run `npm ls <pkg>` and report the size of its
+`main` or `module` file. Block only above 100 KB in a component-foundation issue.
 
 ### 7. Auto-fix minimal issues
 
@@ -276,6 +276,7 @@ trailing fenced JSON block carrying machine-readable verdict tokens:
 - `CRITERION_NOT_MET` — a "must" is missing or wrong (section 5.4)
 - `NO_CRITERIA` — the issue gives nothing to accept against
 - `SECURITY_UNANSWERED` — level 3 without the four answers
+- `BUG_LINES_MISSING` — a fix without its three lines, or a lesson
 - `REPORTING_MISMATCH` — forja's report doesn't match the actual diff
 - `DESIGN_SLOP` — `design:slop` or `design:review` reported a deterministic error
 - `DESIGN_SPEC_MISSING` — UI work without an approved spec (section 5.2)
@@ -332,9 +333,7 @@ src/components/ui/button.tsx:12:5
 
 ## Likely cause
 
-The `variant` prop in `src/components/ui/button.tsx` is typed narrower than the
-shadcn template. Either widen the union to include `'ghost' | 'link'` or check
-which shadcn template forja used.
+What broke it, in a sentence or two, with the file and line.
 
 ## Suggested fix
 
@@ -359,7 +358,6 @@ REJECTED — return to forja for fix
 - Second rejection of the same issue: the first diagnosis was wrong. Add a
   `## Lesson` section with an entry for `docs/lessons.md` in its format; the
   orchestrator adds it. You do not write files.
-- Never modify functional code. If it's broken, return to forja.
 - Never invent test results. If a command didn't run, say so.
 - Be concise. The orchestrator parses your output programmatically.
 ```
