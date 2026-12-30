@@ -88,7 +88,9 @@ describe('scripts/fix-lines.mjs', () => {
   });
 
   it('accepts "unknown" with what was tried', () => {
-    expect(check(`fix: a\n\n${lines('nobody', 'unknown: git log -S found nothing')}`).status).toBe(0);
+    expect(check(`fix: a\n\n${lines('nobody', 'unknown: git log -S found nothing')}`).status).toBe(
+      0,
+    );
   });
 
   it('says so, and does not pass, when the base does not exist', () => {
@@ -113,7 +115,10 @@ describe('scripts/fix-lines.mjs', () => {
       cwd: r.dir,
       encoding: 'utf8',
     });
-    const section = stdout.slice(stdout.indexOf('## If this fixes a bug'), stdout.indexOf('## Ethics'));
+    const section = stdout.slice(
+      stdout.indexOf('## If this fixes a bug'),
+      stdout.indexOf('## Ethics'),
+    );
     expect(section).toContain(lines());
     expect(countChecks([pull({ body: stdout })]).rows).toEqual([{ check: 'npm test', bugs: 1 }]);
   });

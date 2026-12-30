@@ -8,6 +8,9 @@ report proposes an entry and the orchestrator adds it here: the second
 rejection means the first diagnosis was wrong, which is the signal worth
 capturing.
 
+A bug marked P0 or P1 that reached `main` adds one too, in the pull request
+that fixes it.
+
 **Format:** newest first. Each entry: date · one-line lesson · why it bit us ·
 **Rule** · **Source** (the issue, PR or commit that shows it happened) ·
 **Enforced by** (the test, lint or playbook rule that now catches it, or

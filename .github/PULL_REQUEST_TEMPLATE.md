@@ -26,6 +26,17 @@ a browser, in a simulation or by reading. Never tick what nobody looked at.
 prints. Where it finds no red test, say why: tdd-tier:smoke or exempt.
 -->
 
+## If this fixes a bug
+
+<!--
+Three lines for each bug, or delete the section. `npm run ship` copies them from the
+commit; by hand, paste what `node scripts/fix-lines.mjs` prints.
+
+Introduced by: the pull request or commit. If nobody knows, "unknown" and what was tried
+Should have caught it: the check, first, as `docs/testing/strategy.md` names it
+Prevented now by: the test or rule
+-->
+
 ## Ethics & UX checklist
 
 <!--

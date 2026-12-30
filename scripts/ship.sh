@@ -9,13 +9,17 @@ set -euo pipefail
 
 # The template, with the commits as a first summary and the issue they name.
 body() {
-  local base commits issue tdd=""
+  local base commits issue tdd="" fix=""
   base="$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main 2>/dev/null || true)"
   commits="$(git log --reverse --format='- %s' ${base:+"$base"..HEAD})"
   issue="$(grep -oE '#[0-9]+' <<<"$commits" | tail -1 || true)"
   [ -f scripts/check-tdd.mjs ] && tdd="$(node scripts/check-tdd.mjs ${base:+"$base"} || true)"
-  COMMITS="$commits" ISSUE="$issue" TDD="$tdd" awk '
+  # Only the lines themselves: not the sentence that says there are none, or what is missing.
+  [ -f scripts/fix-lines.mjs ] && fix="$(node scripts/fix-lines.mjs ${base:+"$base"} |
+    grep -E '^((Introduced by|Should have caught it|Prevented now by):|$)' || true)"
+  COMMITS="$commits" ISSUE="$issue" TDD="$tdd" FIX="$fix" awk '
     /^## TDD evidence/ && ENVIRON["TDD"] { print; print "\n" ENVIRON["TDD"]; next }
+    /^## If this fixes a bug/ && ENVIRON["FIX"] { print; print "\n" ENVIRON["FIX"]; next }
     /^Closes #[[:space:]]*$/ { print ENVIRON["COMMITS"] "\n"; print "Closes " (ENVIRON["ISSUE"] ? ENVIRON["ISSUE"] : "#"); next }
     { print }
   ' .github/PULL_REQUEST_TEMPLATE.md
