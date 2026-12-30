@@ -34,6 +34,7 @@ What enters before the phase ends says what leaves, or why nothing does: "in #5,
 - 2026-12-29: in #527, a test that opens every demo and three interaction rules, out nothing, because the maintainer asked for them after #515
 - 2026-12-29: in #529 to #533 and #522, fixes and review tools from reading nineteen other projects, out nothing, because the maintainer asked for them in one PR
 - 2026-12-29: in #534 and #536, three form pieces, guidance on each component and checks on a built page, out nothing, because the maintainer asked for the second PR
+- 2026-12-30: in #552, four controls that were small, faint, clipped or not shown as disabled, out nothing, because the maintainer asked for them after #548
 
 ## Implementation status (2026-12-01)
 

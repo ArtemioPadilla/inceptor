@@ -19,7 +19,7 @@ const Slider = React.forwardRef<
     <BaseSlider.Control className="flex w-full items-center py-3">
       <BaseSlider.Track
         data-slot="slider-track"
-        className="relative h-2 w-full grow overflow-hidden rounded-full bg-secondary"
+        className="relative h-2 w-full grow rounded-full bg-secondary"
       >
         <BaseSlider.Indicator
           data-slot="slider-range"
@@ -39,7 +39,7 @@ const Slider = React.forwardRef<
             // itself, so the ring must key off the focused descendant.
             'has-[:focus-visible]:outline-hidden has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2',
             'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-            'disabled:pointer-events-none disabled:opacity-(--state-disabled)',
+            'data-disabled:pointer-events-none data-disabled:opacity-(--state-disabled)',
           )}
         />
       </BaseSlider.Track>

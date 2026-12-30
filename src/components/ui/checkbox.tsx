@@ -21,7 +21,7 @@ const Checkbox = React.forwardRef<
       'group/checkbox peer -m-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm',
       // Drawn inside the target: around the box, with the gap a ring offset leaves.
       'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-      'disabled:cursor-not-allowed disabled:opacity-(--state-disabled)',
+      'data-disabled:cursor-not-allowed data-disabled:opacity-(--state-disabled)',
       className,
     )}
     {...props}

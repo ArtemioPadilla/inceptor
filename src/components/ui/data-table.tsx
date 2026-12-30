@@ -527,7 +527,7 @@ export function DataTable<TData, TValue>({
             aria-label={row.getIsExpanded() ? 'Collapse row' : 'Expand row'}
             aria-expanded={row.getIsExpanded()}
             className={cn(
-              'inline-flex items-center justify-center rounded-sm p-0.5 text-muted-foreground',
+              'inline-flex min-h-6 min-w-6 items-center justify-center rounded-sm text-muted-foreground',
               'hover:bg-accent hover:text-accent-foreground',
               'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             )}
