@@ -1,5 +1,13 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -218,5 +226,47 @@ describe('node scripts/risk-map.mjs', () => {
     expect(status).toBe(1);
     expect(stdout).toMatch(/could not read.*risk-map/i);
     expect(stdout).not.toMatch(/Level \d/);
+  });
+});
+
+describe.each(['static', 'backend-node', 'backend-flask'])('a generated project (%s)', (kind) => {
+  let dir = '';
+  let app = '';
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), 'risk-init-'));
+    app = join(dir, 'app');
+    execFileSync(
+      'node',
+      ['scripts/init.mjs', '--name', 'Probe', '--out', app, '--archetype', kind],
+      { stdio: 'pipe' },
+    );
+  });
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const theirs = (): RiskMap => JSON.parse(read(join(app, MAP)));
+
+  it('gets a map of its own paths, with every file it starts with', () => {
+    const files = (readdirSync(app, { recursive: true, withFileTypes: true }) ?? [])
+      .filter((e) => e.isFile())
+      .map((e) => join(e.parentPath, e.name).slice(app.length + 1));
+    expect(files.length).toBeGreaterThan(50);
+    expect(assess(files, theirs()).unmapped).toEqual([]);
+    expect(assess(['src/schemas/contact.ts'], theirs()).level).toBe(3);
+    expect(assess(['src/pages/index.astro'], theirs()).level).toBe(2);
+    expect(assess(['docs/PRODUCT.md'], theirs()).level).toBe(0);
+  });
+
+  it('with the same levels and questions, and evidence it can produce', () => {
+    expect(theirs().levels.map((l) => l.name)).toEqual(map().levels.map((l) => l.name));
+    expect(theirs().security).toEqual(map().security);
+    expect(missing(everyText(theirs()), app)).toEqual([]);
+  });
+
+  it('and the script reads it there', () => {
+    const { stdout, status } = spawnSync('node', ['scripts/risk-map.mjs', 'src/pages/index.astro'], {
+      cwd: app,
+      encoding: 'utf8',
+    });
+    expect(status).toBe(0);
+    expect(stdout).toMatch(/^Level 2: /);
   });
 });
