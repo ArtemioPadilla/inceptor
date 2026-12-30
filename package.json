@@ -64,7 +64,7 @@
     "@base-ui/react": "^1.10.0",
     "@fontsource-variable/fraunces": "^6.0.2",
     "@fontsource-variable/hanken-grotesk": "^5.3.0",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
     "@hookform/resolvers": "^5.4.0",
     "@nanostores/react": "^1.1.0",
     "@tailwindcss/vite": "^4.3.5",
