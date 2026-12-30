@@ -30,7 +30,9 @@ draft. One that only changes the roadmap or old plans skips them.
 | `generated-smoke.yml`   | a generated project that does not install or does not pass its own checks, when the code changes   | a project generated months ago                                   |
 
 `ci.yml` also reads the workflows with actionlint. `deploy.yml` publishes only what passed
-`ci.yml` on main, unless somebody runs it by hand, and `ci-alert.yml` opens an issue while main is red.
+`ci.yml` on main, unless somebody runs it by hand, then asks the published site for a few
+routes and for the commit (`scripts/check-published.mjs`), and `ci-alert.yml` opens an issue
+while main is red.
 
 ## Which check catches what, once a week or by hand
 

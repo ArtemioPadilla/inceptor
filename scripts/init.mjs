@@ -352,6 +352,9 @@ copy('.github/workflows/ci.yml');
 // The secret check and the hook `npm install` puts in place.
 copy('scripts/check-secrets.mjs');
 copy('scripts/install-hooks.mjs');
+// What deploy.yml asks the published site with, and how to go back.
+copy('scripts/check-published.mjs');
+copy('docs/runbooks/rollback.md');
 // The alarm for a red main. A generated project has no visual run to watch.
 copy('scripts/ci-alert.mjs');
 copy('.github/workflows/ci-alert.yml');
@@ -621,6 +624,8 @@ const { title = '${name}', description = '', lang = '${lang}' } = Astro.props;
         } catch (_) {}
       })();
     </script>
+    <!-- The commit this was built from: deploy.yml looks for it on the published site. -->
+    <meta name="build-sha" content={import.meta.env.PUBLIC_BUILD_SHA || 'dev'} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
     <title>{title}</title>
@@ -683,13 +688,20 @@ for (const [file, was, says] of [
 // deploy workflow (Pages) con el slug
 write('.github/workflows/deploy.yml', `name: Deploy to GitHub Pages
 # Starts when CI ends on main, and publishes only if CI passed. By hand it
-# publishes main without waiting for CI: for emergencies.
+# publishes main, or the commit given, without waiting for CI: for emergencies,
+# such as going back (docs/runbooks/rollback.md). Then the published site is
+# asked for that commit.
 on:
   workflow_run:
     workflows: ['CI']
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commit to publish (the whole SHA). Empty publishes main.'
+        required: false
+        type: string
 concurrency:
   group: \${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) && 'pages' || github.run_id }}
   cancel-in-progress: false
@@ -702,27 +714,51 @@ jobs:
            github.event.workflow_run.event == 'push' &&
            (github.event.workflow_run.run_attempt == 1 || github.event.workflow_run.head_sha == github.sha)) }}
     runs-on: ubuntu-latest
+    outputs:
+      sha: \${{ steps.commit.outputs.sha }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
-          ref: \${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: \${{ inputs.commit || github.event.workflow_run.head_sha || github.sha }}
+      - id: commit
+        run: echo "sha=\$(git rev-parse HEAD)" >> "\$GITHUB_OUTPUT"
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with: { node-version: '22', cache: 'npm' }
       - run: npm ci
       - run: npm run build
         env:
           ASTRO_BASE: \${{ secrets.ASTRO_BASE || '/${slug}' }}
+          PUBLIC_BUILD_SHA: \${{ steps.commit.outputs.sha }}
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with: { path: ./dist }
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      url: \${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: \${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+  # A run that fails here opens or updates the alert issue (ci-alert.yml).
+  verify:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    # Longer than the script insists: a job that times out ends as cancelled, not failed.
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # The script of the branch this runs on, not of the commit published.
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - run: node scripts/check-published.mjs
+        env:
+          SITE_URL: \${{ needs.deploy.outputs.url }}
+          BUILD_SHA: \${{ needs.build.outputs.sha }}
+          # Besides the home page: add the routes that must not break.
+          ROUTES: /llms.txt /sitemap-index.xml /favicon.svg
 `);
 
 // --- agent-readable surface (llms.txt + structured identity) -------------

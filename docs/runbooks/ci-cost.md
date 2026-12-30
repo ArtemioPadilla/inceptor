@@ -27,6 +27,7 @@ Everything below only reduces the rate of spending; it cannot stop it.
 | Tauri builds: dispatch only (Android also on version tags)                                             | `tauri-*.yml`           |
 | Deploys are never cancelled mid-upload (a newer run replaces one still pending)                        | `deploy.yml`            |
 | The deploy starts only after CI passes on `main`; a red `main` opens an issue (one short job each)     | `ci-alert.yml`          |
+| Each deploy asks the published site once, for a few minutes at most (one short job)                    | `deploy.yml`            |
 | Daily budget breaker                                                                                   | `scripts/ci-budget.mjs` |
 
 ### Required checks stay correct

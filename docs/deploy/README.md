@@ -6,7 +6,8 @@ The default is **GitHub Pages** via the workflow at
 `.github/workflows/deploy.yml`. To enable: go to your repo's Settings → Pages
 → Source: "GitHub Actions". A push to `main` deploys once CI passes on
 that commit; if CI fails, the site stays as it was and `ci-alert.yml` opens an
-issue.
+issue. After publishing, the workflow asks the site for a few routes and for the
+commit; to go back to an earlier version, [`docs/runbooks/rollback.md`](../runbooks/rollback.md).
 
 For other targets:
 

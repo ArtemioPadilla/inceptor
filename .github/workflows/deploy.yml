@@ -2,13 +2,20 @@ name: Deploy to GitHub Pages
 
 # Starts when CI ends on main, and publishes only if CI passed (#463). Red CI
 # leaves the last good version up; ci-alert.yml opens an issue. Running it by
-# hand publishes main without waiting for CI: for emergencies.
+# hand publishes main, or the commit given, without waiting for CI: for
+# emergencies, such as going back (docs/runbooks/rollback.md). Then the
+# published site is asked for that commit (#553).
 on:
   workflow_run:
     workflows: ['CI']
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commit to publish (the whole SHA). Empty publishes main.'
+        required: false
+        type: string
 
 # Single concurrent deployment. Never cancel one mid-upload (#334): a cancelled
 # Pages deploy can leave the site half-published. A newer run replaces one still
@@ -33,11 +40,16 @@ jobs:
            github.event.workflow_run.event == 'push' &&
            (github.event.workflow_run.run_attempt == 1 || github.event.workflow_run.head_sha == github.sha)) }}
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       # The commit CI tested, not whatever main points to by now.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ inputs.commit || github.event.workflow_run.head_sha || github.sha }}
+      # What was checked out, in full: the site carries it and `verify` looks for it.
+      - id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: '22'
@@ -50,7 +62,7 @@ jobs:
           # needs the repo name as its base path. Defaults to this repo's slug;
           # override with an ASTRO_BASE repo secret (e.g. set it to `/` if you
           # later move to a root/custom-domain user-pages deploy).
-          PUBLIC_BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          PUBLIC_BUILD_SHA: ${{ steps.commit.outputs.sha }}
           ASTRO_BASE: ${{ secrets.ASTRO_BASE || '/inceptor' }}
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
@@ -60,6 +72,8 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -67,3 +81,22 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+  # A run that fails here opens or updates the alert issue (ci-alert.yml).
+  verify:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    # Longer than the script insists: a job that times out ends as cancelled, not failed.
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # The script of the branch this runs on, not of the commit published: going
+      # back can publish a commit that is older than the script.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - run: node scripts/check-published.mjs
+        env:
+          SITE_URL: ${{ needs.deploy.outputs.url }}
+          BUILD_SHA: ${{ needs.build.outputs.sha }}
+          # Besides the home page.
+          ROUTES: /es/ /gallery/ /docs/ /llms.txt
