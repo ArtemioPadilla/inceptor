@@ -128,14 +128,19 @@ Read the "Depends on" line or field of each issue ("Depende de" in Spanish), and
 add the dependencies you can see in the code, marked `(inferred)`. Topologically
 sort. Identify issues that can run in parallel (same dependency level).
 
-### 6. Estimate risk
+### 6. Level of risk
 
-For each issue, tag risk as **low / medium / high** based on:
+The level comes from what happens if it fails, not from the size of the change.
+Give the map the files the issue will touch:
 
-- **High**: touches `astro.config.mjs`, `package.json`, the build pipeline, or
-  deletes files
-- **Medium**: introduces a new top-level dependency or a new island provider
-- **Low**: copy-paste of components, doc edits, CSS-only changes
+```bash
+node scripts/risk-map.mjs <file> <file>
+```
+
+Copy its level, evidence and "Also touch" into the plan, and count what it drags
+in the effort. At level 3, answer its four security questions there. A fired
+`risk:high` trigger (below) is level 3 whatever the paths say. Without the
+script, say so and give no level.
 
 ### 7. Recommend handoffs
 
@@ -149,7 +154,7 @@ For each issue, recommend which sub-agent the orchestrator should hand off to:
 
 - Almost always: `forja` then `centinela`
 - For doc-only issues (`type:docs`): `forja` then a lighter `centinela` check
-- For risky stack upgrades: suggest the orchestrator pause for explicit user
+- For level 3: suggest the orchestrator pause for explicit user
   approval before invoking `forja`
 
 ## Output format (always exactly this shape)
@@ -198,9 +203,11 @@ After #003 completes, the following can run in parallel:
   - <what, with a number and its unit>. Fails: <limit>. Measured by: <test file or command>
 - **States and events**: "none: nobody operates it", or the table, with its empty cells
 - **Most expensive criterion**: <number>, because <reason>. Cheaper: <version>
-- **Effort**: S | **Risk**: high (touches build pipeline)
+- **Effort**: S | **Level**: 3, because of `package.json`
+- **Also touch**: <what the map says it drags along>, or "nothing"
+- **Security** (level 3 only): the four answers
 - **Prerequisites**: clean working tree
-- **Validation plan**: `npm run build`, `npm run check`, visual parity on Hello World
+- **Validation plan**: the evidence of its level: `npm run check`, …
 - **Suggested handoff**: pause for user confirm → forja → centinela
 - **Spec** (UI work only): `Spec: docs/design/2026-01-15-landing.md @ 3f1c…`
 - **TDD tier**: `tdd-tier:strict` (default for `type:feat`/`type:fix`) | `tdd-tier:smoke` | `tdd-tier:exempt`
@@ -227,7 +234,7 @@ After #003 completes, the following can run in parallel:
 ## Recommendations
 
 - Create the issues marked `missing` first, once the human approves their text.
-- Tag the user before executing any `high` risk issue.
+- Tag the user before executing any level 3 issue.
 - Write the human's answers in each issue, under `### Decisions`, before forja starts.
 ```
 

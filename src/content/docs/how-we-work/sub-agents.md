@@ -33,7 +33,8 @@ has one) and `docs/lessons.md`, and turns an issue, a milestone or a goal into a
 
 - **Does:** read each issue in full, say whether it is ready to build and what it
   would have to assume, check its state, build a dependency graph, produce a typed
-  execution plan with risk ratings
+  execution plan with the level of each issue on the risk map
+  (`scripts/risk-map.mjs`): what happens if it fails and what evidence is enough
 - **Does not:** write code, run `npm`/`npx`, or modify files
 - **Invoked when:** the orchestrator receives a phase/milestone/issue to work
 

@@ -61,9 +61,6 @@ npm run check       # composite: check:astro + type-check + test + build
 npm run ux:check    # tier-1+ PRs only — contrast + reduced-motion guards
 ```
 
-`npm run check` is the umbrella that runs Astro check, `tsc --noEmit`, Vitest,
-and the production build. If it passes, all four gates pass.
-
 A script this file names may not exist in a generated project (`ux:check`,
 `lint`, `a11y`, `check:pragmas`): list it under "Not run (no such script)"
 in your verdict and go on. A missing script is never a pass and never a
@@ -81,8 +78,8 @@ npm run a11y        # tests/visual/a11y.spec.ts (axe-core on /, /gallery/, /demo
                     # (the same six routes plus /gallery/toast/ for the screen-reader layer)
 ```
 
-Capture exit codes and the first ~20 lines of any error output. Do not retry —
-one failure is a REJECTED verdict.
+Keep exit codes and the first ~20 lines of an error. One failure is REJECTED:
+do not retry.
 
 ### 3.1 TDD red→green verification (strict-tier issues only)
 
@@ -215,6 +212,12 @@ Read `.claude/skills/criteria-check/SKILL.md` and do what it says: take the
 criteria from the issue, not from forja's report, try to prove each one false,
 and mark it met, missing, wrong, extra or untested, with where you checked.
 
+### 5.5 How much is at stake
+
+`node scripts/risk-map.mjs --base "$BASE"` gives the level of the change and its
+least evidence. List what of it nobody did. At level 3, forja's report answers
+the four security questions, or REJECT (`SECURITY_UNANSWERED`, `RETRY_FORJA`).
+
 ### 6. Bundle-size sanity check
 
 If forja added any new top-level dependency:
@@ -272,6 +275,7 @@ trailing fenced JSON block carrying machine-readable verdict tokens:
 - `ETHICS_OR_UX_FAIL` — checklist gate or `ux:check` failed
 - `CRITERION_NOT_MET` — a "must" is missing or wrong (section 5.4)
 - `NO_CRITERIA` — the issue gives nothing to accept against
+- `SECURITY_UNANSWERED` — level 3 without the four answers
 - `REPORTING_MISMATCH` — forja's report doesn't match the actual diff
 - `DESIGN_SLOP` — `design:slop` or `design:review` reported a deterministic error
 - `DESIGN_SPEC_MISSING` — UI work without an approved spec (section 5.2)
@@ -285,10 +289,7 @@ trailing fenced JSON block carrying machine-readable verdict tokens:
 ## Validation results
 
 - [x] Reporting matches reality (git diff confirms)
-- [x] npm run build — PASS (2.3s)
-- [x] npm run check — PASS
-- [x] npm run type-check — PASS
-- [x] npm run test — PASS (12/12)
+- [x] npm run check — PASS (12/12 tests)
 - [x] Forbidden-import scan — PASS
 
 ## Criteria

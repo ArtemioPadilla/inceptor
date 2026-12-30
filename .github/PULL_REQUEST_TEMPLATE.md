@@ -58,6 +58,7 @@ one-line reason.
 - **Not verified:** <!-- what, and what it would take -->
 - **Decided without asking:** <!-- each choice the issue left open -->
 - **Pending:** <!-- each with its issue number -->
+- **Security (level 3 of `node scripts/risk-map.mjs`):** <!-- who gains from attacking it, what comes in, what leaks, how we recover -->
 
 ---
 

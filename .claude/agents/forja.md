@@ -112,6 +112,9 @@ Examples:
 
 ### 6. Report
 
+At level 3 (`node scripts/risk-map.mjs` says which), answer the four
+security questions in the report: they go in the pull request.
+
 When done, output the report (format below). Do NOT run `npm run build` or any
 validation — that is centinela's role.
 
@@ -233,6 +236,10 @@ phase-N/issue-NNN-slug
 - Run `npm run build` to confirm Tailwind picks up the new utilities in foo.
 - Visit `/showcase` to confirm Foo renders in both light and dark mode.
 - No new top-level dependencies added.
+
+## Security (level 3 only)
+
+- Who gains from attacking it / what comes in / what leaks / how we recover
 
 ## Open questions
 
