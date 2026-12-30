@@ -52,7 +52,7 @@ in `server-*/.env`, never in a `PUBLIC_` var.
 | Variable | Default | Purpose |
 |---|---|---|
 | `PUBLIC_CONTACT_ENDPOINT` | (empty) | URL for JSON-accepting contact handler |
-| `PUBLIC_NEWSLETTER_ENDPOINT` | (empty) | URL for `{ email }` subscribe handler |
+| `PUBLIC_NEWSLETTER_ENDPOINT` | (empty) | URL of a handler that takes `{ email, website }` (`website` is the honeypot) |
 
 ## Error monitoring (Sentry, off by default)
 
