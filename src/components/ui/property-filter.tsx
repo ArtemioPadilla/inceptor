@@ -175,7 +175,7 @@ export function PropertyFilter({
             aria-label="Filter property"
             value={prop}
             onChange={(e) => setProp(e.target.value)}
-            className="rounded bg-transparent py-1 text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-6 rounded bg-transparent py-1 text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             {properties.map((p) => (
               <option key={p.key} value={p.key}>
@@ -187,7 +187,7 @@ export function PropertyFilter({
             aria-label="Filter operator"
             value={op}
             onChange={(e) => setOp(e.target.value as Operator)}
-            className="rounded bg-transparent py-1 text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-6 rounded bg-transparent py-1 text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             {ops.map((o) => (
               <option key={o} value={o}>
@@ -223,7 +223,7 @@ export function PropertyFilter({
                   addToken();
                 }
               }}
-              className="min-w-[8rem] flex-1 bg-transparent py-1 text-xs outline-hidden placeholder:text-muted-foreground"
+              className="min-h-6 min-w-[8rem] flex-1 bg-transparent py-1 text-xs outline-hidden placeholder:text-muted-foreground"
             />
           )}
           <button
