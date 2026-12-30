@@ -169,7 +169,8 @@ export function PropertyFilter({
             </span>
           );
         })}
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+        {/* Beside the chips while 16rem are left, else on a line of its own (#552). */}
+        <div className="flex min-w-[min(100%,16rem)] flex-1 flex-wrap items-center gap-1.5">
           <select
             aria-label="Filter property"
             value={prop}
