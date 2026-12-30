@@ -65,7 +65,7 @@ the full UI stack now in place.
 | `tailwind-merge` | `^3.6.0` | `cn()` helper in `src/lib/utils.ts` |
 | `tailwindcss` | `^4.3.3` | Styling (via `@tailwindcss/vite`) |
 | `tailwindcss-motion` | `^1.1.1` | CSS-only motion utilities (`@plugin` directive) |
-| `three` | `^0.180.0` | WebGL scenes for the on-demand 3D hero |
+| `three` | `^0.188.0` | WebGL scenes for the on-demand 3D hero |
 | `zod` | `^4.4.3` | Schemas for every cross-boundary type; `z.infer` for the type |
 | `@anthropic-ai/sdk` (dev) | `^0.117.1` | Feedback/triage tooling (dev only) |
 | `@astrojs/check` (dev) | `^0.9.12` | `npm run check:astro` diagnostics |
@@ -101,7 +101,7 @@ the full UI stack now in place.
 | `@types/node` (dev) | `^25.9.2` | Node typings |
 | `@types/react` (dev) | `^19.2.17` | React typings |
 | `@types/react-dom` (dev) | `^19.2.4` | React DOM typings |
-| `@types/three` (dev) | `^0.180.0` | Three.js typings for the 3D hero |
+| `@types/three` (dev) | `^0.188.0` | Three.js typings for the 3D hero |
 | `@typescript-eslint/eslint-plugin` (dev) | `^8.67.0` | ESLint TypeScript rules |
 | `@typescript-eslint/parser` (dev) | `^8.66.0` | ESLint TypeScript parser |
 | `@vite-pwa/astro` (dev) | `^2.0.5` | PWA + service worker + offline cache |
