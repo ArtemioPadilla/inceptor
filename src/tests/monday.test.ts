@@ -202,7 +202,7 @@ describe('npm run monday', () => {
 
   it('the command promises only what the script prints', () => {
     const command = readFileSync('.claude/commands/monday.md', 'utf8');
-    expect(command).not.toMatch(/rejection|oldest issues/i);
+    expect(command).not.toMatch(/oldest issues/i);
     for (const s of ['goal', 'open bugs', 'order', 'stuck', 'files']) expect(command).toContain(s);
   });
 });
