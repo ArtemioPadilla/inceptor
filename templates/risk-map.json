@@ -1,0 +1,113 @@
+{
+  "//": "Read by scripts/risk-map.mjs. The level comes from what happens if the file is wrong, not from the size of the change. `paths` is read in order and the first match wins; `**` crosses folders. A path nobody listed counts as the top level: add yours.",
+  "levels": [
+    {
+      "name": "nothing breaks",
+      "evidence": ["`npm test`: tests read some of these files"]
+    },
+    {
+      "name": "it looks wrong",
+      "evidence": [
+        "`npm run check`",
+        "somebody looks at it at phone and desktop width, in both themes and in each language the site has",
+        "for a page, `npm run design:review`: broken images, sideways scroll and errors in the console"
+      ]
+    },
+    {
+      "name": "somebody cannot finish their task",
+      "evidence": [
+        "a test of what the person does, seen red before the change",
+        "do the task yourself in `npm run preview`, on a 320 px screen and with the keyboard only, built with `ASTRO_BASE` as the site has it"
+      ]
+    },
+    {
+      "name": "data is lost or exposed, there is money, or every generated project breaks",
+      "evidence": [
+        "the four security questions, answered in the pull request",
+        "a person reads the whole diff before it is merged"
+      ]
+    }
+  ],
+  "security": [
+    "Who gains from attacking it?",
+    "What comes in, and from whom?",
+    "What leaks: who could see what they should not?",
+    "How do we recover: go back, revoke, restore?"
+  ],
+  "drags": {
+    "component": [
+      "its test",
+      "keyboard and touch: it can be reached and used with each, with targets of 24 px"
+    ],
+    "page": [
+      "the same page in the other language, if the site has two",
+      "the sitemap, the links that lead to it and `src/pages/llms.txt.ts`",
+      "its weight: `performance-budgets.json` (`npm run check:budgets`)"
+    ],
+    "layout": ["every page that uses it, at 320 px and in both themes"],
+    "style": ["every page, in both themes", "`DESIGN.md`, if the project has one"],
+    "schema": ["the form that sends it and whatever reads it"]
+  },
+  "paths": [
+    {
+      "files": ["**/*.{test,spec}.*", "**/test_*.py", "tests/**", "server/{test,tests}/**"],
+      "level": 0
+    },
+
+    { "files": ["package.json", "package-lock.json", ".env*"], "level": 3 },
+    {
+      "files": [
+        ".github/{workflows,actions}/**",
+        "scripts/{check-secrets,ci-budget,ci-changes}.mjs"
+      ],
+      "level": 3
+    },
+    { "files": ["src/schemas/**"], "level": 3, "drags": ["schema"] },
+    { "files": ["server/**"], "level": 3 },
+    {
+      "files": [
+        "src/lib/{api,submit-form,offline-write,queryClient,route-guard,report-issue,sentry,analytics,use-can-write}.{ts,tsx}",
+        "src/lib/diagnostics*"
+      ],
+      "level": 3
+    },
+    {
+      "files": ["src/components/common/FeedbackFAB.astro", "src/components/ui/form.tsx"],
+      "level": 3,
+      "drags": ["component"]
+    },
+    {
+      "files": ["src/pages/{login,auth,payments,learn,kids}{.astro,/**}"],
+      "level": 3,
+      "drags": ["page"]
+    },
+
+    { "files": [".claude/{agents,skills,commands,checklists}/**"], "level": 1 },
+    {
+      "files": ["AGENTS.md", "CLAUDE.md", "DESIGN.md", ".github/PULL_REQUEST_TEMPLATE.md"],
+      "level": 1
+    },
+    {
+      "files": ["src/i18n/**", "src/content/**", "src/assets/**", "public/**", "design/**"],
+      "level": 1
+    },
+    { "files": ["docs/**", "**/*.md", "LICENSE*", "NOTICE*", ".github/CODEOWNERS"], "level": 0 },
+
+    { "files": ["src/components/**"], "level": 2, "drags": ["component"] },
+    { "files": ["src/pages/**"], "level": 2, "drags": ["page"] },
+    { "files": ["src/layouts/**"], "level": 2, "drags": ["layout"] },
+    { "files": ["src/styles/**"], "level": 2, "drags": ["style"] },
+    { "files": ["src/**", "scripts/**", ".claude/**", ".github/**"], "level": 2 },
+    {
+      "files": [
+        "{astro,eslint,playwright,vitest}.config.{mjs,ts}",
+        "vitest.setup.ts",
+        "tsconfig.json",
+        "{components,performance-budgets,brand-kit.config,unresolved-classes}.json",
+        "docker-compose.yml",
+        ".{dockerignore,editorconfig,gitignore,nvmrc,prettierignore,prettierrc.json}"
+      ],
+      "level": 2
+    }
+  ]
+}
