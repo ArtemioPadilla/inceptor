@@ -149,11 +149,11 @@ export function PropertyFilter({
           return (
             <span
               key={`${t.property}-${t.operator}-${t.value}-${i}`}
-              className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs"
+              className="inline-flex max-w-full items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs"
             >
               <span className="font-medium">{label}</span>
               <span className="text-muted-foreground">{OP_LABEL[t.operator]}</span>
-              <span>{t.value}</span>
+              <span className="min-w-0 break-all">{t.value}</span>
               <button
                 type="button"
                 aria-label={`Remove filter ${label} ${OP_LABEL[t.operator]} ${t.value}`}
@@ -169,7 +169,7 @@ export function PropertyFilter({
             </span>
           );
         })}
-        <div className="flex flex-1 items-center gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           <select
             aria-label="Filter property"
             value={prop}
@@ -201,7 +201,7 @@ export function PropertyFilter({
             // rather than a synthetic keydown wrapper here (which would
             // need its own role+tabIndex to stay accessible — simpler to
             // not introduce one).
-            <div data-value className="flex flex-1 items-center">
+            <div data-value className="flex min-w-[8rem] flex-1 items-center">
               <FieldFilterControl
                 fieldType={current.fieldType}
                 value={value}
