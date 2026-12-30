@@ -19,6 +19,8 @@ export interface GitHubItem {
   created_at: string;
   labels: { name: string }[];
   pull_request?: unknown;
+  /** What GitHub says the author is to this repository. */
+  author_association?: string;
   user?: { type?: string };
 }
 /** What cannot move, and why. */
