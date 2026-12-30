@@ -31,8 +31,15 @@ const byHand = {
   event: { workflow_run: {} },
 };
 
-function evaluate(expression: string, github: unknown): unknown {
-  return new Function('github', `return (${expression.replace(/\s+/g, ' ')})`)(github);
+/** `inputs` is what somebody typed when running by hand; `needs`, what earlier jobs left. */
+function evaluate(expression: string, github: unknown, inputs = {}, needs = {}): unknown {
+  const run = new Function(
+    'github',
+    'inputs',
+    'needs',
+    `return (${expression.replace(/\s+/g, ' ')})`,
+  );
+  return run(github, inputs, needs);
 }
 const job = (yml: string, name: string) =>
   yml.slice(yml.indexOf(`\n  ${name}:\n`)).split(/\n {2}(?=[\w-]+:\n)/)[1] ?? '';
@@ -53,7 +60,7 @@ describe.each([
 ])('deploy.yml in %s', (_, root) => {
   const read = () => readFileSync(join(root, '.github/workflows/deploy.yml'), 'utf8');
   const deploys = (github: unknown) => evaluate(expr(job(read(), 'build'), 'if'), github);
-  const checksOut = (github: unknown) => evaluate(expr(read(), 'ref'), github);
+  const checksOut = (github: unknown, inputs = {}) => evaluate(expr(read(), 'ref'), github, inputs);
   const group = (github: unknown) => evaluate(expr(read(), 'group'), github);
 
   it('starts when CI ends on main, or by hand; a push alone does not start it', () => {
@@ -88,6 +95,45 @@ describe.each([
   it('builds the commit CI tested, not whatever main points to by then', () => {
     expect(checksOut(afterCi({ head_sha: 'tested' }))).toBe('tested');
     expect(checksOut(byHand)).toBe(TIP);
+  });
+
+  it('by hand with a commit, publishes that commit (#553)', () => {
+    expect(read().slice(read().indexOf('workflow_dispatch:'))).toMatch(
+      /^workflow_dispatch:\s+inputs:\s+commit:/,
+    );
+    expect(checksOut(byHand, { commit: 'an-earlier-one' })).toBe('an-earlier-one');
+    expect(checksOut(byHand, { commit: '' })).toBe(TIP);
+  });
+
+  it('builds the site with the whole commit that it checked out', () => {
+    const build = job(read(), 'build');
+    const script = build.match(/- id: commit\n\s+run: (.+)/)?.[1] ?? 'false';
+    const out = join(dir, 'github-output');
+    execFileSync('bash', ['-ec', script], { env: { ...process.env, GITHUB_OUTPUT: out } });
+    const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    expect(readFileSync(out, 'utf8')).toContain(`sha=${head}\n`);
+    rmSync(out);
+    expect(build).toContain('PUBLIC_BUILD_SHA: ${{ steps.commit.outputs.sha }}');
+    expect(build).toMatch(/outputs:\s+sha: \$\{\{ steps\.commit\.outputs\.sha \}\}/);
+  });
+
+  it('after publishing, asks the published address for that commit', () => {
+    const verify = job(read(), 'verify');
+    expect(verify).toMatch(/needs: \[build, deploy\]/);
+    expect(verify).toContain('node scripts/check-published.mjs');
+    const needs = {
+      build: { outputs: { sha: 'abc' } },
+      deploy: { outputs: { url: 'https://x/' } },
+    };
+    expect(evaluate(expr(verify, 'SITE_URL'), {}, {}, needs)).toBe('https://x/');
+    expect(evaluate(expr(verify, 'BUILD_SHA'), {}, {}, needs)).toBe('abc');
+    expect(job(read(), 'deploy')).toMatch(
+      /outputs:\s+url: \$\{\{ steps\.deployment\.outputs\.page_url \}\}/,
+    );
+    // A job that timed out ends as cancelled, and the alarm does not hear that.
+    expect(Number(verify.match(/timeout-minutes: (\d+)/)?.[1])).toBeGreaterThanOrEqual(10);
+    expect(existsSync(join(root, 'scripts/check-published.mjs'))).toBe(true);
+    expect(existsSync(join(root, 'docs/runbooks/rollback.md'))).toBe(true);
   });
 
   it('a run that will not publish does not push a waiting deploy out of the queue', () => {
