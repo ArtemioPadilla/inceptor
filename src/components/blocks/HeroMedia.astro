@@ -55,6 +55,9 @@ interface Props {
 }
 const { kind, eyebrow, title, highlight, lead, tag = 'h1', seed } = Astro.props;
 const letter = (title.trim()[0] ?? 'A').toUpperCase();
+// Each chip of the device keeps to its half of the screen: on a phone, where the
+// frame is short, a seed cannot put one over the other.
+const HALF = 'calc(50% - 16px - 1.5em)';
 const exploded = kind === 'exploded' || kind === 'scene3d';
 // Two heroes of one kind on a page must not share the SVG filter.
 const uid = `hm-${kind}-${seed ?? 'authored'}`;
@@ -246,13 +249,13 @@ const ridge = geo.horizon.ridge;
               <div class="hm-base" />
               <span
                 class="hm-chip glass-clear"
-                style={`left:${geo.device.c1.left}%;top:${geo.device.c1.top}%`}
+                style={`left:${geo.device.c1.left}%;top:min(${geo.device.c1.top}%, ${HALF})`}
               >
                 +24%
               </span>
               <span
                 class="hm-chip hm-c2 glass-clear"
-                style={`right:${geo.device.c2.right}%;bottom:${geo.device.c2.bottom}%`}
+                style={`right:${geo.device.c2.right}%;bottom:min(${geo.device.c2.bottom}%, ${HALF})`}
               >
                 Synced
               </span>
