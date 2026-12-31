@@ -41,6 +41,13 @@ export default defineConfig({
           testMatch: 'public-engines.spec.ts',
           use: devices['Desktop Safari'],
         },
+        // The public demo flows in the engine and at the size of an iPhone (#411).
+        // An emulation: not Safari, not a phone, not the installed app.
+        {
+          name: 'iphone-public',
+          testMatch: 'public-adoption.spec.ts',
+          use: devices['iPhone 15'],
+        },
       ]
     : [
         {

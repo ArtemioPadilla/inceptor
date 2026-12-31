@@ -33,6 +33,7 @@ logs/
 # Test / CI artifacts
 test-results/
 playwright-report/
+playwright-report-engines/
 .lighthouseci/
 coverage/
 

@@ -49,7 +49,17 @@ jobs:
         if: inputs.cross_browser
         env:
           PLAYWRIGHT_PUBLIC_ENGINES: '1'
-        run: npx playwright test tests/visual/public-engines.spec.ts --workers=1
+          # Its own report: the run below empties `playwright-report/`.
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-engines
+        run: npx playwright test --workers=1
+
+      - name: Upload the report of Firefox and WebKit
+        if: ${{ !cancelled() && inputs.cross_browser }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-report-engines
+          path: playwright-report-engines/
+          retention-days: 14
 
       # Gating since 2026-06: baselines are captured in the same Linux image CI
       # uses (scripts/refresh-baselines.sh), so diffs are real regressions.
