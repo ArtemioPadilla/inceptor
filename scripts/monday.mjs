@@ -225,6 +225,17 @@ function main() {
   // One page: a project with a hundred open issues has a bigger problem than this list.
   const list = (path) => listOrNull(ask('gh', ['api', `repos/{owner}/{repo}/${path}`]));
   const open = list('issues?state=open&per_page=100');
+  // Every page, up to ten: what bots write would push an older rejection off the first.
+  const all = (path) => {
+    const found = [];
+    for (let page = 1; page <= 10; page++) {
+      const some = list(`${path}&page=${page}`);
+      if (!some) return null;
+      found.push(...some);
+      if (some.length < 100) break;
+    }
+    return found;
+  };
   const isBug = (i) => i.labels.some((l) => BUG_LABELS.includes(l.name));
   const isClosed = (i) => open && open.length < 100 && !open.some((o) => o.number === i.number);
   const fixLog = ask('git', ['log', `--since=${FIX_WINDOW}`, '--format=%x00%s', '--name-only']);
@@ -253,7 +264,7 @@ function main() {
     ),
     'nothing',
   );
-  const comments = list('issues/comments?sort=created&direction=desc&per_page=100');
+  const comments = all('issues/comments?sort=created&direction=desc&per_page=100');
   show(
     'Stuck',
     [
@@ -269,7 +280,10 @@ function main() {
   );
 
   const pulls = list('pulls?state=closed&sort=updated&direction=desc&per_page=100');
-  const { bugs, rows } = countChecks(pulls ?? []);
+  // The lines are part of a pull request's text, so an outsider's are marked too.
+  const { bugs, rows } = countChecks(pulls ?? [], 20, (pr, name) =>
+    TRUSTED.includes(pr.author_association) ? name : `${OUTSIDE} ${name}`,
+  );
   show(
     `Which check should have caught the last ${bugs || ''} bugs`.replace('  ', ' '),
     rows.map((r) => `${r.bugs}  ${r.check}`),
@@ -283,7 +297,7 @@ function main() {
     if (!/^\d{4}-\d\d-\d\d$/.test(since ?? ''))
       show('The phase', [], 'Say the day it started: --retro --since YYYY-MM-DD');
     else {
-      const found = Object.entries(gather({ list, ask, since, isBug, titleOf }));
+      const found = Object.entries(gather({ list: all, ask, since, isBug, titleOf }));
       if (found.every(([, lines]) => lines?.length === 0))
         show(
           'The phase',

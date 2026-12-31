@@ -35,13 +35,13 @@ function checkName(answer) {
 }
 
 /** Which check should have caught each of the latest bugs, the one that let the most through first. */
-export function countChecks(pulls, limit = 20) {
+export function countChecks(pulls, limit = 20, mark = (_pr, name) => name) {
   const names = pulls
     .filter((pr) => pr.merged_at)
     .sort((a, b) => b.merged_at.localeCompare(a.merged_at))
     .flatMap((pr) => {
       const [, caught] = bugLines(pr.body);
-      if (caught.length > 0) return caught.map(checkName);
+      if (caught.length > 0) return caught.map((answer) => mark(pr, checkName(answer)));
       return /^fix\b/.test(pr.title) ? ['not said'] : [];
     })
     .slice(0, limit);

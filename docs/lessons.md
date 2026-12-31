@@ -22,6 +22,21 @@ read. `src/tests/agents-contract.test.ts` checks the format and the limit.
 
 ---
 
+## 2026-12-31 · A runbook nobody ran would have published the fault again
+
+The rollback guide said to take the commit before the breaking merge. This
+repo merges by rebase, so that commit is half of the same pull request: the
+check after publishing would have passed and closed the alert.
+
+**Rule:** a command a runbook gives is run once, against the real history,
+before the runbook is merged.
+
+**Source:** #565
+
+**Enforced by:** nobody yet
+
+---
+
 ## 2026-12-30 · A fake server that accepts anything tests nothing about the form
 
 The newsletter form sent `{ email }`; both bundled backends also require

@@ -125,7 +125,8 @@ def create_app() -> Flask:
             data = FeedbackModel(**(request.get_json(silent=True) or {}))
         except ValidationError as exc:
             return _validation_error(exc)
-        created = create_issue(data.title, from_outside(data.body), data.labels)
+        labels = [label for label in data.labels or [] if label in config.feedback_labels]
+        created = create_issue(data.title, from_outside(data.body), labels)
         return jsonify(created), 201
 
     @app.get("/api/openapi.json")
