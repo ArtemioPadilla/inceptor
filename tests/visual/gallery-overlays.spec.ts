@@ -33,8 +33,12 @@ for (const { slug } of galleryManifest) {
         continue;
       }
       // A popup listens a moment after it opens: a key sent before that is lost, and
-      // it stayed over the next control until the test ran out of time. Press until
-      // it closes; one that never does still fails here.
+      // it stayed over the next control until the test ran out of time. So wait for
+      // it to open (some triggers never say so), then press until it closes.
+      await trigger
+        .and(page.locator('[aria-expanded="true"]'))
+        .waitFor({ state: 'attached', timeout: 2_000 })
+        .catch(() => {});
       await expect(async () => {
         await page.keyboard.press('Escape');
         await expect(trigger).not.toHaveAttribute('aria-expanded', 'true', { timeout: 1_000 });
