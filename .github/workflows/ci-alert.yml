@@ -7,7 +7,7 @@ name: CI alert
 # Run it by hand to hear the alarm once: it opens a drill issue and closes it.
 on:
   workflow_run:
-    workflows: ['CI', 'Deploy to GitHub Pages', 'Visual regression']
+    workflows: ['CI', 'Deploy to GitHub Pages', 'Deploy to Cloudflare', 'Visual regression']
     types: [completed]
     branches: [main]
   workflow_dispatch:

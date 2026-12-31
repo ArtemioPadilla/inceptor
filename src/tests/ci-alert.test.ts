@@ -141,11 +141,11 @@ it('a drill opens an issue and closes that same one', () => {
 });
 
 describe('ci-alert.yml', () => {
-  it('watches CI, the deploy and the weekly visual run, by names that exist', () => {
+  it('watches CI, both publishes and the weekly visual run, by names that exist', () => {
     const watched = [...(yml.match(/workflows: \[(.*)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(
       (m) => m[1] ?? '',
     );
-    const names = ['ci', 'deploy', 'visual'].map(
+    const names = ['ci', 'deploy', 'cloudflare', 'visual'].map(
       (f) => readFileSync(`.github/workflows/${f}.yml`, 'utf8').match(/^name: (.+)$/m)?.[1],
     );
     expect(watched).toEqual(names);

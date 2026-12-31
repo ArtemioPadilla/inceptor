@@ -28,6 +28,7 @@ draft. One that only changes the roadmap or old plans skips them.
 | `npm run check:classes` | a class name in `src/` that produces no CSS                                                        | a class that is there and looks wrong                            |
 | `mcp-server/test/`      | the same as `npm test`, for `server-node/`, `server-flask/` and `mcp-server/`                      | the real services they send messages to                          |
 | `generated-smoke.yml`   | a generated project that does not install or does not pass its own checks, when the code changes   | a project generated months ago                                   |
+| `cloudflare.yml`        | a copy on Cloudflare that does not answer, or that names the old address, once CI passes on main   | a browser on that copy                                           |
 
 `ci.yml` also reads the workflows with actionlint. `deploy.yml` publishes only what passed
 `ci.yml` on main, unless somebody runs it by hand, then asks the published site for a few

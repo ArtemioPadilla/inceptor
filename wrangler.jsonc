@@ -1,0 +1,12 @@
+// The copy of this site on Cloudflare (#570, docs/runbooks/cloudflare.md): the
+// built files and nothing else, at the root of its own name. A deploy creates
+// the DNS record and the certificate for that name.
+{
+  "name": "inceptor",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "inceptor.cybere.co", "custom_domain": true }]
+}

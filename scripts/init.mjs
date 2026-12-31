@@ -362,7 +362,13 @@ copy('scripts/ci-alert.mjs');
 copy('.github/workflows/ci-alert.yml');
 {
   const alert = dst('.github/workflows/ci-alert.yml');
-  writeFileSync(alert, readFileSync(alert, 'utf8').replace(", 'Visual regression'", ''));
+  // Nor the template's second publish, on Cloudflare (#570).
+  writeFileSync(
+    alert,
+    readFileSync(alert, 'utf8')
+      .replace(", 'Visual regression'", '')
+      .replace(", 'Deploy to Cloudflare'", ''),
+  );
 }
 // CI cost guardrails (#334): the rules file for agents, its runbook, the
 // scripts ci.yml calls (breaker + changes gate) and the opt-in hook. ci.yml

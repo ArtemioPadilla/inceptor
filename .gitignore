@@ -67,3 +67,6 @@ reports/
 /design-matrix/
 
 /.inceptor/design-companion/
+
+# Wrangler keeps its local state here
+.wrangler/

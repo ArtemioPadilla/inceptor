@@ -25,7 +25,8 @@
  *
  * RE-BRAND: update this AND SITE_ORIGIN in /site.config.mjs to your domain.
  */
-export const SITE_ORIGIN = 'https://artemiop.com';
+export const SITE_ORIGIN: string =
+  import.meta.env?.PUBLIC_SITE_ORIGIN || 'https://artemiop.com';
 export const SITE = {
   /** Product name as it should appear to agents and search engines. */
   name: 'Inceptor',
