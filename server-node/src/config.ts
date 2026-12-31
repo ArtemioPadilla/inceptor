@@ -15,6 +15,11 @@ export const config = {
   /** Optional downstream the form handlers forward to (email/CRM/webhook). */
   contactForwardUrl: process.env.CONTACT_FORWARD_URL ?? '',
   newsletterForwardUrl: process.env.NEWSLETTER_FORWARD_URL ?? '',
+  /** The labels a report may ask for: anybody can post one, and a label can mean something. */
+  feedbackLabels: (process.env.FEEDBACK_LABELS ?? 'bug,enhancement')
+    .split(',')
+    .map((label) => label.trim())
+    .filter(Boolean),
 };
 
 export type Config = typeof config;

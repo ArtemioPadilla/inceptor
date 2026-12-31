@@ -24,7 +24,8 @@ for (const { slug } of galleryManifest) {
     const demos = page.locator('main');
     for (const trigger of await demos.locator('[aria-haspopup]').all()) {
       if (!(await trigger.isVisible()) || !(await trigger.isEnabled())) continue;
-      await trigger.click();
+      // Its own limit, so a popup that stays open is named instead of the whole test.
+      await trigger.click({ timeout: 15_000 });
       await page.keyboard.press('Escape');
       await page.keyboard.press('Escape'); // a popup over a popup
     }

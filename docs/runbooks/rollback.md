@@ -15,7 +15,14 @@ gh run list --workflow=deploy.yml --status=success --limit 5
 gh run view <run id> --log | grep "carries"
 ```
 
-Or take the commit before the merge that broke it: `git log --first-parent origin/main`.
+Or take the `mergeCommit` of the pull request merged before the one that broke it:
+
+```bash
+gh pr list --state merged --limit 5 --json number,title,mergeCommit
+```
+
+Do not count commits back from `main` in `git log`: after a rebase merge, the one before the tip
+is half of the same pull request.
 
 ## 2. Publish it
 
@@ -28,6 +35,9 @@ gh workflow run deploy.yml --ref main -f commit=<the whole sha>
 
 Only a commit that is in `main` is accepted. It publishes without waiting for CI. The `verify` job passes once the site answers and carries
 that commit; that also closes the alert.
+
+Look that your run is the one that ran. GitHub keeps only one deploy waiting: a merge whose CI
+passes while yours waits takes its place, and yours shows as cancelled, with no alert. Run it again.
 
 ## 3. Take the fault out of `main`
 

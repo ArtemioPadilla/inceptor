@@ -23,6 +23,12 @@ class Config:
     # Optional downstream the form handlers forward to.
     contact_forward_url = os.environ.get("CONTACT_FORWARD_URL", "")
     newsletter_forward_url = os.environ.get("NEWSLETTER_FORWARD_URL", "")
+    # The labels a report may ask for: anybody can post one, and a label can mean something.
+    feedback_labels = [
+        label.strip()
+        for label in os.environ.get("FEEDBACK_LABELS", "bug,enhancement").split(",")
+        if label.strip()
+    ]
 
 
 config = Config()
