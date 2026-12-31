@@ -1,0 +1,408 @@
+/**
+ * Each "must" of an issue has a test of how it breaks (#567). forja writes the lines in its
+ * report and `scripts/break-lines.mjs` looks for the test that each one names. The script runs
+ * here for real, in a project of its own, with a fake `gh` that answers from a file.
+ */
+import { execFileSync, spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, dirname, join, resolve } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+const read = (path: string) => readFileSync(path, 'utf8');
+const words = (path: string) => read(path).replace(/\s+/g, ' ');
+const SCRIPT = resolve('scripts/break-lines.mjs');
+const FORJA = '.claude/agents/forja.md';
+const PROMETEO = '.claude/agents/prometeo.md';
+const CENTINELA = '.claude/agents/centinela.md';
+
+let dir = '';
+const put = (file: string, text: string) => {
+  mkdirSync(dirname(join(dir, file)), { recursive: true });
+  writeFileSync(join(dir, file), text);
+};
+/** Runs the script for issue 7, whose text `gh` gives, against a report in its usual place. */
+const check = (issue: string | null, report: string | null, ...args: string[]) => {
+  rmSync(join(dir, 'issue.txt'), { force: true });
+  rmSync(join(dir, '.git/forja-report.md'), { force: true });
+  if (issue !== null) put('issue.txt', issue);
+  if (report !== null) put('.git/forja-report.md', report);
+  const { status, stdout, stderr } = spawnSync(
+    'node',
+    [SCRIPT, ...(args.length > 0 ? args : ['7'])],
+    {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: join(dir, 'bin') + delimiter + process.env.PATH },
+    },
+  );
+  return { status, stdout, stderr };
+};
+const report = (lines: string, issue = 7) =>
+  `# Forja report — issue #${issue}\n\n## Commits\n\n- \`feat: a (#${issue})\`\n\n## How each must breaks\n\n${lines}\n\n## Test cases\n\n- limits: 0 and 1\n`;
+const ISSUE = `### Problem
+
+1. This is not a criterion.
+
+### Criteria
+
+1. (must) A sent note appears in the list.
+2. (must) The list says when it is empty.
+3. (if it fits) Notes print on one page.
+
+### When it fails
+
+1. Nor is this.
+`;
+const GOOD = [
+  '1. Sent twice: the note appears once — `src/a.test.ts` "a double press sends one note"',
+  '2. Empty: no note yet — `src/a.test.ts` "says that there are none"',
+];
+
+beforeAll(() => {
+  dir = mkdtempSync(join(tmpdir(), 'breaks-'));
+  execFileSync('git', ['init', '-q', '-b', 'main', dir]);
+  put(
+    'bin/gh',
+    '#!/bin/sh\n[ -f issue.txt ] || { echo "HTTP 404: Not Found" >&2; exit 1; }\ncat issue.txt\n',
+  );
+  chmodSync(join(dir, 'bin/gh'), 0o755);
+  put(
+    'src/a.test.ts',
+    `import { it, test, describe } from 'vitest';
+describe('notes', () => {
+  it('a double press sends one note', () => {});
+  test("says that there are none", () => {});
+  it('it\\'s kept when the "Send" button fails', async () => {});
+  it.each([
+    ['only spaces', '  '],
+    ['a file)', 'x'],
+  ])('refuses %s as a note', () => {});
+  it.each([{ size: 'tiny' }])('fits a $size screen', () => {});
+  it.each([['pasted twice']])('%s', () => {});
+  for (const lang of ['es', 'fr']) it(\`speaks \${lang}\`, () => {});
+  it.skip('survives a reload', () => {});
+  it.todo('syncs two tabs');
+  // it('was commented out', () => {});
+  /* it('was commented out too', () => {}); */
+});
+describe.skip('later', () => {
+  it('runs without a network', () => {});
+});
+const notes = "it('is only text', () => {})";
+`,
+  );
+  put(
+    'tests/visual/b.spec.ts',
+    `import { test } from '@playwright/test';\ntest.describe('phone', () => { test('keeps the button in view', async () => { await test.step('scroll', async () => {}); }); });\n`,
+  );
+  put('server/tests/test_app.py', 'def test_empty_body_is_refused(client):\n    pass\n');
+});
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+describe('scripts/break-lines.mjs', () => {
+  it('passes when each must names a test that exists, and lists them', () => {
+    const { status, stdout, stderr } = check(ISSUE, report(GOOD.join('\n')));
+    expect({ status, stderr }).toEqual({ status: 0, stderr: '' });
+    expect(stdout).toContain('src/a.test.ts');
+    expect(stdout).toContain('a double press sends one note');
+  });
+
+  it('says which must has no line, with its text, and asks nothing for "if it fits"', () => {
+    const { status, stdout } = check(ISSUE, report(GOOD[0]));
+    expect(status).toBe(1);
+    expect(stdout).toMatch(/2\b.*no line.*The list says when it is empty/i);
+    expect(stdout).not.toMatch(/^\W*[13]\b.*no line/im);
+  });
+
+  it.each([
+    ['a file that is not there', '`src/z.test.ts` "a double press sends one note"', /src\/z/],
+    ['a test that is not there', '`src/a.test.ts` "sends it once"', /"sends it once"/],
+    ['the name of a group', '`src/a.test.ts` "notes"', /"notes"/],
+    ['a step of a test', '`tests/visual/b.spec.ts` "scroll"', /"scroll"/],
+    ['a test in a comment', '`src/a.test.ts` "was commented out"', /commented out/],
+    ['a test in a longer comment', '`src/a.test.ts` "was commented out too"', /out too/],
+    ['a test inside a string', '`src/a.test.ts` "is only text"', /only text/],
+    ['a test that is skipped', '`src/a.test.ts` "survives a reload"', /does not run/i],
+    ['a test nobody wrote yet', '`src/a.test.ts` "syncs two tabs"', /does not run/i],
+    ['a test inside a skipped group', '`src/a.test.ts` "runs without a network"', /does not run/i],
+    ['a value the table does not have', '`src/a.test.ts` "refuses a photo as a note"', /a photo/],
+    ['a name that a bare %s would take', '`src/a.test.ts` "anything at all"', /anything at all/],
+    ['a file without a name', '`src/a.test.ts`', /no test by its name/i],
+    ['no test at all', '', /names no test/i],
+    ['a file that is not a test', '`src/a.ts` "a double press sends one note"', /names no test/i],
+    ['a file outside the project', '`../a.test.ts` "x"', /\.\.\/a\.test\.ts/],
+  ])('does not pass with %s', (_, test, says) => {
+    const { status, stdout, stderr } = check(
+      ISSUE,
+      report(`${GOOD[0]}\n2. Empty: no note yet — ${test}`),
+    );
+    expect({ status, stderr }).toEqual({ status: 1, stderr: '' });
+    expect(stdout).toMatch(says);
+    expect(stdout).toMatch(/\b2\b/);
+  });
+
+  it('finds the test however the line is written, and whatever its name is made of', () => {
+    const lines = [
+      '2. Empty - src/a.test.ts: says that there are none',
+      '2) Empty: `src/a.test.ts` › notes > says that there are none',
+      '- **2.** Empty – `src/a.test.ts` — “says that there are none”.',
+      '- [x] Must 2: empty, `src/a.test.ts` `says that there are none`',
+      '2. Empty: a very long way to break\n   that goes on — `src/a.test.ts`\n   "says that there are none"',
+      '2. False: "Send" is off — `src/a.test.ts` "it\'s kept when the "Send" button fails"',
+      '2. Empty — `src/a.test.ts` "refuses only spaces as a note"',
+      '2. Empty — `src/a.test.ts` "refuses a file) as a note"',
+      '2. Empty — `src/a.test.ts` "refuses %s as a note"',
+      '2. Empty — `src/a.test.ts` "fits a tiny screen"',
+      '2. Repeated — `src/a.test.ts` "pasted twice"',
+      '2. Repeated — `src/a.test.ts` "speaks fr"',
+      '2. Half done — `tests/visual/b.spec.ts` "keeps the button in view"',
+      '2. Empty — `server/tests/test_app.py` "test_empty_body_is_refused"',
+      '2. Half done: `src/z.test.ts` was left out — `src/a.test.ts` "says that there are none"',
+    ];
+    for (const line of lines) {
+      const { status, stdout } = check(ISSUE, report(`${GOOD[0]}\n${line}`));
+      expect({ line, status, stdout }).toMatchObject({ line, status: 0 });
+    }
+  }, 60_000);
+
+  it('a must that cannot break says why', () => {
+    const line = (why: string) => check(ISSUE, report(`${GOOD[0]}\n2. ${why}`));
+    expect(line('Cannot break: it is a sentence in a guide').status).toBe(0);
+    for (const why of ['Cannot break', 'Cannot break:', 'cannot break: <why>', 'Cannot break. —'])
+      expect(line(why), why).toMatchObject({ status: 1, stdout: expect.stringMatching(/why/i) });
+  });
+
+  it('a line without the way it breaks is not one, and neither is a placeholder', () => {
+    for (const line of [
+      '`src/a.test.ts` "says that there are none"',
+      '<how it breaks> — `src/a.test.ts` "says that there are none"',
+    ])
+      expect(check(ISSUE, report(`${GOOD[0]}\n2. ${line}`)), line).toMatchObject({
+        status: 1,
+        stdout: expect.stringMatching(/how it breaks/i),
+      });
+  });
+
+  it('every line counts: a second one, one for no criterion, and one it cannot place', () => {
+    const more = (line: string) => check(ISSUE, report(`${GOOD.join('\n')}\n${line}`));
+    expect(more('2. Repeated — `src/a.test.ts` "not there"').status).toBe(1);
+    expect(more('3. Empty — `src/a.test.ts` "not there"').status).toBe(1);
+    expect(more('9. Empty — `src/a.test.ts` "says that there are none"')).toMatchObject({
+      status: 1,
+      stdout: expect.stringMatching(/9.*no criterion/i),
+    });
+    expect(more('- Out of order: the second arrives first')).toMatchObject({
+      status: 1,
+      stdout: expect.stringContaining('Out of order: the second arrives first'),
+    });
+  });
+
+  it('a line that is commented out is not there', () => {
+    const { status, stdout } = check(ISSUE, report(`${GOOD[0]}\n<!--\n${GOOD[1]}\n-->`));
+    expect(status).toBe(1);
+    expect(stdout).toMatch(/2\b.*no line/i);
+  });
+
+  it.each([
+    ['is not there', null, /no report/i],
+    ['is empty', ' \n', /empty/i],
+    ['has no such section', '# Forja report — issue #7\n\n## Commits\n', /How each must breaks/],
+    ['is of another issue', report(GOOD.join('\n'), 6), /#6/],
+    ['does not say of which issue', GOOD.join('\n'), /which issue/i],
+  ])('does not pass when the report %s', (_, text, says) => {
+    const { status, stdout, stderr } = check(ISSUE, text);
+    expect({ status, stderr }).toEqual({ status: 1, stderr: '' });
+    expect(stdout).toMatch(says);
+  });
+
+  it('when it cannot read the issue says so apart, and takes its text from a file', () => {
+    const lines = report(GOOD.join('\n'));
+    const gone = check(null, lines);
+    expect({ status: gone.status, stderr: gone.stderr }).toEqual({ status: 2, stderr: '' });
+    expect(gone.stdout).toMatch(/404[\s\S]*--issue/);
+    put('saved.md', ISSUE);
+    expect(check(null, lines, '7', '--issue', 'saved.md').status).toBe(0);
+    expect(check(null, lines, '7', '--issue', 'nope.md')).toMatchObject({
+      status: 2,
+      stderr: '',
+      stdout: expect.stringContaining('nope.md'),
+    });
+    expect(check(ISSUE, lines, 'seven')).toMatchObject({ status: 2, stderr: '' });
+  });
+
+  it('takes the report from another place', () => {
+    put('other.md', report(GOOD.join('\n')));
+    expect(check(ISSUE, null, '7', '--report', 'other.md').status).toBe(0);
+  });
+
+  it('reads the criteria of every size of issue', () => {
+    const cases: [string, number][] = [
+      // The small size: its steps, or all of the section when it has none.
+      ['### Problem\n\nx\n\n### How to check it\n\n1. Open it.\n2. Close it.\n', 2],
+      ['### Problem\n\nx\n\n### How to check it\n\nOpen it and close it.\n', 1],
+      // An older one: boxes, and a heading of another size.
+      ['## Acceptance criteria\n\n- [ ] Opens\n- [x] Closes\n', 2],
+      ['Some text\n\n- [ ] Opens\n- [ ] Closes\n', 2],
+      // Markdown counts by itself, and Windows ends its lines in another way.
+      ['### Criteria\r\n\r\n1. (must) Opens\r\n1. (must) Closes\r\n', 2],
+      ['### Criteria\n\n1. (must) Opens\n   1. a detail\n2. Closes\n3. (If it fits) Prints\n', 2],
+      ['### Criteria\n\n<!-- 1. an example -->\n\n1. (must) Opens\n2. (must)\n', 1],
+    ];
+    for (const [issue, musts] of cases) {
+      const { status, stdout } = check(issue, report('none yet'));
+      expect({ issue, status }).toEqual({ issue, status: 1 });
+      expect(stdout.match(/no line/gi)?.length, issue).toBe(musts);
+    }
+  });
+
+  it('an issue without criteria is not an issue without gaps', () => {
+    for (const issue of ['', 'Make it nice.', '### Criteria\n\n### Appetite\n\nOne PR.'])
+      expect(check(issue, report('none')), issue).toMatchObject({
+        status: 2,
+        stderr: '',
+        stdout: expect.stringMatching(/no criteria/i),
+      });
+  });
+});
+
+/**
+ * The first versions of #500 and #501, as they were before anybody tried to break them. Both
+ * had green tests and both were rejected: the cases that broke them had no test.
+ */
+describe('the gap in two first versions', () => {
+  const tests = (names: string[]) => names.map((n) => `it('${n}', () => {});`).join('\n');
+
+  it('#500: the count broke when the line had no backticks', () => {
+    const issue = `### Criteria
+
+1. (must) The PR of a fix has three lines: what introduced it, what should have caught it, what prevents it now.
+2. (must) \`npm run monday\` counts, over the last twenty bugs, which check should have caught them.
+`;
+    const lines = report(
+      [
+        '1. Half done: only two of the three — `src/bug-origin.test.ts` "in three lines of the pull request"',
+        '2. False: the line has no backticks — `src/bug-origin.test.ts` "reads it with no backticks"',
+      ].join('\n'),
+    );
+    const first = [
+      'in three lines of the pull request',
+      'counts the first check that each fix names, the weakest first',
+      'looks at merged fixes only, the last twenty',
+    ];
+    put('src/bug-origin.test.ts', tests(first));
+    const { status, stdout } = check(issue, lines);
+    expect(status).toBe(1);
+    expect(stdout).toMatch(/2\b.*"reads it with no backticks"/);
+    expect(stdout).not.toMatch(/"in three lines/);
+
+    put(
+      'src/bug-origin.test.ts',
+      `${tests(first)}\nit.each([['no backticks', 'npm test'], ['a workflow', 'visual.yml']])('reads it with %s', () => {});`,
+    );
+    expect(check(issue, lines).status).toBe(0);
+  });
+
+  it('#501: a rejection written with a dash disappeared, and the phase closed', () => {
+    const issue = `### Criteria
+
+1. (must) At the end of a phase, \`npm run monday\` gathers its rejections, bugs and reverts.
+2. (must) At the second rejection the work stops and returns to the maintainer with three options.
+`;
+    const first = [
+      'are lines with a date and a class, and nothing else in the issue is',
+      'counts its rejections, bugs and reverts, and not those of another phase',
+      'stops, and offers the three ways out in the places that decide',
+    ];
+    put('src/phase-close.test.ts', tests(first));
+    const second =
+      '2. Out of order: a way out is chosen before the second — `src/phase-close.test.ts` "stops, and offers the three ways out in the places that decide"';
+    // Whoever saw the way it breaks had no test to name, and whoever did not has no line.
+    for (const [lines, says] of [
+      [
+        `1. False: a rejection written with a dash is not counted\n${second}`,
+        /1\b.*names no test/i,
+      ],
+      [second, /1\b.*no line.*gathers its rejections/i],
+    ] as const) {
+      const { status, stdout } = check(issue, report(lines));
+      expect(status).toBe(1);
+      expect(stdout).toMatch(says);
+    }
+  });
+});
+
+describe('who writes the lines and who reads them', () => {
+  it('the plan names one way each must can break, before anybody builds', () => {
+    const plan = read(PROMETEO).split(/^## Output format/m)[1];
+    expect(plan).toMatch(/^- \*\*How each must breaks\*\*/m);
+    for (const kind of ['false', 'empty', 'repeated', 'out of order', 'half done'])
+      expect(plan, kind).toContain(kind);
+    expect(plan).toMatch(/cannot break: <why>/i);
+  });
+
+  it('the report that forja copies is one that the script reads', () => {
+    const format = read(FORJA).split(/^## Output format/m)[1];
+    const section = format.match(/^## How each must breaks$[\s\S]*?(?=^## )/m)?.[0] ?? '';
+    expect(section).toMatch(/^1\. /m);
+    expect(words(FORJA)).toContain('git rev-parse --git-path forja-report.md');
+    // The example itself, for an issue with as many musts as it has lines.
+    const musts = section.match(/^\d+\. /gm) ?? [];
+    const issue = `### Criteria\n\n${musts.map((n) => `${n}(must) x`).join('\n')}\n`;
+    const [, file, name] = section.match(/`([^`]+)` "([^"]+)"/) ?? [];
+    put(file, `it('${name}', () => {});`);
+    const { status, stdout } = check(issue, `# Forja report — issue #7\n\n${section}`);
+    expect({ status, stdout }).toMatchObject({ status: 0 });
+  });
+
+  it('centinela runs it before anything else, and a gap goes back to forja', () => {
+    const flow = read(CENTINELA).split(/^## Your workflow/m)[1];
+    const at = (text: string) => flow.indexOf(text);
+    expect(at('node scripts/break-lines.mjs')).toBeGreaterThan(-1);
+    for (const later of ['git diff --stat', 'npm run check', 'scripts/check-tdd.mjs'])
+      expect(at('node scripts/break-lines.mjs'), later).toBeLessThan(at(later));
+    expect(words(CENTINELA)).toMatch(
+      /break-lines\.mjs[^#]{0,300}REJECT[^#]{0,40}`BREAK_UNTESTED`, `RETRY_FORJA`/,
+    );
+    expect(read(CENTINELA)).toMatch(/^- `BREAK_UNTESTED`/m);
+  });
+});
+
+describe('a generated project', () => {
+  let app = '';
+  let out = '';
+  beforeAll(() => {
+    out = mkdtempSync(join(tmpdir(), 'breaks-init-'));
+    app = join(out, 'app');
+    execFileSync('node', ['scripts/init.mjs', '--name', 'Probe', '--out', app], { stdio: 'pipe' });
+  });
+  afterAll(() => rmSync(out, { recursive: true, force: true }));
+
+  it('gets the script, what it needs, and the agents that use it', () => {
+    expect(existsSync(join(app, 'scripts/break-lines.mjs'))).toBe(true);
+    expect(JSON.parse(read(join(app, 'package.json'))).devDependencies).toHaveProperty(
+      'typescript',
+    );
+    for (const f of [FORJA, PROMETEO, CENTINELA])
+      expect(read(join(app, f)), f).toMatch(/each must breaks|break-lines/);
+    symlinkSync(resolve('node_modules'), join(app, 'node_modules'));
+    writeFileSync(join(app, 'issue.md'), ISSUE);
+    writeFileSync(join(app, 'report.md'), report('none'));
+    const { status, stdout, stderr } = spawnSync(
+      'node',
+      ['scripts/break-lines.mjs', '7', '--issue', 'issue.md', '--report', 'report.md'],
+      { cwd: app, encoding: 'utf8' },
+    );
+    expect({ status, stderr }).toEqual({ status: 1, stderr: '' });
+    expect(stdout).toMatch(/no line/i);
+  });
+});
