@@ -22,6 +22,21 @@ read. `src/tests/agents-contract.test.ts` checks the format and the limit.
 
 ---
 
+## 2026-12-31 · A first visit tests nothing about a returning one
+
+The service worker answered every address it had not stored with the home
+page: all of them with a query. Each browser spec starts as a new visitor, so
+all of them passed.
+
+**Rule:** what a service worker serves is checked on a second visit, online and
+offline.
+
+**Source:** #566
+
+**Enforced by:** `tests/visual/service-worker.spec.ts`, in `visual.yml`
+
+---
+
 ## 2026-12-31 · A runbook nobody ran would have published the fault again
 
 The rollback guide said to take the commit before the breaking merge. This

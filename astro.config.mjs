@@ -93,10 +93,12 @@ export default defineConfig({
         // three.js is 480 kB that only the WebGL hero uses: not for every visitor
         // (cached below once used; size limit in performance-budgets.json).
         globIgnores: ['looks/*/*.html', '_astro/three.*.js'],
-        // Fall back to index for any navigation that doesn't match a static file
-        navigateFallback: BASE,
-        // Never fall back for API routes — they must not serve the SPA shell
-        navigateFallbackDenylist: [/^\/api\//],
+        // Many pages, not one app: an address that is not stored goes to the network,
+        // and to the 404 page if it does not exist. A fallback to the home page hid
+        // every address with a query, and the demos under `looks/`.
+        navigateFallback: null,
+        // The pages read their own query: the stored page serves whatever it says.
+        ignoreURLParametersMatching: [/.*/],
         runtimeCaching: [
           {
             // The name carries a content hash, so a cached copy never goes stale.

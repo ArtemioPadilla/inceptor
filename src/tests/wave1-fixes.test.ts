@@ -14,10 +14,10 @@ describe('audit wave 1 — production fixes', () => {
     expect(robots).toContain('https://artemiop.com/inceptor/sitemap-index.xml');
   });
 
-  it('PWA navigateFallback stays inside the configured base scope', () => {
-    const config = read('astro.config.mjs');
-    expect(config).toContain('navigateFallback: BASE');
-    expect(config).not.toMatch(/navigateFallback:\s*'\/'/);
+  // The fallback left the scope once, and later showed the home page for any address
+  // that was not stored: there is none. tests/visual/service-worker.spec.ts tries it.
+  it('PWA has no navigation fallback', () => {
+    expect(read('astro.config.mjs')).toContain('navigateFallback: null');
   });
 
   it('a custom 404 page exists so GitHub Pages stops serving its default', () => {
