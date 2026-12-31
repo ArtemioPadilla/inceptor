@@ -132,6 +132,33 @@ test('every hero picture and the glass header draw', async ({ page }, testInfo) 
   await keep('glass-header', page.locator('.glassbar'));
 });
 
+// #388: Firefox drew them as hairlines. 18 px of every 40 are bar.
+test('the bars of the type poster are bars, not hairlines', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/blocks/hero-media/');
+  const bars = page.locator('.hm-shape-bars').first();
+  await bars.scrollIntoViewIfNeeded();
+  const shot = (await bars.screenshot()).toString('base64');
+  // A column by the right edge, above the letter.
+  const painted = await page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = Object.assign(document.createElement('canvas'), {
+      width: image.width,
+      height: image.height,
+    });
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const height = Math.floor(image.height * 0.4);
+    const column = context.getImageData(Math.floor(image.width * 0.95), 0, 1, height).data;
+    let count = 0;
+    for (let i = 0; i < column.length; i += 4) if (column[i + 2]! < 235) count++;
+    return count / height;
+  }, shot);
+  expect(painted).toBeGreaterThan(0.3);
+});
+
 test.describe('with motion allowed', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
 
