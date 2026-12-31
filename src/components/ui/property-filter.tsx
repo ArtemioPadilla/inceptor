@@ -120,6 +120,8 @@ export function PropertyFilter({
     onChange([...tokens, { property: current.key, operator: op, value: value.trim() }]);
     announce(`${current.label} filter added`);
     setValue('');
+    // The button disables itself with the value gone, and would drop the focus.
+    valueField()?.focus();
   }
 
   const root = React.useRef<HTMLDivElement>(null);
