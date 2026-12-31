@@ -73,5 +73,7 @@ Same shell as HeroGraphic: text column on the left over a veil; the picture fill
 
 ## Open items
 
-- Verified in Chromium only (WebGL with software rendering); Safari and Firefox not available here.
+- WebGL verified in Chromium only (software rendering). The CSS and SVG heroes were also looked at
+  in Firefox and in Playwright's WebKit on 2026-12-31 (#388), not in Safari: the type poster's bars
+  were hairlines in Firefox (fixed), and the lit terrain is almost flat in that WebKit.
 - The sketches under docs/design/sketches/hero-media/ are throwaway.

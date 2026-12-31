@@ -100,4 +100,4 @@ None: it is only read.
 - The maintainer has not yet looked at the pictures of the seeds.
 - Is the change between seeds enough for `mesh` (mostly colour fields and card rows)?
 - On a phone the shape behind the `type` letter sits above it, not behind it.
-- Looked at in Chromium only.
+- The seeds were looked at in Chromium only; one of them also in Firefox and WebKit (#388).
