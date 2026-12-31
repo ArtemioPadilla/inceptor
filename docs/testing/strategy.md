@@ -28,7 +28,6 @@ draft. One that only changes the roadmap or old plans skips them.
 | `npm run check:classes` | a class name in `src/` that produces no CSS                                                        | a class that is there and looks wrong                            |
 | `mcp-server/test/`      | the same as `npm test`, for `server-node/`, `server-flask/` and `mcp-server/`                      | the real services they send messages to                          |
 | `generated-smoke.yml`   | a generated project that does not install or does not pass its own checks, when the code changes   | a project generated months ago                                   |
-| `cloudflare.yml`        | a copy on Cloudflare that does not answer, or that names the old address, once CI passes on main   | a browser on that copy                                           |
 
 `ci.yml` also reads the workflows with actionlint. `deploy.yml` publishes only what passed
 `ci.yml` on main, unless somebody runs it by hand, then asks the published site for a few
@@ -49,6 +48,7 @@ merging a change that people see, somebody runs the first one on its branch.
 | `npm run design:review`           | small targets, a page that scrolls sideways, broken images and errors in the console, at three widths                                                    | whether anybody likes it                    | by hand, after a change to a page |
 | `tauri-desktop.yml`               | a desktop app that does not build                                                                                                                        | the app once it is open                     | by hand                           |
 | `tauri-android.yml`               | an Android app that does not build                                                                                                                       | the app once it is open                     | by hand, and with each version    |
+| `cloudflare.yml`                  | a copy on Cloudflare that does not answer, or that names the old address                                                                                 | what only GitHub Pages does                 | when CI passes on main            |
 
 `cd.yml` is an example for other hosts. It checks nothing.
 
