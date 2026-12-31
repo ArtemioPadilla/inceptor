@@ -113,6 +113,23 @@ test('the Hero keeps its CSS fallback under reduced motion', async ({ page }) =>
   await expect(hero.locator('canvas')).toHaveCount(0);
 });
 
+// #388: the report keeps a picture of each one, to be looked at engine by engine.
+test('every hero picture and the glass header draw', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const keep = async (name: string, target: import('@playwright/test').Locator) =>
+    testInfo.attach(name, { body: await target.screenshot(), contentType: 'image/png' });
+  await page.goto('/blocks/hero-media/');
+  const heroes = page.locator('.hm[data-kind]');
+  await expect(heroes.first()).toBeVisible();
+  for (const hero of await heroes.all()) {
+    await hero.scrollIntoViewIfNeeded();
+    expect((await hero.boundingBox())!.height).toBeGreaterThan(100);
+    await keep(`hero-${await hero.getAttribute('data-kind')}`, hero);
+  }
+  await page.goto('/looks/glass/light.html');
+  await keep('glass-header', page.locator('.glassbar'));
+});
+
 test.describe('with motion allowed', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
 
