@@ -26,7 +26,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `@base-ui/react` | `^1.10.0` | Shadcn primitives (NOT Radix); stable successor of @base-ui-components/react |
 | `@fontsource-variable/fraunces` | `^6.0.2` | Self-hosted display webfont (no request to Google Fonts) |
 | `@fontsource-variable/hanken-grotesk` | `^5.3.0` | Self-hosted body webfont |
-| `@fontsource-variable/jetbrains-mono` | `^5.3.0` | Self-hosted monospace webfont |
+| `@fontsource-variable/jetbrains-mono` | `^6.0.2` | Self-hosted monospace webfont |
 | `@hookform/resolvers` | `^5.4.0` | Zod resolver for `<Form>` |
 | `@nanostores/react` | `^1.1.0` | React bindings for Nano Stores (cross-island state) |
 | `@tailwindcss/vite` | `^4.3.5` | Vite plugin for Tailwind v4 (NOT `@astrojs/tailwind`) |
@@ -44,9 +44,9 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `lucide-react` | `^1.82.0` | Icons |
 | `motion` | `^12.40.0` | React animations (LazyMotion + domAnimation); import from `motion/react` |
 | `nanostores` | `^1.4.2` | Cross-island state |
-| `react` | `^19.2.7` | Only for interactive islands |
+| `react` | `^19.3.1` | Only for interactive islands |
 | `react-day-picker` | `^10.0.1` | Calendar and date-picker engine |
-| `react-dom` | `^19.2.8` | Only for interactive islands |
+| `react-dom` | `^19.3.1` | Only for interactive islands |
 | `react-hook-form` | `^7.92.0` | `<Form>` state |
 | `recharts` | `^3.8.1` | Charts (lazy chunk) |
 | `sucrase` | `^3.35.1` | In-browser TS/JSX transform for the Playground island |
@@ -69,7 +69,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `@fontsource-variable/funnel-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
 | `@fontsource-variable/ibm-plex-sans` (dev) | `^5.3.0` | Self-hosted body sans serif used by the design catalogue |
 | `@fontsource-variable/instrument-sans` (dev) | `^5.3.0` | Self-hosted sans serif used by the design catalogue |
-| `@fontsource-variable/martian-mono` (dev) | `^5.3.0` | Self-hosted monospace used by the design catalogue |
+| `@fontsource-variable/martian-mono` (dev) | `^6.0.3` | Self-hosted monospace used by the design catalogue |
 | `@fontsource-variable/newsreader` (dev) | `^5.3.0` | Self-hosted editorial serif used by the design catalogue |
 | `@fontsource-variable/nunito` (dev) | `^5.3.0` | Self-hosted rounded body sans serif used by the design catalogue |
 | `@fontsource-variable/public-sans` (dev) | `^5.3.0` | Self-hosted body sans serif used by the design catalogue |
@@ -87,7 +87,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `@testing-library/react` (dev) | `^16.3.3` | Behavior tests for React islands |
 | `@testing-library/user-event` (dev) | `^14.6.15` | User-interaction simulation in tests |
 | `@types/node` (dev) | `^25.9.2` | Node typings |
-| `@types/react` (dev) | `^19.2.17` | React typings |
+| `@types/react` (dev) | `^19.3.4` | React typings |
 | `@types/react-dom` (dev) | `^19.2.4` | React DOM typings |
 | `@types/three` (dev) | `^0.188.0` | Three.js typings for the 3D hero |
 | `@typescript-eslint/eslint-plugin` (dev) | `^8.67.0` | ESLint TypeScript rules |
@@ -100,7 +100,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `fontkit` (dev) | `^3.0.0` | Outlines the wordmark font for the brand kit (`npm run brand:kit`) |
 | `jsdom` (dev) | `^29.1.1` | DOM environment for Vitest |
 | `npm-run-all` (dev) | `^4.1.5` | Runs `check` sub-scripts in parallel and in series |
-| `pagefind` (dev) | `^1.5.2` | Static site search index built after `astro build` |
+| `pagefind` (dev) | `^1.6.0` | Static site search index built after `astro build` |
 | `prettier` (dev) | `^3.10.3` | Formatting (`npm run format:check`) |
 | `prettier-plugin-astro` (dev) | `^0.14.1` | Prettier support for `.astro` files |
 | `sharp` (dev) | `^0.35.6` | Image processing at build |
