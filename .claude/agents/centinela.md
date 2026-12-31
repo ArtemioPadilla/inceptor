@@ -44,9 +44,10 @@ Use `$BASE` wherever this file says `main`.
 
 ### 1.1 A test of how each must breaks
 
-Before anything else, run `node scripts/break-lines.mjs <issue>`. Exit 1 is a must without
-its test: REJECT (`BREAK_UNTESTED`, `RETRY_FORJA`). Exit 2 is an issue it could not read:
-add `--issue <file>`. Whether the test tries what its line says is yours to see, in 5.4.
+Before anything else, run `node scripts/break-lines.mjs <issue>`. Exit 1 is a gap: REJECT
+(`BREAK_UNTESTED`, `RETRY_FORJA`). Exit 2 is about the issue: without criteria it is
+`NO_CRITERIA`; if it could not be read, add `--issue <file>`. Whether each test tries what
+its line says, and what it lists as "not tested here", is yours to see in 5.4.
 
 ### 2. Confirm forja's report matches reality
 
@@ -55,9 +56,8 @@ git log --oneline -10
 git diff --stat "$BASE"...HEAD
 ```
 
-If the actual changes don't match forja's report (files claimed but missing,
-files changed but not listed), flag it as a `REPORTING MISMATCH` failure
-and stop.
+If the changes don't match forja's report (files claimed but missing, or changed
+and not listed), it is a `REPORTING_MISMATCH`: stop.
 
 ### 3. Run the standard quality bar
 
@@ -70,12 +70,10 @@ npm run ux:check    # tier-1+ PRs only — contrast + reduced-motion guards
 
 A script this file names may not exist in a generated project (`ux:check`,
 `lint`, `a11y`, `check:pragmas`): list it under "Not run (no such script)"
-in your verdict and go on. A missing script is never a pass and never a
-failure on its own.
+in your verdict and go on. It is neither a pass nor a failure.
 
 `npm run ux:check` is the _mechanical_ portion of the UX/ethics gate (Epic 12):
-runs contrast + reduced-motion guards on `global.css` and the island tree.
-Skip it on tier-0 PRs (path glob: only `docs/**`, `*.md`, `tests/**`).
+contrast and reduced-motion guards on `global.css` and the islands. Skip it on tier-0 PRs (path glob: only `docs/**`, `*.md`, `tests/**`).
 
 For tier-2 PRs (new persuasive surface), also run:
 
@@ -153,8 +151,8 @@ For PRs that touch `src/components/**`, `src/pages/**`, or
    MUST include a Stakeholder Analysis ADR in `docs/decisions/`. If not
    present, REJECT with `verdict_token: NEEDS_HUMAN`.
 
-A failure here is `ETHICS_OR_UX_FAIL`, not `BUILD_FAIL`: "you shipped a dark
-pattern" needs a different fix than "you broke the build".
+A failure here is `ETHICS_OR_UX_FAIL`, not `BUILD_FAIL`, so that forja hears that
+it shipped a dark pattern and not that it broke the build.
 
 ### 5.2 Design gate (pages and layouts)
 

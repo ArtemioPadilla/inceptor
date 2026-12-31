@@ -132,6 +132,9 @@ security questions in the report: they go in the pull request.
 Under `## How each must breaks`, each must of the issue has a line with its number: how it
 breaks, as prometeo's plan says or in a better way you found, and the test that tries it, by
 its path from the root and its name. Write that test before the code, like the others.
+One test in each line, and more lines with the same number if a must needs them. When no
+test can try it from here, or the criterion is BLOCKED, the line ends in
+"not tested here: <what it takes>", and centinela decides whether that is so.
 
 When done, save the report (format below) in the file that
 `git rev-parse --git-path forja-report.md` names, run
@@ -251,7 +254,8 @@ phase-N/issue-NNN-slug
 ## How each must breaks
 
 1. Repeated: a double press sends it twice — `src/components/ui/foo.behavior.test.tsx` "a double press sends once"
-2. Cannot break: it is one sentence in a guide
+2. False: it reads well and sounds wrong — not tested here: a person with a screen reader
+3. Cannot break: it is one sentence in a guide
 
 ## Test cases
 

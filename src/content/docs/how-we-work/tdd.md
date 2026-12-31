@@ -48,6 +48,11 @@ use `Tdd-Red-Verified: inline`.
    test of each `feat` and `fix`, and opens that test. `npm run ship` puts the same
    lines in the pull request.
 
+Before that, each "must" of the issue gets **a test of how it breaks**: prometeo names one way
+it can go wrong, forja's report names the test that tries it, and
+`node scripts/break-lines.mjs <issue>` says which must has none and which names a test that
+does not exist. Centinela runs it before anything else.
+
 Source-text `?raw` assertions stay as smoke tests but don't count as a strict-tier
 behavior contract.
 

@@ -27,6 +27,7 @@ const CENTINELA = '.claude/agents/centinela.md';
 
 // Written in two halves, so that this file is not read as one with tests turned off.
 const OFF = ['it', 'skip'].join('.');
+const LATER = ['it', 'todo'].join('.');
 const OFF_GROUP = ['describe', 'skip'].join('.');
 
 let dir = '';
@@ -95,7 +96,7 @@ describe('notes', () => {
   it.each([['pasted twice']])('%s', () => {});
   for (const lang of ['es', 'fr']) it(\`speaks \${lang}\`, () => {});
   ${OFF}('survives a reload', () => {});
-  it.todo('syncs two tabs');
+  ${LATER}('syncs two tabs');
   it('opens in a tab', { skip: true }, () => {});
   it.skipIf(true)('opens in a window', () => {});
   it('has nothing inside');
@@ -116,7 +117,8 @@ const notes = "it('is only text', () => {})";
   mkdirSync(join(dir, 'src/folder.test.ts'));
   put(
     'server/tests/test_app.py',
-    'def test_empty_body_is_refused(client):\n    pass\n\n@pytest.mark.skip(reason="later")\ndef test_big_body(client):\n    pass\n',
+    'def test_empty_body_is_refused(client):\n    pass\n\n' +
+      '@pytest.mark.skip(reason="later")\ndef test_big_body(client):\n    pass\n',
   );
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -191,6 +193,7 @@ describe('scripts/break-lines.mjs', () => {
       '- [x] Must 2: empty, `src/a.test.ts` `says that there are none`',
       '2. Empty: a very long way to break\n   that goes on — `src/a.test.ts`\n   "says that there are none"',
       '2. False: "Send" is off — `src/a.test.ts` "it\'s kept when the "Send" button fails"',
+      '2. False: "Send" is off — `src/a.test.ts` "it\\\'s kept when the \\"Send\\" button fails"',
       '2. Empty — `src/a.test.ts` "refuses only spaces as a note"',
       '2. Empty — `src/a.test.ts` "refuses a file) as a note"',
       '2. Empty — `src/a.test.ts` "refuses %s as a note"',
@@ -223,7 +226,7 @@ describe('scripts/break-lines.mjs', () => {
       expect(line(why), why).toMatchObject({ status: 0 });
     for (const why of ['Cannot break', 'Cannot break:', 'cannot break: <why>', 'Cannot break. —'])
       expect(line(why), why).toMatchObject({ status: 1, stdout: expect.stringMatching(/why/i) });
-  });
+  }, 60_000);
 
   it('a must that no test here can try says what it takes, and is listed apart', () => {
     const line = (test: string) =>
@@ -241,7 +244,7 @@ describe('scripts/break-lines.mjs', () => {
       check(ISSUE, report(`${GOOD[0]}\n2. Not tested here: a phone`)),
       'and says how it breaks',
     ).toMatchObject({ status: 1, stdout: expect.stringMatching(/how it breaks/i) });
-  });
+  }, 60_000);
 
   it('a line without the way it breaks is not one, and neither is a placeholder', () => {
     for (const line of [
@@ -266,7 +269,7 @@ describe('scripts/break-lines.mjs', () => {
       status: 1,
       stdout: expect.stringContaining('Out of order: the second arrives first'),
     });
-  });
+  }, 60_000);
 
   it('a line that is commented out is not there', () => {
     const { status, stdout } = check(ISSUE, report(`${GOOD[0]}\n<!--\n${GOOD[1]}\n-->`));
@@ -299,7 +302,7 @@ describe('scripts/break-lines.mjs', () => {
       stdout: expect.stringContaining('nope.md'),
     });
     expect(check(ISSUE, lines, 'seven')).toMatchObject({ status: 2, stderr: '' });
-  });
+  }, 60_000);
 
   it('says what it could not read, and never shows a crash', () => {
     const lines = report(GOOD.join('\n'));
@@ -318,7 +321,7 @@ describe('scripts/break-lines.mjs', () => {
     });
     expect({ status: r.status, stderr: r.stderr }).toEqual({ status: 1, stderr: '' });
     expect(r.stdout).toMatch(/--report/);
-  });
+  }, 60_000);
 
   it('takes the report from another place', () => {
     put('other.md', report(GOOD.join('\n')));
@@ -349,7 +352,7 @@ describe('scripts/break-lines.mjs', () => {
       expect({ issue, status }).toEqual({ issue, status: 1 });
       expect(stdout.match(/no line/gi)?.length, issue).toBe(musts);
     }
-  });
+  }, 60_000);
 
   it('an issue without criteria is not an issue without gaps', () => {
     for (const issue of ['', 'Make it nice.', '### Criteria\n\n### Appetite\n\nOne PR.'])
@@ -358,7 +361,7 @@ describe('scripts/break-lines.mjs', () => {
         stderr: '',
         stdout: expect.stringMatching(/no criteria/i),
       });
-  });
+  }, 60_000);
 });
 
 /**

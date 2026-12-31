@@ -41,6 +41,7 @@ For each line, ask what you would see if it were not true, and go and look there
   would fail without the change. A test with the right name proves nothing.
   `scripts/break-lines.mjs` finds the test of how each must breaks by its name: open it and
   see that it breaks the thing in the way its line says.
+  What it lists as "not tested here" is **untested**, or **missing** if a test here could try it.
 - "Reusable", "accessible" or "documented" is met when you name the caller, the
   keyboard path or the page, and it is right.
 - A number is met when you ran what measures it and saw that it fails past the limit,
