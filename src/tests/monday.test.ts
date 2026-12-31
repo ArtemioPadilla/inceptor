@@ -306,6 +306,21 @@ describe('npm run monday', () => {
     expect(stuck).toMatch(/#12 Keep the draft/);
   });
 
+  it('says the comments did not load, not that nothing is stuck, when a later page fails', () => {
+    const noise = { body: 'CI is green', issue_url: 'x/1', created_at: '2026-03-02T00:00:00Z' };
+    writeFileSync(join(dir, 'one.json'), JSON.stringify(Array.from({ length: 100 }, () => noise)));
+    const { stdout } = monday(
+      `case "$*" in
+         *issues/comments*"page=2"*) exit 1 ;;
+         *issues/comments*) cat "${dir}/one.json" ;;
+         *) echo "[]" ;;
+       esac`,
+    );
+    const stuck = stdout.slice(stdout.indexOf('Stuck'), stdout.indexOf('Files fixed most'));
+    expect(stuck).toContain('(not loaded)');
+    expect(stuck).not.toMatch(/^\s+nothing$/m);
+  });
+
   it('says nothing about the mark when there is none (#555)', () => {
     writeFileSync(
       join(dir, 'open.json'),
