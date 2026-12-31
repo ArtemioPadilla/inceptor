@@ -62,6 +62,14 @@ describe('<PropertyFilter>', () => {
     await user.click(screen.getByLabelText('Add filter'));
     expect(onChange).toHaveBeenCalledWith([{ property: 'name', operator: '=', value: 'admin' }]);
   });
+  // The button turns itself off once the value is taken: the focus would fall to the page.
+  it('gives the focus to the value field after adding with the button', async () => {
+    const user = userEvent.setup();
+    render(<PropertyFilter properties={properties} tokens={[]} onChange={vi.fn()} />);
+    await user.type(screen.getByLabelText('Filter value'), 'admin');
+    await user.click(screen.getByLabelText('Add filter'));
+    expect(screen.getByLabelText('Filter value')).toHaveFocus();
+  });
   it('renders existing tokens as removable chips', async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
