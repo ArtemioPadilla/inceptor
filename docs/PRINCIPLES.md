@@ -118,6 +118,11 @@ red in the working tree before the fix.
   <behavior> (#N)`), runs `vitest --run` to confirm red, writes the
   implementation, commits it with the `Tdd-Red:` trailer pointing at the
   red commit's SHA. Then refactors what it touched while the tests stay green.
+- For each "must", prometeo names one way it can break, and forja's report names the test
+  that tries it, or what trying it takes when no test can. `scripts/break-lines.mjs` looks
+  for those tests, and centinela runs it before anything else (#567). Tests that come from
+  the solution show what it does, not how it breaks: most first versions of wave 3 were
+  rejected for a case nobody had tried.
 - **centinela** runs `scripts/check-tdd.mjs`, which finds the red commit and the test
   of each `feat` and `fix`, and opens that test. `npm run ship` puts the same lines in
   the pull request.

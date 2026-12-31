@@ -329,6 +329,8 @@ change('.github/PULL_REQUEST_TEMPLATE.md', [
 ]);
 copy('scripts/doctor.sh');
 copy('scripts/check-tdd.mjs');
+// The test of how each must breaks, which forja names and centinela looks for.
+copy('scripts/break-lines.mjs');
 // The three lines of a fix, and what reads them.
 copy('scripts/fix-lines.mjs');
 copy('scripts/lib/bug-lines.mjs');

@@ -204,6 +204,10 @@ After #003 completes, the following can run in parallel:
   - <what, with a number and its unit>. Fails: <limit>. Measured by: <test file or command>
 - **States and events**: "none: nobody operates it", or the table, with its empty cells
 - **Most expensive criterion**: <number>, because <reason>. Cheaper: <version>
+- **How each must breaks**: one line for each must, by its number. Something false, empty,
+  repeated, out of order or half done:
+  1. <what goes wrong, and what the person must see then>
+  2. Cannot break: <why>
 - **Effort**: S | **Level**: 3, because of `package.json`
 - **Also touch**: <what the map says it drags along>, or "nothing"
 - **Security** (level 3 only): the four answers
