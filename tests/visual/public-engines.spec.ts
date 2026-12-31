@@ -115,6 +115,8 @@ test('the Hero keeps its CSS fallback under reduced motion', async ({ page }) =>
 
 // #388: the report keeps a picture of each one, to be looked at engine by engine.
 test('every hero picture and the glass header draw', async ({ page }, testInfo) => {
+  // A screenshot of each takes WebKit longer than the default 30 s.
+  test.setTimeout(150_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   const keep = async (name: string, target: import('@playwright/test').Locator) =>
     testInfo.attach(name, { body: await target.screenshot(), contentType: 'image/png' });
