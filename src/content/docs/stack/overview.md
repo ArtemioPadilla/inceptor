@@ -44,9 +44,9 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `lucide-react` | `^1.82.0` | Icons |
 | `motion` | `^12.40.0` | React animations (LazyMotion + domAnimation); import from `motion/react` |
 | `nanostores` | `^1.4.2` | Cross-island state |
-| `react` | `^19.3.1` | Only for interactive islands |
+| `react` | `^19.2.7` | Only for interactive islands |
 | `react-day-picker` | `^10.0.1` | Calendar and date-picker engine |
-| `react-dom` | `^19.3.1` | Only for interactive islands |
+| `react-dom` | `^19.2.8` | Only for interactive islands |
 | `react-hook-form` | `^7.92.0` | `<Form>` state |
 | `recharts` | `^3.8.1` | Charts (lazy chunk) |
 | `sucrase` | `^3.35.1` | In-browser TS/JSX transform for the Playground island |
@@ -87,7 +87,7 @@ installed transitively by `@vite-pwa/astro`, so it is not listed.
 | `@testing-library/react` (dev) | `^16.3.3` | Behavior tests for React islands |
 | `@testing-library/user-event` (dev) | `^14.6.15` | User-interaction simulation in tests |
 | `@types/node` (dev) | `^25.9.2` | Node typings |
-| `@types/react` (dev) | `^19.3.4` | React typings |
+| `@types/react` (dev) | `^19.2.17` | React typings |
 | `@types/react-dom` (dev) | `^19.2.4` | React DOM typings |
 | `@types/three` (dev) | `^0.188.0` | Three.js typings for the 3D hero |
 | `@typescript-eslint/eslint-plugin` (dev) | `^8.67.0` | ESLint TypeScript rules |
