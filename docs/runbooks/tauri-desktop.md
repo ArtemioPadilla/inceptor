@@ -111,6 +111,11 @@ on one before you rely on it. Two things are yours to do in the page:
    example a class set from `navigator.userAgent`), and keep interactive controls out of the
    drag region.
 
+## What was verified
+
+Options and APIs were checked against Tauri's schema and source. Nothing here has run on a Mac:
+the overlay title bar, the traffic lights and the drag region are untried (#389).
+
 ## The app menu (what Tauri gives you by default)
 
 Answered from Tauri's documentation and source (issue #389), not yet seen on a Mac,
@@ -119,8 +124,9 @@ a Windows or a Linux machine:
 - **macOS:** Tauri's builder installs a default menu bar unless you set your own
   or turn it off (`tauri::Builder::enable_macos_default_menu(false)`, added in
   Tauri 1.0.3 and kept in 2). It is `Menu::default`: an app-name submenu that
-  ends with Quit, an Edit submenu (Undo, Redo, Cut, Copy, Paste, Select All) so
-  text fields get their shortcuts, and Window and Help submenus.
+  ends with Quit, File (Close Window), Edit (Undo, Redo, Cut, Copy, Paste,
+  Select All) so text fields get their shortcuts, View (Fullscreen), Window and an
+  empty Help (read in the source on 2026-12-31, not seen on a Mac).
 - **Windows and Linux:** no menu by default. `Menu::default` exists on both and
   puts Quit in a File-style submenu, but nothing attaches it for you.
 - **What to do (playbook PLAT-8):** keep the macOS default until the product

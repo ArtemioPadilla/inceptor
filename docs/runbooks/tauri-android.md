@@ -105,6 +105,11 @@ React.useEffect(() => (open ? registerBackCloser(() => { setOpen(false); return 
 run on a device here. Test it on a real device, including with Android's predictive back
 turned on (a setting under developer options on recent Android versions).
 
+## What was verified
+
+The back helpers were checked against `@tauri-apps/api` 2.13 and by unit tests. They have not run
+on an Android device or emulator, with predictive back on or off (#389).
+
 ## Production AAB build (local, unsigned)
 
 ```bash
