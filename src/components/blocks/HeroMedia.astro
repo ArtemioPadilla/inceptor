@@ -694,12 +694,14 @@ const ridge = geo.horizon.ridge;
       transparent
     );
   }
+  /* A tile of 40 px, not a repeating gradient: Firefox drew that one as hairlines. */
   .hm-shape-bars {
-    background: repeating-linear-gradient(
-      0deg,
-      color-mix(in oklch, var(--highlight) 70%, var(--background)) 0 18px,
-      transparent 18px 40px
-    );
+    background: linear-gradient(
+        0deg,
+        color-mix(in oklch, var(--highlight) 70%, var(--background)) 18px,
+        transparent 18px
+      )
+      left bottom / 100% 40px;
   }
   .hm-shape-dots {
     background: radial-gradient(
