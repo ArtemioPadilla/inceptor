@@ -189,7 +189,9 @@ describe('which check should have caught the last twenty bugs', () => {
     const dir = mkdtempSync(join(tmpdir(), 'monday-bugs-'));
     try {
       writeFileSync(join(dir, 'now.md'), '## Now\n\n**Goal:** A goal.\n');
-      writeFileSync(join(dir, 'pulls.json'), JSON.stringify([pull(), pull()]));
+      // What GitHub says of the maintainer's own: an outsider's words would be marked.
+      const own = { ...pull(), author_association: 'OWNER' };
+      writeFileSync(join(dir, 'pulls.json'), JSON.stringify([own, own]));
       writeFileSync(
         join(dir, 'gh'),
         `#!/usr/bin/env bash\ncase "$*" in *pulls*) cat "${dir}/pulls.json";; *) echo '[]';; esac\n`,

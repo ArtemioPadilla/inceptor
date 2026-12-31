@@ -191,6 +191,27 @@ describe('feedback filed with the server token (#555)', () => {
     expect(res.status).toBe(201);
     expect(JSON.parse(String(github.mock.calls[0]![1]!.body)).body).toBe(fromOutside(body));
   });
+
+  // Anybody can post here: a label can start a workflow or pass for a maintainer's triage.
+  it.each([
+    ['only the labels on the list', ['bug', 'security', 'P0', 'enhancement'], ['bug', 'enhancement']],
+    ['none when none is on it', ['ai-approved'], []],
+  ])('sends %s', async (_, asked, sent) => {
+    config.githubToken = 'test-token';
+    const github = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(
+        new Response(JSON.stringify({ html_url: 'https://x/1', number: 1 }), { status: 201 }),
+      );
+    const res = await postJson('/api/feedback', {
+      title: 'Bug report',
+      body: 'It broke on save.',
+      labels: asked,
+      website: '',
+    });
+    expect(res.status).toBe(201);
+    expect(JSON.parse(String(github.mock.calls.at(-1)![1]!.body)).labels ?? []).toEqual(sent);
+  });
 });
 
 describe('openapi', () => {
