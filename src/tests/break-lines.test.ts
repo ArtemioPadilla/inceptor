@@ -118,7 +118,7 @@ describe('scripts/break-lines.mjs', () => {
   });
 
   it('says which must has no line, with its text, and asks nothing for "if it fits"', () => {
-    const { status, stdout } = check(ISSUE, report(GOOD[0]));
+    const { status, stdout } = check(ISSUE, report(GOOD[0] ?? ''));
     expect(status).toBe(1);
     expect(stdout).toMatch(/2\b.*no line.*The list says when it is empty/i);
     expect(stdout).not.toMatch(/^\W*[13]\b.*no line/im);
@@ -343,7 +343,7 @@ describe('the gap in two first versions', () => {
 
 describe('who writes the lines and who reads them', () => {
   it('the plan names one way each must can break, before anybody builds', () => {
-    const plan = read(PROMETEO).split(/^## Output format/m)[1];
+    const plan = read(PROMETEO).split(/^## Output format/m)[1] ?? '';
     expect(plan).toMatch(/^- \*\*How each must breaks\*\*/m);
     for (const kind of ['false', 'empty', 'repeated', 'out of order', 'half done'])
       expect(plan, kind).toContain(kind);
@@ -351,21 +351,21 @@ describe('who writes the lines and who reads them', () => {
   });
 
   it('the report that forja copies is one that the script reads', () => {
-    const format = read(FORJA).split(/^## Output format/m)[1];
+    const format = read(FORJA).split(/^## Output format/m)[1] ?? '';
     const section = format.match(/^## How each must breaks$[\s\S]*?(?=^## )/m)?.[0] ?? '';
     expect(section).toMatch(/^1\. /m);
     expect(words(FORJA)).toContain('git rev-parse --git-path forja-report.md');
     // The example itself, for an issue with as many musts as it has lines.
     const musts = section.match(/^\d+\. /gm) ?? [];
     const issue = `### Criteria\n\n${musts.map((n) => `${n}(must) x`).join('\n')}\n`;
-    const [, file, name] = section.match(/`([^`]+)` "([^"]+)"/) ?? [];
+    const [, file = '', name] = section.match(/`([^`]+)` "([^"]+)"/) ?? [];
     put(file, `it('${name}', () => {});`);
     const { status, stdout } = check(issue, `# Forja report — issue #7\n\n${section}`);
     expect({ status, stdout }).toMatchObject({ status: 0 });
   });
 
   it('centinela runs it before anything else, and a gap goes back to forja', () => {
-    const flow = read(CENTINELA).split(/^## Your workflow/m)[1];
+    const flow = read(CENTINELA).split(/^## Your workflow/m)[1] ?? '';
     const at = (text: string) => flow.indexOf(text);
     expect(at('node scripts/break-lines.mjs')).toBeGreaterThan(-1);
     for (const later of ['git diff --stat', 'npm run check', 'scripts/check-tdd.mjs'])

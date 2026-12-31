@@ -129,8 +129,15 @@ Examples:
 At level 3 (`node scripts/risk-map.mjs` says which), answer the four
 security questions in the report: they go in the pull request.
 
-When done, output the report (format below). Do NOT run `npm run build` or any
-validation — that is centinela's role.
+Under `## How each must breaks`, each must of the issue has a line with its number: how it
+breaks, as prometeo's plan says or in a better way you found, and the test that tries it, by
+its path from the root and its name. Write that test before the code, like the others.
+
+When done, save the report (format below) in the file that
+`git rev-parse --git-path forja-report.md` names, run
+`node scripts/break-lines.mjs <issue>`, which looks for those tests, and close what it finds.
+Then output the same report. Do NOT run `npm run build` or any
+other validation — that is centinela's role.
 
 ## Forbidden actions
 
@@ -240,6 +247,11 @@ phase-N/issue-NNN-slug
 - [x] Criterion 1 — ran it: `foo.behavior.test.tsx` (simulation)
 - [x] Criterion 2 — read it, did not run it: needs a browser
 - [ ] Criterion 3 — BLOCKED: <one-sentence reason>
+
+## How each must breaks
+
+1. Repeated: a double press sends it twice — `src/components/ui/foo.behavior.test.tsx` "a double press sends once"
+2. Cannot break: it is one sentence in a guide
 
 ## Test cases
 
