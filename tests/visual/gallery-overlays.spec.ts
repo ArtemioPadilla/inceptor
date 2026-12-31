@@ -24,10 +24,21 @@ for (const { slug } of galleryManifest) {
     const demos = page.locator('main');
     for (const trigger of await demos.locator('[aria-haspopup]').all()) {
       if (!(await trigger.isVisible()) || !(await trigger.isEnabled())) continue;
+      const expands = (await trigger.getAttribute('aria-expanded')) !== null;
       // Its own limit, so a popup that stays open is named instead of the whole test.
       await trigger.click({ timeout: 15_000 });
-      await page.keyboard.press('Escape');
-      await page.keyboard.press('Escape'); // a popup over a popup
+      if (!expands) {
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        continue;
+      }
+      // A popup listens a moment after it opens: a key sent before that is lost, and
+      // it stayed over the next control until the test ran out of time. Press until
+      // it closes; one that never does still fails here.
+      await expect(async () => {
+        await page.keyboard.press('Escape');
+        await expect(trigger).not.toHaveAttribute('aria-expanded', 'true', { timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
     }
     for (const area of await demos.getByText(/right[- ]click/i).all()) {
       if (!(await area.isVisible())) continue;
