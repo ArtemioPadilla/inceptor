@@ -47,6 +47,7 @@ const check = (issue: string | null, report: string | null, ...args: string[]) =
     {
       cwd: dir,
       encoding: 'utf8',
+      timeout: 10_000,
       env: { ...process.env, PATH: join(dir, 'bin') + delimiter + process.env.PATH },
     },
   );
@@ -84,6 +85,7 @@ beforeAll(() => {
   put(
     'src/a.test.ts',
     `import { it, test, describe } from 'vitest';
+describe('drafts', () => { it('is kept in its group', () => {}); });
 describe('notes', () => {
   it('a double press sends one note', () => {});
   test("says that there are none", () => {});
@@ -94,6 +96,8 @@ describe('notes', () => {
   ])('refuses %s as a note', () => {});
   it.each([{ size: 'tiny' }])('fits a $size screen', () => {});
   it.each([['pasted twice']])('%s', () => {});
+  it.each([['typed by hand']])('refuses %s', () => {});
+  it(\`\${a}\${b}\${c}\${d}\${e}\${f}\${g}\${h}\${i}\${j}\${k}\${l}\${m}\${n}\${o}\${p}\${q}!\`, () => {});
   for (const lang of ['es', 'fr']) it(\`speaks \${lang}\`, () => {});
   ${OFF}('survives a reload', () => {});
   ${LATER}('syncs two tabs');
@@ -118,7 +122,7 @@ const notes = "it('is only text', () => {})";
   put(
     'server/tests/test_app.py',
     'def test_empty_body_is_refused(client):\n    pass\n\n' +
-      '@pytest.mark.skip(reason="later")\ndef test_big_body(client):\n    pass\n',
+      '@pytest.mark.skip(\n    reason="later"\n)\ndef test_big_body(client):\n    pass\n',
   );
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -155,6 +159,20 @@ describe('scripts/break-lines.mjs', () => {
     ['a skipped test in Python', '`server/tests/test_app.py` "test_big_body"', /does not run/i],
     ['a value the table does not have', '`src/a.test.ts` "refuses a photo as a note"', /a photo/],
     ['a name that a bare %s would take', '`src/a.test.ts` "anything at all"', /anything at all/],
+    ['a value of another table', '`src/a.test.ts` "refuses pasted twice"', /pasted twice/],
+    ['the name of an import', '`src/a.test.ts` "vitest"', /"vitest"/],
+    ['a test of another group', '`src/a.test.ts` "notes > is kept in its group"', /in its group/],
+    ['a group nobody wrote', '`src/a.test.ts` "photos > says that there are none"', /photos/],
+    [
+      'something more after the name',
+      '`src/a.test.ts` "says that there are none" and gone in the b file',
+      /one test in each line/i,
+    ],
+    [
+      'another name in single quotes',
+      '`src/a.test.ts` "says that there are none", \'gone\'',
+      /one test in each line/i,
+    ],
     ['a file without a name', '`src/a.test.ts`', /no test by its name/i],
     ['no test at all', '', /names no test/i],
     ['a file that is not a test', '`src/a.ts` "a double press sends one note"', /names no test/i],
@@ -345,6 +363,7 @@ describe('scripts/break-lines.mjs', () => {
       ['### Criteria\n\n1. (must) A\n\n### Criteria for the server\n\n1. (must) B\n2. C\n', 3],
       ['**Problem**\n\n1. x\n\n**Criteria**\n\n1. (must) A\n2. B\n\n**Appetite**\n\n1. y\n', 2],
       ['### How to check it\n\n- (must) Open it.\n- (must) Close it.\n', 2],
+      ['### Success criteria\n\n1. A\n2. B\n', 2],
       ['### Criteria\n\n<!-- 1. an example -->\n\n1. (must) Opens\n2. (must)\n', 1],
     ];
     for (const [issue, musts] of cases) {
@@ -353,6 +372,34 @@ describe('scripts/break-lines.mjs', () => {
       expect(stdout.match(/no line/gi)?.length, issue).toBe(musts);
     }
   }, 60_000);
+
+  it('says so when the issue has a must that it cannot read, instead of passing without it', () => {
+    for (const lost of ['#### 2. (must) B', '**2. (must) B**', '1.1 (must) B', '| 2 | (must) B |'])
+      expect(
+        check(`### Criteria\n\n1. (must) A\n\n${lost}\n`, report('1. Cannot break: a')),
+        lost,
+      ).toMatchObject({ status: 2, stderr: '', stdout: expect.stringMatching(/2\b.*\(must\)/) });
+    const said = '### Criteria\n\n1. (must) A line that starts with `(must)`\n';
+    expect(check(said, report('1. Cannot break: a')).status).toBe(0);
+  }, 60_000);
+
+  it('without what it needs to read a test, it asks for it', () => {
+    const bare = mkdtempSync(join(tmpdir(), 'no-modules-'));
+    mkdirSync(join(bare, 'scripts'));
+    writeFileSync(join(bare, 'scripts/break-lines.mjs'), read(SCRIPT));
+    // A copy that is half installed, wherever this runs: the folder is there and the code is not.
+    mkdirSync(join(bare, 'node_modules/typescript'), { recursive: true });
+    writeFileSync(join(bare, 'node_modules/typescript/package.json'), '{"main":"gone.js"}');
+    put('saved.md', ISSUE);
+    put('.git/forja-report.md', report(GOOD.join('\n')));
+    const r = spawnSync(
+      'node',
+      [join(bare, 'scripts/break-lines.mjs'), '7', '--issue', 'saved.md'],
+      { cwd: dir, encoding: 'utf8' },
+    );
+    expect({ status: r.status, stderr: r.stderr }).toEqual({ status: 2, stderr: '' });
+    expect(r.stdout).toMatch(/typescript/);
+  });
 
   it('an issue without criteria is not an issue without gaps', () => {
     for (const issue of ['', 'Make it nice.', '### Criteria\n\n### Appetite\n\nOne PR.'])
@@ -463,7 +510,12 @@ describe('who writes the lines and who reads them', () => {
     const flow = read(CENTINELA).split(/^## Your workflow/m)[1] ?? '';
     const at = (text: string) => flow.indexOf(text);
     expect(at('node scripts/break-lines.mjs')).toBeGreaterThan(-1);
-    for (const later of ['git diff --stat', 'npm run check', 'scripts/check-tdd.mjs'])
+    for (const later of [
+      '### 1. Anchor',
+      'git diff --stat',
+      'npm run check',
+      'scripts/check-tdd.mjs',
+    ])
       expect(at('node scripts/break-lines.mjs'), later).toBeLessThan(at(later));
     expect(words(CENTINELA)).toMatch(
       /break-lines\.mjs[^#]{0,300}REJECT[^#]{0,40}`BREAK_UNTESTED`, `RETRY_FORJA`/,
