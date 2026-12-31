@@ -18,7 +18,8 @@ gh run view <run id> --log | grep "carries"
 Or take the `mergeCommit` of the pull request merged before the one that broke it:
 
 ```bash
-gh pr list --state merged --limit 5 --json number,title,mergeCommit
+gh api "repos/{owner}/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=20" \
+  --jq 'map(select(.merged_at)) | sort_by(.merged_at) | reverse | .[] | "\(.merged_at) #\(.number) \(.merge_commit_sha)"'
 ```
 
 Do not count commits back from `main` in `git log`: after a rebase merge, the one before the tip

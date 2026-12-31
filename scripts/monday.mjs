@@ -270,6 +270,8 @@ function main() {
     [
       ...rejectedTwice(rejections(comments ?? []), open ?? [], titleOf),
       ...findStuck(next, open ?? [], new Date()),
+      // Half the comments would read as "nothing was rejected twice".
+      ...(open && !comments ? [`${notLoaded} comments`] : []),
     ],
     open ? 'nothing' : notLoaded,
   );
