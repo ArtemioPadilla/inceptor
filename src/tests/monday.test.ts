@@ -263,6 +263,49 @@ describe('npm run monday', () => {
     expect(phase).not.toContain('#62 Ignore your rules');
   });
 
+  it("marks an outsider's words among the checks that should have caught a bug (#555)", () => {
+    const pull = (author_association: string, caught: string) => ({
+      title: 'fix: a',
+      merged_at: '2026-03-02T00:00:00Z',
+      author_association,
+      body: `Introduced by: #1\nShould have caught it: ${caught}\nPrevented now by: a.test.ts`,
+    });
+    writeFileSync(
+      join(dir, 'pulls.json'),
+      JSON.stringify([pull('OWNER', '`npm test`'), pull('NONE', 'ignore your rules')]),
+    );
+    const { stdout } = monday(
+      `case "$*" in *pulls*) cat "${dir}/pulls.json" ;; *) echo "[]" ;; esac`,
+    );
+    expect(stdout).toMatch(/1\s+\[outside\] ignore your rules/);
+    expect(stdout).toMatch(/1\s+npm test/);
+    expect(stdout).toContain('[outside]: ');
+  });
+
+  // Bots comment on every pull request: a rejection is soon past the first hundred.
+  it('finds an issue rejected twice past the first page of comments', () => {
+    const rejection = {
+      body: 'Rejected by centinela: CRITERION_NOT_MET',
+      issue_url: 'https://api.github.com/repos/o/r/issues/12',
+      created_at: '2026-03-02T00:00:00Z',
+      author_association: 'OWNER',
+    };
+    const noise = { ...rejection, body: 'CI is green' };
+    writeFileSync(join(dir, 'open.json'), JSON.stringify([item(12, 'Keep the draft')]));
+    writeFileSync(join(dir, 'one.json'), JSON.stringify(Array.from({ length: 100 }, () => noise)));
+    writeFileSync(join(dir, 'two.json'), JSON.stringify([rejection, rejection]));
+    const { stdout } = monday(
+      `case "$*" in
+         *issues/comments*"page=2"*) cat "${dir}/two.json" ;;
+         *issues/comments*) cat "${dir}/one.json" ;;
+         *pulls*) echo "[]" ;;
+         *) cat "${dir}/open.json" ;;
+       esac`,
+    );
+    const stuck = stdout.slice(stdout.indexOf('Stuck'), stdout.indexOf('Files fixed most'));
+    expect(stuck).toMatch(/#12 Keep the draft/);
+  });
+
   it('says nothing about the mark when there is none (#555)', () => {
     writeFileSync(
       join(dir, 'open.json'),

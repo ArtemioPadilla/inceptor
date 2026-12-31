@@ -279,3 +279,28 @@ def test_cors_never_grants_private_network_access(cors_client):
         "/api/contact", headers={**PREFLIGHT, "Access-Control-Request-Private-Network": "true"}
     )
     assert res.headers.get("Access-Control-Allow-Private-Network") != "true"
+
+
+@pytest.mark.parametrize(
+    "asked,sent",
+    [
+        (["bug", "security", "P0", "enhancement"], ["bug", "enhancement"]),
+        (["ai-approved"], []),
+    ],
+)
+def test_feedback_sends_only_the_labels_on_the_list(client, monkeypatch, asked, sent):
+    """Anybody can post here: a label can start a workflow or pass for triage."""
+    calls = []
+
+    def post(url, **kwargs):
+        calls.append(kwargs["json"])
+        return FakeResponse({"html_url": "https://x/1", "number": 1}, 201)
+
+    monkeypatch.setattr(config, "github_token", "test-token")
+    monkeypatch.setattr(github.requests, "post", post)
+    res = client.post(
+        "/api/feedback",
+        json={"title": "Bug report", "body": "It broke on save.", "labels": asked, "website": ""},
+    )
+    assert res.status_code == 201
+    assert calls[0].get("labels", []) == sent
