@@ -86,6 +86,8 @@ beforeAll(() => {
     'src/a.test.ts',
     `import { it, test, describe } from 'vitest';
 describe('drafts', () => { it('is kept in its group', () => {}); });
+const PAGE = 'docs/a.md';
+describe(PAGE, () => { it('fits on a page', () => {}); });
 describe('notes', () => {
   it('a double press sends one note', () => {});
   test("says that there are none", () => {});
@@ -226,6 +228,7 @@ describe('scripts/break-lines.mjs', () => {
       '2. Empty — `src/a.test.ts:4` ("says that there are none")',
       '2. Empty\n   - `src/a.test.ts` "says that there are none"',
       '2. False — `src/a.test.ts` "notes > keeps a > b > c"',
+      '2. False — `src/a.test.ts` "docs/a.md > fits on a page"',
       '2. Empty — `src/a.test.ts` "says that there are none"\n2. False — `src/a.test.ts` "keeps a > b > c"',
     ];
     for (const line of lines) {

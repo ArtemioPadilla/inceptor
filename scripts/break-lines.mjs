@@ -31,7 +31,7 @@ const FORMAT = [
   '  3. Cannot break: <why>',
 ].join('\n');
 const ONE_EACH =
-  'names more than one test: write one test in each line, the next one in another line with the same number';
+  'names more than one test, or says something after the name: write one test in each line, the next one in another line with the same number';
 
 /** An issue is text from outside and this goes to a terminal: one line, no control characters. */
 const short = (text, max = 90) => {
@@ -66,14 +66,18 @@ function under(lines, heading) {
   return found ? inside : null;
 }
 
+/** The issue says something that this script cannot read. */
+class Unreadable extends Error {}
+
 /** The criteria of an issue: `{ n, text, must }`. One without "(if it fits)" is a must. */
 export function criteria(body) {
   const lines = clean(body)
     .replace(/^```[\s\S]*?^```/gm, '')
     .split('\n');
   const steps = under(lines, /^how to check it\b/i);
-  const inside = under(lines, /^(acceptance )?criteria\b/i) ?? steps;
+  const inside = under(lines, /\bcriteria\b/i) ?? steps;
   let last = 0;
+  let seen = 0;
   const add = (mark, said) => {
     // As Markdown shows them: `1. 1. 1.` is one, two, three.
     last = Number(mark) > last ? Number(mark) : last + 1;
@@ -88,8 +92,19 @@ export function criteria(body) {
     // One marked as a must counts wherever it is, so that none is lost for how it is written.
     const marked = /^[*_]*\((must|if it fits)\)/i.test(said);
     const listed = indent.length < 3 && (dot || bold || box) && (inside?.has(i) ?? box);
+    if (marked) seen += 1;
     return marked || listed ? add(dot ?? bold, said) : [];
   });
+  // What it cannot read is said, and never left out: a gap would pass without a word.
+  const marks =
+    lines
+      .join('\n')
+      .replace(/`[^`\n]*`/g, '')
+      .match(/\((must|if it fits)\)/gi) ?? [];
+  if (marks.length > seen)
+    throw new Unreadable(
+      `the issue has "(must)" or "(if it fits)" ${marks.length} times and ${seen} of them could be read. Write each criterion as \`2. (must) …\`, in a line of its own`,
+    );
   // A small issue can say how to check it in a sentence: that is its one criterion.
   const sentence = [...(inside === steps ? (steps ?? []) : [])].map((i) => lines[i]).join(' ');
   return found.length > 0 || !sentence.trim() ? found : add('1', sentence);
@@ -196,55 +211,80 @@ function isOff(call, group) {
   return off || (!group && call.arguments.length === 1);
 }
 
-/** The tests of a file: `{ title, runs }`, and the values their titles can be filled with. */
+/** The tests of a file: `{ path, runs }`, where the path is its groups and its own title. */
 function testsOf(file) {
   const code = readFileSync(file, 'utf8');
   if (file.endsWith('.py')) {
-    const names = code.matchAll(/((?:^[ \t]*@.*\n)*)^[ \t]*(?:async )?def (test\w*)\s*\(/gm);
-    const tests = [...names].map(([, above, name]) => ({
-      title: [name],
-      raw: name,
-      runs: !/@(?:pytest\.mark\.|unittest\.)skip\b/.test(above),
+    const names = code.matchAll(/^[ \t]*(?:async )?def (test\w*)\s*\(/gm);
+    return [...names].map(({ 1: name, index }) => ({
+      path: [{ title: [name], raw: name }],
+      // Its marks are right above it, and one can take several lines.
+      runs: !/@(?:pytest\.mark\.|unittest\.)skip\b/.test(
+        code
+          .slice(0, index)
+          .split(/\n\s*\n/)
+          .at(-1),
+      ),
     }));
-    return { tests, values: new Set() };
   }
   ts ??= createRequire(import.meta.url)('typescript');
   const kind = /x$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, kind);
   const tests = [];
-  const values = new Set();
-  const visit = (node, runs) => {
-    if (ts.isStringLiteralLike(node) || ts.isNumericLiteral(node)) values.add(node.text);
-    if (['true', 'false', 'null', 'undefined'].includes(node.getText(source)))
-      values.add(node.getText(source));
+  /** The strings and numbers inside a piece of code, except the names of what it imports. */
+  const valuesIn = (node, found = new Set()) => {
+    if (ts.isImportDeclaration(node)) return found;
+    if (ts.isStringLiteralLike(node) || ts.isNumericLiteral(node)) found.add(node.text);
+    if (/^(true|false|null|undefined)$/.test(node.getText())) found.add(node.getText());
+    ts.forEachChild(node, (child) => void valuesIn(child, found));
+    return found;
+  };
+  let all;
+  const everything = () => (all ??= valuesIn(source));
+  /** What can fill a title: its own table, or the file when the table comes from elsewhere. */
+  const fillers = (call) => {
+    const table = ts.isCallExpression(call.expression) ? call.expression.arguments[0] : null;
+    return table && ts.isArrayLiteralExpression(table) && table.elements.every(isWritten)
+      ? valuesIn(table)
+      : everything();
+  };
+  const visit = (node, runs, groups) => {
     const name = ts.isCallExpression(node) ? parts(node.expression) : null;
     const [root, ...rest] = name ?? [];
     const group = root === 'describe' || (root === 'test' && rest[0] === 'describe');
     const extras = rest.filter((p) => p !== 'describe');
     const known = extras.every((p) => RUNS.has(p) || SKIPS.has(p));
-    const title =
-      (group || root === 'it' || root === 'test') && known && node.arguments[0]
-        ? pieces(node.arguments[0])
-        : null;
+    const first = (group || root === 'it' || root === 'test') && known && node.arguments[0];
+    // A group can be named by a constant; its tests still have to be found by their own name.
+    const title = first ? (pieces(first) ?? (group ? [null] : null)) : null;
     if (!title) {
-      ts.forEachChild(node, (child) => visit(child, runs));
+      ts.forEachChild(node, (child) => visit(child, runs, groups));
       return;
     }
     const goes = runs && !extras.some((p) => SKIPS.has(p)) && !isOff(node, group);
-    if (!group) {
-      const filled = extras.some((p) => p === 'each' || p === 'for');
-      tests.push({
+    const filled = extras.some((p) => p === 'each' || p === 'for');
+    const path = [
+      ...groups,
+      {
         title: filled ? title.flatMap((p) => (p === null ? [null] : fill(p))) : title,
-        raw: title.map((p) => p ?? '${}').join(''),
-        runs: goes,
-      });
-    }
-    // The title is not one of the values that can fill another.
-    visit(node.expression, runs);
-    node.arguments.slice(1).forEach((child) => visit(child, goes));
+        raw: pieces(first) ? title.map((p) => p ?? '${}').join('') : first.getText(),
+        values: title.includes(null) || !filled ? everything : () => fillers(node),
+      },
+    ];
+    if (!group) tests.push({ path, runs: goes });
+    node.arguments.slice(1).forEach((child) => visit(child, goes, group ? path : groups));
   };
-  visit(source, true);
-  return { tests, values };
+  visit(source, true, []);
+  return tests;
+}
+
+/** Whether a value is written there, with no name of something defined in another place. */
+function isWritten(node) {
+  if (ts.isIdentifier(node)) return node.text === 'undefined';
+  if (ts.isPropertyAssignment(node)) return isWritten(node.initializer);
+  if (ts.isArrayLiteralExpression(node)) return node.elements.every(isWritten);
+  if (ts.isObjectLiteralExpression(node)) return node.properties.every(isWritten);
+  return ts.isLiteralExpression(node) || /^(true|false|null|-?\d.*)$/.test(node.getText());
 }
 
 /** `it.each` fills `%s` and `$name`; `%%` is a plain one. */
@@ -257,49 +297,64 @@ function fill(text) {
 const flat = (text) => text.replace(/\s+/g, ' ').trim();
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
 
-/** Whether a test has this name, as it is written or with values that its file has. */
-function hasName({ title, raw }, said, values) {
+/** Whether a title is this text, as it is written or with values that can fill it. */
+function isTitle({ title, raw, values }, said) {
   // Copied with the marks of its string, as in `it\\'s`, or with other names inside `${}`.
   const name = said.replace(/\\(["'`/])/g, '$1');
   const same = (text) => flat(raw) === flat(text);
   if (same(said) || same(name) || same(name.replace(/\$\{[^}]*\}/g, '${}'))) return true;
-  if (!title.includes(null)) return false;
+  const blanks = title.filter((p) => p === null).length;
+  // Each blank multiplies the ways to try: with many, only the name as it is written.
+  if (blanks === 0 || blanks > 6) return false;
   const found = name.match(
     new RegExp(`^${title.map((p) => (p === null ? '(.*?)' : literal(p))).join('')}$`, 'su'),
   );
-  return Boolean(found) && found.slice(1).every((value) => values.has(value));
+  return Boolean(found) && found.slice(1).every((value) => values().has(value));
+}
+
+/** Whether a test has this name, alone or after its groups: "notes > says that there are none". */
+function hasName(path, name) {
+  const [first, ...rest] = path;
+  if (rest.length === 0) return isTitle(first, name);
+  if (hasName(rest, name)) return true;
+  return [...name.matchAll(/ [>›] /g)].some(
+    (m) => isTitle(first, name.slice(0, m.index)) && hasWhole(rest, name.slice(m.index + 3)),
+  );
+}
+/** The same, with every group of the path in the name. */
+function hasWhole([first, ...rest], name) {
+  if (rest.length === 0) return isTitle(first, name);
+  return [...name.matchAll(/ [>›] /g)].some(
+    (m) => isTitle(first, name.slice(0, m.index)) && hasWhole(rest, name.slice(m.index + 3)),
+  );
 }
 
 /** What is wrong with the test that a line names, or null. */
 function lookFor({ file, names }) {
   if (isAbsolute(file) || normalize(file).startsWith('..'))
     return `\`${file}\` is outside this project`;
-  const more = (text) => TEST_FILE.test(text) || /["“`«]/.test(text);
-  const [longest] = names;
-  const shortest = names.at(-1);
   if (!isFile(file))
     return names.some(({ name, rest }) => TEST_FILE.test(name + rest))
       ? ONE_EACH
       : `there is no file \`${file}\`: write its path from the root of the project`;
-  if (!longest) return `names \`${file}\` and no test by its name`;
-  const { tests, values } = testsOf(file);
+  if (names.length === 0) return `names \`${file}\` and no test by its name`;
+  const tests = testsOf(file);
   let off = null;
   for (const { name, rest } of names) {
-    // A reporter writes the groups first: "notes > says that there are none".
-    const groups = [...name.matchAll(/ [>›] /g)].map((m) => name.slice(m.index + 3));
-    const same = tests.filter((t) => [name, ...groups].some((n) => hasName(t, n, values)));
+    const same = tests.filter((t) => hasName(t.path, name));
     if (same.length === 0) continue;
-    if (more(rest)) return ONE_EACH;
+    // A remark in parentheses can follow the name, as in "(simulation)", and nothing else.
+    if (/[^\s.,;*_`)]/.test(rest.replace(/\([^()"“`«]*\)/, ''))) return ONE_EACH;
     if (same.some((t) => t.runs)) return null;
     off ??= name;
   }
   if (off) return `"${short(off)}" does not run: it is turned off in \`${file}\``;
-  if (names.length > 1 && more(shortest.rest) && TEST_FILE.test(shortest.rest)) return ONE_EACH;
-  if (TEST_FILE.test(shortest.name)) return ONE_EACH;
-  const built = tests.some((t) => t.title.includes(null))
+  const { name, rest } = names.at(-1);
+  if (TEST_FILE.test(name) || TEST_FILE.test(rest)) return ONE_EACH;
+  const built = tests.some((t) => t.path.some((p) => p.title.includes(null)))
     ? '. The code builds some names there: write this one as the file does'
     : '';
-  return `there is no test "${short(longest.name)}" in \`${file}\`${built}`;
+  return `there is no test "${short(names[0].name)}" in \`${file}\`${built}`;
 }
 
 function readIssue(n, file) {
@@ -400,6 +455,13 @@ function check(args) {
   return [0, good.join('\n').trim() || 'No must in this issue.'];
 }
 
-const [code, says] = check(process.argv.slice(2));
+let result;
+try {
+  result = check(process.argv.slice(2));
+} catch (e) {
+  // Nothing was found out, so it is not a gap: whoever runs it hears why.
+  result = [2, `Could not check: ${short(e.message, 400)}.`];
+}
+const [code, says] = result;
 console.log(says);
 process.exitCode = code;

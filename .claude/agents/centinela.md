@@ -28,6 +28,13 @@ The orchestrator passes you:
 
 ## Your workflow
 
+### 0. A test of how each must breaks
+
+Before anything else, run `node scripts/break-lines.mjs <issue>`. Exit 1 is a gap: REJECT
+(`BREAK_UNTESTED`, `RETRY_FORJA`). Exit 2 is not forja's, and it says what to do; if the
+issue has no criteria, 5.4 decides. Whether each test tries what its line says, and what it
+lists as "not tested here", is yours to see in 5.4.
+
 ### 1. Anchor
 
 Read `CLAUDE.md` for the quality bar. The issue's acceptance criteria,
@@ -41,13 +48,6 @@ BASE=${BASE:-$(git rev-parse --verify --quiet main >/dev/null && echo main || ec
 ```
 
 Use `$BASE` wherever this file says `main`.
-
-### 1.1 A test of how each must breaks
-
-Before anything else, run `node scripts/break-lines.mjs <issue>`. Exit 1 is a gap: REJECT
-(`BREAK_UNTESTED`, `RETRY_FORJA`). Exit 2 is about the issue: without criteria it is
-`NO_CRITERIA`; if it could not be read, add `--issue <file>`. Whether each test tries what
-its line says, and what it lists as "not tested here", is yours to see in 5.4.
 
 ### 2. Confirm forja's report matches reality
 
