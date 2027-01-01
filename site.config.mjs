@@ -13,8 +13,11 @@
  * script catch it for you).
  */
 
-/** Production origin — no trailing slash. Used for sitemap + OG tags. */
-export const SITE_ORIGIN = 'https://artemiop.com';
+/**
+ * Production origin — no trailing slash. Used for sitemap + OG tags. A build that
+ * is published somewhere else says where with PUBLIC_SITE_ORIGIN (#570).
+ */
+export const SITE_ORIGIN = process.env.PUBLIC_SITE_ORIGIN || 'https://artemiop.com';
 
 /**
  * Canonical URL for the site root (origin + base subpath).

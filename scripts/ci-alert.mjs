@@ -14,11 +14,14 @@ import { fileURLToPath } from 'node:url';
 export const LABEL = 'ci-alert';
 const CI = 'CI';
 const DEPLOY = 'Deploy to GitHub Pages';
+const CLOUDFLARE = 'Deploy to Cloudflare';
 const FAILED = ['failure', 'timed_out', 'startup_failure'];
 const EFFECT = {
   [CI]: 'This commit was not published. The site still shows the last version that passed.',
   [DEPLOY]:
     'The tests passed, but the site may still show the previous version, or what was published\ndoes not answer as it should: the run says which. To go back: `docs/runbooks/rollback.md`.',
+  [CLOUDFLARE]:
+    'GitHub Pages is not affected. The copy on Cloudflare may still show the previous version:\n`docs/runbooks/cloudflare.md`.',
 };
 const titleFor = (workflow) => `${workflow} is failing on main`;
 

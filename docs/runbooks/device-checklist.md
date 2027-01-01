@@ -54,9 +54,9 @@ scene, and the Safari tab bar and iOS status area taking the colour.
       screen. It opens without the Safari UI, and the content clears the
       notch and the home indicator (safe areas).
 - [ ] In the installed app, switch on Airplane Mode and reload: the page
-      still loads from the cache (the service worker falls back to the home
-      page for routes it has not cached). Switch it off: the app recovers
-      without reinstalling.
+      still loads from the cache, and so does any other page of the site (a
+      page it never stored shows the browser's error, not the home page).
+      Switch it off: the app recovers without reinstalling.
 
 ## Mac: the Tauri overlay title bar (#389)
 

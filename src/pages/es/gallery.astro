@@ -4,11 +4,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { t } from '../../i18n';
 
 // Hreflang alternates — gallery landing
-const site = 'https://artemiop.com';
+const root = new URL(import.meta.env.BASE_URL, Astro.site).href.replace(/\/?$/, '/');
 const alternates = [
-  { hreflang: 'en', href: `${site}/inceptor/gallery/` },
-  { hreflang: 'es', href: `${site}/inceptor/es/gallery/` },
-  { hreflang: 'x-default', href: `${site}/inceptor/gallery/` },
+  { hreflang: 'en', href: `${root}gallery/` },
+  { hreflang: 'es', href: `${root}es/gallery/` },
+  { hreflang: 'x-default', href: `${root}gallery/` },
 ];
 ---
 

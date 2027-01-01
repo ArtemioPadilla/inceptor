@@ -1,0 +1,89 @@
+name: Deploy to Cloudflare
+
+# A second copy of the site, at the root of inceptor.cybere.co, published like
+# GitHub Pages: when CI passes on main, or by hand (#570). Without the repository
+# variable CLOUDFLARE_ACCOUNT_ID the job is skipped. How to set it up and take it
+# back: docs/runbooks/cloudflare.md.
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commit to publish (the whole SHA). Empty publishes main.'
+        required: false
+        type: string
+
+# One publish at a time, never cancelled midway. A run that will not publish gets
+# its own group, or it would push out one that will.
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')) && 'cloudflare' || github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' &&
+          (github.event_name == 'workflow_dispatch' ||
+           (github.event.workflow_run.conclusion == 'success' &&
+            github.event.workflow_run.event == 'push' &&
+            (github.event.workflow_run.run_attempt == 1 || github.event.workflow_run.head_sha == github.sha))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Holds the token, and only `main` may use it (docs/runbooks/cloudflare.md).
+    environment:
+      name: cloudflare
+      url: https://inceptor.cybere.co
+    env:
+      PUBLIC_SITE_ORIGIN: https://inceptor.cybere.co
+      ASTRO_BASE: /
+    steps:
+      # The commit CI tested, not whatever main points to by now.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          ref: ${{ inputs.commit || github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - name: Only a commit of main
+        run: git merge-base --is-ancestor HEAD origin/main
+      - id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Build
+        run: PUBLIC_VERSION="$(node -p 'require("./package.json").version')" npm run build
+        env:
+          PUBLIC_BUILD_SHA: ${{ steps.commit.outputs.sha }}
+      - name: robots.txt for this address
+        run: |
+          printf 'User-agent: *\nAllow: /\n\nSitemap: %s/sitemap-index.xml\n' "$PUBLIC_SITE_ORIGIN" > dist/robots.txt
+      - name: The build names its own address
+        run: |
+          pages=$(find dist -name '*.html' | wc -l)
+          [ "$pages" -gt 0 ]
+          old='(rel="canonical"|hreflang="[^"]*"|property="og:image"|name="twitter:image")[^>]*https://artemiop\.com'
+          if grep -rEl --include='*.html' "$old" dist; then
+            echo "::error::Pages of this build still name the old address."
+            exit 1
+          fi
+      # An exact version: this runs with the token that publishes.
+      - name: Publish
+        run: npx --yes wrangler@4.177.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # The script of the branch this runs on, not of the commit published.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - name: Ask the published site for this commit
+        run: node scripts/check-published.mjs
+        env:
+          SITE_URL: ${{ env.PUBLIC_SITE_ORIGIN }}/
+          BUILD_SHA: ${{ steps.commit.outputs.sha }}
+          ROUTES: /es/ /gallery/ /docs/ /llms.txt

@@ -96,6 +96,7 @@
     },
     { "files": ["package.json", "package-lock.json"], "level": 3, "drags": ["dependency"] },
     { "files": [".github/{workflows,actions}/**"], "level": 3, "drags": ["ci"] },
+    { "files": ["wrangler.jsonc"], "level": 3, "drags": ["ci"] },
     { "files": ["scripts/{check-secrets,ci-budget,ci-changes}.mjs", ".env*"], "level": 3 },
     { "files": ["src/schemas/**"], "level": 3, "drags": ["schema"] },
     { "files": ["{server-node,server-flask}/**"], "level": 3 },
