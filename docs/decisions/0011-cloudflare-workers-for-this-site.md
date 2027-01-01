@@ -29,5 +29,6 @@ Rejected:
 
 ## Consequences
 
-A token that can publish Workers lives in the repository's secrets. Two copies of
+A token that can publish Workers lives in the secrets of an environment that only
+`main` can use. Two copies of
 the site exist until the cut-over, each naming itself as the canonical one.

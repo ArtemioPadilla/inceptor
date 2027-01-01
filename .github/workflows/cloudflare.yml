@@ -35,6 +35,10 @@ jobs:
             (github.event.workflow_run.run_attempt == 1 || github.event.workflow_run.head_sha == github.sha))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Holds the token, and only `main` may use it (docs/runbooks/cloudflare.md).
+    environment:
+      name: cloudflare
+      url: https://inceptor.cybere.co
     env:
       PUBLIC_SITE_ORIGIN: https://inceptor.cybere.co
       ASTRO_BASE: /
